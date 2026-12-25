@@ -1,0 +1,61 @@
+.header {
+  display: grid;
+  justify-items: start;
+  row-gap: calc(var(--shy-responsive-unit) * 3);
+}
+
+.game {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: calc(var(--shy-responsive-unit) * 1);
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+  padding-top: calc(var(--shy-responsive-unit) * 6);
+  padding-right: calc(var(--shy-responsive-unit) * 7);
+  padding-bottom: calc(var(--shy-responsive-unit) * 6);
+  padding-left: calc(var(--shy-responsive-unit) * 7);
+  border-top-width: calc(var(--shy-responsive-unit) * 1);
+  border-right-width: calc(var(--shy-responsive-unit) * 1);
+  border-bottom-width: calc(var(--shy-responsive-unit) * 1);
+  border-left-width: calc(var(--shy-responsive-unit) * 1);
+  border-top-style: solid;
+  border-right-style: solid;
+  border-bottom-style: solid;
+  border-left-style: solid;
+  border-top-color: var(--shy-color-border);
+  border-right-color: var(--shy-color-border);
+  border-bottom-color: var(--shy-color-border);
+  border-left-color: var(--shy-color-border);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
+  background-color: var(--shy-color-surface);
+  text-align: left;
+}
+
+.game[aria-pressed='true'] {
+  border-top-color: var(--muvuki-accent-400);
+  border-right-color: var(--muvuki-accent-400);
+  border-bottom-color: var(--muvuki-accent-400);
+  border-left-color: var(--muvuki-accent-400);
+}
+
+.game:disabled {
+  opacity: 0.55;
+}
+
+.votes {
+  color: var(--muvuki-accent-400);
+  font-weight: 700;
+}
+
+.text {
+  grid-column-start: 1;
+  grid-column-end: -1;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}

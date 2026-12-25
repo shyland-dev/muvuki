@@ -1,0 +1,23 @@
+.offline {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  padding-top: calc(var(--shy-responsive-unit) * 3 + var(--shy-safe-area-top));
+  padding-bottom: calc(var(--shy-responsive-unit) * 3);
+  background-color: var(--shy-color-primary);
+  color: var(--shy-color-on-primary);
+  text-align: center;
+}
+
+.error {
+  color: var(--shy-color-danger-text);
+}
+
+.standing {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+}

@@ -1,0 +1,81 @@
+@if (socket.you(); as you) {
+  <main class="sheet">
+    <header class="header">
+      <mv-player [playerId]="you.id" />
+      <span class="lead">Sala {{ room().code }}{{ you.host ? ' · você é o dono' : '' }}</span>
+    </header>
+
+    <h1 class="headline">Vote no próximo jogo</h1>
+    <div class="stack">
+      @for (game of games(); track game.id) {
+        <button
+          type="button"
+          class="game"
+          [disabled]="game.missing > 0"
+          [attr.aria-pressed]="you.vote === game.id"
+          (click)="vote(game.id)"
+        >
+          <strong>{{ game.name }}</strong>
+          <span class="votes">{{ game.votes }}</span>
+          <span class="lead text">
+            {{
+              game.missing
+                ? 'Falta mais ' + game.missing + (game.missing === 1 ? ' jogador' : ' jogadores')
+                : game.description
+            }}
+          </span>
+        </button>
+      }
+    </div>
+
+    <button
+      shyButton
+      type="button"
+      size="lg"
+      block
+      [variant]="you.ready ? 'outline' : 'solid'"
+      [disabled]="!room().selectedGame"
+      (click)="ready(!you.ready)"
+    >
+      {{ you.ready ? 'Ready! Toque para cancelar' : 'Ready' }}
+    </button>
+
+    @if (you.host) {
+      <button
+        shyButton
+        type="button"
+        variant="soft"
+        block
+        [disabled]="!room().selectedGame"
+        (click)="start()"
+      >
+        Começar sem esperar
+      </button>
+      @if (room().players.length > 1) {
+        <h2 class="headline">Jogadores</h2>
+        <ul class="stack">
+          @for (player of room().players; track player.id) {
+            @if (player.id !== you.id) {
+              <li class="row">
+                <mv-player [playerId]="player.id" />
+                <button
+                  shyButton
+                  type="button"
+                  variant="ghost"
+                  intent="danger"
+                  size="sm"
+                  (click)="kick(player.id)"
+                >
+                  Remover
+                </button>
+              </li>
+            }
+          }
+        </ul>
+      }
+    }
+    <button shyButton type="button" variant="ghost" intent="neutral" size="sm" (click)="leave()">
+      Sair da sala
+    </button>
+  </main>
+}

@@ -1,0 +1,45 @@
+/* Estilos globais do celular. */
+body {
+  overscroll-behavior-y: none;
+}
+
+.sheet {
+  display: grid;
+  align-content: start;
+  row-gap: calc(var(--shy-responsive-unit) * 10);
+  box-sizing: border-box;
+  max-width: calc(var(--shy-responsive-unit) * 260);
+  min-height: calc(var(--shy-dynamic-height-unit) * 100);
+  margin-right: auto;
+  margin-left: auto;
+  padding-top: calc(var(--shy-responsive-unit) * 10 + var(--shy-safe-area-top));
+  padding-right: calc(var(--shy-responsive-unit) * 10);
+  padding-bottom: calc(var(--shy-responsive-unit) * 10 + var(--shy-safe-area-bottom));
+  padding-left: calc(var(--shy-responsive-unit) * 10);
+}
+
+.headline {
+  font-size: calc(var(--shy-responsive-unit) * 13);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.lead {
+  color: var(--shy-color-text-muted);
+}
+
+.secret {
+  color: var(--muvuki-accent-400);
+  font-size: calc(var(--shy-responsive-unit) * 20);
+  font-weight: 700;
+  text-align: center;
+}
+
+.stack {
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  list-style-type: none;
+}

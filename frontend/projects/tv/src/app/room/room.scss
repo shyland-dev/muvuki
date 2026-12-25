@@ -1,0 +1,40 @@
+.welcome {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  row-gap: calc(var(--shy-responsive-unit) * 12);
+  box-sizing: border-box;
+  min-height: calc(var(--shy-dynamic-height-unit) * 100);
+  padding-right: calc(var(--shy-responsive-unit) * 10);
+  padding-left: calc(var(--shy-responsive-unit) * 10);
+  text-align: center;
+}
+
+.logo {
+  color: var(--shy-color-primary-text);
+  font-size: calc(var(--shy-responsive-unit) * 50);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.create {
+  font-size: calc(var(--shy-responsive-unit) * 14);
+}
+
+.notice {
+  color: var(--muvuki-accent-400);
+  font-size: calc(var(--shy-responsive-unit) * 12);
+}
+
+.offline {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  padding-top: calc(var(--shy-responsive-unit) * 4);
+  padding-bottom: calc(var(--shy-responsive-unit) * 4);
+  background-color: var(--shy-color-primary);
+  color: var(--shy-color-on-primary);
+  text-align: center;
+}
