@@ -1,0 +1,63 @@
+@if (socket.room(); as room) {
+  @if (socket.status() === 'reconnecting') {
+    <p class="offline" role="status">Sem conexão. Tentando voltar...</p>
+  }
+  @if (room.game; as game) {
+    @if (game.id === 'reflex' && game.participating) {
+      <app-reflex-pad [game]="game" />
+    } @else {
+      <main class="sheet">
+        @if (!game.participating) {
+          <h1 class="headline">Jogo em andamento</h1>
+          <p class="lead">Acompanhe pela TV. Você entra na próxima partida.</p>
+        } @else if (game.id === 'guess') {
+          <app-guess-pad [game]="game" />
+        } @else if (game.id === 'impostor') {
+          <app-impostor-pad [game]="game" />
+        }
+        @if (error(); as error) {
+          <p class="error" role="alert">{{ error }}</p>
+        }
+        @if (socket.you()?.host) {
+          <button
+            shyButton
+            type="button"
+            variant="ghost"
+            intent="neutral"
+            size="sm"
+            (click)="endGame()"
+          >
+            {{ confirmingEnd() ? 'Encerrar para todos?' : 'Encerrar jogo' }}
+          </button>
+        }
+      </main>
+    }
+  } @else if (room.results) {
+    <main class="sheet">
+      <h1 class="headline">Placar da festa</h1>
+      <ol class="stack">
+        @for (player of standings(); track player.id) {
+          <li class="standing">
+            <mv-player [playerId]="player.id" />
+            <strong>{{ player.score }}</strong>
+          </li>
+        }
+      </ol>
+      @let ready = socket.you()?.ready ?? false;
+      <button
+        shyButton
+        type="button"
+        size="lg"
+        block
+        [variant]="ready ? 'outline' : 'solid'"
+        (click)="toggleReady(!ready)"
+      >
+        {{ ready ? 'Esperando os outros...' : 'Próximo jogo' }}
+      </button>
+    </main>
+  } @else {
+    <app-lobby [room]="room" />
+  }
+} @else {
+  <app-join-form [code]="code()" />
+}

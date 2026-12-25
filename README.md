@@ -10,17 +10,39 @@ Grátis, sem contas e sem instalar nada. Em desenvolvimento.
 
 ## Desenvolvimento
 
-Requer Node 26. Na pasta `frontend`:
+Requer Node 26. Na raiz do repositório:
 
 ```bash
 npm ci
-npm run start:tv          # tela da TV em http://localhost:4200
-npm test                  # testes do conversor de CSS
-./tools/tv-chromium.sh    # baixa o Chromium 68, uma vez (Linux x64)
-npm run check:tv          # build da TV e verificação no Chromium 68
+npm start                          # servidor em http://localhost:3000
+npm run start:tv -w frontend       # TV em http://localhost:4200
+npm run start:phone -w frontend    # celular em http://localhost:4201/play/
 ```
 
-- `projects/tv`: tela da TV. Compatível a partir do Chromium 68 (LG webOS 5.x, 2020).
-- `projects/brand`: cores e fonte (Fredoka, licença OFL em `projects/brand/fonts/OFL.txt`).
+Para rodar como em produção, com um processo só:
+
+```bash
+npm run build
+CLIENT_DIR=dist npm run serve      # TV em http://localhost:3000 e celular em /play
+```
+
+Testes:
+
+```bash
+npm run typecheck && npm test
+./frontend/tools/tv-chromium.sh    # baixa o Chromium 68, uma vez (Linux x64)
+npm run build && npm run check:party
+```
+
+O `check:party` joga uma festa inteira com 8 jogadores, com a TV no Chromium 68 e um celular em um Chromium atual.
+
+## Estrutura
+
+- `shared`: contrato entre servidor e clientes.
+- `backend`: servidor das salas e as regras dos jogos. Tudo fica em memória.
+- `frontend/projects/tv`: tela da TV. Compatível a partir do Chromium 68 (LG webOS 5.x, 2020).
+- `frontend/projects/phone`: controle no celular.
+- `frontend/projects/client`: conexão com a sala e componentes usados pelos dois.
+- `frontend/projects/brand`: cores e fonte (Fredoka, licença OFL em `fonts/OFL.txt`).
 
 O Angular 21 não dá suporte oficial ao Chromium 68. O `build:tv` converte o JavaScript e o CSS depois do build, e o CI barra qualquer mudança que quebre a TV.

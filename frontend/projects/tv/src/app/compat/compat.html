@@ -37,11 +37,7 @@
   </shy-card>
 
   <figure class="qr">
-    <svg
-      [attr.viewBox]="'-2 -2 ' + (qr.size + 4) + ' ' + (qr.size + 4)"
-      role="img"
-      aria-label="QR Code desta página"
-    >
+    <svg [attr.viewBox]="qr.viewBox" role="img" aria-label="QR Code desta página">
       <path [attr.d]="qr.path" />
     </svg>
     <figcaption>Leia com o celular</figcaption>

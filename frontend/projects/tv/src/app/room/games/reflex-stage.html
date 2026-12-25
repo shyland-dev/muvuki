@@ -1,0 +1,34 @@
+<header class="stage-header">
+  <span>Reflexo {{ game().round }}/{{ game().rounds }}</span>
+</header>
+<section class="stage-center">
+  @switch (game().phase) {
+    @case ('waiting') {
+      <h1 class="headline">Olhos no celular...</h1>
+      <p class="lead">Toque só quando a tela do celular ficar verde-limão.</p>
+    }
+    @case ('go') {
+      <h1 class="huge">JÁ!</h1>
+    }
+    @case ('reveal') {
+      <h1 class="headline">Quem foi mais rápido</h1>
+      <ol class="board">
+        @for (entry of game().result; track entry.playerId) {
+          <li>
+            <span><mv-player [playerId]="entry.playerId" /></span>
+            <span>
+              {{
+                entry.falseStart
+                  ? 'queimou a largada'
+                  : entry.reactionMs === null
+                    ? 'não tocou'
+                    : entry.reactionMs + ' ms'
+              }}
+            </span>
+            <span class="points">+{{ entry.points }}</span>
+          </li>
+        }
+      </ol>
+    }
+  }
+</section>

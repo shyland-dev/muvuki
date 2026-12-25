@@ -6,8 +6,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { buildQr } from '@muvuki/client';
 import { BadgeComponent, ButtonComponent, CardComponent, ProgressComponent } from '@shyland-dev/ui';
-import qrcode from 'qrcode-generator';
 
 type SocketState = 'connecting' | 'ok' | 'failed';
 
@@ -36,7 +36,7 @@ export class CompatPage {
   protected readonly socketLabel = computed(() => SOCKET_LABELS[this.socket()]);
   protected readonly progress = computed(() => (this.seconds() * 10) % 110);
   protected readonly players = [1, 2, 3, 4, 5, 6, 7, 8];
-  protected readonly qr = this.buildQr(location.href);
+  protected readonly qr = buildQr(location.href);
 
   constructor() {
     const timer = setInterval(() => this.seconds.update((value) => value + 1), 1000);
@@ -47,7 +47,7 @@ export class CompatPage {
       `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`,
     );
     socket.onopen = () => socket.send('ping');
-    socket.onmessage = (event) => this.socket.set(event.data === 'pong' ? 'ok' : 'failed');
+    socket.onmessage = () => this.socket.set('ok');
     socket.onerror = () => this.socket.set('failed');
 
     inject(DestroyRef).onDestroy(() => {
@@ -63,19 +63,5 @@ export class CompatPage {
 
   private readViewport(): string {
     return `${innerWidth} x ${innerHeight} @${devicePixelRatio}`;
-  }
-
-  private buildQr(text: string): { size: number; path: string } {
-    const code = qrcode(0, 'M');
-    code.addData(text);
-    code.make();
-    const size = code.getModuleCount();
-    let path = '';
-    for (let row = 0; row < size; row++) {
-      for (let column = 0; column < size; column++) {
-        if (code.isDark(row, column)) path += `M${column} ${row}h1v1h-1z`;
-      }
-    }
-    return { size, path };
   }
 }

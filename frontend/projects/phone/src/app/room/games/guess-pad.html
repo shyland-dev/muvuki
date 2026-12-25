@@ -1,0 +1,35 @@
+<p class="lead">
+  Palpite {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+<h1 class="headline">{{ game().question }}</h1>
+@if (game().result; as result) {
+  <p class="secret">{{ formatNumber(result.answer) }} {{ game().unit }}</p>
+  @if (entry(); as entry) {
+    <p class="lead">
+      {{
+        entry.guess === null
+          ? 'Você não respondeu.'
+          : 'Você chutou ' + formatNumber(entry.guess) + ': +' + entry.points + ' pontos'
+      }}
+    </p>
+  }
+} @else if (game().yourGuess !== null) {
+  <p class="secret">{{ formatNumber(game().yourGuess!) }}</p>
+  <p class="lead">Palpite enviado. Esperando os outros.</p>
+} @else {
+  <form class="stack" (ngSubmit)="send()">
+    <shy-form-field label="Seu palpite">
+      <input
+        shyInput
+        name="guess"
+        inputmode="decimal"
+        autocomplete="off"
+        maxlength="10"
+        [ngModel]="text()"
+        (ngModelChange)="text.set($event)"
+      />
+    </shy-form-field>
+    <button shyButton type="submit" size="lg" block [disabled]="value() === null">Enviar</button>
+  </form>
+}
