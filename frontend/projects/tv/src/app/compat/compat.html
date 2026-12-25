@@ -1,0 +1,49 @@
+<main class="screen" [attr.data-socket]="socket()">
+  <header class="header">
+    <h1 class="title">Muvuki</h1>
+    <shy-badge intent="success">Angular rodando</shy-badge>
+  </header>
+
+  <shy-card class="panel">
+    <h2 class="subtitle">Navegador</h2>
+    <p>
+      Chromium <strong data-testid="engine">{{ engine }}</strong>
+    </p>
+    <p>Tela: {{ viewport() }}</p>
+    <p>
+      WebSocket: <strong data-testid="socket">{{ socketLabel() }}</strong>
+    </p>
+    <p>
+      Relógio: <strong data-testid="seconds">{{ seconds() }}</strong> s
+    </p>
+    <p class="agent">{{ userAgent }}</p>
+  </shy-card>
+
+  <shy-card class="panel">
+    <h2 class="subtitle">Componentes da ui</h2>
+    <div class="row">
+      <button shyButton type="button" (click)="click()">Clique: {{ clicks() }}</button>
+      <button shyButton variant="outline" type="button">Contorno</button>
+    </div>
+    <shy-progress class="progress" [value]="progress()" label="Progresso" />
+    <div class="ball" aria-hidden="true"></div>
+    <ul class="players">
+      @for (player of players; track player) {
+        <li class="player" [style.background-color]="'var(--muvuki-player-' + player + ')'">
+          Jogador {{ player }}
+        </li>
+      }
+    </ul>
+  </shy-card>
+
+  <figure class="qr">
+    <svg
+      [attr.viewBox]="'-2 -2 ' + (qr.size + 4) + ' ' + (qr.size + 4)"
+      role="img"
+      aria-label="QR Code desta página"
+    >
+      <path [attr.d]="qr.path" />
+    </svg>
+    <figcaption>Leia com o celular</figcaption>
+  </figure>
+</main>
