@@ -1,0 +1,54 @@
+<main class="sheet">
+  <h1 class="logo">Muvuki</h1>
+  @if (notice(); as notice) {
+    <p class="notice" role="alert">{{ notice }}</p>
+  }
+  <form class="stack" (ngSubmit)="join()">
+    <shy-form-field label="Código da sala" hint="Está na TV, embaixo do QR Code">
+      <input
+        shyInput
+        name="code"
+        autocomplete="off"
+        autocapitalize="characters"
+        spellcheck="false"
+        [maxlength]="codeLength"
+        [ngModel]="roomCode()"
+        (ngModelChange)="roomCode.set($event)"
+      />
+    </shy-form-field>
+    <shy-form-field label="Seu apelido">
+      <input
+        shyInput
+        name="name"
+        autocomplete="off"
+        [maxlength]="nameLength"
+        [ngModel]="name()"
+        (ngModelChange)="name.set($event)"
+      />
+    </shy-form-field>
+    <fieldset class="avatars">
+      <legend>Seu avatar</legend>
+      @for (option of avatars; track option) {
+        <button
+          type="button"
+          class="avatar"
+          [attr.aria-label]="'Avatar ' + option"
+          [attr.aria-pressed]="option === avatar()"
+          (click)="avatar.set(option)"
+        >
+          {{ option }}
+        </button>
+      }
+    </fieldset>
+    <button
+      shyButton
+      type="submit"
+      size="lg"
+      block
+      [disabled]="!valid()"
+      [loading]="socket.status() !== 'idle'"
+    >
+      Entrar
+    </button>
+  </form>
+</main>

@@ -1,0 +1,63 @@
+import { AVATARS, CODE_ALPHABET, CODE_LENGTH, LIMITS, type ClientMessage } from '@muvuki/shared';
+import { z } from 'zod';
+
+const code = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .regex(new RegExp(`^[${CODE_ALPHABET}]{${CODE_LENGTH}}$`));
+const token = z.string().length(43);
+const playerId = z.string().min(1).max(8);
+
+/** Texto digitado por jogador: sem caracteres invisíveis e com espaços simples. */
+const text = (max: number) =>
+  z
+    .string()
+    .max(200)
+    .transform((value) =>
+      value
+        .normalize('NFC')
+        .replace(/[\p{C}\p{Z}\s]+/gu, ' ')
+        .trim(),
+    )
+    .pipe(z.string().min(1).max(max));
+
+const action = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('guess'), value: z.number().min(-1e9).max(1e9) }),
+  z.object({ type: z.literal('seen') }),
+  z.object({ type: z.literal('clue'), text: text(LIMITS.clueLength) }),
+  z.object({ type: z.literal('accuse'), playerId }),
+  z.object({ type: z.literal('word'), word: z.string().max(40) }),
+  z.object({
+    type: z.literal('tap'),
+    round: z.number().int(),
+    reactionMs: z.number().min(0).max(10_000).nullable(),
+  }),
+]);
+
+const message = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('screen.create') }),
+  z.object({ type: z.literal('screen.join'), code, token: token.optional() }),
+  z.object({
+    type: z.literal('player.join'),
+    code,
+    name: text(LIMITS.nameLength),
+    avatar: z.enum(AVATARS),
+  }),
+  z.object({ type: z.literal('player.resume'), code, token }),
+  z.object({ type: z.literal('player.leave') }),
+  z.object({ type: z.literal('vote'), gameId: z.enum(['guess', 'impostor', 'reflex']) }),
+  z.object({ type: z.literal('ready'), ready: z.boolean() }),
+  z.object({ type: z.literal('host.start') }),
+  z.object({ type: z.literal('host.kick'), playerId }),
+  z.object({ type: z.literal('host.lobby') }),
+  z.object({ type: z.literal('game.action'), action }),
+]);
+
+export function parseMessage(data: string): ClientMessage | null {
+  try {
+    return message.parse(JSON.parse(data));
+  } catch {
+    return null;
+  }
+}

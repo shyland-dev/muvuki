@@ -5,7 +5,7 @@ import { transform } from 'esbuild';
 import ts from 'typescript';
 import { lowerCss } from './tv-css.mjs';
 
-const dir = 'dist/tv/browser';
+const dir = '../dist/tv';
 const target = 'chrome68';
 
 /** Converte as strings de `styles: [...]` que o compilador do Angular deixa no JS. */

@@ -1,0 +1,178 @@
+import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import type {
+  ClientMessage,
+  CloseReason,
+  ErrorCode,
+  GameAction,
+  RoomView,
+  ServerMessage,
+} from '@muvuki/shared';
+
+/** Papel deste app: decide a mensagem de retomada e onde a sessão fica guardada. */
+export const CLIENT_ROLE = new InjectionToken<'screen' | 'player'>('CLIENT_ROLE');
+
+/** Além dos erros do servidor, o de nem conseguir falar com ele. */
+export type ClientError = ErrorCode | 'unreachable';
+
+interface Session {
+  readonly code: string;
+  readonly token: string;
+}
+
+const RETRY_MS = [500, 1_000, 2_000, 4_000, 8_000];
+/** Sem resposta nesse tempo, a rede caiu em silêncio e a conexão é refeita. */
+const RESUME_CHECK_MS = 3_000;
+
+/** Conexão com a sala. O servidor manda o estado inteiro a cada mudança; aqui só se guarda o último. */
+@Injectable({ providedIn: 'root' })
+export class RoomSocket {
+  private readonly role = inject(CLIENT_ROLE);
+  private readonly storageKey = `muvuki.${this.role}`;
+  private socket: WebSocket | null = null;
+  private opening: ClientMessage | null = null;
+  private retries = 0;
+  private retryTimer: ReturnType<typeof setTimeout> | undefined;
+
+  readonly room = signal<RoomView | null>(null);
+  /** `performance.now()` do último estado: base das contagens regressivas. */
+  readonly receivedAt = signal(0);
+  readonly status = signal<'idle' | 'connecting' | 'online' | 'reconnecting'>('idle');
+  readonly error = signal<ClientError | null>(null);
+  readonly closed = signal<CloseReason | null>(null);
+  readonly you = computed(
+    () => this.room()?.players.find((player) => player.id === this.room()?.you) ?? null,
+  );
+
+  constructor() {
+    // Celular desbloqueado ou rede de volta: tenta na hora, sem esperar o intervalo.
+    const wake = () => {
+      if (document.visibilityState !== 'visible' || !this.session()) return;
+      if (this.status() === 'reconnecting') this.open();
+      else if (this.status() === 'online') this.verify();
+    };
+    document.addEventListener('visibilitychange', wake);
+    addEventListener('online', wake);
+  }
+
+  /** Sessão guardada, se for da sala pedida (ou de qualquer uma, sem código). */
+  session(code?: string): Session | null {
+    try {
+      const session = JSON.parse(localStorage.getItem(this.storageKey) ?? 'null') as Session | null;
+      return session && (!code || session.code === code) ? session : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Abre a conexão com a mensagem de entrada; sem ela, retoma a sessão guardada. */
+  connect(message?: ClientMessage): void {
+    this.error.set(null);
+    this.closed.set(null);
+    this.opening = message ?? null;
+    this.retries = 0;
+    this.status.set('connecting');
+    this.open();
+  }
+
+  send(message: ClientMessage): void {
+    if (this.socket?.readyState !== WebSocket.OPEN) return;
+    this.error.set(null);
+    this.socket.send(JSON.stringify(message));
+  }
+
+  act(action: GameAction): void {
+    this.send({ type: 'game.action', action });
+  }
+
+  private open(): void {
+    clearTimeout(this.retryTimer);
+    this.detach();
+    const session = this.session();
+    const message = this.opening ?? (session && this.resumeMessage(session));
+    if (!message) return this.end();
+
+    const socket = new WebSocket(
+      `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`,
+    );
+    this.socket = socket;
+    socket.onopen = () => socket.send(JSON.stringify(message));
+    socket.onmessage = (event) => this.receive(JSON.parse(event.data as string) as ServerMessage);
+    socket.onclose = () => this.retry();
+  }
+
+  private resumeMessage({ code, token }: Session): ClientMessage {
+    return { type: this.role === 'screen' ? 'screen.join' : 'player.resume', code, token };
+  }
+
+  private receive(message: ServerMessage): void {
+    switch (message.type) {
+      case 'welcome':
+        this.opening = null;
+        this.retries = 0;
+        this.store({ code: message.code, token: message.token });
+        break;
+      case 'state':
+        this.receivedAt.set(performance.now());
+        this.room.set(message.room);
+        this.status.set('online');
+        break;
+      case 'error':
+        this.error.set(message.code);
+        // Fora de `online`, o erro responde à entrada ou à retomada: não há o que tentar de novo.
+        if (this.status() !== 'online') this.end();
+        break;
+      case 'closed':
+        // Deploy do servidor derruba as salas; os demais motivos também são definitivos.
+        this.closed.set(message.reason);
+        this.end(message.reason === 'replaced');
+    }
+  }
+
+  private retry(): void {
+    this.socket = null;
+    if (!this.room() && this.retries >= RETRY_MS.length) {
+      this.error.set('unreachable');
+      return this.end(true);
+    }
+    this.status.set('reconnecting');
+    const delay = RETRY_MS[Math.min(this.retries++, RETRY_MS.length - 1)];
+    this.retryTimer = setTimeout(() => this.open(), delay);
+  }
+
+  /** Ao voltar do bloqueio, o socket pode parecer aberto sem estar. Qualquer resposta serve. */
+  private verify(): void {
+    const socket = this.socket;
+    const before = this.receivedAt();
+    const you = this.you();
+    if (!socket || !you) return;
+    this.send({ type: 'ready', ready: you.ready });
+    setTimeout(() => {
+      if (this.socket === socket && this.receivedAt() === before) this.open();
+    }, RESUME_CHECK_MS);
+  }
+
+  private end(keepSession = false): void {
+    clearTimeout(this.retryTimer);
+    this.detach();
+    this.opening = null;
+    if (!keepSession) this.store(null);
+    this.room.set(null);
+    this.status.set('idle');
+  }
+
+  private detach(): void {
+    if (!this.socket) return;
+    this.socket.onopen = this.socket.onmessage = this.socket.onclose = null;
+    this.socket.close();
+    this.socket = null;
+  }
+
+  private store(session: Session | null): void {
+    try {
+      if (session) localStorage.setItem(this.storageKey, JSON.stringify(session));
+      else localStorage.removeItem(this.storageKey);
+    } catch {
+      // Armazenamento bloqueado: só se perde a retomada após recarregar a página.
+    }
+  }
+}

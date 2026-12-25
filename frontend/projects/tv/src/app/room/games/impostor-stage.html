@@ -1,0 +1,72 @@
+<header class="stage-header">
+  <span>Impostor · {{ game().category }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  @switch (game().phase) {
+    @case ('secret') {
+      <h1 class="headline">Vejam a palavra secreta no celular</h1>
+      <p class="lead">Um de vocês é o impostor e só conhece a categoria.</p>
+      <ul class="people">
+        @for (id of game().players; track id) {
+          <li [class.pending]="!game().done.includes(id)"><mv-player [playerId]="id" /></li>
+        }
+      </ul>
+    }
+    @case ('clues') {
+      <h1 class="headline">Uma dica curta, sem entregar a palavra</h1>
+      @if (game().turn; as turn) {
+        <p class="lead">Vez de <mv-player [playerId]="turn" /></p>
+      }
+    }
+    @case ('discussion') {
+      <h1 class="headline">Quem parece não saber a palavra?</h1>
+      <p class="lead">Conversem. Quem já decidiu, avisa no celular.</p>
+    }
+    @case ('voting') {
+      <h1 class="headline">Votem em quem é o impostor</h1>
+      <ul class="people">
+        @for (id of game().players; track id) {
+          <li [class.pending]="!game().done.includes(id)"><mv-player [playerId]="id" /></li>
+        }
+      </ul>
+    }
+    @case ('lastChance') {
+      <h1 class="headline">Impostor descoberto!</h1>
+      <p class="lead"><mv-player [playerId]="game().suspect!" /> ainda pode acertar a palavra.</p>
+    }
+    @case ('reveal') {
+      @if (game().result; as result) {
+        <h1 class="headline">
+          {{
+            !result.caught
+              ? 'O impostor escapou!'
+              : result.guessedWord
+                ? 'Descoberto, mas acertou a palavra!'
+                : 'O grupo venceu!'
+          }}
+        </h1>
+        <p class="huge">{{ result.word }}</p>
+        <p class="lead">O impostor era <mv-player [playerId]="result.impostorId" /></p>
+        <ol class="board">
+          @for (entry of result.entries; track entry.playerId) {
+            <li>
+              <span><mv-player [playerId]="entry.playerId" /></span>
+              <span class="points">+{{ entry.points }}</span>
+            </li>
+          }
+        </ol>
+      }
+    }
+  }
+  @if (game().clues.length && game().phase !== 'reveal') {
+    <ol class="board">
+      @for (clue of game().clues; track clue.playerId) {
+        <li>
+          <span><mv-player [playerId]="clue.playerId" /></span>
+          <span>{{ clue.text ?? 'sem dica' }}</span>
+        </li>
+      }
+    </ol>
+  }
+</section>

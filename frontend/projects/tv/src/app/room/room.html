@@ -1,0 +1,63 @@
+@if (socket.room(); as room) {
+  @if (socket.status() === 'reconnecting') {
+    <p class="offline" role="status">Sem conexão. Tentando voltar...</p>
+  }
+  @if (room.game; as game) {
+    <main class="stage" [attr.data-stage]="game.id + '-' + game.phase">
+      @switch (game.id) {
+        @case ('guess') {
+          <app-guess-stage [game]="game" />
+        }
+        @case ('impostor') {
+          <app-impostor-stage [game]="game" />
+        }
+        @case ('reflex') {
+          <app-reflex-stage [game]="game" />
+        }
+      }
+    </main>
+  } @else if (room.results; as results) {
+    <main class="stage" data-stage="results">
+      <header class="stage-header">
+        <span>{{ gameInfo(results.gameId).name }}</span>
+        <span>Sala {{ room.code }}</span>
+      </header>
+      <section class="stage-center">
+        <h1 class="headline">Placar da festa</h1>
+        <ol class="board">
+          @for (player of standings(); track player.id) {
+            <li>
+              <span>{{ player.position }}º <mv-player [playerId]="player.id" /></span>
+              <span>+{{ points(player.id) }}</span>
+              <span class="points">{{ player.score }}</span>
+            </li>
+          }
+        </ol>
+        <p class="lead">Dê ready no celular para escolher o próximo jogo.</p>
+      </section>
+    </main>
+  } @else {
+    <app-lobby [room]="room" />
+  }
+} @else {
+  <main class="welcome" [attr.data-stage]="'home'">
+    <h1 class="logo">Muvuki</h1>
+    <p class="headline">A TV é o painel. O celular é o controle.</p>
+    @if (notice(); as notice) {
+      <p class="notice" role="status">{{ notice }}</p>
+    }
+    <button
+      shyButton
+      type="button"
+      size="lg"
+      class="create"
+      data-testid="create"
+      autofocus
+      [loading]="socket.status() !== 'idle'"
+      (click)="create()"
+    >
+      Criar sala nesta tela
+    </button>
+    <p class="lead">Está no celular? <a href="/play/">Entre em uma sala</a></p>
+  </main>
+}

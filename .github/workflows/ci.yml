@@ -14,13 +14,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  tv:
-    name: TV (Chromium 68)
+  test:
+    name: Tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: frontend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,14 +26,29 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run format:check
+      - run: npm run typecheck
       - run: npm test
+
+  party:
+    name: Party (Chromium 68)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       # Mesmo motor da LG webOS 5.x (2020), a TV mais antiga que suportamos.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/muvuki
           key: chromium-68-${{ runner.os }}-${{ hashFiles('frontend/tools/tv-chromium.sh') }}
-      - run: ./tools/tv-chromium.sh
-      - run: npm run check:tv
+      - run: ./frontend/tools/tv-chromium.sh
+      - run: npm run build
+      - run: npm run check:party

@@ -1,0 +1,32 @@
+.pad {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  row-gap: calc(var(--shy-responsive-unit) * 6);
+  width: 100%;
+  min-height: calc(var(--shy-dynamic-height-unit) * 100);
+  padding-right: calc(var(--shy-responsive-unit) * 10);
+  padding-left: calc(var(--shy-responsive-unit) * 10);
+  border-top-style: none;
+  border-right-style: none;
+  border-bottom-style: none;
+  border-left-style: none;
+  background-color: var(--shy-primary-900);
+  color: white;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  strong {
+    font-size: calc(var(--shy-responsive-unit) * 28);
+  }
+}
+
+.go {
+  background-color: var(--muvuki-accent-400);
+  color: var(--muvuki-on-accent);
+}
+
+.round {
+  opacity: 0.8;
+}
