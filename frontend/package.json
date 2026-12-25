@@ -6,11 +6,9 @@
     "build:tv": "ng build tv && node tools/tv-build.mjs",
     "serve:tv": "node tools/tv-server.mjs",
     "check:tv": "npm run build:tv && node tools/tv-check.mjs",
-    "test": "node --test tools/*.test.mjs",
-    "format:check": "prettier --check ."
+    "test": "node --test tools/*.test.mjs"
   },
   "private": true,
-  "packageManager": "npm@11.21.3",
   "dependencies": {
     "@angular/common": "21.2.28",
     "@angular/compiler": "21.2.28",
@@ -29,12 +27,8 @@
     "@angular/build": "21.2.34",
     "@angular/cli": "21.2.34",
     "@angular/compiler-cli": "21.2.28",
-    "@types/node": "26.6.12",
     "esbuild": "0.28.2",
     "postcss": "8.5.35",
-    "postcss-selector-parser": "7.2.1",
-    "prettier": "3.10.3",
-    "typescript": "5.9.3",
-    "ws": "8.23.4"
+    "postcss-selector-parser": "7.2.1"
   }
 }

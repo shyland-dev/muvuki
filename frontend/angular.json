@@ -52,7 +52,7 @@
               }
             ],
             "styles": [
-              "node_modules/@shyland-dev/ui/styles/index.css",
+              "@shyland-dev/ui/styles/index.css",
               "projects/brand/theme.css",
               "projects/tv/src/styles.scss"
             ],

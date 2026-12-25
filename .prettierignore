@@ -1,4 +1,4 @@
 dist/
 .angular/
-projects/brand/fonts/
+frontend/projects/brand/fonts/
 package-lock.json

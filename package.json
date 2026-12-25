@@ -1,0 +1,22 @@
+{
+  "name": "muvuki",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "start": "npm start -w backend",
+    "test": "npm test -w backend && npm test -w frontend",
+    "typecheck": "tsc -p shared && tsc -p backend",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/ws": "8.18.2",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
+  }
+}
