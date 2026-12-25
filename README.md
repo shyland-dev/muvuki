@@ -32,6 +32,7 @@ Testes:
 npm run typecheck && npm test
 ./frontend/tools/tv-chromium.sh    # baixa o Chromium 68, uma vez (Linux x64)
 npm run build && npm run check:party
+node backend/tools/load.ts         # carga no limite de salas; servidor com TRUST_PROXY=1
 ```
 
 O `check:party` joga uma festa inteira com 8 jogadores, com a TV no Chromium 68 e um celular em um Chromium atual.
