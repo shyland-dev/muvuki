@@ -1,4 +1,5 @@
-# Publica a imagem que o Raspberry Pi baixa. Só máquinas do GitHub: o deploy fica fora deste repo público.
+# Publica a imagem arm64 e atualiza o staging no Raspberry Pi.
+# O runner do Pi só pode ser usado no job `deploy`, sem checkout: este repo é público.
 name: Image
 
 on:
@@ -32,3 +33,27 @@ jobs:
           docker buildx build --platform linux/arm64 --push
           --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           --tag "$IMAGE:$GITHUB_REF_NAME" --tag "$IMAGE:$GITHUB_SHA" .
+
+  deploy:
+    name: Deploy staging
+    needs: publish
+    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
+    runs-on: [self-hosted, linux, ARM64, pi-muvuki-staging]
+    environment: staging
+    permissions: {}
+    timeout-minutes: 10
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: false
+    steps:
+      # O script fica no Pi, é do root e volta à versão anterior se a nova falhar.
+      - run: sudo -n /usr/local/sbin/muvuki-staging-deploy "$GITHUB_SHA"
+
+  smoke:
+    name: Smoke staging
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 5
+    steps:
+      - run: curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 10 https://staging.muvuki.party/api/health

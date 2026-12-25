@@ -1,0 +1,3 @@
+# Arquivos que decidem o que roda no CI e no Raspberry Pi.
+/.github/ @dudushy
+/Dockerfile @dudushy
