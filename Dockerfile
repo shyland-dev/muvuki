@@ -9,15 +9,25 @@ COPY backend/package.json backend/
 COPY frontend/package.json frontend/
 RUN npm ci
 COPY . .
-RUN npm run build && npm prune --omit=dev --workspace backend --workspace shared
+RUN npm run build
+
+# Só o que o servidor usa. São pacotes sem código nativo, então servem em qualquer arquitetura.
+FROM --platform=$BUILDPLATFORM node:26-slim AS dependencies
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY shared/package.json shared/
+COPY backend/package.json backend/
+COPY frontend/package.json frontend/
+RUN npm ci --omit=dev --workspace backend --workspace shared
 
 FROM node:26-slim
 WORKDIR /app
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000 CLIENT_DIR=/app/dist
-COPY --from=build /app/package.json ./
-COPY --from=build /app/node_modules node_modules
-COPY --from=build /app/shared shared
-COPY --from=build /app/backend backend
+COPY package.json ./
+COPY --from=dependencies /app/node_modules node_modules
+COPY shared shared
+COPY backend/package.json backend/
+COPY backend/src backend/src
 COPY --from=build /app/dist dist
 USER node
 EXPOSE 3000
