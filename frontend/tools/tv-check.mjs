@@ -37,8 +37,13 @@ async function open(...args) {
   let stderr = '';
   child.stdout.on('data', (chunk) => (stdout += chunk));
   child.stderr.on('data', (chunk) => (stderr += chunk));
-  await new Promise((resolve, reject) => child.once('close', resolve).once('error', reject));
+  const exit = await new Promise((resolve, reject) =>
+    child.once('close', (code, signal) => resolve(signal ?? code)).once('error', reject),
+  );
   await rm(profile, { recursive: true, force: true });
+  if (!stdout.includes('<app-root')) {
+    throw new Error(`Chromium 68 returned no page (exit: ${exit})\n${stderr.slice(-3000)}`);
+  }
   return {
     stdout,
     errors: stderr.split('\n').filter((line) => /CONSOLE.*(Error|ERROR)/.test(line)),
