@@ -1,4 +1,4 @@
-# Só máquinas do GitHub: este repo é público e nenhum workflow daqui pode usar runner self-hosted.
+# Só máquinas do GitHub: este workflow roda código de PRs e nunca pode usar o runner do Raspberry Pi.
 name: CI
 
 on:
