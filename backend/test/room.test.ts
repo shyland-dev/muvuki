@@ -4,15 +4,19 @@ import type {
   ChoiceView,
   ClientMessage,
   CloseReason,
+  ConquestView,
   ErrorCode,
   EscapeClue,
   EscapeView,
+  FourView,
   GameAction,
   GameId,
   GameView,
   ImpostorView,
+  MazeView,
   RoomView,
   ServerMessage,
+  SilentView,
   TugView,
   Vote,
 } from '@muvuki/shared';
@@ -27,6 +31,8 @@ import {
 import { giveAwards } from '../src/awards.ts';
 import { handTotal } from '../src/games/blackjack.ts';
 import { BLUFF_QUESTIONS } from '../src/games/bluff-questions.ts';
+import { landing, lineAt } from '../src/games/four.ts';
+import { buildMaze } from '../src/games/maze.ts';
 import { DRAW_WORDS } from '../src/games/draw-words.ts';
 import { QUESTIONS } from '../src/games/guess-questions.ts';
 import { WORD_SETS } from '../src/games/impostor-words.ts';
@@ -1437,6 +1443,166 @@ test('tug of war: right answers pull the rope to the side of the team', () => {
   assert.equal(view(screen).phase, 'reveal');
   assert.equal(view(screen).winner, 1);
   assert.deepEqual(view(screen).wins, [0, 1]);
+});
+
+test('maze: every cell is reachable', () => {
+  for (let count = 0; count < 20; count++) {
+    const maze = buildMaze(9, 6, Math.random);
+    const seen = new Set([0]);
+    for (const cell of seen)
+      [-9, 1, 9, -1].forEach((step, direction) => {
+        if (maze.cells[cell]! & (1 << direction)) seen.add(cell + step);
+      });
+    assert.equal(seen.size, 54);
+  }
+});
+
+test('maze: each phone only walks its own directions, and the exit is worth points to all', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('maze', players);
+  const view = () => screen.room.game as MazeView;
+  assert.ok(view().holders.every((ids) => ids.length === 1));
+  const walk = (peer: FakePeer, option: number) =>
+    peer.say({ type: 'game.action', action: { type: 'choose', round: 1, option } });
+  const open = [0, 1, 2, 3].find((direction) => view().cells[0]! & (1 << direction))!;
+  for (const peer of players) if (!view().holders[open]!.includes(peer.room.you!)) walk(peer, open);
+  assert.equal(view().position, 0);
+  // Da saída para trás: cada casa guarda a direção que leva até ela.
+  const { cells, width, exit } = view();
+  const way = new Map([[exit, -1]]);
+  for (const cell of way.keys())
+    [-width, 1, width, -1].forEach((step, side) => {
+      if (cells[cell]! & (1 << side) && !way.has(cell + step)) way.set(cell + step, (side + 2) % 4);
+    });
+  while (view().phase === 'playing') {
+    const option = way.get(view().position)!;
+    walk(
+      players.find((peer) => view().holders[option]!.includes(peer.room.you!))!,
+      option,
+    );
+    mock.timers.tick(200);
+  }
+  assert.equal(view().won, true);
+  while (screen.room.game) mock.timers.tick(1_000);
+  assert.ok(screen.room.players.every((player) => player.score >= 100));
+});
+
+test('maze: the directions of a dropped player go to everyone', () => {
+  const [ana, bia] = [join('Ana'), join('Bia')];
+  play('maze', [ana, bia]);
+  bia.drop();
+  assert.ok((screen.room.game as MazeView).holders.every((ids) => ids.includes('p1')));
+});
+
+test('silent: numbers stay secret, and playing too early costs a life', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('silent', players);
+  const view = (peer: FakePeer) => peer.room.game as SilentView;
+  assert.deepEqual(view(screen).yourCards, []);
+  const inOrder = () =>
+    players
+      .filter((peer) => view(peer).yourCards.length)
+      .sort((a, b) => view(a).yourCards[0]! - view(b).yourCards[0]!);
+  const drop = (peer: FakePeer, value = view(peer).yourCards[0]!) =>
+    peer.say({
+      type: 'game.action',
+      action: { type: 'choose', round: view(peer).round, option: value },
+    });
+  const [low, middle, high] = inOrder();
+  drop(low!, view(middle!).yourCards[0]);
+  assert.equal(view(screen).pile.length, 0);
+  drop(middle!);
+  assert.equal(view(screen).lives, 2);
+  assert.deepEqual(
+    view(screen).mistake!.skipped.map((card) => card.playerId),
+    [low!.room.you],
+  );
+  drop(high!);
+  assert.equal(view(screen).phase, 'reveal');
+  assert.equal(view(screen).won, true);
+  // Na segunda rodada, dois números para cada um, todos na ordem.
+  while (view(screen).phase === 'reveal') mock.timers.tick(1_000);
+  assert.ok(players.every((peer) => view(peer).yourCards.length === 2));
+  while (view(screen).phase === 'playing') {
+    drop(inOrder()[0]!);
+    mock.timers.tick(200);
+  }
+  assert.equal(view(screen).won, true);
+  assert.equal(view(screen).lives, 2);
+});
+
+test('four in a row: finds lines in every direction and full columns', () => {
+  const board = (marks: number[]) =>
+    Array.from({ length: 42 }, (_, cell) => (marks.includes(cell) ? 1 : 0));
+  for (const line of [
+    [35, 36, 37, 38],
+    [14, 21, 28, 35],
+    [17, 25, 33, 41],
+    [20, 26, 32, 38],
+  ])
+    assert.deepEqual(lineAt(board(line), line[1]!).sort(), line);
+  // A linha não continua do outro lado do tabuleiro.
+  assert.deepEqual(lineAt(board([5, 6, 7, 8]), 6), []);
+  assert.equal(landing(board([]), 3), 38);
+  assert.equal(landing(board([3, 10, 17, 24, 31, 38]), 3), null);
+});
+
+test('four in a row: pairs play at the same time, the odd one rests and slow turns are played', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('four', players);
+  const view = () => screen.room.game as FourView;
+  assert.equal(view().boards.length, 1);
+  const { resting } = view();
+  const [first, second] = view().boards[0]!.players.map((id) =>
+    players.find((peer) => peer.room.you === id)!,
+  );
+  const drop = (peer: FakePeer, option: number) =>
+    peer.say({
+      type: 'game.action',
+      action: { type: 'choose', round: view().boards[0]!.moves, option },
+    });
+  drop(second!, 0);
+  assert.equal(view().boards[0]!.moves, 0);
+  for (let turn = 0; turn < 3; turn++) {
+    drop(first!, 0);
+    drop(second!, 1);
+  }
+  drop(first!, 0);
+  assert.equal(view().boards[0]!.result, 0);
+  assert.equal(view().phase, 'reveal');
+  while (view().phase === 'reveal') mock.timers.tick(1_000);
+  assert.notEqual(view().resting, resting);
+  for (let second = 0; second < 25; second++) mock.timers.tick(1_000);
+  assert.equal(view().boards[0]!.moves, 1);
+  // A vitória vale 100, e quem descansou não sai no prejuízo.
+  while (screen.room.game) mock.timers.tick(1_000);
+  const score = (id: string) => screen.room.players.find((player) => player.id === id)!.score;
+  assert.ok(score(first!.room.you!) >= 100);
+  assert.ok(score(resting!) >= 50);
+});
+
+test('conquest: a right answer takes a touching cell, and the screen has no question', () => {
+  const [ana, bia] = [join('Ana'), join('Bia')];
+  play('conquest', [ana, bia]);
+  const view = (peer: FakePeer) => peer.room.game as ConquestView;
+  assert.equal(view(screen).challenge, null);
+  assert.deepEqual(view(screen).totals, [5, 5]);
+  const choose = (option: number) =>
+    ana.say({ type: 'game.action', action: { type: 'choose', round: view(ana).step, option } });
+  for (let turn = 0; turn < 40 && !view(ana).targets.length; turn++) {
+    choose(turn % 4);
+    mock.timers.tick(700);
+  }
+  const { targets } = view(ana);
+  assert.equal(targets.length, 5);
+  assert.deepEqual(view(bia).targets, []);
+  const far = view(ana).cells.findIndex((owner, cell) => owner === null && !targets.includes(cell));
+  choose(far);
+  assert.equal(view(ana).cells[far], null);
+  choose(targets[0]!);
+  assert.notEqual(view(screen).cells[targets[0]!], null);
+  assert.equal(view(screen).totals[0] + view(screen).totals[1], 11);
+  assert.ok(view(ana).challenge);
 });
 
 test('the party gives one award to each player and goes back to the lobby', () => {

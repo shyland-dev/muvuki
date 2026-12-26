@@ -1,0 +1,30 @@
+:host {
+  display: contents;
+}
+.play-card {
+  display: grid;
+  justify-items: center;
+  padding-top: calc(var(--shy-responsive-unit) * 14);
+  padding-right: calc(var(--shy-responsive-unit) * 14);
+  padding-bottom: calc(var(--shy-responsive-unit) * 14);
+  padding-left: calc(var(--shy-responsive-unit) * 14);
+  background-color: var(--muvuki-accent-400);
+  color: var(--muvuki-on-player);
+  text-align: center;
+  strong {
+    font-size: calc(var(--shy-responsive-unit) * 64);
+    line-height: 1.1;
+  }
+}
+.rest {
+  font-size: calc(var(--shy-responsive-unit) * 13);
+  text-align: center;
+}
+@media (min-aspect-ratio: 18/10) {
+  .play-card {
+    padding-top: calc(var(--shy-responsive-unit) * 4);
+    padding-right: calc(var(--shy-responsive-unit) * 4);
+    padding-bottom: calc(var(--shy-responsive-unit) * 4);
+    padding-left: calc(var(--shy-responsive-unit) * 4);
+  }
+}

@@ -1,0 +1,49 @@
+:host {
+  display: contents;
+}
+.boards {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 12);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(var(--shy-responsive-unit) * 178);
+  justify-content: center;
+  column-gap: calc(var(--shy-responsive-unit) * 18);
+  font-size: calc(var(--shy-responsive-unit) * 10);
+}
+.boards.one {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 18);
+  grid-auto-columns: calc(var(--shy-responsive-unit) * 230);
+  font-size: calc(var(--shy-responsive-unit) * 14);
+}
+.boards.many {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 9);
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, calc(var(--shy-responsive-unit) * 110));
+  row-gap: calc(var(--shy-responsive-unit) * 3);
+  column-gap: calc(var(--shy-responsive-unit) * 46);
+  font-size: calc(var(--shy-responsive-unit) * 8);
+}
+.boards.square {
+  grid-template-columns: repeat(2, calc(var(--shy-responsive-unit) * 110));
+}
+
+.match {
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 3);
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: calc(var(--shy-responsive-unit) * 3);
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.side {
+  min-width: 0;
+}
+.state {
+  margin-top: 0;
+  margin-bottom: 0;
+  color: var(--muvuki-accent-400);
+  font-weight: 700;
+}

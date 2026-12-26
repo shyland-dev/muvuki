@@ -1,0 +1,28 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.maze.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (game().won !== null) {
+  <p class="secret">{{ game().won ? t.mazeWon : t.mazeLost }}</p>
+} @else {
+  <h1 class="headline">{{ t.mazeYours(yours().length) }}</h1>
+  <div class="cross">
+    @for (direction of directions; track direction) {
+      @if (yours().includes(direction)) {
+        <button
+          type="button"
+          class="option"
+          [class]="'option to' + direction"
+          [attr.aria-label]="t.mazeDirections[direction]"
+          (click)="move(direction)"
+        >
+          <mv-arrow [direction]="direction" />
+        </button>
+      } @else {
+        <span [class]="'empty to' + direction"></span>
+      }
+    }
+  </div>
+  <p class="lead">{{ t.mazeHint }}</p>
+}

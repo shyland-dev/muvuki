@@ -1,0 +1,40 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.four.name }} {{ game().round }}/{{ game().rounds }}</span>
+</header>
+<section class="stage-center">
+  <div
+    class="boards"
+    [class.one]="game().boards.length === 1"
+    [class.square]="game().boards.length === 4"
+    [class.many]="game().boards.length > 3"
+  >
+    @for (board of game().boards; track board.players[0]) {
+      <div class="match">
+        <p class="pair">
+          @for (id of board.players; track id) {
+            <span
+              class="side"
+              [class.pending]="
+                board.result === null ? board.turn !== $index : board.result !== $index
+              "
+            >
+              <mv-player [playerId]="id" />
+            </span>
+          }
+        </p>
+        <mv-four-board [board]="board" />
+        <p class="state">
+          @if (board.result === null) {
+            <mv-countdown [remainingMs]="board.remainingMs" />
+          } @else {
+            {{ board.result === 'draw' ? t.fourDraw : t.fourWon }}
+          }
+        </p>
+      </div>
+    }
+  </div>
+  @if (game().resting; as id) {
+    <p class="lead"><mv-player [playerId]="id" /> {{ t.fourResting }}</p>
+  }
+</section>

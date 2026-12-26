@@ -1,0 +1,28 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.conquest.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    @if (game().phase === 'playing') {
+      {{ t.games.conquest.description }}
+    } @else {
+      {{ game().winner === null ? t.conquestDraw : t.tugWon(t.teams[game().winner!]) }}
+    }
+  </h1>
+  <div class="field">
+    @for (team of teams; track team) {
+      <div class="team" [class.second]="team === 1">
+        <strong [style.color]="'var(--muvuki-team-' + team + ')'">{{ t.teams[team] }}</strong>
+        <span class="huge">{{ game().totals[team] }}</span>
+        <span class="members">
+          @for (id of game().sides[team]; track id) {
+            <mv-player mini [playerId]="id" />
+          }
+        </span>
+      </div>
+    }
+    <mv-territory [game]="game()" />
+  </div>
+</section>

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
 import { I18n, RoomSocket } from '@muvuki/client';
-import type { BossView, TugView } from '@muvuki/shared';
+import type { BossView, ConquestView, TugView } from '@muvuki/shared';
 
 /** Pergunta rápida e particular: o próximo desafio chega assim que o jogador responde. */
 @Component({
@@ -11,7 +11,7 @@ import type { BossView, TugView } from '@muvuki/shared';
 })
 export class QuickChallengePad {
   /** O estado inteiro: dois erros seguidos trazem o mesmo `lockedMs`, e o bloqueio precisa recomeçar. */
-  readonly game = input.required<BossView | TugView>();
+  readonly game = input.required<BossView | ConquestView | TugView>();
   protected readonly i18n = inject(I18n);
   private readonly socket = inject(RoomSocket);
   /** Espera depois de um erro. */
