@@ -36,6 +36,7 @@
 
 /* Tempos à esquerda e pontos da partida à direita, sempre visíveis. */
 .stage-footer {
+  --muvuki-logo-size: calc(var(--shy-responsive-unit) * 12);
   --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 11);
 
   display: grid;
@@ -180,6 +181,10 @@
 
 .board li:nth-child(8) {
   animation-delay: 560ms;
+}
+
+.stage-footer mv-logo {
+  margin-right: calc(var(--shy-responsive-unit) * 6);
 }
 
 .stage-footer strong {

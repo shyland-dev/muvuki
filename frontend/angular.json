@@ -48,7 +48,7 @@
             "assets": [
               {
                 "glob": "**/*",
-                "input": "projects/tv/public"
+                "input": "projects/brand/icons"
               },
               {
                 "glob": "*.svg",
@@ -163,7 +163,7 @@
             "assets": [
               {
                 "glob": "**/*",
-                "input": "projects/phone/public"
+                "input": "projects/brand/icons"
               },
               {
                 "glob": "*.svg",

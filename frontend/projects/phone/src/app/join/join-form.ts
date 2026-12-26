@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { I18n, RoomSocket } from '@muvuki/client';
+import { Logo, I18n, RoomSocket } from '@muvuki/client';
 import { AVATARS, CODE_LENGTH, LIMITS, type Avatar } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 
@@ -16,7 +16,7 @@ const PROFILE_KEY = 'muvuki.profile';
 
 @Component({
   selector: 'app-join-form',
-  imports: [ButtonComponent, FormFieldComponent, FormsModule, InputComponent],
+  imports: [Logo, ButtonComponent, FormFieldComponent, FormsModule, InputComponent],
   templateUrl: './join-form.html',
   styleUrl: './join-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

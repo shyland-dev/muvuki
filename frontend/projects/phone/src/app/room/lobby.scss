@@ -1,4 +1,6 @@
 .header {
+  --muvuki-logo-size: calc(var(--shy-responsive-unit) * 15);
+
   display: grid;
   justify-items: start;
   row-gap: calc(var(--shy-responsive-unit) * 3);

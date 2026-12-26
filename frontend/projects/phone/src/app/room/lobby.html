@@ -2,6 +2,7 @@
 @if (socket.you(); as you) {
   <main class="sheet">
     <header class="header">
+      <mv-logo />
       <mv-player [playerId]="you.id" />
       <span class="lead">{{ t.room(room().code) }}{{ you.host ? ' · ' + t.youAreHost : '' }}</span>
       @if (room().elapsedMs; as elapsed) {

@@ -1,7 +1,6 @@
 .logo {
-  color: var(--shy-color-primary-text);
-  font-size: calc(var(--shy-responsive-unit) * 24);
-  font-weight: 700;
+  --muvuki-logo-size: calc(var(--shy-responsive-unit) * 24);
+
   text-align: center;
 }
 
