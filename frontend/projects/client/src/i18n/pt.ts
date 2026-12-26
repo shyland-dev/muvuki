@@ -63,6 +63,8 @@ export const pt = {
   language: 'Idioma da sala',
   players: 'Jogadores',
   reconnecting: 'reconectando',
+  leavesIn: 'caiu · sai em',
+  seatKept: 'A vaga fica guardada por',
   readyStatus: 'pronto',
   hostStatus: 'dono',
   nextGame: 'Próximo jogo',

@@ -800,3 +800,25 @@ test('tournament swaps a game that no longer fits when players leave', () => {
   getReady(players.slice(0, 2));
   assert.equal(screen.room.phase, 'playing');
 });
+
+test('shows how long a disconnected player keeps the seat', () => {
+  const [ana, bia] = crowd(2);
+  assert.equal(screen.room.players[1]!.leavesInMs, null);
+  bia!.drop();
+  assert.equal(screen.room.players[1]!.leavesInMs, TIMES.seat);
+  mock.timers.tick(30_000);
+  ana!.say({ type: 'vote', choice: 'quiz' });
+  assert.equal(screen.room.players[1]!.leavesInMs, TIMES.seat - 30_000);
+});
+
+test('party time starts with the first match', () => {
+  const players = crowd(2);
+  mock.timers.tick(60_000);
+  vote(players, 'quiz');
+  assert.equal(screen.room.elapsedMs, null);
+  play('quiz', players);
+  assert.equal(screen.room.elapsedMs, 0);
+  mock.timers.tick(5_000);
+  players[0]!.say({ type: 'host.lobby' });
+  assert.equal(screen.room.elapsedMs, 5_000);
+});

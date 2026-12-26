@@ -56,24 +56,32 @@ class Bot {
   sequence = [];
 
   constructor(code, index) {
+    this.code = code;
     this.index = index;
+    this.connect({
+      type: 'player.join',
+      code,
+      name: BOTS[index],
+      avatar: AVATARS[(index * 2 + 1) % AVATARS.length],
+    });
+  }
+
+  connect(opening) {
     this.socket = new WebSocket(`ws://localhost:${PORT}/ws`, { origin: ORIGIN });
-    this.socket.on('open', () =>
-      this.send({
-        type: 'player.join',
-        code,
-        name: BOTS[index],
-        avatar: AVATARS[(index * 2 + 1) % AVATARS.length],
-      }),
-    );
+    this.socket.on('open', () => this.send(opening));
     this.socket.on('message', (data) => {
       const message = JSON.parse(data);
-      assert(message.type !== 'error', `${BOTS[index]}: ${message.code}`);
+      assert(message.type !== 'error', `${BOTS[this.index]}: ${message.code}`);
+      if (message.type === 'welcome') this.token = message.token;
       if (message.type === 'state') {
         this.room = message.room;
         this.play(message.room.game);
       }
     });
+  }
+
+  resume() {
+    this.connect({ type: 'player.resume', code: this.code, token: this.token });
   }
 
   send(message) {
@@ -296,9 +304,11 @@ try {
     await stage('lobby');
   }
   const code = await tv.evaluate(`${text('code')}.trim()`);
-  await phone.goto(`${ORIGIN}/play/${code}`);
+  // O QR Code pode ser de outra sala: vale o código digitado, e a URL passa a ser o dele.
+  const wrongCode = code === 'ABCDE' ? 'EDCBA' : 'ABCDE';
+  await phone.goto(`${ORIGIN}/play/${wrongCode}`);
   await phone.evaluate(`localStorage.setItem('muvuki.language', '${other}')`);
-  await phone.goto(`${ORIGIN}/play/${code}`);
+  await phone.goto(`${ORIGIN}/play/${wrongCode}`);
   // Abaixo de 16 px, o Safari do iPhone dá zoom ao focar o campo.
   for (const width of [320, 375, 390, 430, 360]) {
     await phone.send('Emulation.setDeviceMetricsOverride', { ...PHONE, width });
@@ -308,6 +318,7 @@ try {
     );
     assert(size >= 16, `input font is ${size}px at width ${width}: iPhone would zoom in`);
   }
+  await type('code', code);
   await type('name', 'Ana');
   await phone.waitFor(
     `document.querySelectorAll('.avatar img').length === ${AVATARS.length} && [...document.images].every((image) => image.naturalWidth)`,
@@ -315,6 +326,7 @@ try {
   if (shots) await phone.screenshot(join(shots, '00-join-phone.png'));
   await tap(MESSAGES[other].join);
   await phone.waitFor(`!!document.querySelector('app-lobby')`);
+  await phone.waitFor(`location.pathname === '/play/${code}'`);
   bots = BOTS.map((_, index) => new Bot(code, index));
   await tv.waitFor(`document.querySelectorAll('app-lobby mv-player:not([mini])').length === 8`);
   await stage('lobby');
@@ -383,8 +395,17 @@ try {
   };
   await voteAll('random');
   await stage('guide');
+  // Quem cai aparece com o tempo que falta para perder a vaga, e some ao voltar.
+  const lost = [bots[5], bots[6]];
+  for (const bot of lost) bot.socket.terminate();
+  await tv.waitFor(`document.querySelectorAll('mv-offline-players mv-elapsed').length === 2`);
+  await tv.waitFor(`/1:5\\d/.test(document.querySelector('mv-offline-players').innerText)`);
+  await stage('guide');
   await tap(t.back);
+  await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(t.leavesIn)})`);
   await stage('lobby');
+  for (const bot of lost) bot.resume();
+  await tv.waitFor(`!document.body.innerText.includes(${JSON.stringify(t.leavesIn)})`);
 
   // Torneio: sete jogos sorteados, guia do primeiro e volta ao salão
   await voteAll('tournament');

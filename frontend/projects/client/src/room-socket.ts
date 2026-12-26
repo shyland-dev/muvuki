@@ -36,6 +36,8 @@ export class RoomSocket {
   readonly room = signal<RoomView | null>(null);
   /** `performance.now()` do último estado: base das contagens regressivas. */
   readonly receivedAt = signal(0);
+  /** `performance.now()` da queda da conexão. */
+  readonly droppedAt = signal(0);
   readonly status = signal<'idle' | 'connecting' | 'online' | 'reconnecting'>('idle');
   readonly error = signal<ClientError | null>(null);
   readonly closed = signal<CloseReason | null>(null);
@@ -134,6 +136,7 @@ export class RoomSocket {
       this.error.set('unreachable');
       return this.end(true);
     }
+    if (this.status() !== 'reconnecting') this.droppedAt.set(performance.now());
     this.status.set('reconnecting');
     const delay = RETRY_MS[Math.min(this.retries++, RETRY_MS.length - 1)];
     this.retryTimer = setTimeout(() => this.open(), delay);

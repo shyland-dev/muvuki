@@ -3,6 +3,7 @@ import {
   CHOICES,
   GAMES,
   LIMITS,
+  SEAT_MS,
   TOURNAMENT,
   type Avatar,
   type ClientMessage,
@@ -24,8 +25,7 @@ import { ActionError, shuffle, type Game } from './games/game.ts';
 import { GAME_FACTORIES } from './games/index.ts';
 
 export const TIMES = {
-  /** Vaga guardada para quem caiu ou bloqueou o celular. */
-  seat: 120_000,
+  seat: SEAT_MS,
   /** O dono que cai passa o cargo depois disso. */
   host: 15_000,
   /** Sala sem ninguém conectado no celular. */
@@ -166,7 +166,6 @@ export class Room {
       vote: null,
     };
     this.players.push(player);
-    this.startedAt ||= Date.now();
     this.hostId ??= player.id;
     peer.send({ type: 'welcome', code: this.code, token: player.token });
     this.update();
@@ -377,6 +376,7 @@ export class Room {
     }
     this.gameBoardKey = this.rosterKey;
     this.gameStartedAt = Date.now();
+    this.startedAt ||= this.gameStartedAt;
     this.gameId = gameId;
     this.game = GAME_FACTORIES[gameId](
       {
@@ -607,6 +607,7 @@ export class Room {
         avatar: player.avatar,
         color: player.color,
         connected: player.peer !== null,
+        leavesInMs: player.peer ? null : Math.max(0, player.offlineSince + TIMES.seat - now),
         ready: player.ready,
         host: player.id === this.hostId,
         score: board?.get(nameKey(player.name))?.points ?? 0,

@@ -4,6 +4,9 @@
     <p class="offline" role="status">{{ t.offline }}</p>
   }
   <mv-starting-bar class="starting" />
+  @if (room.phase !== 'lobby') {
+    <mv-offline-players />
+  }
   @if (room.game; as game) {
     <main class="stage" [attr.data-stage]="room.selectedGame + '-' + game.phase">
       @switch (game.id) {
