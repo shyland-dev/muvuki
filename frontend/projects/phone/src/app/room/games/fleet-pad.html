@@ -1,0 +1,39 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.fleet.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+<h1 class="headline">
+  @if (game().phase === 'reveal') {
+    @if (game().winner === null) {
+      {{ t.fleetDraw }}
+    } @else {
+      {{ game().winner === team() ? t.tugWonYou : t.tugLostYou }}
+    }
+  } @else if (game().phase === 'showing') {
+    {{ t.fleetFire }}
+  } @else {
+    {{ isAiming() ? t.fleetYours(shotsLeft()) : t.fleetSent }}
+  }
+</h1>
+<div class="seas">
+  <div>
+    <p class="lead">{{ t.fleetTarget }} · {{ t.fleetLeft(game().seas[rival()].left) }}</p>
+    <mv-sea
+      [sea]="game().seas[rival()]"
+      [last]="game().last[rival()]"
+      [aims]="game().phase === 'aiming' ? aims() : []"
+      [yours]="yours()"
+      [playable]="isAiming()"
+      (pick)="aim($event)"
+    />
+  </div>
+  <div class="own">
+    <p class="lead">
+      {{ t.fleetOwn }} ·
+      <strong [style.color]="'var(--muvuki-team-' + team() + ')'">{{ t.teams[team()] }}</strong> ·
+      {{ t.fleetLeft(game().seas[team()].left) }}
+    </p>
+    <mv-sea [sea]="game().seas[team()]" [last]="game().last[team()]" />
+  </div>
+</div>

@@ -1,4 +1,4 @@
-import type { GameView, RoomView } from '@muvuki/shared';
+import type { FleetView, GameView, RoomView } from '@muvuki/shared';
 import type { Scene } from './tunes';
 
 export type Cue =
@@ -51,6 +51,8 @@ const TIMED = new Set([
   'defending',
   'betting',
   'choosing',
+  'planning',
+  'aiming',
   'go',
 ]);
 
@@ -185,6 +187,24 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
       if (before.id !== 'ship' || after.round !== before.round) return [];
       if (after.hull < before.hull) return ['wrong'];
       return after.completed > before.completed ? ['right'] : [];
+    case 'domino':
+      if (before.id !== 'domino' || after.step === before.step) return [];
+      return [after.events.some(({ passed }) => passed) ? 'foul' : 'flip'];
+    case 'race':
+      if (after.phase !== before.phase) return [after.phase === 'moving' ? 'go' : 'turn'];
+      return grew((game) => (game.id === 'race' ? game.chosen.length : 0)) ? ['answer'] : [];
+    case 'sumo':
+      if (after.phase !== before.phase) return [after.phase === 'running' ? 'go' : 'turn'];
+      return grew((game) => (game.id === 'sumo' ? game.planned.length : 0)) ? ['answer'] : [];
+    case 'fleet': {
+      if (before.id !== 'fleet') return [];
+      if (after.phase === 'showing' && before.phase === 'aiming') {
+        const hits = (game: FleetView) =>
+          game.seas.flatMap((sea) => sea.shots.filter(({ hit }) => hit)).length;
+        return [hits(after) > hits(before) ? 'boom' : 'wrong'];
+      }
+      return after.ready.length > before.ready.length ? ['answer'] : [];
+    }
     case 'maze':
       if (before.id !== 'maze') return [];
       if (after.collected > before.collected) return ['right'];
@@ -281,6 +301,7 @@ function outcome(game: GameView): Cue {
       return game.won ? 'right' : 'boom';
     case 'conquest':
     case 'duel':
+    case 'fleet':
     case 'spies':
     case 'tug':
       return game.winner === null ? 'wrong' : 'right';

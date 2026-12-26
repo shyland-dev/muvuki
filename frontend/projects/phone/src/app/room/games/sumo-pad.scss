@@ -1,0 +1,88 @@
+:host {
+  --muvuki-arrow-size: calc(var(--shy-responsive-unit) * 26);
+  display: contents;
+}
+.slots {
+  --muvuki-arrow-size: calc(var(--shy-responsive-unit) * 20);
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: center;
+  column-gap: calc(var(--shy-responsive-unit) * 8);
+}
+.slot {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  width: calc(var(--shy-responsive-unit) * 34);
+  height: calc(var(--shy-responsive-unit) * 34);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 6);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
+  background-color: var(--shy-neutral-800);
+  color: var(--shy-color-text-muted);
+  font-size: calc(var(--shy-responsive-unit) * 14);
+}
+.slot mv-arrow,
+.slot .stay {
+  color: var(--muvuki-accent-400);
+}
+.next {
+  box-shadow: inset 0 0 0 calc(var(--shy-responsive-unit) * 1.5) var(--muvuki-accent-400);
+}
+.stay {
+  display: block;
+  width: calc(var(--shy-responsive-unit) * 16);
+  height: calc(var(--shy-responsive-unit) * 16);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 3);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 3);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 3);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 3);
+  background-color: currentColor;
+}
+.cross {
+  display: grid;
+  grid-template-columns: repeat(3, calc(var(--shy-responsive-unit) * 48));
+  grid-template-rows: repeat(3, calc(var(--shy-responsive-unit) * 42));
+  justify-content: center;
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+}
+.cross .option {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+}
+.to0 {
+  grid-row-start: 1;
+  grid-column-start: 2;
+}
+.to1 {
+  grid-row-start: 2;
+  grid-column-start: 3;
+}
+.to2 {
+  grid-row-start: 3;
+  grid-column-start: 2;
+}
+.to3 {
+  grid-row-start: 2;
+  grid-column-start: 1;
+}
+.to4 {
+  grid-row-start: 2;
+  grid-column-start: 2;
+}
+.option:disabled {
+  opacity: 0.35;
+}
+@media (min-aspect-ratio: 18/10) {
+  .cross {
+    grid-template-columns: repeat(5, calc(var(--shy-responsive-unit) * 52));
+    grid-template-rows: calc(var(--shy-responsive-unit) * 40);
+  }
+  .cross .option {
+    grid-row-start: 1;
+    grid-column-start: auto;
+  }
+}

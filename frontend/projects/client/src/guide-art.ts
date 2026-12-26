@@ -1,11 +1,25 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import type { Avatar, ColorCard, GameId, Hand, Stroke, SuitCard, WordMark } from '@muvuki/shared';
+import type {
+  DominoTile,
+  RaceCell,
+  Sea,
+  Avatar,
+  ColorCard,
+  GameId,
+  Hand,
+  Stroke,
+  SuitCard,
+  WordMark,
+} from '@muvuki/shared';
 import { Arrow } from './arrow';
 import { BombIcon } from './bomb-icon';
 import { BossFace } from './boss-face';
 import { ColorCardFace, Ink, SuitCardFace } from './cards';
 import { Drawing } from './drawing';
+import { Domino } from './domino-tile';
 import { Glyph } from './glyph';
+import { RaceMark } from './race-mark';
+import { SeaMap } from './sea-map';
 import { HandIcon } from './hand-icon';
 import { Rope } from './rope';
 import { I18n } from './i18n/i18n';
@@ -32,6 +46,9 @@ type Art =
   | { readonly rope: number }
   | { readonly symbols: readonly number[] }
   | { readonly arrows: readonly number[] }
+  | { readonly dominoes: readonly DominoTile[] }
+  | { readonly marks: readonly RaceCell[]; readonly race: true }
+  | { readonly sea: Sea }
   | { readonly hands: readonly Hand[] }
   /** Ponto do Sintonia, de 0 a 100. */
   | { readonly point: number }
@@ -84,6 +101,58 @@ const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { options: ['1', '2', '3', '4'], right: 2 },
     { bubbles: ['!', '!', '!'] },
     { symbols: [7, 4, 7] },
+  ],
+  domino: [
+    {
+      dominoes: [
+        { a: 3, b: 5 },
+        { a: 5, b: 1 },
+      ],
+    },
+    { bubbles: ['+1', '+2', '+3'] },
+    { bubbles: ['1', '0', '4'], best: 1 },
+  ],
+  race: [
+    { options: ['1', '2', '3', '4', '5', '6'], right: 4 },
+    { bubbles: ['5', '5', '4'], best: 2 },
+    { race: true, marks: ['boost', 'trap', 'star', 'swap'] },
+  ],
+  sumo: [
+    { arrows: [0, 1, 1] },
+    { faces: ['frog', 'panda'] },
+    { bubbles: ['1', '2', '3'], best: 0 },
+  ],
+  fleet: [
+    {
+      sea: {
+        shots: [],
+        ships: [
+          { cells: [9, 10, 11], sunk: false },
+          { cells: [22, 30], sunk: false },
+        ],
+        left: 2,
+      },
+    },
+    {
+      sea: {
+        shots: [
+          { cell: 12, hit: false },
+          { cell: 19, hit: true },
+        ],
+        ships: [],
+        left: 2,
+      },
+    },
+    {
+      sea: {
+        shots: [
+          { cell: 19, hit: true },
+          { cell: 20, hit: true },
+        ],
+        ships: [{ cells: [19, 20], sunk: true }],
+        left: 0,
+      },
+    },
   ],
   maze: [{ arrows: [3, 0, 2, 1] }, { symbols: [3, 3, 3] }, { arrows: [1, 2] }],
   silent: [
@@ -185,6 +254,9 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
 @Component({
   selector: 'mv-guide-art',
   imports: [
+    Domino,
+    RaceMark,
+    SeaMap,
     Arrow,
     BombIcon,
     BossFace,
@@ -261,6 +333,16 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
       @for (hand of art.hands; track hand) {
         <mv-hand [hand]="hand" />
       }
+    } @else if ('dominoes' in art) {
+      @for (tile of art.dominoes; track $index) {
+        <mv-domino [tile]="tile" />
+      }
+    } @else if ('race' in art) {
+      @for (kind of art.marks; track kind) {
+        <mv-race-mark [kind]="kind" />
+      }
+    } @else if ('sea' in art) {
+      <mv-sea [sea]="art.sea" />
     } @else if ('point' in art) {
       <span class="scale"><span class="point" [style.left.%]="art.point"></span></span>
     } @else if ('rope' in art) {
@@ -291,6 +373,9 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
       --muvuki-bomb-size: calc(var(--muvuki-art-unit) * 46);
       --muvuki-boss-size: calc(var(--muvuki-art-unit) * 54);
       --muvuki-hand-size: calc(var(--muvuki-art-unit) * 34);
+      --muvuki-domino-size: calc(var(--muvuki-art-unit) * 28);
+      --muvuki-mark-size: calc(var(--muvuki-art-unit) * 24);
+      --muvuki-cell-size: calc(var(--muvuki-art-unit) * 7.5);
       --muvuki-arrow-size: calc(var(--muvuki-art-unit) * 26);
       --muvuki-glyph-size: calc(var(--muvuki-art-unit) * 32);
       --muvuki-ink-size: calc(var(--muvuki-art-unit) * 20);

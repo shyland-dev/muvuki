@@ -5,6 +5,8 @@ import { WORD_SETS } from './impostor-words.ts';
 const REVEAL_MS = 10_000;
 const PER_WORD = 10;
 const PER_ROUND = 100;
+/** Vezes seguidas sem nenhum voto, até a rodada acabar sem vencedor. */
+const MAX_IDLE = 4;
 /** Quem começa tem uma palavra a mais. */
 const OWNERS: readonly SpyOwner[] = [
   ...Array<SpyOwner>(4).fill('neutral'),
@@ -30,6 +32,7 @@ export class SpiesGame extends Game {
   private words: Word[] = [];
   private clue: SpiesView['clue'] = null;
   private tries = 0;
+  private idle = 0;
   private readonly votes = new Map<string, number>();
   private winner: Team | null = null;
 
@@ -61,6 +64,7 @@ export class SpiesGame extends Game {
     if (action.round !== this.step || !this.sides[this.turn].includes(playerId)) return;
     if (action.option !== SPIES.stop && this.words[action.option]?.opened !== false) return;
     this.votes.set(playerId, action.option);
+    this.idle = 0;
     this.settle(now);
   }
 
@@ -74,9 +78,10 @@ export class SpiesGame extends Game {
   }
 
   override advance(now: number): void {
-    if (this.phase === 'clue') this.pass(now);
-    else if (this.phase === 'guessing') this.open(this.mostVoted()[0] ?? SPIES.stop, now);
-    else if (this.round + 1 === this.rounds) this.finished = true;
+    if (this.phase !== 'reveal') {
+      if (!this.votes.size && ++this.idle === MAX_IDLE) this.close(null, now);
+      else this.open(this.mostVoted()[0] ?? SPIES.stop, now);
+    } else if (this.round + 1 === this.rounds) this.finished = true;
     else {
       this.round++;
       this.start(now);
@@ -161,9 +166,9 @@ export class SpiesGame extends Game {
     }
   }
 
-  private close(winner: Team, now: number): void {
+  private close(winner: Team | null, now: number): void {
     this.winner = winner;
-    for (const id of this.sides[winner]) this.award(id, PER_ROUND);
+    if (winner !== null) for (const id of this.sides[winner]) this.award(id, PER_ROUND);
     this.endRound();
     this.votes.clear();
     this.phase = 'reveal';
@@ -183,6 +188,7 @@ export class SpiesGame extends Game {
     }) as [string, string];
     this.clue = null;
     this.tries = 0;
+    this.idle = 0;
     this.votes.clear();
     this.winner = null;
     this.phase = 'clue';

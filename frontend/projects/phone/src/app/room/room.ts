@@ -44,6 +44,10 @@ import { BombPad } from './games/bomb-pad';
 import { BossPad } from './games/boss-pad';
 import { EscapePad } from './games/escape-pad';
 import { TugPad } from './games/tug-pad';
+import { DominoPad } from './games/domino-pad';
+import { RacePad } from './games/race-pad';
+import { SumoPad } from './games/sumo-pad';
+import { FleetPad } from './games/fleet-pad';
 import { DuelPad } from './games/duel-pad';
 import { RpsPad } from './games/rps-pad';
 import { SpiesPad } from './games/spies-pad';
@@ -71,6 +75,10 @@ import { ReactionBar } from './reaction-bar';
     BombPad,
     BossPad,
     TugPad,
+    DominoPad,
+    RacePad,
+    SumoPad,
+    FleetPad,
     DuelPad,
     RpsPad,
     SpiesPad,

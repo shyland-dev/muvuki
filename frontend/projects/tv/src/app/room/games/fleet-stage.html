@@ -1,0 +1,34 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.fleet.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    @if (game().phase === 'reveal') {
+      {{ game().winner === null ? t.fleetDraw : t.tugWon(t.teams[game().winner!]) }}
+    } @else {
+      {{ game().phase === 'aiming' ? t.fleetAim : t.fleetFire }}
+    }
+  </h1>
+  <div class="seas">
+    @for (team of teams; track team) {
+      <div class="side">
+        <p class="name">
+          <strong [style.color]="'var(--muvuki-team-' + team + ')'">{{ t.teams[team] }}</strong>
+          · {{ t.fleetLeft(game().seas[team].left) }}
+        </p>
+        <mv-sea [sea]="game().seas[team]" [last]="game().last[team]" />
+        <p class="crew">
+          @for (id of game().sides[team]; track id) {
+            <mv-player
+              mini
+              [playerId]="id"
+              [class.pending]="game().phase === 'aiming' && !game().ready.includes(id)"
+            />
+          }
+        </p>
+      </div>
+    }
+  </div>
+</section>
