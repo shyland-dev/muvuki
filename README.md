@@ -90,6 +90,7 @@ O `check:party` joga uma festa inteira com 8 jogadores, no idioma de `CHECK_LANG
 - `frontend/projects/phone`: controle no celular.
 - `frontend/projects/client`: conexão com a sala e componentes usados pelos dois.
 - `frontend/projects/client/avatars`: avatares em SVG, do [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) da Microsoft (licença MIT em `LICENSE.txt`).
+- `frontend/projects/client/reactions`: reações que passam pela TV, desenhadas para o projeto.
 - `frontend/projects/client/media`: vídeo mudo de cor lisa usado pelo `KeepAwake`.
 - `frontend/projects/brand`: cores e fonte (Fredoka, licença OFL em `fonts/OFL.txt`).
 

@@ -9,7 +9,7 @@ import { existsSync, globSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { AVATARS, CHOICES, LANGUAGES } from '@muvuki/shared';
+import { AVATARS, CHOICES, LANGUAGES, REACTIONS } from '@muvuki/shared';
 import { WebSocket } from 'ws';
 import { en } from '../projects/client/src/i18n/en.ts';
 import { es } from '../projects/client/src/i18n/es.ts';
@@ -402,6 +402,28 @@ try {
   await phone.evaluate(`${option}.click()`);
   await tv.waitFor(`${music} === 'lobby'`, 15_000);
 
+  // Times: o dono liga, cada um escolhe o seu, e as cores aparecem nas duas telas
+  const teams = `[...document.querySelectorAll('.switch')].find((item) => item.textContent.includes(${JSON.stringify(t.options.teams)}))`;
+  await phone.evaluate(`${teams}.click()`);
+  await phone.waitFor(`document.querySelectorAll('.team mv-player').length === 8`);
+  await phone.evaluate(
+    `[...document.querySelectorAll('.game.team')].find((item) => item.getAttribute('aria-pressed') === 'false').click()`,
+  );
+  await phone.waitFor(
+    `document.querySelectorAll('.game.team')[1].querySelectorAll('mv-player').length === 5`,
+  );
+  await tv.waitFor(`document.querySelectorAll('.chip.team').length >= 8`);
+  await stage('lobby');
+  await phone.evaluate(`${teams}.click()`);
+  await tv.waitFor(`!document.querySelector('.chip.team')`);
+
+  // Reações: aparecem só na TV e somem sozinhas
+  await phone.evaluate(`document.querySelector('app-reaction-bar button').click()`);
+  for (const bot of bots) bot.send({ type: 'react', reaction: REACTIONS[bot.index % 6] });
+  await tv.waitFor(`document.querySelectorAll('app-reactions img').length === 8 * 2`);
+  await stage('lobby');
+  await tv.waitFor(`!document.querySelector('app-reactions div')`);
+
   // Jogos votados ficam fixos na TV: primeiro dois, depois um para cada jogador
   const pinned = async (ids) => {
     await tap(t.games[ids[0]].name);
@@ -637,9 +659,11 @@ try {
   await stage('results');
   // Um torneio inteiro demora demais: o placar dele é este mesmo, com um torneio posto no estado.
   const games = ['quiz', 'rather', 'bluff', 'word', 'bomb', 'math', 'impostor'];
-  for (const [index, name] of [
-    [1, 'results'],
-    [6, 'champion'],
+  for (const [index, name, hasTeams] of [
+    [1, 'results', false],
+    [6, 'champion', false],
+    [1, 'results', true],
+    [6, 'champion', true],
   ]) {
     const { room } = bots[0];
     const scores = room.players.map(({ id }, place) => ({
@@ -661,6 +685,10 @@ try {
     const rounds = games.slice(0, index + 1).map(() => scores);
     const state = {
       ...room,
+      players: room.players.map((player, place) => ({
+        ...player,
+        team: hasTeams ? place % 2 : null,
+      })),
       results: { ...room.results, highlights },
       tournament: { games, index, scores, rounds, highlights },
     };
@@ -678,6 +706,8 @@ try {
         (await page.evaluate(`document.querySelectorAll('mv-highlights .item').length`)) === 24,
         'every player must have the reasons for the score',
       );
+    for (const page of pages)
+      await page.waitFor(`!!document.querySelector('mv-team-scores p') === ${hasTeams}`);
     await stage(name);
     assert(
       await phone.evaluate('document.documentElement.scrollWidth <= innerWidth'),

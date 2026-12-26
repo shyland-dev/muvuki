@@ -1037,3 +1037,40 @@ test('a screen carries the seen questions to its next party', () => {
   }
   assert.equal(new Set(all).size, all.length);
 });
+
+test('teams: balanced when turned on, changed only in the lobby and kept in an update', () => {
+  const players = ['Ana', 'Bia', 'Caio', 'Duda'].map(join);
+  const teams = () => screen.room.players.map((player) => player.team);
+  assert.deepEqual(teams(), [null, null, null, null]);
+  players[1]!.say({ type: 'host.option', key: 'teams', value: true });
+  assert.deepEqual(teams(), [null, null, null, null]);
+  players[0]!.say({ type: 'host.option', key: 'teams', value: true });
+  assert.deepEqual(teams(), [0, 1, 0, 1]);
+  players[0]!.say({ type: 'team', team: 1 });
+  // Quem chega vai para o time menor.
+  join('Enzo');
+  assert.deepEqual(teams(), [1, 1, 0, 1, 0]);
+  const next = new Hub();
+  next.restore(JSON.parse(JSON.stringify(hub.suspend())));
+  hub = next;
+  screen = Object.assign(new FakePeer(hub), { code: screen.code });
+  screen.say({ type: 'screen.join', code: screen.code });
+  assert.deepEqual(teams(), [1, 1, 0, 1, 0]);
+});
+
+test('reactions go only to the screens, at a limited pace', () => {
+  const [ana, bia] = [join('Ana'), join('Bia')];
+  const sent = () => screen.log.filter((message) => message.type === 'reaction');
+  const states = ana.log.length;
+  ana.say({ type: 'react', reaction: 'fire' });
+  ana.say({ type: 'react', reaction: 'love' });
+  bia.say({ type: 'react', reaction: 'wow' });
+  assert.deepEqual(sent(), [
+    { type: 'reaction', playerId: ana.room.you, reaction: 'fire' },
+    { type: 'reaction', playerId: bia.room.you, reaction: 'wow' },
+  ]);
+  assert.equal(ana.log.length, states);
+  mock.timers.tick(400);
+  ana.say({ type: 'react', reaction: 'love' });
+  assert.equal(sent().length, 3);
+});

@@ -4,6 +4,7 @@ import type {
   GameId,
   HighlightKind,
   OptionKey,
+  Reaction,
   RuleKey,
   Vote,
 } from '@muvuki/shared';
@@ -130,6 +131,18 @@ export const pt = {
     bomb: { name: 'Bomba-Relógio', description: 'Responda para passar a bomba adiante.' },
   } as Record<Vote, GameText>,
   // Torneio e contagem
+  teams: ['Time Rosa', 'Time Limão'],
+  teamAverage: 'Média dos pontos de cada time',
+  yourTeam: 'Escolha seu time',
+  react: 'Reagir na TV',
+  reactions: {
+    laugh: 'risada',
+    love: 'coração',
+    wow: 'surpresa',
+    cry: 'choro',
+    fire: 'fogo',
+    like: 'curtir',
+  } as Record<Reaction, string>,
   startsIn: 'Quase todos prontos! Começa em',
   lineupTitle: 'Estes são os jogos do torneio',
   tournamentRule: (points: string) =>
@@ -360,6 +373,7 @@ export const pt = {
     rounds: 'Rodadas',
   } as Record<RuleKey, string>,
   options: {
+    teams: 'Jogar em dois times',
     guide: 'Guia antes de cada jogo',
     music: 'Música na TV',
     sounds: 'Efeitos sonoros na TV',

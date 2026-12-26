@@ -128,8 +128,25 @@ export const TOURNAMENT = {
   firstPlace: 1_000,
 } as const;
 
-/** Ajustes da sala. `guide`: explica cada jogo antes de começar. `music` e `sounds`: música e efeitos na TV. `resetScores`: placar novo quando alguém entra ou sai. */
-export const OPTION_KEYS = ['guide', 'music', 'sounds', 'speedBonus', 'resetScores'] as const;
+/** Reações que passam pela TV. Cada uma é um SVG em `frontend/projects/client/reactions`. */
+export const REACTIONS = ['laugh', 'love', 'wow', 'cry', 'fire', 'like'] as const;
+export type Reaction = (typeof REACTIONS)[number];
+/** Intervalo mínimo entre as reações de um jogador. */
+export const REACTION_GAP_MS = 400;
+
+/** Os dois times. Cores e nomes ficam no cliente. */
+export const TEAMS = [0, 1] as const;
+export type Team = (typeof TEAMS)[number];
+
+/** Ajustes da sala. `teams`: dois times, com a média dos pontos. `guide`: explica cada jogo antes de começar. `music` e `sounds`: música e efeitos na TV. `resetScores`: placar novo quando alguém entra ou sai. */
+export const OPTION_KEYS = [
+  'teams',
+  'guide',
+  'music',
+  'sounds',
+  'speedBonus',
+  'resetScores',
+] as const;
 export type OptionKey = (typeof OPTION_KEYS)[number];
 
 /** Tintas do Cor Trocada, da Sequência e da Última Carta: o índice é o de `--muvuki-ink-N`. */
@@ -231,6 +248,9 @@ export type ClientMessage =
   | { readonly type: 'player.leave' }
   | { readonly type: 'vote'; readonly choice: Vote }
   | { readonly type: 'ready'; readonly ready: boolean }
+  | { readonly type: 'react'; readonly reaction: Reaction }
+  /** Troca o próprio time, no salão. */
+  | { readonly type: 'team'; readonly team: Team }
   | { readonly type: 'host.start' }
   /** Sorteia de novo os jogos do torneio, com `size` jogos. */
   | { readonly type: 'host.lineup'; readonly size: number }
@@ -275,6 +295,8 @@ export type ServerMessage =
       readonly version?: string;
     }
   | { readonly type: 'state'; readonly room: RoomView }
+  /** Só para as telas, sem mudar o estado da sala. */
+  | { readonly type: 'reaction'; readonly playerId: string; readonly reaction: Reaction }
   /** Só para as telas e fora da partida, para não entregar o que ela sorteou. */
   | { readonly type: 'seen'; readonly seen: SeenQuestions }
   | { readonly type: 'error'; readonly code: ErrorCode }
@@ -293,6 +315,8 @@ export interface PlayerView {
   readonly host: boolean;
   readonly score: number;
   readonly vote: Vote | null;
+  /** Nulo com os times desligados. */
+  readonly team: Team | null;
 }
 
 export interface RoomView {
