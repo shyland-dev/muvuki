@@ -1,9 +1,10 @@
+@let t = i18n.text();
 <header class="stage-header">
-  <span>Vinte e Um {{ game().round }}/{{ game().rounds }}</span>
+  <span>{{ t.games.blackjack.name }} {{ game().round }}/{{ game().rounds }}</span>
   <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
 </header>
 <section class="stage-center">
-  <h1 class="headline">Banca: {{ game().dealerTotal }}</h1>
+  <h1 class="headline">{{ t.dealer }} {{ game().dealerTotal }}</h1>
   <div class="dealer">
     @for (card of game().dealer; track $index) {
       <mv-suit-card [card]="card" />
@@ -23,10 +24,10 @@
         </span>
         <span class="points">
           @if (hand.points !== null) {
-            {{ hand.status === 'bust' ? 'estourou' : hand.total }} · +{{ hand.points }}
+            {{ hand.status === 'bust' ? t.bust : hand.total }} · +{{ hand.points }}
           } @else {
-            {{ hand.status === 'bust' ? 'estourou' : hand.total }}
-            {{ hand.status === 'stand' ? 'parou' : '' }}
+            {{ hand.status === 'bust' ? t.bust : hand.total }}
+            {{ hand.status === 'stand' ? t.stood : '' }}
           }
         </span>
       </li>

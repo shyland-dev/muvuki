@@ -1,26 +1,27 @@
+@let t = i18n.text();
 <header class="stage-header">
-  <span>Palpite {{ game().round }}/{{ game().rounds }}</span>
+  <span>{{ t.games.guess.name }} {{ game().round }}/{{ game().rounds }}</span>
   <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
 </header>
 <section class="stage-center">
   <h1 class="headline">{{ game().question }}</h1>
   @if (game().result; as result) {
-    <p class="huge">{{ formatNumber(result.answer) }} {{ game().unit }}</p>
+    <p class="huge">{{ i18n.number(result.answer) }} {{ game().unit }}</p>
     <ol class="board">
       @for (entry of result.entries; track entry.playerId) {
         <li>
           <span><mv-player [playerId]="entry.playerId" /></span>
           <span>{{
             entry.guess === null
-              ? 'sem palpite'
-              : formatNumber(entry.guess) + ' · ' + formatTime(entry.timeMs!)
+              ? t.noGuess
+              : i18n.number(entry.guess) + ' · ' + i18n.time(entry.timeMs!)
           }}</span>
           <span class="points">+{{ entry.points }}</span>
         </li>
       }
     </ol>
   } @else {
-    <p class="lead">Mande seu palpite pelo celular</p>
+    <p class="lead">{{ t.guessPrompt }}</p>
     <ul class="people">
       @for (id of game().players; track id) {
         <li [class.pending]="!game().answered.includes(id)"><mv-player [playerId]="id" /></li>

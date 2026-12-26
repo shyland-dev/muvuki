@@ -17,6 +17,13 @@ O servidor registra a hora de chegada de cada resposta: entre quem acerta, quem 
 
 Com uma sala aberta, a TV e o celular não apagam a tela (`KeepAwake`): Wake Lock ou, nas TVs antigas, um vídeo mudo atrás da página.
 
+## Idiomas
+
+Português, inglês e espanhol. O idioma é da sala: o dono troca no salão, pelo celular, e a TV e todos os celulares mudam juntos, com perguntas e palavras. A sala nasce no último idioma usado naquela tela ou no do navegador.
+
+- Telas: `frontend/projects/client/src/i18n`. O `pt.ts` é o molde: faltando um texto em outro idioma, não compila.
+- Perguntas e palavras: arquivos de conteúdo em `backend/src/games`, com o tipo `Localized`.
+
 ## Desenvolvimento
 
 Requer Node 26. Na raiz do repositório:
@@ -44,7 +51,7 @@ npm run build && npm run check:party
 node backend/tools/load.ts         # carga no limite de salas; servidor com TRUST_PROXY=1
 ```
 
-O `check:party` joga uma festa inteira com 8 jogadores, com a TV no Chromium 68 e um celular em um Chromium atual.
+O `check:party` joga uma festa inteira com 8 jogadores, no idioma de `CHECK_LANGUAGE` (`pt`, `en` ou `es`), com a TV no Chromium 68 e um celular em um Chromium atual.
 
 ## Estrutura
 

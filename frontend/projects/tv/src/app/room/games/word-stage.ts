@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { Countdown, PlayerChip, formatTime } from '@muvuki/client';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { Countdown, I18n, PlayerChip } from '@muvuki/client';
 import { WORD_LENGTH, WORD_TRIES, type WordView } from '@muvuki/shared';
 
 @Component({
@@ -11,7 +11,7 @@ import { WORD_LENGTH, WORD_TRIES, type WordView } from '@muvuki/shared';
 })
 export class WordStage {
   readonly game = input.required<WordView>();
-  protected readonly formatTime = formatTime;
+  protected readonly i18n = inject(I18n);
   protected readonly rows = Array.from({ length: WORD_TRIES }, (_, index) => index);
   protected readonly columns = Array.from({ length: WORD_LENGTH }, (_, index) => index);
 }

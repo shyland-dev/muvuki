@@ -1,5 +1,6 @@
 // Festa completa contra o servidor real: TV no Chromium 68, um celular em um Chromium atual e mais 7 jogadores simulados.
 // Falha com erro de JS, tela da TV cortada, celular com rolagem lateral ou segredo aparecendo na TV.
+// CHECK_LANGUAGE=pt|en|es escolhe o idioma da partida (padrão: pt).
 // SCREENSHOTS=<pasta> grava as telas e abre a TV com janela: o headless do Chromium 68 sobrepõe letras.
 import { spawn } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
@@ -7,11 +8,20 @@ import { existsSync, globSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { AVATARS, GAMES } from '@muvuki/shared';
+import { AVATARS, GAMES, LANGUAGES } from '@muvuki/shared';
 import { WebSocket } from 'ws';
+import { en } from '../projects/client/src/i18n/en.ts';
+import { es } from '../projects/client/src/i18n/es.ts';
+import { pt } from '../projects/client/src/i18n/pt.ts';
 import { openBrowser, waitForOutput } from './browser.mjs';
 
-const PORT = 4390;
+const MESSAGES = { pt, en, es };
+const LANGUAGE_BUTTONS = { pt: 'Português', en: 'English', es: 'Español' };
+const language = process.env.CHECK_LANGUAGE ?? 'pt';
+const t = MESSAGES[language];
+if (!t) throw new Error(`Unknown CHECK_LANGUAGE: ${language}`);
+/** Uma porta por idioma, para dar para rodar dois ao mesmo tempo. */
+const PORT = 4390 + LANGUAGES.indexOf(language);
 const PHONE = { width: 360, height: 740, deviceScaleFactor: 2, mobile: true };
 const TV = { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false };
 /** Com e sem a barra do navegador, HD, 4K e 4:3. A última é a das capturas. */
@@ -218,10 +228,10 @@ try {
       input.dispatchEvent(new Event('input', { bubbles: true }));
     })()`);
   };
-  const play = async (id, name) => {
-    await tap(name);
+  const play = async (id) => {
+    await tap(t.games[id].name);
     for (const bot of bots) bot.send({ type: 'vote', gameId: id });
-    await tap('Ready');
+    await tap(t.ready);
     for (const bot of bots) bot.send({ type: 'ready', ready: true });
   };
 
@@ -234,17 +244,22 @@ try {
   );
   assert((await tv.evaluate(text('engine'))) === '68', 'the TV check must run on Chromium 68');
 
-  // Entrada
+  // Entrada: a tela lembra o último idioma. O celular começa em outro, e vale o da sala.
+  const other = LANGUAGES.find((item) => item !== language);
+  await tv.evaluate(`localStorage.setItem('muvuki.language', '${language}')`);
   await tv.goto(`${ORIGIN}/`);
   await stage('home');
+  await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(t.slogan)})`);
   await tv.evaluate(`document.querySelector('[data-testid="create"]').click()`);
   await stage('lobby');
   // Mostruário: todas as páginas passam sozinhas e cabem na tela
-  for (const { name } of GAMES.filter((_, index) => index % 4 === 0)) {
-    await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(name)})`);
+  for (const { id } of GAMES.filter((_, index) => index % 4 === 0)) {
+    await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(t.games[id].name)})`);
     await stage('lobby');
   }
   const code = await tv.evaluate(`${text('code')}.trim()`);
+  await phone.goto(`${ORIGIN}/play/${code}`);
+  await phone.evaluate(`localStorage.setItem('muvuki.language', '${other}')`);
   await phone.goto(`${ORIGIN}/play/${code}`);
   // Abaixo de 16 px, o Safari do iPhone dá zoom ao focar o campo.
   for (const width of [320, 375, 390, 430, 360]) {
@@ -260,15 +275,28 @@ try {
     `document.images.length === ${AVATARS.length} && [...document.images].every((image) => image.naturalWidth)`,
   );
   if (shots) await phone.screenshot(join(shots, '00-join-phone.png'));
-  await tap('Entrar');
+  await tap(MESSAGES[other].join);
   await phone.waitFor(`!!document.querySelector('app-lobby')`);
   bots = BOTS.map((_, index) => new Bot(code, index));
   await tv.waitFor(`document.querySelectorAll('app-lobby mv-player').length === 8`);
   await stage('lobby');
 
+  // O dono troca o idioma e as duas telas mudam juntas. Termina no idioma da partida.
+  for (const next of [...LANGUAGES.filter((item) => item !== language), language]) {
+    await tap(LANGUAGE_BUTTONS[next]);
+    for (const [page, text] of [
+      [tv, MESSAGES[next].nextGame],
+      [phone, MESSAGES[next].voteTitle],
+    ]) {
+      await page.waitFor(`document.body.innerText.includes(${JSON.stringify(text)})`);
+      await page.waitFor(`document.documentElement.lang === '${MESSAGES[next].locale}'`);
+    }
+    await stage('lobby');
+  }
+
   const endGame = async () => {
-    await tap('Encerrar jogo');
-    await tap('Encerrar para todos?');
+    await tap(t.endGame);
+    await tap(t.endGameConfirm);
     await stage('lobby');
   };
 
@@ -278,22 +306,16 @@ try {
   await phone.waitFor(`!!document.documentElement.dataset.awake`);
 
   // Palpite
-  await play('guess', 'Palpite');
+  await play('guess');
   await stage('guess-answering');
   await type('guess', '42,5');
-  await tap('Enviar');
+  await tap(t.send);
   await stage('guess-reveal');
   await endGame();
 
   // Jogos de escolher uma opção
-  for (const [id, name] of [
-    ['quiz', 'Sabichão'],
-    ['math', 'Conta Rápida'],
-    ['colors', 'Cor Trocada'],
-    ['higher', 'Maior ou Menor'],
-    ['likely', 'Quem é mais'],
-  ]) {
-    await play(id, name);
+  for (const id of ['quiz', 'math', 'colors', 'higher', 'likely']) {
+    await play(id);
     await stage(`${id}-answering`);
     await phone.waitFor(`!!document.querySelector('.option:not(:disabled)')`);
     await phone.evaluate(`document.querySelector('.option').click()`);
@@ -302,15 +324,15 @@ try {
   }
 
   // Vinte e Um: com 21 de saída não há botão e a rodada vira sozinha, por isso o clique se repete
-  await play('blackjack', 'Vinte e Um');
+  await play('blackjack');
   await stage('blackjack-playing');
-  await phone.evaluate(`window.autoplay = setInterval(() => ${button('Parar')}?.click(), 150)`);
+  await phone.evaluate(`window.autoplay = setInterval(() => ${button(t.stand)}?.click(), 150)`);
   await stage('blackjack-reveal');
   await phone.evaluate('clearInterval(window.autoplay)');
   await endGame();
 
   // Sequência
-  await play('sequence', 'Sequência');
+  await play('sequence');
   await stage('sequence-show');
   await tv.waitFor(`document.querySelectorAll('mv-color-pads .pad:not(.dim)').length === 1`);
   await stage('sequence-input');
@@ -318,17 +340,17 @@ try {
     await phone.evaluate(`document.querySelectorAll('mv-color-pads .pad')[${value}].click()`);
   await stage('sequence-reveal');
   assert(
-    (await phone.evaluate('document.body.innerText')).includes('Você continua'),
+    (await phone.evaluate('document.body.innerText')).includes(t.youStay),
     'the right sequence must keep the phone in the game',
   );
   await endGame();
 
   // Palavra Secreta: as letras dos outros não aparecem na TV
-  await play('word', 'Palavra Secreta');
+  await play('word');
   await stage('word-answering');
   for (let index = 1; index <= 6; index++) {
     await type('word', 'zebra');
-    await tap('Tentar');
+    await tap(t.tryWord);
     await phone.waitFor(
       `document.querySelectorAll('.tile').length === ${index * 5} || !document.querySelector('input')`,
     );
@@ -343,14 +365,14 @@ try {
   await endGame();
 
   // Última Carta, até alguém ganhar
-  await play('lastcard', 'Última Carta');
+  await play('lastcard');
   await stage('lastcard-playing');
   await phone.evaluate(`window.autoplay = setInterval(() => {
     const next =
       document.querySelector('.colors .option') ??
       document.querySelector('.hand-card:not(:disabled)') ??
-      ${button('Comprar')} ??
-      ${button('Passar')};
+      ${button(t.drawCard)} ??
+      ${button(t.passTurn)};
     if (next) next.click();
   }, 150)`);
   await stage('lastcard-reveal', 90_000);
@@ -358,7 +380,7 @@ try {
   await endGame();
 
   // Impostor: o segredo não pode aparecer na TV antes do fim
-  await play('impostor', 'Impostor');
+  await play('impostor');
   await stage('impostor-secret');
   const word = secretWord();
   assert(word, 'no player received the secret word');
@@ -367,18 +389,18 @@ try {
     assert(!html.includes(word), 'the secret word leaked to the TV');
   };
   await assertHidden();
-  await tap('Toque para ver');
+  await tap(t.revealSecret);
   const impostor = impostorId() === 'p1';
   await phone.waitFor(
-    `document.querySelector('.card').innerText.includes(${JSON.stringify(impostor ? 'impostor' : word)})`,
+    `document.querySelector('.card').innerText.includes(${JSON.stringify(impostor ? t.youAreImpostor : word)})`,
   );
-  await tap('Já vi');
+  await tap(t.seen);
   await stage('impostor-clues');
   await type('clue', 'dica da ana');
-  await tap('Enviar dica');
+  await tap(t.sendClue);
   await stage('impostor-discussion');
   await assertHidden();
-  await tap('Pronto para votar');
+  await tap(t.readyToVote);
   await stage('impostor-voting');
   await assertHidden();
   const target = await phone.evaluate(`document.querySelectorAll('.option').length`);
@@ -396,7 +418,7 @@ try {
     'the TV must show the word at the end',
   );
   await stage('results');
-  await tap('Próximo jogo');
+  await tap(t.nextGame);
   for (const bot of bots) bot.send({ type: 'ready', ready: true });
   await stage('lobby');
 
@@ -406,7 +428,7 @@ try {
   await tv.waitFor(`document.querySelectorAll('app-lobby mv-player').length === 8`);
 
   // Reflexo
-  await play('reflex', 'Reflexo');
+  await play('reflex');
   await stage('reflex-waiting');
   await phone.waitFor(`!!document.querySelector('.pad.go')`);
   await sleep(150);
@@ -421,7 +443,9 @@ try {
 
   for (const page of pages) problems.push(...page.errors);
   assert(!problems.length, problems.join('\n'));
-  console.log(`Party ok on Chromium 68 and phone (${seen.length} stages, reaction ${reaction})`);
+  console.log(
+    `Party ok in ${language} on Chromium 68 and phone (${seen.length} stages, reaction ${reaction})`,
+  );
 } finally {
   for (const bot of bots) bot.socket.terminate();
   await Promise.all(pages.map((page) => page.close()));

@@ -1,9 +1,15 @@
-import { INKS, type SuitCard } from '@muvuki/shared';
+import { INKS, type Localized, type SuitCard } from '@muvuki/shared';
 import { suitDeck } from './cards.ts';
 import { ChoiceGame, type ChoiceRound } from './choice.ts';
 import { shuffle, type GameContext } from './game.ts';
 import { LIKELY_PROMPTS } from './likely-prompts.ts';
 import { QUIZ_QUESTIONS } from './quiz-questions.ts';
+
+const HIGHER: Localized<{ prompt: string; options: readonly [string, string] }> = {
+  pt: { prompt: 'A próxima carta é maior ou menor?', options: ['Maior', 'Menor'] },
+  en: { prompt: 'Is the next card higher or lower?', options: ['Higher', 'Lower'] },
+  es: { prompt: '¿La próxima carta es mayor o menor?', options: ['Mayor', 'Menor'] },
+};
 
 const between = (random: () => number, min: number, max: number) =>
   min + Math.floor(random() * (max - min + 1));
@@ -21,7 +27,10 @@ function withOptions(
 export function quizGame(context: GameContext, now: number): ChoiceGame {
   const rounds = shuffle(QUIZ_QUESTIONS, context.random)
     .slice(0, 8)
-    .map(([prompt, answer, ...wrong]) => withOptions(prompt, answer, wrong, context.random));
+    .map((question) => {
+      const [prompt, answer, ...wrong] = question[context.language];
+      return withOptions(prompt, answer, wrong, context.random);
+    });
   return new ChoiceGame(context, now, { id: 'quiz', answerMs: 20_000, revealMs: 6_000, rounds });
 }
 
@@ -53,10 +62,10 @@ export function mathGame(context: GameContext, now: number): ChoiceGame {
 /** O nome de uma cor pintado com outra: vale a tinta. */
 export function colorsGame(context: GameContext, now: number): ChoiceGame {
   const { random } = context;
+  const names = INKS[context.language];
   const rounds = Array.from({ length: 10 }, (): ChoiceRound => {
-    const ink = between(random, 0, INKS.length - 1);
-    const word = (ink + between(random, 1, INKS.length - 1)) % INKS.length;
-    const names = INKS.map((item) => item.name);
+    const ink = between(random, 0, names.length - 1);
+    const word = (ink + between(random, 1, names.length - 1)) % names.length;
     return {
       ...withOptions(
         names[word]!,
@@ -78,8 +87,7 @@ export function higherGame(context: GameContext, now: number): ChoiceGame {
     while (deck.at(-1)!.rank === card.rank) deck.unshift(deck.pop()!);
     const nextCard = deck.pop()!;
     const round = {
-      prompt: 'A próxima carta é maior ou menor?',
-      options: ['Maior', 'Menor'],
+      ...HIGHER[context.language],
       correct: [nextCard.rank > card.rank ? 0 : 1],
       card,
       nextCard,
@@ -93,7 +101,11 @@ export function higherGame(context: GameContext, now: number): ChoiceGame {
 export function likelyGame(context: GameContext, now: number): ChoiceGame {
   const rounds = shuffle(LIKELY_PROMPTS, context.random)
     .slice(0, 6)
-    .map((prompt): ChoiceRound => ({ prompt, options: context.players, correct: null }));
+    .map((prompt): ChoiceRound => ({
+      prompt: prompt[context.language],
+      options: context.players,
+      correct: null,
+    }));
   return new ChoiceGame(context, now, {
     id: 'likely',
     answerMs: 25_000,

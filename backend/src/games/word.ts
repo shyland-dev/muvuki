@@ -36,7 +36,7 @@ export class WordGame extends Game {
 
   constructor(context: GameContext, now: number) {
     super(context);
-    this.words = this.shuffle(SECRET_WORDS).slice(0, ROUNDS);
+    this.words = this.shuffle(SECRET_WORDS[context.language]).slice(0, ROUNDS);
     this.start(now);
   }
 

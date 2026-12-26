@@ -1,4 +1,5 @@
 <!-- `pointerdown`, e não `click`: o clique só dispara ao soltar o dedo. `keydown` atende quem usa teclado. -->
+@let t = i18n.text();
 <button
   type="button"
   class="pad"
@@ -10,20 +11,20 @@
   @if (entry(); as entry) {
     <strong>{{
       entry.falseStart
-        ? 'Queimou!'
+        ? t.youFalseStarted
         : entry.reactionMs === null
-          ? 'Não tocou'
+          ? t.youDidNotTap
           : entry.reactionMs + ' ms'
     }}</strong>
-    <span>+{{ entry.points }} pontos</span>
+    <span>{{ t.points(entry.points) }}</span>
   } @else if (tapped()) {
-    <strong>{{ phase() === 'waiting' ? 'Cedo demais!' : 'Foi!' }}</strong>
-    <span>Esperando os outros</span>
+    <strong>{{ phase() === 'waiting' ? t.tooEarly : t.tapped }}</strong>
+    <span>{{ t.waitingOthers }}</span>
   } @else if (phase() === 'go') {
-    <strong>TOQUE!</strong>
+    <strong>{{ t.tapNow }}</strong>
   } @else {
-    <strong>Espere...</strong>
-    <span>Toque quando a tela ficar verde-limão</span>
+    <strong>{{ t.wait }}</strong>
+    <span>{{ t.tapWhenGreen }}</span>
   }
-  <span class="round">Rodada {{ game().round }}/{{ game().rounds }}</span>
+  <span class="round">{{ t.round(game().round, game().rounds) }}</span>
 </button>

@@ -1,11 +1,28 @@
+@let t = i18n.text();
 @if (socket.you(); as you) {
   <main class="sheet">
     <header class="header">
       <mv-player [playerId]="you.id" />
-      <span class="lead">Sala {{ room().code }}{{ you.host ? ' · você é o dono' : '' }}</span>
+      <span class="lead">{{ t.room(room().code) }}{{ you.host ? ' · ' + t.youAreHost : '' }}</span>
     </header>
 
-    <h1 class="headline">Vote no próximo jogo</h1>
+    @if (you.host) {
+      <div class="languages" role="group" [attr.aria-label]="t.language">
+        @for (language of languages; track language) {
+          <button
+            type="button"
+            class="option"
+            [lang]="language"
+            [attr.aria-pressed]="language === room().language"
+            (click)="changeLanguage(language)"
+          >
+            {{ languageNames[language] }}
+          </button>
+        }
+      </div>
+    }
+
+    <h1 class="headline">{{ t.voteTitle }}</h1>
     <div class="stack">
       @for (game of games(); track game.id) {
         <button
@@ -15,14 +32,10 @@
           [attr.aria-pressed]="you.vote === game.id"
           (click)="vote(game.id)"
         >
-          <strong>{{ game.name }}</strong>
+          <strong>{{ t.games[game.id].name }}</strong>
           <span class="votes">{{ game.votes }}</span>
           <span class="lead text">
-            {{
-              game.missing
-                ? 'Falta mais ' + game.missing + (game.missing === 1 ? ' jogador' : ' jogadores')
-                : game.description
-            }}
+            {{ game.missing ? t.missingPlayers(game.missing) : t.games[game.id].description }}
           </span>
         </button>
       }
@@ -38,7 +51,7 @@
         [disabled]="!room().selectedGame"
         (click)="ready(!you.ready)"
       >
-        {{ you.ready ? 'Ready! Toque para cancelar' : 'Ready' }}
+        {{ you.ready ? t.readyCancel : t.ready }}
       </button>
     </div>
 
@@ -51,10 +64,10 @@
         [disabled]="!room().selectedGame"
         (click)="start()"
       >
-        Começar sem esperar
+        {{ t.startNow }}
       </button>
       @if (room().players.length > 1) {
-        <h2 class="headline">Jogadores</h2>
+        <h2 class="headline">{{ t.players }}</h2>
         <ul class="stack">
           @for (player of room().players; track player.id) {
             @if (player.id !== you.id) {
@@ -68,7 +81,7 @@
                   size="sm"
                   (click)="kick(player.id)"
                 >
-                  Remover
+                  {{ t.remove }}
                 </button>
               </li>
             }
@@ -77,7 +90,7 @@
       }
     }
     <button shyButton type="button" variant="ghost" intent="neutral" size="sm" (click)="leave()">
-      Sair da sala
+      {{ t.leaveRoom }}
     </button>
   </main>
 }

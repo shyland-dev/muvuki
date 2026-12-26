@@ -1,19 +1,20 @@
+@let t = i18n.text();
 <header class="stage-header">
-  <span>Sequência · rodada {{ game().round }}</span>
+  <span>{{ t.games.sequence.name }} · {{ t.sequenceRound(game().round) }}</span>
   <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
 </header>
 <section class="stage-center">
   @switch (game().phase) {
     @case ('show') {
-      <h1 class="headline">Decore as {{ game().length }} cores</h1>
+      <h1 class="headline">{{ t.memorize(game().length) }}</h1>
       <mv-color-pads [sequence]="game().sequence" [remainingMs]="game().remainingMs ?? 0" />
     }
     @case ('input') {
-      <h1 class="headline">Repitam as {{ game().length }} cores no celular</h1>
+      <h1 class="headline">{{ t.repeatOnPhone(game().length) }}</h1>
     }
     @case ('reveal') {
       <h1 class="headline">
-        {{ game().alive.length ? 'A sequência era' : 'Ninguém mais resistiu!' }}
+        {{ game().alive.length ? t.sequenceWas : t.nobodyLeft }}
       </h1>
       <p>
         @for (ink of game().sequence; track $index) {
@@ -27,7 +28,7 @@
       <li [class.pending]="!game().alive.includes(id)">
         <mv-player [playerId]="id" />
         <strong>
-          {{ !game().alive.includes(id) ? 'fora' : game().done.includes(id) ? 'enviou' : '' }}
+          {{ !game().alive.includes(id) ? t.out : game().done.includes(id) ? t.sent : '' }}
         </strong>
       </li>
     }

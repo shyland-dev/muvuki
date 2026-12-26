@@ -13,6 +13,12 @@ export const LIMITS = {
   clueLength: 24,
 } as const;
 
+/** Idiomas da sala. */
+export const LANGUAGES = ['pt', 'en', 'es'] as const;
+export type Language = (typeof LANGUAGES)[number];
+/** O mesmo conteúdo em todos os idiomas: faltando um, não compila. */
+export type Localized<T> = Readonly<Record<Language, T>>;
+
 /** Sem I, O, 0 e 1, que se confundem na TV. */
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const CODE_LENGTH = 5;
@@ -54,42 +60,28 @@ export const GAME_IDS = [
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
-export interface GameInfo {
-  readonly id: GameId;
-  readonly name: string;
-  readonly description: string;
-  readonly minPlayers: number;
-}
-
-const game = (id: GameId, name: string, description: string, minPlayers = 1): GameInfo => ({
-  id,
-  name,
-  description,
-  minPlayers,
-});
-
-export const GAMES: readonly GameInfo[] = [
-  game('guess', 'Palpite', 'Chute o número mais perto da resposta.'),
-  game('quiz', 'Sabichão', 'Quatro opções, uma certa. Responda rápido.'),
-  game('lastcard', 'Última Carta', 'Combine cor ou valor e fique sem cartas primeiro.'),
-  game('blackjack', 'Vinte e Um', 'Chegue perto de 21 e vença a banca.'),
-  game('higher', 'Maior ou Menor', 'Adivinhe se a próxima carta sobe ou desce.'),
-  game('word', 'Palavra Secreta', 'Descubra a palavra de 5 letras em 6 tentativas.'),
-  game('reflex', 'Reflexo', 'Toque assim que a tela mudar de cor.'),
-  game('sequence', 'Sequência', 'Decore as cores e repita. Cada rodada cresce.'),
-  game('math', 'Conta Rápida', 'Faça a conta de cabeça antes dos outros.'),
-  game('colors', 'Cor Trocada', 'Escolha a cor da tinta, não a palavra escrita.'),
-  game('impostor', 'Impostor', 'Todos sabem a palavra, menos um. Descubra quem.', 3),
-  game('likely', 'Quem é mais...', 'Votem em quem combina com a frase.', 3),
+/** Na ordem do catálogo. Nome e descrição ficam nos textos do cliente (`i18n`). */
+export const GAMES: readonly { readonly id: GameId; readonly minPlayers: number }[] = [
+  { id: 'guess', minPlayers: 1 },
+  { id: 'quiz', minPlayers: 1 },
+  { id: 'lastcard', minPlayers: 1 },
+  { id: 'blackjack', minPlayers: 1 },
+  { id: 'higher', minPlayers: 1 },
+  { id: 'word', minPlayers: 1 },
+  { id: 'reflex', minPlayers: 1 },
+  { id: 'sequence', minPlayers: 1 },
+  { id: 'math', minPlayers: 1 },
+  { id: 'colors', minPlayers: 1 },
+  { id: 'impostor', minPlayers: 3 },
+  { id: 'likely', minPlayers: 3 },
 ];
 
 /** Tintas do Cor Trocada, da Sequência e da Última Carta: o índice é o de `--muvuki-ink-N`. */
-export const INKS = [
-  { name: 'Vermelho' },
-  { name: 'Azul' },
-  { name: 'Verde' },
-  { name: 'Amarelo' },
-] as const;
+export const INKS: Localized<readonly [string, string, string, string]> = {
+  pt: ['Vermelho', 'Azul', 'Verde', 'Amarelo'],
+  en: ['Red', 'Blue', 'Green', 'Yellow'],
+  es: ['Rojo', 'Azul', 'Verde', 'Amarillo'],
+};
 
 export interface SuitCard {
   /** 0 espadas, 1 copas, 2 paus, 3 ouros. */
@@ -100,7 +92,7 @@ export interface SuitCard {
 
 export interface ColorCard {
   readonly id: number;
-  /** Índice em `INKS`. Nulo nos curingas. */
+  /** Índice da tinta. Nulo nos curingas. */
   readonly color: number | null;
   readonly value:
     | '0'
@@ -145,7 +137,8 @@ export type GameAction =
   | { readonly type: 'sequence'; readonly values: readonly number[] };
 
 export type ClientMessage =
-  | { readonly type: 'screen.create' }
+  /** `language`: o último usado na tela. */
+  | { readonly type: 'screen.create'; readonly language?: Language | undefined }
   | { readonly type: 'screen.join'; readonly code: string; readonly token?: string | undefined }
   | {
       readonly type: 'player.join';
@@ -160,6 +153,7 @@ export type ClientMessage =
   | { readonly type: 'host.start' }
   | { readonly type: 'host.kick'; readonly playerId: string }
   | { readonly type: 'host.lobby' }
+  | { readonly type: 'host.language'; readonly language: Language }
   | { readonly type: 'game.action'; readonly action: GameAction };
 
 // ---------- Servidor para cliente ----------
@@ -198,6 +192,7 @@ export interface PlayerView {
 
 export interface RoomView {
   readonly code: string;
+  readonly language: Language;
   readonly phase: 'lobby' | 'playing' | 'results';
   readonly players: readonly PlayerView[];
   /** Nulo na TV. */

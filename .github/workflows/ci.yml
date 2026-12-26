@@ -31,10 +31,14 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
-  party:
-    name: Party (Chromium 68)
+  # Uma festa inteira por idioma: textos de tamanhos diferentes também precisam caber na tela.
+  party-language:
+    name: Party in ${{ matrix.language }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      matrix:
+        language: [pt, en, es]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,3 +56,17 @@ jobs:
       - run: ./frontend/tools/tv-chromium.sh
       - run: npm run build
       - run: npm run check:party
+        env:
+          CHECK_LANGUAGE: ${{ matrix.language }}
+
+  # Nome exigido pela proteção das branches: resume as três festas.
+  party:
+    name: Party (Chromium 68)
+    if: always()
+    needs: party-language
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: test "$RESULT" = success
+        env:
+          RESULT: ${{ needs.party-language.result }}

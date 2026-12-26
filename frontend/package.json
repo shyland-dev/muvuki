@@ -1,6 +1,7 @@
 {
   "name": "@muvuki/frontend",
   "version": "0.0.0",
+  "type": "module",
   "scripts": {
     "start:tv": "ng serve tv",
     "start:phone": "ng serve phone",

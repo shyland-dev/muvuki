@@ -6,6 +6,7 @@ import {
   type ClientMessage,
   type CloseReason,
   type ErrorCode,
+  type Language,
 } from '@muvuki/shared';
 import { Room, type Peer } from './room.ts';
 
@@ -25,7 +26,7 @@ export class Hub {
 
     switch (message.type) {
       case 'screen.create': {
-        const room = this.create(ip);
+        const room = this.create(ip, message.language ?? 'pt');
         return typeof room === 'string' ? room : this.enter(peer, room, () => room.addScreen(peer));
       }
       case 'screen.join':
@@ -66,7 +67,7 @@ export class Hub {
     return error;
   }
 
-  private create(ip: string): Room | ErrorCode {
+  private create(ip: string, language: Language): Room | ErrorCode {
     if (this.rooms.size >= LIMITS.rooms) return 'server_full';
     const owned = this.roomsPerIp.get(ip) ?? 0;
     if (owned >= LIMITS.roomsPerIp) return 'too_many_rooms';
@@ -79,7 +80,7 @@ export class Hub {
       ).join('');
     while (this.rooms.has(code));
 
-    const room = new Room(code, () => {
+    const room = new Room(code, language, () => {
       this.rooms.delete(code);
       const left = (this.roomsPerIp.get(ip) ?? 1) - 1;
       if (left) this.roomsPerIp.set(ip, left);

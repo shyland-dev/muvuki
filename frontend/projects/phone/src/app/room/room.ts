@@ -8,7 +8,7 @@ import {
   linkedSignal,
   untracked,
 } from '@angular/core';
-import { ERROR_LABELS, KeepAwake, PlayerChip, RoomSocket, rank } from '@muvuki/client';
+import { I18n, KeepAwake, PlayerChip, RoomSocket, rank } from '@muvuki/client';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { JoinForm } from '../join/join-form';
 import { GuessPad } from './games/guess-pad';
@@ -44,10 +44,11 @@ import { Lobby } from './lobby';
 export class RoomPage {
   /** Código do QR Code, na URL. */
   readonly code = input<string>();
+  protected readonly i18n = inject(I18n);
   protected readonly socket = inject(RoomSocket);
   protected readonly error = computed(() => {
     const code = this.socket.error();
-    return code && ERROR_LABELS[code];
+    return code && this.i18n.text().errors[code];
   });
   protected readonly standings = computed(() => rank(this.socket.room()?.players ?? []));
   protected readonly confirmingEnd = linkedSignal({
