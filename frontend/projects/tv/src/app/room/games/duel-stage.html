@@ -1,0 +1,51 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.duel.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    @switch (game().phase) {
+      @case ('betting') {
+        {{ t.duelBet }}
+      }
+      @case ('playing') {
+        {{ t.duelFirst(game().target) }}
+      }
+      @default {
+        {{ game().winner === null ? t.duelDraw : t.duelWon }}
+      }
+    }
+  </h1>
+  <div class="ring">
+    @for (seat of seats; track seat) {
+      <div
+        class="corner"
+        [class.second]="seat === 1"
+        [class.pending]="game().phase === 'reveal' && game().winner !== seat"
+      >
+        <mv-player [playerId]="game().duelists[seat]" />
+        <span class="huge">{{ game().hits[seat] }}</span>
+        <mv-meter [label]="t.duelHits" [value]="game().hits[seat]" [max]="game().target" />
+        <span class="fans">
+          @for (id of bettors(seat); track id) {
+            <mv-player mini [playerId]="id" />
+          }
+        </span>
+      </div>
+    }
+    <span class="versus">×</span>
+  </div>
+  <p class="lead">
+    @if (game().phase === 'betting') {
+      @for (bet of game().bets; track bet.playerId) {
+        <mv-player mini [playerId]="bet.playerId" />
+      } @empty {
+        {{ t.duelBetHint }}
+      }
+    } @else if (game().streak > 1) {
+      <mv-player [playerId]="game().duelists[game().winner ?? 0]" />
+      {{ t.duelStreak(game().streak) }}
+    }
+  </p>
+</section>

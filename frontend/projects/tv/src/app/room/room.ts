@@ -37,6 +37,10 @@ import { BombStage } from './games/bomb-stage';
 import { BossStage } from './games/boss-stage';
 import { EscapeStage } from './games/escape-stage';
 import { TugStage } from './games/tug-stage';
+import { DuelStage } from './games/duel-stage';
+import { RpsStage } from './games/rps-stage';
+import { SpiesStage } from './games/spies-stage';
+import { ShipStage } from './games/ship-stage';
 import { MazeStage } from './games/maze-stage';
 import { SilentStage } from './games/silent-stage';
 import { FourStage } from './games/four-stage';
@@ -68,6 +72,10 @@ function enterFullscreen(): void {
     BombStage,
     BossStage,
     TugStage,
+    DuelStage,
+    RpsStage,
+    SpiesStage,
+    ShipStage,
     MazeStage,
     SilentStage,
     FourStage,

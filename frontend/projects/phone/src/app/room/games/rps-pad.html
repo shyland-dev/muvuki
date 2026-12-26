@@ -1,0 +1,46 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.rps.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (game().champion; as champion) {
+  <p class="secret">{{ champion === you() ? t.rpsYouChampion : t.rpsChampion }}</p>
+  @if (champion !== you()) {
+    <p class="lead"><mv-player [playerId]="champion" /></p>
+  }
+} @else if (idol(); as idol) {
+  <p class="secret">{{ t.rpsFan }}</p>
+  <p class="lead"><mv-player [playerId]="idol" /></p>
+} @else if (isOver()) {
+  <p class="secret">{{ t.rpsPassed }}</p>
+} @else if (pair(); as pair) {
+  <p class="lead">
+    {{ t.fourAgainst }} <mv-player [playerId]="pair.players[1 - seat()]!" />
+    <strong>{{ pair.score[seat()] }} × {{ pair.score[1 - seat()] }}</strong>
+  </p>
+  @if (game().phase === 'choosing') {
+    <h1 class="headline">{{ game().yourHand === null ? t.rpsChoose : t.rpsWait }}</h1>
+    <div class="hands">
+      @for (hand of hands; track hand) {
+        <button
+          type="button"
+          class="option"
+          [attr.aria-pressed]="game().yourHand === hand"
+          [disabled]="game().yourHand !== null && game().yourHand !== hand"
+          (click)="choose(hand)"
+        >
+          <mv-hand [hand]="hand" />
+          {{ t.rpsHands[hand] }}
+        </button>
+      }
+    </div>
+  } @else {
+    <p class="secret">
+      {{
+        pair.winner === 'draw' ? t.fourDraw : pair.winner === seat() ? t.rpsPoint : t.rpsLostPoint
+      }}
+    </p>
+  }
+} @else {
+  <p class="secret">{{ t.rpsYouRest }}</p>
+}

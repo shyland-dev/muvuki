@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import type { Avatar, ColorCard, GameId, Stroke, SuitCard, WordMark } from '@muvuki/shared';
+import type { Avatar, ColorCard, GameId, Hand, Stroke, SuitCard, WordMark } from '@muvuki/shared';
 import { Arrow } from './arrow';
 import { BombIcon } from './bomb-icon';
 import { BossFace } from './boss-face';
 import { ColorCardFace, Ink, SuitCardFace } from './cards';
 import { Drawing } from './drawing';
 import { Glyph } from './glyph';
+import { HandIcon } from './hand-icon';
 import { Rope } from './rope';
 import { I18n } from './i18n/i18n';
 
@@ -31,6 +32,7 @@ type Art =
   | { readonly rope: number }
   | { readonly symbols: readonly number[] }
   | { readonly arrows: readonly number[] }
+  | { readonly hands: readonly Hand[] }
   /** Ponto do Sintonia, de 0 a 100. */
   | { readonly point: number }
   | { readonly drawing: readonly Stroke[] };
@@ -70,6 +72,18 @@ const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { symbols: [0, 3, 6] },
     { bubbles: ['4', '+3', '−2'] },
     { options: ['4', '7', '5', '9'], right: 1 },
+  ],
+  duel: [
+    { options: ['54', '56', '63', '58'], right: 1 },
+    { bubbles: ['3', '×', '5'], best: 2 },
+    { bubbles: ['+100', '+50', '0'], best: 0 },
+  ],
+  rps: [{ hands: [0, 1, 2] }, { hands: [1, 0] }, { bubbles: ['1', '2', '4'], best: 2 }],
+  spies: [{ inks: [0, 0, 3, 1] }, { bubbles: ['?', '!', '!'], best: 0 }, { inks: [0, 0, 0, 0] }],
+  ship: [
+    { options: ['1', '2', '3', '4'], right: 2 },
+    { bubbles: ['!', '!', '!'] },
+    { symbols: [7, 4, 7] },
   ],
   maze: [{ arrows: [3, 0, 2, 1] }, { symbols: [3, 3, 3] }, { arrows: [1, 2] }],
   silent: [
@@ -170,7 +184,18 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
 
 @Component({
   selector: 'mv-guide-art',
-  imports: [Arrow, BombIcon, BossFace, ColorCardFace, Drawing, Glyph, Ink, Rope, SuitCardFace],
+  imports: [
+    Arrow,
+    BombIcon,
+    BossFace,
+    ColorCardFace,
+    Drawing,
+    Glyph,
+    HandIcon,
+    Ink,
+    Rope,
+    SuitCardFace,
+  ],
   template: `
     @let art = this.art();
     @if ('drawing' in art) {
@@ -232,6 +257,10 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
       @for (direction of art.arrows; track direction) {
         <mv-arrow [direction]="direction" />
       }
+    } @else if ('hands' in art) {
+      @for (hand of art.hands; track hand) {
+        <mv-hand [hand]="hand" />
+      }
     } @else if ('point' in art) {
       <span class="scale"><span class="point" [style.left.%]="art.point"></span></span>
     } @else if ('rope' in art) {
@@ -261,6 +290,7 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
       --muvuki-card-width: calc(var(--muvuki-art-unit) * 24);
       --muvuki-bomb-size: calc(var(--muvuki-art-unit) * 46);
       --muvuki-boss-size: calc(var(--muvuki-art-unit) * 54);
+      --muvuki-hand-size: calc(var(--muvuki-art-unit) * 34);
       --muvuki-arrow-size: calc(var(--muvuki-art-unit) * 26);
       --muvuki-glyph-size: calc(var(--muvuki-art-unit) * 32);
       --muvuki-ink-size: calc(var(--muvuki-art-unit) * 20);
