@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { Avatar, ColorCard, GameId, Stroke, SuitCard, WordMark } from '@muvuki/shared';
+import { Arrow } from './arrow';
 import { BombIcon } from './bomb-icon';
 import { BossFace } from './boss-face';
 import { ColorCardFace, Ink, SuitCardFace } from './cards';
@@ -29,6 +30,7 @@ type Art =
   /** Posição do nó, de -100 a 100. */
   | { readonly rope: number }
   | { readonly symbols: readonly number[] }
+  | { readonly arrows: readonly number[] }
   /** Ponto do Sintonia, de 0 a 100. */
   | { readonly point: number }
   | { readonly drawing: readonly Stroke[] };
@@ -69,6 +71,18 @@ const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { bubbles: ['4', '+3', '−2'] },
     { options: ['4', '7', '5', '9'], right: 1 },
   ],
+  maze: [{ arrows: [3, 0, 2, 1] }, { symbols: [3, 3, 3] }, { arrows: [1, 2] }],
+  silent: [
+    { bubbles: ['12', '47', '30'] },
+    { bubbles: ['12', '...', '...'], best: 0 },
+    { symbols: [4, 4, 4] },
+  ],
+  four: [
+    { inks: [0, 3, 0, 3] },
+    { inks: [3, 3, 3, 3] },
+    { bubbles: ['0', '+100', '+50'], best: 1 },
+  ],
+  conquest: [{ options: ['54', '56', '63', '58'], right: 1 }, { rope: 0 }, { symbols: [3] }],
   tug: [{ rope: 0 }, { options: ['54', '56', '63', '58'], right: 1 }, { rope: -80 }],
   boss: [{ boss: true }, { options: ['54', '56', '63', '58'], right: 1 }, { inkOptions: 0 }],
   guess: [
@@ -156,7 +170,7 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
 
 @Component({
   selector: 'mv-guide-art',
-  imports: [BombIcon, BossFace, ColorCardFace, Drawing, Glyph, Ink, Rope, SuitCardFace],
+  imports: [Arrow, BombIcon, BossFace, ColorCardFace, Drawing, Glyph, Ink, Rope, SuitCardFace],
   template: `
     @let art = this.art();
     @if ('drawing' in art) {
@@ -214,6 +228,10 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
       @for (symbol of art.symbols; track symbol) {
         <mv-glyph [symbol]="symbol" />
       }
+    } @else if ('arrows' in art) {
+      @for (direction of art.arrows; track direction) {
+        <mv-arrow [direction]="direction" />
+      }
     } @else if ('point' in art) {
       <span class="scale"><span class="point" [style.left.%]="art.point"></span></span>
     } @else if ('rope' in art) {
@@ -243,6 +261,7 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
       --muvuki-card-width: calc(var(--muvuki-art-unit) * 24);
       --muvuki-bomb-size: calc(var(--muvuki-art-unit) * 46);
       --muvuki-boss-size: calc(var(--muvuki-art-unit) * 54);
+      --muvuki-arrow-size: calc(var(--muvuki-art-unit) * 26);
       --muvuki-glyph-size: calc(var(--muvuki-art-unit) * 32);
       --muvuki-ink-size: calc(var(--muvuki-art-unit) * 20);
 

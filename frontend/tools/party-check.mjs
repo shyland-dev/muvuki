@@ -138,7 +138,8 @@ class Bot {
       game.yourTries?.length,
       game.step,
       game.cards?.map((card) => card.face),
-      this.hand(game)?.cards.length,
+      game.boards?.find((board) => board.players.includes(this.room.you))?.moves,
+      this.hand(game)?.cards?.length,
     ];
     const step = [this.room.selectedGame, game.phase, game.round, game.turn, ...moves].join('-');
     if (this.answered === step) return;
@@ -146,7 +147,7 @@ class Bot {
     if (!action) return;
     this.answered = step;
     // Na bomba, responde no ritmo de uma pessoa: o servidor derruba quem manda mensagens demais.
-    const delay = ['bomb', 'boss', 'tug'].includes(game.id) ? game.lockedMs + 300 : 0;
+    const delay = ['bomb', 'boss', 'conquest', 'tug'].includes(game.id) ? game.lockedMs + 300 : 0;
     setTimeout(() => this.send({ type: 'game.action', action }), delay);
   }
 
@@ -174,6 +175,19 @@ class Bot {
         return { type: 'choose', round: game.step, option: 0 };
       case 'tug-pulling':
         return { type: 'choose', round: game.step, option: this.index % 4 };
+      case 'conquest-playing':
+        return { type: 'choose', round: game.step, option: game.targets[0] ?? this.index % 4 };
+      case 'four-playing': {
+        const board = game.boards.find((item) => item.players.includes(you));
+        if (this.waits || !board || board.result !== null) return null;
+        if (board.players[board.turn] !== you) return null;
+        const open = [0, 1, 2, 3, 4, 5, 6].filter((column) => !board.cells[column]);
+        return {
+          type: 'choose',
+          round: board.moves,
+          option: open.includes(this.index % 7) ? this.index % 7 : open[0],
+        };
+      }
       case 'reflex-go':
         return { type: 'tap', round: game.round, reactionMs: 200 + this.index * 40 };
       case 'impostor-secret':
@@ -507,6 +521,12 @@ try {
     await stage('lobby');
   };
 
+  /** Mostra um estado montado, até a sala mudar de verdade. */
+  const show = (page, room) =>
+    page.evaluate(
+      `window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(JSON.stringify({ type: 'state', room }))} }))`,
+    );
+
   // Tela acesa: Wake Lock no celular e vídeo na TV, cujo navegador não tem o recurso
   await tv.waitFor(`document.documentElement.dataset.awake === 'video'`);
   await tv.waitFor(`document.querySelector('.awake-video').currentTime > 0.5`);
@@ -649,10 +669,7 @@ try {
   await stage('boss-reveal', 60_000);
   await endGame();
 
-  const showOnPhone = (room) =>
-    phone.evaluate(
-      `window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(JSON.stringify({ type: 'state', room }))} }))`,
-    );
+  const showOnPhone = (room) => show(phone, room);
   // Plateia: quem chega com a sala cheia assiste e aposta. O celular mostra a tela dela com o estado recebido.
   const guest = isFull ? new Guest(code, BOTS.length) : null;
   if (guest) {
@@ -757,6 +774,103 @@ try {
     await sleep(150);
   }
   await stage('escape-reveal');
+  await endGame();
+
+  // Labirinto: cada um só anda nas direções dele, e juntos acham a saída
+  await play('maze');
+  await stage('maze-playing');
+  const maze = () => bots[0].room.game;
+  const mazeSteps = (width) => [-width, 1, width, -1];
+  while (maze().phase === 'playing') {
+    const { cells, width, position, exit, holders, round } = maze();
+    // Da saída para trás: cada casa guarda a direção que leva até ela.
+    const way = new Map([[exit, null]]);
+    for (const cell of way.keys())
+      mazeSteps(width).forEach((step, side) => {
+        const from = cell + step;
+        if (cells[cell] & (1 << side) && !way.has(from)) way.set(from, (side + 2) % 4);
+      });
+    const option = way.get(position);
+    const walker = bots.find((bot) => holders[option].includes(bot.room.you));
+    if (walker) walker.send({ type: 'game.action', action: { type: 'choose', round, option } });
+    else await phone.evaluate(`document.querySelector('.cross .to${option}').click()`);
+    await sleep(130);
+  }
+  await stage('maze-reveal');
+  await endGame();
+
+  // Sem Palavras: os números ficam só nos celulares. Alguém joga cedo demais, e o resto acaba junto.
+  await play('silent');
+  await stage('silent-playing');
+  assert(
+    (await tv.evaluate(`document.querySelectorAll('.card').length`)) === 0,
+    'a number leaked to the TV',
+  );
+  const numbers = [
+    ...bots.map((bot) => ({ bot, value: bot.room.game.yourCards[0] })),
+    {
+      bot: null,
+      value: Number(await phone.evaluate(`document.querySelector('.play-card strong').innerText`)),
+    },
+  ].sort((a, b) => a.value - b.value);
+  for (const { bot, value } of numbers.slice(-2)) {
+    if (bot) bot.send({ type: 'game.action', action: { type: 'choose', round: 1, option: value } });
+    else await phone.evaluate(`document.querySelector('.play-card').click()`);
+    if (value === numbers.at(-1).value) break;
+    await tv.waitFor(`document.querySelectorAll('.card').length === 1`);
+    await stage('silent-playing');
+    // A mão mais cheia e a pilha inteira, como no fim do jogo.
+    const { game } = bots[0].room;
+    const pile = game.players.slice(0, 6).map((playerId, i) => ({ playerId, value: 100 - i }));
+    const room = { ...bots[0].room, game: { ...game, round: 4, pile } };
+    await show(tv, { ...room, you: null });
+    await show(phone, { ...room, you: 'p1', game: { ...room.game, yourCards: [97, 98, 99, 100] } });
+    await phone.waitFor(`!!document.querySelector('.rest')`);
+    await stage('silent-playing', undefined, 'silent-full');
+    // O celular volta para a mão de verdade.
+    const last = numbers.at(-1);
+    const yourCards = last.bot ? [] : [last.value];
+    await show(phone, { ...bots[0].room, you: 'p1', game: { ...game, yourCards } });
+  }
+  await stage('silent-reveal');
+  await endGame();
+
+  // Quatro em Linha: todas as duplas ao mesmo tempo
+  for (const bot of bots) bot.waits = true;
+  await play('four');
+  await stage('four-playing');
+  for (const bot of bots) {
+    bot.waits = false;
+    bot.play(bot.room.game);
+  }
+  await phone.evaluate(
+    `window.autoplay = setInterval(() => document.querySelector('mv-four-board button:not(:disabled)')?.click(), 300)`,
+  );
+  await stage('four-reveal', 90_000);
+  await phone.evaluate('clearInterval(window.autoplay)');
+  await endGame();
+
+  // Conquista: quem acerta escolhe uma casa do mapa
+  await play('conquest');
+  await stage('conquest-playing');
+  await phone.evaluate(
+    `window.autoplay = setInterval(() => document.querySelector('.options .option:not(:disabled)')?.click(), 400)`,
+  );
+  await phone.waitFor(`!!document.querySelector('mv-territory .target')`, 60_000);
+  await phone.evaluate('clearInterval(window.autoplay)');
+  await stage('conquest-playing', undefined, 'conquest-map');
+  await phone.evaluate(`document.querySelector('mv-territory .target').click()`);
+  await phone.waitFor(`!document.querySelector('mv-territory')`);
+  for (const [page, you] of [
+    [tv, null],
+    [phone, 'p1'],
+  ])
+    await show(page, {
+      ...bots[0].room,
+      you,
+      game: { ...bots[0].room.game, phase: 'reveal', winner: 1, challenge: null, targets: [] },
+    });
+  await stage('conquest-reveal');
   await endGame();
 
   // Desarme a Bomba: a TV não recebe o manual, e o grupo junta os pedaços para acertar

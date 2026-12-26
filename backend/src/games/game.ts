@@ -58,6 +58,18 @@ export function shuffle<T>(items: readonly T[], random: () => number): T[] {
   return result;
 }
 
+export type Sides = readonly [readonly string[], readonly string[]];
+
+/** Os times do salão ou, sem eles ou com todos no mesmo, uma divisão sorteada. */
+export function splitTeams({ players, teamOf, random }: GameContext): Sides {
+  const [first, second] = ([0, 1] as const).map((team) =>
+    players.filter((id) => teamOf(id) === team),
+  ) as [string[], string[]];
+  if (first.length && second.length) return [first, second];
+  const mixed = shuffle(players, random);
+  return [mixed.filter((_, index) => index % 2 === 0), mixed.filter((_, index) => index % 2 === 1)];
+}
+
 /** A próxima jogada de um robô. Enquanto `key` não muda, a sala espera `delayMs` uma vez só. */
 export interface RobotMove {
   readonly key: string;

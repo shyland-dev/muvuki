@@ -1,0 +1,63 @@
+:host {
+  --muvuki-glyph-size: calc(var(--shy-responsive-unit) * 18);
+  display: contents;
+}
+.lives {
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+  margin-top: 0;
+  margin-bottom: 0;
+  color: var(--muvuki-ink-0);
+}
+.lost {
+  opacity: 0.2;
+}
+.table {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 9);
+  min-height: calc(var(--shy-responsive-unit) * 100);
+}
+.card {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  row-gap: calc(var(--shy-responsive-unit) * 3);
+  box-sizing: border-box;
+  min-width: calc(var(--shy-responsive-unit) * 40);
+  padding-top: calc(var(--shy-responsive-unit) * 6);
+  padding-right: calc(var(--shy-responsive-unit) * 6);
+  padding-bottom: calc(var(--shy-responsive-unit) * 6);
+  padding-left: calc(var(--shy-responsive-unit) * 6);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 6);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
+  background-color: var(--shy-neutral-800);
+  font-size: calc(var(--shy-responsive-unit) * 20);
+  opacity: 0.6;
+}
+.card mv-player {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 12);
+  font-size: calc(var(--shy-responsive-unit) * 10);
+}
+.top {
+  min-width: calc(var(--shy-responsive-unit) * 110);
+  background-color: var(--shy-neutral-800);
+  color: var(--muvuki-accent-400);
+  font-size: calc(var(--shy-responsive-unit) * 48);
+  line-height: 1.1;
+  opacity: 1;
+  animation-name: muvuki-pop;
+  animation-duration: 350ms;
+}
+.mistake mv-player {
+  margin-left: calc(var(--shy-responsive-unit) * 8);
+}
+
+.mistake strong {
+  margin-left: calc(var(--shy-responsive-unit) * 3);
+  color: white;
+}

@@ -162,6 +162,30 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
       return after.lastTry && JSON.stringify(after.lastTry) !== JSON.stringify(before.lastTry)
         ? ['wrong']
         : [];
+    case 'maze':
+      if (before.id !== 'maze') return [];
+      if (after.collected > before.collected) return ['right'];
+      return after.position !== before.position ? ['flip'] : [];
+    case 'silent':
+      if (before.id !== 'silent') return [];
+      if (after.lives < before.lives) return ['wrong'];
+      return after.pile.length && after.pile[0]!.value !== before.pile[0]?.value ? ['flip'] : [];
+    case 'four':
+      if (
+        grew((game) =>
+          game.id === 'four' ? game.boards.filter((b) => b.result !== null).length : 0,
+        )
+      )
+        return ['right'];
+      return grew((game) =>
+        game.id === 'four' ? game.boards.reduce((total, { moves }) => total + moves, 0) : 0,
+      )
+        ? ['flip']
+        : [];
+    case 'conquest':
+      return before.id === 'conquest' && after.cells.some((owner, i) => owner !== before.cells[i])
+        ? ['flip']
+        : [];
     case 'tug':
       return before.id === 'tug' && after.rope !== before.rope ? ['flip'] : [];
     case 'boss':
@@ -228,6 +252,10 @@ function outcome(game: GameView): Cue {
       return game.result?.entries.some((entry) => entry.points > 0) ? 'right' : 'wrong';
     case 'escape':
       return game.won ? 'right' : 'boom';
+    case 'maze':
+    case 'silent':
+      return game.won ? 'right' : 'boom';
+    case 'conquest':
     case 'tug':
       return game.winner === null ? 'wrong' : 'right';
     case 'boss':

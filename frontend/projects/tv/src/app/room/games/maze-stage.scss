@@ -1,0 +1,48 @@
+:host {
+  --muvuki-arrow-size: calc(var(--shy-responsive-unit) * 14);
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 13);
+  display: contents;
+}
+.maze {
+  height: calc(var(--shy-responsive-unit) * 222);
+  max-width: 100%;
+}
+.maze.done {
+  height: calc(var(--shy-responsive-unit) * 186);
+}
+.walls {
+  fill: none;
+  stroke: var(--muvuki-ink-1);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.exit {
+  fill: var(--muvuki-accent-400);
+  animation-name: exit-blink;
+  animation-duration: 700ms;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+.star {
+  fill: var(--muvuki-ink-3);
+}
+.hero {
+  transition-property: transform;
+  transition-duration: 120ms;
+}
+.holders {
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: calc(var(--shy-responsive-unit) * 20);
+}
+.holder {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 3);
+}
+@keyframes exit-blink {
+  to {
+    opacity: 0.4;
+  }
+}

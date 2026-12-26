@@ -52,6 +52,14 @@
           <app-tune-pad [game]="game" />
         } @else if (game.id === 'escape') {
           <app-escape-pad [game]="game" />
+        } @else if (game.id === 'maze') {
+          <app-maze-pad [game]="game" />
+        } @else if (game.id === 'silent') {
+          <app-silent-pad [game]="game" />
+        } @else if (game.id === 'four') {
+          <app-four-pad [game]="game" />
+        } @else if (game.id === 'conquest') {
+          <app-conquest-pad [game]="game" />
         } @else if (game.id === 'tug') {
           <app-tug-pad [game]="game" />
         } @else if (game.id === 'boss') {
