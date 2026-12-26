@@ -1,3 +1,4 @@
+export * from './bomb-icon';
 export * from './card-move';
 export * from './cards';
 export * from './color-pads';
@@ -8,6 +9,7 @@ export * from './guide-steps';
 export * from './i18n/i18n';
 export * from './keep-awake';
 export * from './match-scores';
+export * from './memory-board';
 export * from './player-chip';
 export * from './qr';
 export * from './rank';

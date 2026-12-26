@@ -30,6 +30,18 @@
         @case ('word') {
           <app-word-stage [game]="game" />
         }
+        @case ('bluff') {
+          <app-bluff-stage [game]="game" />
+        }
+        @case ('memory') {
+          <app-memory-stage [game]="game" />
+        }
+        @case ('taps') {
+          <app-taps-stage [game]="game" />
+        }
+        @case ('bomb') {
+          <app-bomb-stage [game]="game" />
+        }
       }
       <footer class="stage-footer">
         <span>

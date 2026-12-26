@@ -30,6 +30,10 @@ import { SequencePad } from './games/sequence-pad';
 import { WordPad } from './games/word-pad';
 import { ImpostorPad } from './games/impostor-pad';
 import { ReflexPad } from './games/reflex-pad';
+import { BluffPad } from './games/bluff-pad';
+import { MemoryPad } from './games/memory-pad';
+import { TapsPad } from './games/taps-pad';
+import { BombPad } from './games/bomb-pad';
 import { Lobby } from './lobby';
 
 @Component({
@@ -37,6 +41,10 @@ import { Lobby } from './lobby';
   imports: [
     ButtonComponent,
     BlackjackPad,
+    BluffPad,
+    MemoryPad,
+    TapsPad,
+    BombPad,
     ChoicePad,
     Countdown,
     Elapsed,

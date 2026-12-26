@@ -89,6 +89,8 @@ class Bot {
       game.hand?.length,
       game.canPass,
       game.yourTries?.length,
+      game.step,
+      game.cards?.map((card) => card.face),
       this.hand(game)?.cards.length,
     ];
     const step = [this.room.selectedGame, game.phase, game.round, game.turn, ...moves].join('-');
@@ -96,7 +98,9 @@ class Bot {
     const action = this.actionFor(game);
     if (!action) return;
     this.answered = step;
-    this.send({ type: 'game.action', action });
+    // Na bomba, responde no ritmo de uma pessoa: o servidor derruba quem manda mensagens demais.
+    const delay = game.id === 'bomb' ? game.lockedMs + 300 : 0;
+    setTimeout(() => this.send({ type: 'game.action', action }), delay);
   }
 
   hand(game) {
@@ -135,6 +139,24 @@ class Bot {
         return { type: this.hand(game).total < 17 ? 'hit' : 'stand' };
       case 'sequence-input':
         return { type: 'sequence', values: this.index % 2 ? this.sequence : [] };
+      case 'bluff-writing':
+        return { type: 'lie', text: `mentira bem comprida demais ${this.index}` };
+      case 'bluff-voting':
+        return {
+          type: 'choose',
+          round: game.round,
+          option: (game.yourOption + 1) % game.options.length,
+        };
+      case 'memory-playing': {
+        if (game.turn !== you) return null;
+        const hidden = game.cards.flatMap((card, index) => (card.face ? [] : [index]));
+        return { type: 'flip', card: hidden[Math.floor(Math.random() * hidden.length)] };
+      }
+      case 'taps-go':
+        return { type: 'taps', round: game.round, count: 10 + this.index };
+      case 'bomb-playing':
+        if (game.holder !== you) return null;
+        return { type: 'choose', round: game.step, option: 0 };
       case 'word-answering':
         return { type: 'word', word: ['CARTA', 'LIVRO', 'PEDRA', 'NOITE'][this.index % 4] };
     }
@@ -318,7 +340,7 @@ try {
   await endGame();
 
   // Jogos de escolher uma opção
-  for (const id of ['quiz', 'math', 'colors', 'higher', 'likely']) {
+  for (const id of ['quiz', 'math', 'colors', 'higher', 'likely', 'truth', 'odd', 'rather']) {
     await play(id);
     await stage(`${id}-answering`);
     await phone.waitFor(`!!document.querySelector('.option:not(:disabled)')`);
@@ -380,6 +402,61 @@ try {
     if (next) next.click();
   }, 150)`);
   await stage('lastcard-reveal', 90_000);
+  await phone.evaluate('clearInterval(window.autoplay)');
+  await endGame();
+
+  // Blefe: a TV só mostra as mentiras na votação
+  await play('bluff');
+  await stage('bluff-writing');
+  await type('lie', 'minha mentira');
+  await tap(t.send);
+  await stage('bluff-voting');
+  assert(
+    (await tv.evaluate('document.body.innerText')).includes('MINHA MENTIRA'),
+    'the lie must be among the options',
+  );
+  await phone.waitFor(`document.querySelectorAll('.option:disabled').length === 1`);
+  await phone.evaluate(`document.querySelector('.option:not(:disabled)').click()`);
+  await stage('bluff-reveal');
+  await endGame();
+
+  // Memória: o celular vira duas cartas na vez dele
+  await play('memory');
+  await stage('memory-playing');
+  await phone.waitFor(`!!document.querySelector('mv-memory-board button:not(:disabled)')`, 60_000);
+  await phone.evaluate(`window.autoplay = setInterval(() => {
+    const cards = document.querySelectorAll('mv-memory-board button:not(:disabled)');
+    cards[Math.floor(Math.random() * cards.length)]?.click();
+  }, 150)`);
+  await tv.waitFor(`document.querySelectorAll('mv-memory-board .up').length >= 2`);
+  await stage('memory-showing', 30_000);
+  await phone.evaluate('clearInterval(window.autoplay)');
+  await endGame();
+
+  // Dedo Nervoso: conta cada toque
+  await play('taps');
+  await stage('taps-waiting');
+  await phone.waitFor(`!!document.querySelector('.pad.go')`);
+  for (let index = 1; index <= 12; index++) {
+    await phone.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: 100 + index * 10, y: 400 }],
+    });
+    await phone.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+  await phone.waitFor(`document.querySelector('.pad strong').innerText === '12'`);
+  await stage('taps-go');
+  await stage('taps-reveal', 20_000);
+  await phone.waitFor(`document.body.innerText.includes(${JSON.stringify(t.taps(12))})`);
+  await endGame();
+
+  // Bomba-Relógio: explode sozinha
+  await play('bomb');
+  await stage('bomb-playing');
+  await phone.evaluate(
+    `window.autoplay = setInterval(() => document.querySelector('.option')?.click(), 400)`,
+  );
+  await stage('bomb-reveal', 45_000);
   await phone.evaluate('clearInterval(window.autoplay)');
   await endGame();
 

@@ -1,0 +1,10 @@
+:host {
+  --muvuki-bomb-size: calc(var(--shy-responsive-unit) * 56);
+
+  display: contents;
+}
+
+.icon {
+  display: grid;
+  justify-content: center;
+}

@@ -1,0 +1,22 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.taps.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  @if (game().phase === 'waiting') {
+    <h1 class="headline">{{ t.getReady }}</h1>
+    <p class="lead">{{ t.tapsHint }}</p>
+  } @else {
+    <ul class="race">
+      @for (racer of game().racers; track racer.playerId) {
+        <li>
+          <span class="name"><mv-player [playerId]="racer.playerId" /></span>
+          <span class="track"><span class="bar" [style.width]="width(racer.count)"></span></span>
+          <strong>{{ racer.count }}</strong>
+          <span class="points">{{ racer.points === null ? '' : '+' + racer.points }}</span>
+        </li>
+      }
+    </ul>
+  }
+</section>

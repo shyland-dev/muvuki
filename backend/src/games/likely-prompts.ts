@@ -166,4 +166,148 @@ export const LIKELY_PROMPTS: readonly Localized<string>[] = [
     en: 'start a diet on Monday and quit on Tuesday',
     es: 'empiece una dieta el lunes y la deje el martes',
   },
+  {
+    pt: 'esquecer o aniversário de alguém',
+    en: "forget someone's birthday",
+    es: 'olvide el cumpleaños de alguien',
+  },
+  {
+    pt: 'conversar com o motorista a viagem inteira',
+    en: 'chat with the driver the whole ride',
+    es: 'charle con el conductor todo el viaje',
+  },
+  {
+    pt: 'pedir o mesmo prato em todo restaurante',
+    en: 'order the same dish at every restaurant',
+    es: 'pida el mismo plato en todos los restaurantes',
+  },
+  {
+    pt: 'gritar em um filme de terror',
+    en: 'scream at a horror movie',
+    es: 'grite en una película de terror',
+  },
+  {
+    pt: 'cair da cadeira de tanto rir',
+    en: 'fall off the chair laughing',
+    es: 'se caiga de la silla de la risa',
+  },
+  {
+    pt: 'fazer uma festa surpresa',
+    en: 'throw a surprise party',
+    es: 'organice una fiesta sorpresa',
+  },
+  {
+    pt: 'estragar uma festa surpresa',
+    en: 'ruin a surprise party',
+    es: 'arruine una fiesta sorpresa',
+  },
+  {
+    pt: 'trapacear no jogo de tabuleiro',
+    en: 'cheat at a board game',
+    es: 'haga trampa en un juego de mesa',
+  },
+  {
+    pt: 'ficar bravo por perder um jogo',
+    en: 'get mad about losing a game',
+    es: 'se enoje por perder un juego',
+  },
+  { pt: 'ler o manual inteiro', en: 'read the whole manual', es: 'lea el manual completo' },
+  {
+    pt: 'ter 40 abas abertas no navegador',
+    en: 'have 40 browser tabs open',
+    es: 'tenga 40 pestañas abiertas en el navegador',
+  },
+  {
+    pt: 'deixar o celular chegar a 1%',
+    en: 'let their phone drop to 1%',
+    es: 'deje que el celular llegue al 1%',
+  },
+  {
+    pt: 'levar comida escondida para o cinema',
+    en: 'sneak food into the movies',
+    es: 'meta comida a escondidas en el cine',
+  },
+  {
+    pt: 'tirar cem fotos para postar uma',
+    en: 'take a hundred photos to post one',
+    es: 'tome cien fotos para publicar una',
+  },
+  { pt: 'viajar sem planejar nada', en: 'travel without any plans', es: 'viaje sin planear nada' },
+  {
+    pt: 'fazer planilha para as férias',
+    en: 'make a spreadsheet for a vacation',
+    es: 'haga una hoja de cálculo para las vacaciones',
+  },
+  {
+    pt: 'virar detetive nas redes sociais',
+    en: 'turn detective on social media',
+    es: 'se vuelva detective en redes sociales',
+  },
+  {
+    pt: 'cantar no chuveiro como se fosse show',
+    en: "sing in the shower like it's a concert",
+    es: 'cante en la ducha como en un concierto',
+  },
+  {
+    pt: 'aprender uma língua nova sozinho',
+    en: 'learn a new language alone',
+    es: 'aprenda un idioma nuevo por su cuenta',
+  },
+  { pt: 'escrever um livro', en: 'write a book', es: 'escriba un libro' },
+  {
+    pt: 'ganhar um prêmio e esquecer o discurso',
+    en: 'win an award and forget the speech',
+    es: 'gane un premio y olvide el discurso',
+  },
+  { pt: 'falar dormindo', en: 'talk in their sleep', es: 'hable dormido' },
+  {
+    pt: 'acampar e voltar na primeira noite',
+    en: 'go camping and leave the first night',
+    es: 'se vaya de campamento y vuelva la primera noche',
+  },
+  {
+    pt: 'perder os óculos que estão na cabeça',
+    en: 'lose the glasses on top of their head',
+    es: 'pierda los lentes que lleva en la cabeza',
+  },
+  {
+    pt: 'sair de casa com a roupa do avesso',
+    en: 'leave home with clothes inside out',
+    es: 'salga de casa con la ropa al revés',
+  },
+  {
+    pt: 'fazer amizade com um alienígena',
+    en: 'befriend an alien',
+    es: 'se haga amigo de un extraterrestre',
+  },
+  {
+    pt: 'construir uma casa na árvore',
+    en: 'build a tree house',
+    es: 'construya una casa en el árbol',
+  },
+  {
+    pt: 'sobreviver em uma ilha deserta',
+    en: 'survive on a desert island',
+    es: 'sobreviva en una isla desierta',
+  },
+  {
+    pt: 'dizer "cheguei" sem ter saído de casa',
+    en: 'say "I\'m here" before leaving home',
+    es: 'diga "ya llegué" sin haber salido de casa',
+  },
+  {
+    pt: 'rir da própria piada antes do final',
+    en: 'laugh at their own joke before the end',
+    es: 'se ría de su propio chiste antes del final',
+  },
+  {
+    pt: 'imitar a voz de todo mundo',
+    en: 'do impressions of everybody',
+    es: 'imite la voz de todos',
+  },
+  {
+    pt: 'transformar qualquer assunto em comida',
+    en: 'turn any subject into food',
+    es: 'convierta cualquier tema en comida',
+  },
 ];
