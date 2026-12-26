@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  linkedSignal,
-  input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import {
   CardMoveLine,
   ColorCardFace,
@@ -14,6 +7,7 @@ import {
   Ink,
   PlayerChip,
   RoomSocket,
+  resetOn,
 } from '@muvuki/client';
 import type { ColorCard, LastCardView } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
@@ -31,10 +25,10 @@ export class LastCardPad {
   private readonly socket = inject(RoomSocket);
   protected readonly you = computed(() => this.socket.room()?.you ?? '');
   /** Curinga esperando a escolha da cor. Some quando a vez passa. */
-  protected readonly wildId = linkedSignal<string | null, number | null>({
-    source: () => this.game().turn,
-    computation: () => null,
-  });
+  protected readonly wildId = resetOn<number | null>(
+    () => this.game().turn,
+    () => null,
+  );
 
   protected play(card: ColorCard): void {
     if (card.color === null) this.wildId.set(card.id);

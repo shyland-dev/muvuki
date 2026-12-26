@@ -5,7 +5,6 @@ import {
   effect,
   inject,
   input,
-  linkedSignal,
   untracked,
 } from '@angular/core';
 import {
@@ -24,6 +23,7 @@ import {
   UpdateNotice,
   nextTournamentGame,
   standings,
+  resetOn,
 } from '@muvuki/client';
 import { SEAT_MS, TOURNAMENT, type OptionKey } from '@muvuki/shared';
 import { Router } from '@angular/router';
@@ -114,10 +114,10 @@ export class RoomPage {
   /** O dono muda estes também durante o jogo. */
   protected readonly audioOptions = ['music', 'sounds'] as const;
   protected readonly sizes = TOURNAMENT.sizes;
-  protected readonly confirmingEnd = linkedSignal({
-    source: () => this.socket.room()?.game?.phase,
-    computation: () => false,
-  });
+  protected readonly confirmingEnd = resetOn(
+    () => this.socket.room()?.game?.phase,
+    () => false,
+  );
 
   constructor() {
     inject(KeepAwake);

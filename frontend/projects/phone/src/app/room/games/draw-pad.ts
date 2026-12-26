@@ -5,11 +5,18 @@ import {
   computed,
   inject,
   input,
-  linkedSignal,
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Countdown, Drawing, I18n, PlayerChip, RoomSocket, addStroke } from '@muvuki/client';
+import {
+  Countdown,
+  Drawing,
+  I18n,
+  PlayerChip,
+  RoomSocket,
+  addStroke,
+  resetOn,
+} from '@muvuki/client';
 import { DRAW_COLORS, LIMITS, PAPER, type DrawView, type Stroke } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 
@@ -48,10 +55,10 @@ export class DrawPad {
   protected readonly wide = signal(false);
   protected readonly guess = signal('');
   /** O desenho daqui está sempre à frente do que voltou do servidor: só começa dele a cada rodada. */
-  protected readonly strokes = linkedSignal<number, readonly Stroke[]>({
-    source: () => this.game().round,
-    computation: () => this.game().strokes,
-  });
+  protected readonly strokes = resetOn<readonly Stroke[]>(
+    () => this.game().round,
+    () => this.game().strokes,
+  );
   private pointerId: number | null = null;
   private pending: number[] = [];
   private isNew = true;
