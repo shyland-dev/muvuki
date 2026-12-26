@@ -1,8 +1,16 @@
-import type { CardMove, ColorCard, GameAction, LastCardView } from '@muvuki/shared';
+import {
+  LIMITS,
+  type CardMove,
+  type ColorCard,
+  type GameAction,
+  type LastCardView,
+} from '@muvuki/shared';
 import { colorDeck } from './cards.ts';
 import { Game, type GameContext, type RobotMove } from './game.ts';
 
 const HAND = 7;
+/** Com muita gente, sete cartas para cada um deixariam o baralho quase vazio. */
+const CROWD_HAND = 5;
 const BOT_MS = 1_800;
 const REVEAL_MS = 12_000;
 /** Depois disso, vence quem tiver menos cartas. */
@@ -34,7 +42,8 @@ export class LastCardGame extends Game {
         ? [...context.players, 'bot1', 'bot2']
         : this.shuffle(context.players);
     this.deck = this.shuffle(colorDeck());
-    for (const id of this.seats) this.hands.set(id, this.deck.splice(0, HAND));
+    const size = this.seats.length > LIMITS.crowd ? CROWD_HAND : HAND;
+    for (const id of this.seats) this.hands.set(id, this.deck.splice(0, size));
     // A primeira carta é sempre um número, para ninguém começar punido.
     const first = this.deck.findIndex((card) => /^\d$/.test(card.value));
     this.discard = this.deck.splice(first, 1);

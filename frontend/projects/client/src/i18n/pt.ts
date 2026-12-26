@@ -140,6 +140,11 @@ export const pt = {
       description: 'O manual está espalhado pelos celulares. Conversem!',
     },
     tune: { name: 'Sintonia', description: 'Uma dica, uma escala e um ponto secreto.' },
+    house: { name: 'Perguntas da Casa', description: 'As perguntas que o dono escreveu.' },
+    escape: {
+      name: 'Fuga',
+      description: 'Quatro cadeados, um relógio e pistas espalhadas.',
+    },
     tug: { name: 'Cabo de Guerra', description: 'Dois times. Cada acerto puxa a corda.' },
     boss: { name: 'Chefão', description: 'Todos juntos contra um robô gigante.' },
     bomb: { name: 'Bomba-Relógio', description: 'Responda para passar a bomba adiante.' },
@@ -197,6 +202,7 @@ export const pt = {
     fooled: (_, count) => `enganou ${plural(count, 'vez', 'vezes')}`,
     drawn: (text, _, of) => `desenho acertado por ${text} de ${of}`,
     defused: (text, _, of) => `desarmou ${text} de ${of}`,
+    opened: (text, _, of) => `abriu ${text} de ${of} cadeados`,
     pulls: (_, count) => `puxou ${plural(count, 'vez', 'vezes')}`,
     blocks: (_, count) => `defendeu ${plural(count, 'ataque', 'ataques')}`,
     known: (text, _, of) => `${text} de ${of} acertaram sobre você`,
@@ -404,6 +410,40 @@ export const pt = {
   tugYours: 'Seu time:',
   tugWonYou: 'Seu time venceu a rodada!',
   tugLostYou: 'O outro time venceu a rodada.',
+  // Perguntas da casa
+  houseTitle: (count: number) => `Perguntas da casa (${count})`,
+  houseHint: 'Só ficam guardadas nesta TV. Com três ou mais, o jogo aparece na votação.',
+  housePresenter: 'Você escreveu as perguntas: agora é só apresentar!',
+  houseAdd: 'Adicionar pergunta',
+  houseWrong: 'Resposta errada',
+  houseNeeds: (count: number) =>
+    `${count === 1 ? 'Falta' : 'Faltam'} ${plural(count, 'pergunta', 'perguntas')} do dono, nos ajustes dele.`,
+  // Fuga
+  escapeLocks: {
+    code: 'Descubram os 4 números',
+    order: 'Coloquem os símbolos em ordem',
+    doors: 'Só uma porta é a saída. Qual?',
+    sum: 'Quanto dá esta soma?',
+  },
+  escapeClues: 'Suas pistas',
+  escapeNoClue: 'Nenhuma pista com você neste cadeado. Ouça os outros!',
+  escapeOpen: 'Abrir',
+  escapeClear: 'Limpar',
+  escapeWon: 'Vocês escaparam!',
+  escapeLost: 'O tempo acabou!',
+  escapeTried: 'tentou',
+  escapeProgress: (opened: number, locks: number) => `Cadeado ${opened} de ${locks}`,
+  escapeDoor: (number: number) => `Porta ${number}`,
+  escapeDigit: (position: number, value: number) => `O ${position}º número é ${value}`,
+  escapeStep: (position: number, delta: number) =>
+    delta
+      ? `O ${position}º número é o ${position - 1}º ${delta > 0 ? 'mais' : 'menos'} ${Math.abs(delta)}`
+      : `O ${position}º número é igual ao ${position - 1}º`,
+  escapeFirst: 'é o primeiro',
+  escapeAfter: 'vem logo depois de',
+  escapeNotSymbol: 'A saída não tem',
+  escapeNotInk: (ink: string) => `A saída não é da cor ${ink.toLowerCase()}`,
+  escapeWorth: 'vale',
   // Plateia
   audience: 'Plateia',
   audienceYou: 'Você está na plateia',
@@ -627,6 +667,16 @@ export const pt = {
       'Uma pessoa vê um ponto secreto em uma escala, como frio e quente.',
       'Ela dá uma dica. Os outros conversam e marcam onde acham que ele está.',
       'Vale a média do grupo: quanto mais perto, mais todos ganham.',
+    ],
+    house: [
+      'O dono escreveu as perguntas no celular dele, antes da festa.',
+      'Quatro opções, uma certa. O dono só apresenta e não responde.',
+      'Quem acerta ganha pontos, e quem responde antes ganha mais.',
+    ],
+    escape: [
+      'Vocês estão presos! A TV mostra um cadeado de cada vez.',
+      'Cada pista está em um celular só. Leiam em voz alta e juntem tudo.',
+      'Qualquer um pode abrir. Cada erro tira 15 segundos do relógio.',
     ],
     tug: [
       'Dois times puxam a mesma corda. Sem times na sala, o jogo divide vocês.',

@@ -4,10 +4,12 @@ import { BluffGame } from './bluff.ts';
 import { BombGame } from './bomb.ts';
 import { BossGame } from './boss.ts';
 import { DefuseGame } from './defuse.ts';
+import { EscapeGame } from './escape.ts';
 import { TugGame } from './tug.ts';
 import { TuneGame } from './tune.ts';
 import {
   colorsGame,
+  houseGame,
   likelyGame,
   mathGame,
   oddGame,
@@ -35,6 +37,7 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   lastcard: (context, now) => new LastCardGame(context, now),
   blackjack: (context, now) => new BlackjackGame(context, now),
   quiz: quizGame,
+  house: houseGame,
   word: (context, now) => new WordGame(context, now),
   sequence: (context, now) => new SequenceGame(context, now),
   math: mathGame,
@@ -49,6 +52,7 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   bomb: (context, now) => new BombGame(context, now),
   defuse: (context, now) => new DefuseGame(context, now),
   tune: (context, now) => new TuneGame(context, now),
+  escape: (context, now) => new EscapeGame(context, now),
   tug: (context, now) => new TugGame(context, now),
   boss: (context, now) => new BossGame(context, now),
   draw: (context, now) => new DrawGame(context, now),

@@ -59,6 +59,16 @@ const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { bubbles: ['?', '...', '?'], best: 1 },
     { bubbles: ['+100', '+100', '+125'], best: 2 },
   ],
+  house: [
+    { bubbles: ['?', '...', '...'], best: 0 },
+    { options: ['A', 'B', 'C', 'D'], right: 2 },
+    RACE,
+  ],
+  escape: [
+    { symbols: [0, 3, 6] },
+    { bubbles: ['4', '+3', '−2'] },
+    { options: ['4', '7', '5', '9'], right: 1 },
+  ],
   tug: [{ rope: 0 }, { options: ['54', '56', '63', '58'], right: 1 }, { rope: -80 }],
   boss: [{ boss: true }, { options: ['54', '56', '63', '58'], right: 1 }, { inkOptions: 0 }],
   guess: [

@@ -120,6 +120,11 @@ export const en: Messages = {
       description: 'The manual is spread across the phones. Talk!',
     },
     tune: { name: 'In Tune', description: 'One clue, one scale and a secret spot.' },
+    house: { name: 'House Questions', description: 'The questions the host wrote.' },
+    escape: {
+      name: 'Escape',
+      description: 'Four locks, one clock and scattered clues.',
+    },
     tug: { name: 'Tug of War', description: 'Two teams. Every right answer pulls the rope.' },
     boss: { name: 'Boss Fight', description: 'Everyone together against a giant robot.' },
     bomb: { name: 'Time Bomb', description: 'Answer to pass the bomb along.' },
@@ -174,6 +179,7 @@ export const en: Messages = {
     fooled: (_, count) => `fooled others ${plural(count, 'time', 'times')}`,
     drawn: (text, _, of) => `drawing guessed by ${text} of ${of}`,
     defused: (text, _, of) => `defused ${text} of ${of}`,
+    opened: (text, _, of) => `opened ${text} of ${of} locks`,
     pulls: (_, count) => plural(count, 'pull', 'pulls'),
     blocks: (_, count) => `blocked ${plural(count, 'attack', 'attacks')}`,
     known: (text, _, of) => `${text} of ${of} knew the answer about you`,
@@ -371,6 +377,39 @@ export const en: Messages = {
   tugYours: 'Your team:',
   tugWonYou: 'Your team won the round!',
   tugLostYou: 'The other team won the round.',
+  // Perguntas da casa
+  houseTitle: (count) => `House questions (${count})`,
+  houseHint: 'They are stored only on this TV. With three or more, the game can be voted.',
+  housePresenter: 'You wrote the questions: now just present!',
+  houseAdd: 'Add question',
+  houseWrong: 'Wrong answer',
+  houseNeeds: (count) => `The host still has to write ${plural(count, 'question', 'questions')}.`,
+  // Fuga
+  escapeLocks: {
+    code: 'Find the 4 numbers',
+    order: 'Put the symbols in order',
+    doors: 'Only one door is the way out. Which one?',
+    sum: 'What is the total?',
+  },
+  escapeClues: 'Your clues',
+  escapeNoClue: 'You have no clue for this lock. Listen to the others!',
+  escapeOpen: 'Open',
+  escapeClear: 'Clear',
+  escapeWon: 'You escaped!',
+  escapeLost: 'Time is up!',
+  escapeTried: 'tried',
+  escapeProgress: (opened, locks) => `Lock ${opened} of ${locks}`,
+  escapeDoor: (number) => `Door ${number}`,
+  escapeDigit: (position, value) => `Number ${position} is ${value}`,
+  escapeStep: (position, delta) =>
+    delta
+      ? `Number ${position} is number ${position - 1} ${delta > 0 ? 'plus' : 'minus'} ${Math.abs(delta)}`
+      : `Number ${position} is the same as number ${position - 1}`,
+  escapeFirst: 'comes first',
+  escapeAfter: 'comes right after',
+  escapeNotSymbol: 'The way out does not have',
+  escapeNotInk: (ink) => `The way out is not ${ink.toLowerCase()}`,
+  escapeWorth: 'is worth',
   // Plateia
   audience: 'Audience',
   audienceYou: 'You are in the audience',
@@ -587,6 +626,16 @@ export const en: Messages = {
       'One person sees a secret spot on a scale, such as cold and hot.',
       'They give a clue. The others talk and mark where they think it is.',
       'The group average counts: the closer it is, the more everyone scores.',
+    ],
+    house: [
+      'The host wrote the questions on their phone before the party.',
+      'Four options, one is right. The host only presents.',
+      'Right answers score, and faster ones score more.',
+    ],
+    escape: [
+      'You are locked in! The TV shows one lock at a time.',
+      'Each clue is on a single phone. Read them aloud and put them together.',
+      'Anyone can open it. Each mistake takes 15 seconds off the clock.',
     ],
     tug: [
       'Two teams pull the same rope. No teams in the room? The game splits you.',

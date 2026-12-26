@@ -4,6 +4,7 @@ import {
   CODE_LENGTH,
   DRAW_COLORS,
   GAME_IDS,
+  HOUSE,
   LANGUAGES,
   LIMITS,
   MEMORY_PAIRS,
@@ -44,6 +45,11 @@ const text = (max: number) =>
 const action = z.discriminatedUnion('type', [
   z.object({ type: z.literal('guess'), value: z.number().min(-1e9).max(1e9) }),
   z.object({ type: z.literal('seen') }),
+  z.object({
+    type: z.literal('combo'),
+    round: z.number().int(),
+    values: z.array(z.number().int().min(0).max(9)).min(1).max(4),
+  }),
   z.object({ type: z.literal('clue'), text: text(LIMITS.clueLength) }),
   z.object({ type: z.literal('accuse'), playerId }),
   z.object({ type: z.literal('word'), word: z.string().max(40) }),
@@ -118,12 +124,19 @@ const action = z.discriminatedUnion('type', [
   }),
 ]);
 
+const houseQuestion = z.object({
+  question: text(LIMITS.questionLength),
+  right: text(LIMITS.answerLength),
+  wrong: z.tuple([text(LIMITS.answerLength), text(LIMITS.answerLength), text(LIMITS.answerLength)]),
+});
+
 const message = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('screen.create'),
     language: z.enum(LANGUAGES).optional(),
     // Memória estragada no navegador não pode impedir a sala de abrir.
     seen: z.record(z.string().max(20), z.string().max(400)).optional().catch(undefined),
+    house: z.array(houseQuestion).max(HOUSE.max).optional().catch(undefined),
   }),
   z.object({ type: z.literal('screen.join'), code, token: token.optional() }),
   z.object({
@@ -143,6 +156,8 @@ const message = z.discriminatedUnion('type', [
   z.object({ type: z.literal('host.kick'), playerId }),
   z.object({ type: z.literal('host.lobby') }),
   z.object({ type: z.literal('host.awards') }),
+  z.object({ type: z.literal('host.addQuestion'), question: houseQuestion }),
+  z.object({ type: z.literal('host.removeQuestion'), index: z.number().int().min(0) }),
   z.object({ type: z.literal('audience.pick'), playerId }),
   z.object({ type: z.literal('audience.seat') }),
   z.object({ type: z.literal('host.robot'), level: z.literal(ROBOT_LEVELS) }),

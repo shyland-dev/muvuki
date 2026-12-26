@@ -61,8 +61,15 @@
 
 .many {
   grid-template-columns: 1fr 1fr 1fr 1fr;
+  row-gap: calc(var(--shy-responsive-unit) * 4);
   width: 100%;
   font-size: calc(var(--shy-responsive-unit) * 11);
+
+  /* Os nomes em várias linhas, uma frase de duas linhas e o placar têm de caber juntos. */
+  li {
+    padding-top: calc(var(--shy-responsive-unit) * 2);
+    padding-bottom: calc(var(--shy-responsive-unit) * 2);
+  }
 }
 
 /* Quem Me Conhece: as três respostas em uma linha, para sobrar altura para a pergunta. */
@@ -70,4 +77,9 @@
   grid-template-columns: 1fr 1fr 1fr;
   width: 100%;
   font-size: calc(var(--shy-responsive-unit) * 13);
+}
+
+/* Doze nomes são três linhas. */
+:host-context(.crowd) .many {
+  font-size: calc(var(--shy-responsive-unit) * 9);
 }

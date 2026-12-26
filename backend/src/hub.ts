@@ -77,6 +77,7 @@ export class Hub {
         const room = this.create(ip, message.language ?? 'pt');
         if (typeof room === 'string') return room;
         if (message.seen) room.remember(message.seen);
+        if (message.house) room.loadHouse(message.house);
         return this.enter(peer, room, () => room.addScreen(peer));
       }
       case 'screen.join':

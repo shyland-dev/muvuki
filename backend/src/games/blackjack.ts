@@ -99,8 +99,8 @@ export class BlackjackGame extends Game {
   }
 
   private deal(now: number): void {
-    // Dois baralhos: com oito jogadores, um só poderia acabar.
-    this.deck = this.shuffle([...suitDeck(), ...suitDeck()]);
+    // Três baralhos: com doze jogadores, menos que isso poderia acabar.
+    this.deck = this.shuffle([...suitDeck(), ...suitDeck(), ...suitDeck()]);
     this.dealer = this.deck.splice(0, 2);
     this.standing.clear();
     this.phase = 'playing';
