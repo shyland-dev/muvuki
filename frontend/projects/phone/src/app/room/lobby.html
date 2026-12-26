@@ -27,6 +27,24 @@
     </header>
 
     <h1 class="headline">{{ t.voteTitle }}</h1>
+    <div class="specials">
+      @for (choice of specials(); track choice.id) {
+        <button
+          type="button"
+          class="game special"
+          [disabled]="choice.missing > 0"
+          [attr.aria-pressed]="you.vote === choice.id"
+          (click)="vote(choice.id)"
+        >
+          <mv-special-icon [kind]="choice.id" />
+          <span class="votes">{{ choice.votes }}</span>
+          <strong class="text">{{ t.games[choice.id].name }}</strong>
+          <span class="lead text">
+            {{ choice.missing ? t.missingPlayers(choice.missing) : t.games[choice.id].description }}
+          </span>
+        </button>
+      }
+    </div>
     <div class="stack">
       @for (game of games(); track game.id) {
         <button
@@ -52,7 +70,7 @@
         size="lg"
         block
         [variant]="you.ready ? 'outline' : 'solid'"
-        [disabled]="!room().selectedGame"
+        [disabled]="!room().leadingVote"
         (click)="ready(!you.ready)"
       >
         {{ you.ready ? t.readyCancel : t.ready }}
@@ -65,7 +83,7 @@
         type="button"
         variant="soft"
         block
-        [disabled]="!room().selectedGame"
+        [disabled]="!room().leadingVote"
         (click)="start()"
       >
         {{ t.startNow }}

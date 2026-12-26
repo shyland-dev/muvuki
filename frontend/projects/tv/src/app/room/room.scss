@@ -35,3 +35,64 @@
   color: var(--shy-color-on-primary);
   text-align: center;
 }
+
+.starting {
+  font-size: calc(var(--shy-responsive-unit) * 12);
+}
+
+/* Sete jogos em duas linhas. */
+.lineup {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, calc(var(--shy-responsive-unit) * 135));
+  justify-content: center;
+  row-gap: calc(var(--shy-responsive-unit) * 6);
+  column-gap: calc(var(--shy-responsive-unit) * 8);
+  width: 100%;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  font-size: calc(var(--shy-responsive-unit) * 9);
+  list-style-type: none;
+}
+
+.lineup li {
+  animation-name: muvuki-rise;
+  animation-duration: 400ms;
+  animation-fill-mode: backwards;
+  padding-top: calc(var(--shy-responsive-unit) * 6);
+  padding-right: calc(var(--shy-responsive-unit) * 6);
+  padding-bottom: calc(var(--shy-responsive-unit) * 6);
+  padding-left: calc(var(--shy-responsive-unit) * 6);
+  border-top-width: calc(var(--shy-responsive-unit) * 1);
+  border-right-width: calc(var(--shy-responsive-unit) * 1);
+  border-bottom-width: calc(var(--shy-responsive-unit) * 1);
+  border-left-width: calc(var(--shy-responsive-unit) * 1);
+  border-top-style: solid;
+  border-right-style: solid;
+  border-bottom-style: solid;
+  border-left-style: solid;
+  border-top-color: var(--shy-color-border);
+  border-right-color: var(--shy-color-border);
+  border-bottom-color: var(--shy-color-border);
+  border-left-color: var(--shy-color-border);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 6);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
+  background-color: var(--shy-color-surface);
+  color: var(--shy-color-text-muted);
+}
+
+.lineup strong {
+  display: block;
+  color: var(--shy-color-text);
+  font-size: calc(var(--shy-responsive-unit) * 11);
+}
+
+.lineup .last {
+  border-top-color: var(--muvuki-accent-400);
+  border-right-color: var(--muvuki-accent-400);
+  border-bottom-color: var(--muvuki-accent-400);
+  border-left-color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-400);
+}

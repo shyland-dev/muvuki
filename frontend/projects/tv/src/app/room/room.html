@@ -3,6 +3,7 @@
   @if (socket.status() === 'reconnecting') {
     <p class="offline" role="status">{{ t.offline }}</p>
   }
+  <mv-starting-bar class="starting" />
   @if (room.game; as game) {
     <main class="stage" [attr.data-stage]="room.selectedGame + '-' + game.phase">
       @switch (game.id) {
@@ -50,6 +51,9 @@
             {{ t.match }} <mv-elapsed [ms]="match.elapsedMs" /> ·
           }
           {{ t.party }} <mv-elapsed [ms]="room.elapsedMs ?? 0" />
+          @if (room.tournament; as tournament) {
+            · {{ t.tournamentProgress(tournament.index + 1, tournament.games.length) }}
+          }
         </span>
         <span>
           @for (total of totals(); track total.playerId) {
@@ -61,10 +65,40 @@
         </span>
       </footer>
     </main>
+  } @else if (room.phase === 'lineup' && room.tournament) {
+    <main class="stage" data-stage="lineup">
+      <header class="stage-header">
+        <span>{{ t.games.tournament.name }}</span>
+        <mv-countdown class="clock" [remainingMs]="room.guideMs ?? 0" />
+      </header>
+      <section class="stage-center">
+        <h1 class="headline">{{ t.lineupTitle }}</h1>
+        <ol class="lineup">
+          @for (id of room.tournament.games; track id) {
+            <li [class.last]="$last">
+              <strong>{{ $index + 1 }}. {{ t.games[id].name }}</strong>
+              <span>{{ $last ? t.doublePoints : t.games[id].description }}</span>
+            </li>
+          }
+        </ol>
+        <p class="lead">{{ t.tournamentRule(firstPlace()) }}</p>
+        <ul class="people">
+          @for (player of room.players; track player.id) {
+            <li [class.pending]="!player.ready"><mv-player [playerId]="player.id" /></li>
+          }
+        </ul>
+      </section>
+    </main>
   } @else if (room.phase === 'guide' && room.selectedGame) {
     <main class="stage" [attr.data-stage]="'guide'">
       <header class="stage-header">
-        <span>{{ t.howToPlay }}</span>
+        <span>
+          {{
+            room.tournament
+              ? t.tournamentProgress(room.tournament.index + 1, room.tournament.games.length)
+              : t.howToPlay
+          }}
+        </span>
         <mv-countdown class="clock" [remainingMs]="room.guideMs ?? 0" />
       </header>
       <section class="stage-center">
@@ -80,13 +114,17 @@
     </main>
   } @else if (room.results; as results) {
     <mv-confetti />
-    <main class="stage" data-stage="results">
+    @let next = nextTournamentGame(room);
+    @let isOver = room.tournament && !next;
+    <main class="stage" [attr.data-stage]="isOver ? 'champion' : 'results'">
       <header class="stage-header">
         <span>{{ t.games[results.gameId].name }}</span>
         <span>{{ t.room(room.code) }}</span>
       </header>
       <section class="stage-center">
-        <h1 class="headline">{{ t.scoreboard }}</h1>
+        <h1 class="headline">
+          {{ isOver ? t.tournamentOver : room.tournament ? t.tournamentScores : t.scoreboard }}
+        </h1>
         <ol class="board">
           @for (player of standings(); track player.id) {
             <li>
@@ -96,7 +134,18 @@
             </li>
           }
         </ol>
-        <p class="lead">{{ t.scoreboardHint }}</p>
+        @if (next) {
+          <p class="lead">{{ t.upNext(t.games[next].name) }}</p>
+        } @else if (isOver && winners().length) {
+          <p class="lead">
+            {{ t.winner }}
+            @for (winner of winners(); track winner.id) {
+              <mv-player [playerId]="winner.id" />
+            }
+          </p>
+        } @else {
+          <p class="lead">{{ t.scoreboardHint }}</p>
+        }
       </section>
       <footer class="stage-footer">
         <span>

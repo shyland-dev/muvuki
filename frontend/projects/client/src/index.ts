@@ -15,3 +15,5 @@ export * from './player-chip';
 export * from './qr';
 export * from './rank';
 export * from './room-socket';
+export * from './special-icon';
+export * from './starting-bar';

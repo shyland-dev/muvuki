@@ -1,7 +1,9 @@
 import { randomBytes } from 'node:crypto';
 import {
+  CHOICES,
   GAMES,
   LIMITS,
+  TOURNAMENT,
   type Avatar,
   type ClientMessage,
   type CloseReason,
@@ -14,7 +16,9 @@ import {
   type RuleKey,
   type ScoreRecord,
   type RoomView,
+  type ScoreEntry,
   type ServerMessage,
+  type Vote,
 } from '@muvuki/shared';
 import { ActionError, shuffle, type Game } from './games/game.ts';
 import { GAME_FACTORIES } from './games/index.ts';
@@ -29,7 +33,14 @@ export const TIMES = {
   results: 60_000,
   /** Tempo de leitura do guia; todos prontos adianta. */
   guide: 90_000,
+  /** Placar entre dois jogos do torneio. */
+  between: 30_000,
+  /** Contagem quando quase todos estão prontos. */
+  ready: 5_000,
 } as const;
+
+/** Acima disso, a sala segue sem esperar os últimos. */
+const READY_SHARE = 0.75;
 
 /** Partidas e placares guardados por sala. */
 const HISTORY = 12;
@@ -50,7 +61,14 @@ interface Player {
   peer: Peer | null;
   offlineSince: number;
   ready: boolean;
-  vote: GameId | null;
+  vote: Vote | null;
+}
+
+interface Tournament {
+  readonly games: GameId[];
+  index: number;
+  /** Por apelido, como nos placares da sala. */
+  readonly scores: Map<string, number>;
 }
 
 /** Placar de uma formação da sala, por apelido: quem sai e volta reencontra os pontos. */
@@ -62,6 +80,15 @@ const defaultSettings = (): RoomSettings => ({
   options: { guide: true, speedBonus: true, resetScores: true },
   rules: {},
 });
+
+/** Pontos do torneio pela posição no jogo: empatados ganham o mesmo, e quem não pontuou fica com zero. */
+function placePoints(scores: readonly ScoreEntry[], firstPlace: number): ScoreEntry[] {
+  return scores.map(({ playerId, points }) => {
+    const ahead = scores.filter((other) => other.points > points).length;
+    const share = points > 0 ? (scores.length - ahead) / scores.length : 0;
+    return { playerId, points: Math.round(firstPlace * share) };
+  });
+}
 
 const newToken = () => randomBytes(32).toString('base64url');
 
@@ -80,6 +107,8 @@ export class Room {
   private results: RoomView['results'] = null;
   private resultsUntil = 0;
   private guideUntil = 0;
+  private readyUntil = 0;
+  private tournament: Tournament | null = null;
   private settings = defaultSettings();
   private startedAt = 0;
   private gameStartedAt = 0;
@@ -189,7 +218,7 @@ export class Room {
         break;
       case 'vote':
         if (this.phase !== 'lobby') break;
-        player.vote = message.gameId;
+        player.vote = message.choice;
         break;
       case 'ready':
         if (this.phase === 'playing') break;
@@ -198,8 +227,10 @@ export class Room {
         break;
       case 'host.start':
         if (!isHost) break;
-        if (this.phase === 'lobby') this.prepare();
-        else if (this.phase === 'guide') this.start();
+        if (this.phase !== 'playing' && this.phase !== 'results') this.advance();
+        break;
+      case 'host.lineup':
+        if (isHost && this.phase === 'lineup') this.openLineup(message.size);
         break;
       case 'host.lobby':
         if (isHost && this.phase !== 'lobby') this.backToLobby();
@@ -209,7 +240,7 @@ export class Room {
         if (isHost && this.phase !== 'playing') this.language = message.language;
         break;
       case 'host.replay':
-        if (isHost && this.phase === 'results') this.start();
+        if (isHost && this.phase === 'results' && !this.tournament) this.start();
         break;
       case 'host.option':
         if (isHost && this.phase === 'lobby')
@@ -256,11 +287,11 @@ export class Room {
   }
 
   /** Mais votado entre os que cabem no número de jogadores. No empate vale o voto do dono e, depois, a ordem do catálogo. */
-  private get selectedGame(): GameId | null {
+  private get leadingVote(): Vote | null {
     const online = this.online;
     const hostVote = online.find((player) => player.id === this.hostId)?.vote;
-    let best: { id: GameId; weight: number } | null = null;
-    for (const { id, minPlayers } of GAMES) {
+    let best: { id: Vote; weight: number } | null = null;
+    for (const { id, minPlayers } of CHOICES) {
       if (online.length < minPlayers) continue;
       const votes = online.filter((player) => player.vote === id).length;
       const weight = votes + (votes > 0 && hostVote === id ? 0.5 : 0);
@@ -272,15 +303,63 @@ export class Room {
   private startWhenReady(): void {
     const online = this.online;
     if (!online.length || !online.every((player) => player.ready)) return;
-    if (this.phase === 'results') this.backToLobby();
-    else if (this.phase === 'lobby') this.prepare();
-    else if (this.phase === 'guide') this.start();
+    this.advance();
   }
 
-  /** Escolhe o jogo mais votado e mostra o guia dele, se o dono não desligou. */
+  /** Passa para a próxima etapa. */
+  private advance(): void {
+    const { tournament } = this;
+    if (this.phase === 'lobby') this.prepare();
+    else if (this.phase === 'lineup') this.openTournamentGame(0);
+    else if (this.phase === 'guide') this.start();
+    else if (this.phase !== 'results') return;
+    else if (tournament && tournament.index + 1 < tournament.games.length)
+      this.openTournamentGame(tournament.index + 1);
+    else this.backToLobby();
+  }
+
+  /** Segue a escolha mais votada. */
   private prepare(): void {
-    this.gameId = this.selectedGame;
-    if (!this.gameId) return;
+    const choice = this.leadingVote;
+    if (!choice) return;
+    if (choice === 'tournament') return this.openLineup(TOURNAMENT.standardSize);
+    this.gameId = choice === 'random' ? shuffle(this.availableGames, this.random)[0]!.id : choice;
+    this.openGuide();
+  }
+
+  /** Jogos que cabem no número de jogadores. */
+  private get availableGames(): GameInfo[] {
+    return GAMES.filter((game) => this.online.length >= game.minPlayers);
+  }
+
+  /** Sorteia os jogos do torneio. Com gente bastante, pelo menos um terço é dos que só funcionam em grupo. */
+  private openLineup(size: number): void {
+    const games = shuffle(this.availableGames, this.random);
+    const group = games.filter((game) => game.minPlayers > 1).slice(0, Math.ceil(size / 3));
+    const others = games.filter((game) => !group.includes(game));
+    const lineup = shuffle([...group, ...others].slice(0, size), this.random);
+    this.tournament = { games: lineup.map((game) => game.id), index: 0, scores: new Map() };
+    this.phase = 'lineup';
+    this.guideUntil = Date.now() + TIMES.guide;
+    for (const player of this.players) player.ready = false;
+  }
+
+  private openTournamentGame(index: number): void {
+    const { games } = this.tournament!;
+    const available = this.availableGames.map((game) => game.id);
+    // Alguém saiu e o jogo não cabe mais: entra outro no lugar.
+    if (!available.includes(games[index]!)) {
+      const others = available.filter((id) => !games.includes(id));
+      games[index] = shuffle(others, this.random)[0] ?? games[index]!;
+    }
+    this.tournament!.index = index;
+    this.gameId = games[index]!;
+    this.results = null;
+    this.openGuide();
+  }
+
+  /** Mostra o guia do jogo, se o dono não desligou. */
+  private openGuide(): void {
     if (!this.settings.options.guide) return this.start();
     this.phase = 'guide';
     this.guideUntil = Date.now() + TIMES.guide;
@@ -292,7 +371,10 @@ export class Room {
     const info = GAMES.find((game) => game.id === gameId);
     const ids = this.online.map((player) => player.id);
     // Alguém pode ter saído durante o guia ou o placar.
-    if (!gameId || !info || ids.length < info.minPlayers) return this.backToLobby();
+    if (!gameId || !info || ids.length < info.minPlayers) {
+      if (this.tournament && ids.length) return this.openTournamentGame(this.tournament.index);
+      return this.backToLobby();
+    }
     this.gameBoardKey = this.rosterKey;
     this.gameStartedAt = Date.now();
     this.gameId = gameId;
@@ -314,7 +396,11 @@ export class Room {
   }
 
   private finishGame(): void {
-    const scores = this.game!.scores();
+    const { tournament } = this;
+    const isLast = tournament?.index === (tournament?.games.length ?? 0) - 1;
+    const scores = tournament
+      ? placePoints(this.game!.scores(), TOURNAMENT.firstPlace * (isLast ? 2 : 1))
+      : this.game!.scores();
     const records: ScoreRecord[] = [];
     for (const { playerId, points } of scores) {
       const player = this.players.find((item) => item.id === playerId);
@@ -323,6 +409,7 @@ export class Room {
       const total = (this.board.get(nameKey(name))?.points ?? 0) + points;
       this.board.set(nameKey(name), { name, avatar, color, points: total });
       records.push({ name, avatar, color, points });
+      tournament?.scores.set(nameKey(name), (tournament.scores.get(nameKey(name)) ?? 0) + points);
     }
     const durationMs = Date.now() - this.gameStartedAt;
     this.history.unshift({ gameId: this.gameId!, durationMs, scores: records });
@@ -330,7 +417,7 @@ export class Room {
     this.results = { gameId: this.gameId!, scores, durationMs, rounds: this.game!.history };
     this.game = null;
     this.phase = 'results';
-    this.resultsUntil = Date.now() + TIMES.results;
+    this.resultsUntil = Date.now() + (tournament && !isLast ? TIMES.between : TIMES.results);
   }
 
   private rulesOf({ id, rules }: GameInfo): Record<RuleKey, number> {
@@ -376,8 +463,8 @@ export class Room {
   }
 
   private get boardKey(): string {
-    const isOpen = this.phase === 'lobby' || this.phase === 'guide';
-    return isOpen ? this.rosterKey : this.gameBoardKey;
+    const isOver = this.phase === 'playing' || this.phase === 'results';
+    return !isOver ? this.rosterKey : this.gameBoardKey;
   }
 
   /** Placar em uso. Só passa a ser guardado quando recebe pontos. */
@@ -398,6 +485,7 @@ export class Room {
     this.game = null;
     this.gameId = null;
     this.results = null;
+    this.tournament = null;
     for (const player of this.players) {
       player.ready = false;
       player.vote = null;
@@ -430,8 +518,16 @@ export class Room {
     if (this.game?.finished) this.finishGame();
     if (this.online.length) this.emptySince = 0;
     else this.emptySince ||= Date.now();
+    if (this.almostReady) this.readyUntil ||= Date.now() + TIMES.ready;
+    else this.readyUntil = 0;
     this.schedule();
     this.broadcast();
+  }
+
+  private get almostReady(): boolean {
+    const { online } = this;
+    if (this.phase === 'playing' || (this.phase === 'lobby' && !this.leadingVote)) return false;
+    return online.filter((player) => player.ready).length > online.length * READY_SHARE;
   }
 
   private schedule(): void {
@@ -439,7 +535,8 @@ export class Room {
     const deadlines: number[] = [];
     if (this.game) deadlines.push(this.game.deadline);
     if (this.phase === 'results') deadlines.push(this.resultsUntil);
-    if (this.phase === 'guide') deadlines.push(this.guideUntil);
+    if (this.phase === 'guide' || this.phase === 'lineup') deadlines.push(this.guideUntil);
+    if (this.readyUntil) deadlines.push(this.readyUntil);
     if (this.emptySince) deadlines.push(this.emptySince + TIMES.empty);
     for (const player of this.players) {
       if (player.peer) continue;
@@ -465,8 +562,12 @@ export class Room {
         this.passHost();
     }
     if (this.game && now >= this.game.deadline) this.game.advance(now);
-    if (this.phase === 'results' && now >= this.resultsUntil) this.backToLobby();
-    if (this.phase === 'guide' && now >= this.guideUntil) this.start();
+    const until = this.phase === 'results' ? this.resultsUntil : this.guideUntil;
+    const isWaiting = this.phase !== 'playing' && this.phase !== 'lobby';
+    if ((isWaiting && now >= until) || (this.readyUntil && now >= this.readyUntil)) {
+      this.readyUntil = 0;
+      this.advance();
+    }
     this.update();
   }
 
@@ -495,7 +596,10 @@ export class Room {
       code: this.code,
       language: this.language,
       phase: this.phase,
-      guideMs: this.phase === 'guide' ? Math.max(0, this.guideUntil - now) : null,
+      guideMs:
+        this.phase === 'guide' || this.phase === 'lineup'
+          ? Math.max(0, this.guideUntil - now)
+          : null,
       you: viewer,
       players: this.players.map((player) => ({
         id: player.id,
@@ -508,7 +612,17 @@ export class Room {
         score: board?.get(nameKey(player.name))?.points ?? 0,
         vote: player.vote,
       })),
-      selectedGame: this.phase === 'lobby' ? this.selectedGame : this.gameId,
+      leadingVote: this.phase === 'lobby' ? this.leadingVote : null,
+      selectedGame: this.gameId,
+      startsInMs: this.readyUntil ? Math.max(0, this.readyUntil - now) : null,
+      tournament: this.tournament && {
+        games: this.tournament.games,
+        index: this.tournament.index,
+        scores: this.players.map((player) => ({
+          playerId: player.id,
+          points: this.tournament!.scores.get(nameKey(player.name)) ?? 0,
+        })),
+      },
       game: this.game?.view(viewer, now) ?? null,
       elapsedMs: this.startedAt ? now - this.startedAt : null,
       settings: this.settings,

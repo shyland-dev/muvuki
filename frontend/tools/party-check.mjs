@@ -8,7 +8,7 @@ import { existsSync, globSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { AVATARS, GAMES, LANGUAGES } from '@muvuki/shared';
+import { AVATARS, CHOICES, LANGUAGES } from '@muvuki/shared';
 import { WebSocket } from 'ws';
 import { en } from '../projects/client/src/i18n/en.ts';
 import { es } from '../projects/client/src/i18n/es.ts';
@@ -252,13 +252,26 @@ try {
   };
   const play = async (id) => {
     await tap(t.games[id].name);
-    for (const bot of bots) bot.send({ type: 'vote', gameId: id });
+    for (const bot of bots) bot.send({ type: 'vote', choice: id });
     await tap(t.ready);
     for (const bot of bots) bot.send({ type: 'ready', ready: true });
     await stage('guide');
     await tap(t.gotIt);
     for (const bot of bots) bot.send({ type: 'ready', ready: true });
   };
+
+  // Guarda a conexão da página, para o teste poder mostrar um estado montado.
+  for (const page of pages) {
+    await page.send('Page.enable');
+    await page.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `window.WebSocket = class extends WebSocket {
+        constructor(...args) {
+          super(...args);
+          window.lastSocket = this;
+        }
+      };`,
+    });
+  }
 
   // Diagnóstico
   await tv.goto(`${ORIGIN}/compat`);
@@ -278,7 +291,7 @@ try {
   await tv.evaluate(`document.querySelector('[data-testid="create"]').click()`);
   await stage('lobby');
   // Mostruário: todas as páginas passam sozinhas e cabem na tela
-  for (const { id } of GAMES.filter((_, index) => index % 4 === 0)) {
+  for (const { id } of CHOICES.filter((_, index) => index % 4 === 0)) {
     await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(t.games[id].name)})`);
     await stage('lobby');
   }
@@ -340,7 +353,7 @@ try {
   // Jogos votados ficam fixos na TV: primeiro dois, depois um para cada jogador
   const pinned = async (ids) => {
     await tap(t.games[ids[0]].name);
-    bots.forEach((bot, index) => bot.send({ type: 'vote', gameId: ids[(index + 1) % ids.length] }));
+    bots.forEach((bot, index) => bot.send({ type: 'vote', choice: ids[(index + 1) % ids.length] }));
     const names = JSON.stringify(ids.map((id) => t.games[id].name));
     const shown = `${names}.every((name) => [...document.querySelectorAll('.game-name')].slice(0, ${ids.length}).some((item) => item.innerText === name))`;
     await tv.waitFor(shown);
@@ -351,6 +364,42 @@ try {
   };
   await pinned(['quiz', 'rather']);
   await pinned(['quiz', 'truth', 'rather', 'word', 'bomb', 'higher', 'lastcard', 'taps']);
+
+  // Quase todos prontos: a contagem aparece nas duas telas e some se alguém desiste
+  for (const bot of bots) bot.send({ type: 'ready', ready: true });
+  for (const page of pages)
+    await page.waitFor(`document.body.innerText.includes(${JSON.stringify(t.startsIn)})`);
+  await stage('lobby');
+  bots[0].send({ type: 'ready', ready: false });
+  await tv.waitFor(`!document.body.innerText.includes(${JSON.stringify(t.startsIn)})`);
+  for (const bot of bots) bot.send({ type: 'ready', ready: false });
+
+  // Jogo aleatório: sorteia um e mostra o guia dele
+  const voteAll = async (choice) => {
+    await tap(t.games[choice].name);
+    for (const bot of bots) bot.send({ type: 'vote', choice });
+    await tap(t.ready);
+    for (const bot of bots) bot.send({ type: 'ready', ready: true });
+  };
+  await voteAll('random');
+  await stage('guide');
+  await tap(t.back);
+  await stage('lobby');
+
+  // Torneio: sete jogos sorteados, guia do primeiro e volta ao salão
+  await voteAll('tournament');
+  await stage('lineup');
+  await tap(t.gameCount(7));
+  await tv.waitFor(`document.querySelectorAll('.lineup li').length === 7`);
+  await stage('lineup');
+  await tap(t.ready);
+  for (const bot of bots) bot.send({ type: 'ready', ready: true });
+  await stage('guide');
+  await tv.waitFor(
+    `document.body.innerText.includes(${JSON.stringify(t.tournamentProgress(1, 7))})`,
+  );
+  await tap(t.endTournament);
+  await stage('lobby');
 
   // Palpite
   await play('guess');
@@ -520,6 +569,32 @@ try {
     'the TV must show the word at the end',
   );
   await stage('results');
+  // Um torneio inteiro demora demais: o placar dele é este mesmo, com um torneio posto no estado.
+  const games = ['quiz', 'rather', 'impostor'];
+  for (const [index, name] of [
+    [1, 'results'],
+    [2, 'champion'],
+  ]) {
+    const { room } = bots[0];
+    const scores = room.players.map(({ id }, place) => ({
+      playerId: id,
+      points: 4_000 - place * 375,
+    }));
+    const state = { ...room, tournament: { games, index, scores } };
+    for (const [page, you] of [
+      [tv, null],
+      [phone, 'p1'],
+    ])
+      await page.evaluate(
+        `window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(JSON.stringify({ type: 'state', room: { ...state, you } }))} }))`,
+      );
+    const title = JSON.stringify(index === 2 ? t.tournamentOver : t.tournamentScores);
+    for (const page of pages) await page.waitFor(`document.body.innerText.includes(${title})`);
+    await stage(name);
+  }
+  // O próximo estado do servidor traz o placar de verdade.
+  bots[0].send({ type: 'ready', ready: true });
+  bots[0].send({ type: 'ready', ready: false });
   // Repete o mesmo jogo e volta ao salão
   await tap(t.playAgain);
   await stage('impostor-secret');

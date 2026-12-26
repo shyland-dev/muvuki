@@ -1,13 +1,29 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Logo, Elapsed, I18n, LANGUAGE_NAMES, PlayerChip, RoomSocket } from '@muvuki/client';
-import { GAMES, LANGUAGES, type GameId, type Language, type RoomView } from '@muvuki/shared';
+import {
+  Logo,
+  Elapsed,
+  I18n,
+  LANGUAGE_NAMES,
+  PlayerChip,
+  RoomSocket,
+  SpecialIcon,
+} from '@muvuki/client';
+import {
+  CHOICES,
+  GAMES,
+  LANGUAGES,
+  SPECIAL_VOTES,
+  type Language,
+  type RoomView,
+  type Vote,
+} from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { HistoryPanel } from './history-panel';
 import { SettingsPanel } from './settings-panel';
 
 @Component({
   selector: 'app-lobby',
-  imports: [Logo, ButtonComponent, Elapsed, HistoryPanel, PlayerChip, SettingsPanel],
+  imports: [Logo, ButtonComponent, Elapsed, HistoryPanel, PlayerChip, SettingsPanel, SpecialIcon],
   templateUrl: './lobby.html',
   styleUrl: './lobby.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,21 +34,29 @@ export class Lobby {
   protected readonly socket = inject(RoomSocket);
   protected readonly languages = LANGUAGES;
   protected readonly languageNames = LANGUAGE_NAMES;
-  protected readonly games = computed(() => {
+  protected readonly games = computed(() => this.tally(GAMES));
+  /** Aleatório e Torneio, separados dos jogos. */
+  protected readonly specials = computed(() =>
+    this.tally(SPECIAL_VOTES.map((id) => ({ ...CHOICES.find((choice) => choice.id === id)!, id }))),
+  );
+
+  private tally<T extends { readonly id: Vote; readonly minPlayers: number }>(
+    choices: readonly T[],
+  ) {
     const online = this.room().players.filter((player) => player.connected);
-    return GAMES.map((game) => ({
-      ...game,
-      missing: Math.max(0, game.minPlayers - online.length),
-      votes: online.filter((player) => player.vote === game.id).length,
+    return choices.map((choice) => ({
+      ...choice,
+      missing: Math.max(0, choice.minPlayers - online.length),
+      votes: online.filter((player) => player.vote === choice.id).length,
     }));
-  });
+  }
 
   protected changeLanguage(language: Language): void {
     this.socket.send({ type: 'host.language', language });
   }
 
-  protected vote(gameId: GameId): void {
-    this.socket.send({ type: 'vote', gameId });
+  protected vote(choice: Vote): void {
+    this.socket.send({ type: 'vote', choice });
   }
 
   protected ready(ready: boolean): void {
