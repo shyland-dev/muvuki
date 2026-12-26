@@ -1,0 +1,37 @@
+@let t = i18n.text();
+<p class="lead">{{ t.games.ship.name }} · {{ t.shipSector(game().round, game().rounds) }}</p>
+@if (game().won !== null) {
+  <p class="secret">{{ !game().won ? t.shipLost : isLast() ? t.shipWon : t.shipNext }}</p>
+} @else {
+  @for (order of game().order ? [game().order!] : []; track order.id) {
+    <p class="order" role="status">
+      <span>{{ t.shipShout }} <mv-countdown [remainingMs]="order.remainingMs" /> s</span>
+      <strong>{{
+        order.value === null ? t.shipPress(order.name) : t.shipSet(order.name, order.value)
+      }}</strong>
+    </p>
+  }
+  <div class="panel">
+    @for (control of game().controls; track control.name; let index = $index) {
+      @if (control.value === null) {
+        <button type="button" class="control press" (click)="use(index)">{{ control.name }}</button>
+      } @else {
+        <div class="control" role="group" [attr.aria-label]="control.name">
+          <span>{{ control.name }}</span>
+          <div class="levels">
+            @for (level of levels; track level) {
+              <button
+                type="button"
+                class="option"
+                [attr.aria-pressed]="control.value === level"
+                (click)="use(index, level)"
+              >
+                {{ level }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+    }
+  </div>
+}

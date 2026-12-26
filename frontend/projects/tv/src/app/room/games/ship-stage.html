@@ -1,0 +1,48 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.ship.name }} · {{ t.shipSector(game().round, game().rounds) }}</span>
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    @if (game().won === null) {
+      {{ t.shipHint }}
+    } @else {
+      {{ !game().won ? t.shipLost : isLast() ? t.shipWon : t.shipNext }}
+    }
+  </h1>
+  @for (hull of [game().hull]; track hull) {
+    <svg
+      class="ship"
+      [class.hurt]="hull < 100"
+      [class.lost]="game().won === false"
+      viewBox="0 0 200 90"
+      aria-hidden="true"
+    >
+      <path class="flame" d="M34 34L4 45L34 56z" fill="var(--muvuki-ink-3)" />
+      <path d="M58 26L40 6H70L96 24zM58 64L40 84H70L96 66z" fill="var(--muvuki-ink-1)" />
+      <path
+        d="M32 45C32 26 60 20 110 20C150 20 180 34 194 45C180 56 150 70 110 70C60 70 32 64 32 45z"
+        fill="#efe9f5"
+      />
+      <path d="M130 24C156 27 176 36 188 45H122z" fill="#7fd6ff" />
+      @for (x of [60, 82, 104]; track x) {
+        <circle [attr.cx]="x" cy="42" r="7" fill="var(--shy-neutral-700)" />
+      }
+      @if (hull < 70) {
+        <path d="M70 58l8-7 5 8 8-6" fill="none" stroke="var(--muvuki-ink-0)" stroke-width="3" />
+      }
+      @if (hull < 40) {
+        <path d="M112 34l7 8-6 7 9 8" fill="none" stroke="var(--muvuki-ink-0)" stroke-width="3" />
+      }
+    </svg>
+  }
+  <div class="meters">
+    <mv-meter class="hull" [label]="t.shipHull" [value]="game().hull" />
+    <mv-meter [label]="t.shipTrip" [value]="game().completed" [max]="game().goal" />
+  </div>
+  <ul class="people">
+    @for (id of game().players; track id) {
+      <li><mv-player [playerId]="id" /></li>
+    }
+  </ul>
+</section>

@@ -49,6 +49,8 @@ const TIMED = new Set([
   'clue',
   'guessing',
   'defending',
+  'betting',
+  'choosing',
   'go',
 ]);
 
@@ -162,6 +164,27 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
       return after.lastTry && JSON.stringify(after.lastTry) !== JSON.stringify(before.lastTry)
         ? ['wrong']
         : [];
+    case 'duel':
+      if (before.id !== 'duel') return [];
+      if (after.bets.length > before.bets.length) return ['vote'];
+      return after.phase === 'playing' &&
+        after.hits[0] + after.hits[1] > before.hits[0] + before.hits[1]
+        ? ['right']
+        : [];
+    case 'rps':
+      return before.id === 'rps' && after.phase === 'showing' && before.phase === 'choosing'
+        ? ['flip']
+        : [];
+    case 'spies': {
+      if (before.id !== 'spies' || after.round !== before.round) return [];
+      const opened = after.words.find((word, i) => word.opened && !before.words[i]!.opened);
+      if (opened) return [opened.owner === before.turn ? 'right' : 'wrong'];
+      return after.votes.length > before.votes.length ? ['vote'] : [];
+    }
+    case 'ship':
+      if (before.id !== 'ship' || after.round !== before.round) return [];
+      if (after.hull < before.hull) return ['wrong'];
+      return after.completed > before.completed ? ['right'] : [];
     case 'maze':
       if (before.id !== 'maze') return [];
       if (after.collected > before.collected) return ['right'];
@@ -254,8 +277,11 @@ function outcome(game: GameView): Cue {
       return game.won ? 'right' : 'boom';
     case 'maze':
     case 'silent':
+    case 'ship':
       return game.won ? 'right' : 'boom';
     case 'conquest':
+    case 'duel':
+    case 'spies':
     case 'tug':
       return game.winner === null ? 'wrong' : 'right';
     case 'boss':

@@ -11,6 +11,7 @@ export * from './drawing';
 export * from './elapsed';
 export * from './glyph';
 export * from './guide-steps';
+export * from './hand-icon';
 export * from './highlights';
 export * from './i18n/i18n';
 export * from './keep-awake';

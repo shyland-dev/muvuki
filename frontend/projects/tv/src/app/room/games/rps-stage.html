@@ -1,0 +1,53 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.rps.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  @if (game().champion; as champion) {
+    <h1 class="headline">{{ t.rpsChampion }}</h1>
+    <p class="champion"><mv-player [playerId]="champion" /></p>
+    <p class="lead">
+      @for (id of fans(champion); track id) {
+        <mv-player mini [playerId]="id" />
+      }
+    </p>
+  } @else {
+    <h1 class="headline">{{ game().phase === 'choosing' ? t.rpsChoose : t.rpsShow }}</h1>
+    <div class="pairs" [class.many]="game().pairs.length > 2">
+      @for (pair of game().pairs; track pair.players[0]) {
+        <div class="pair">
+          @for (seat of seats; track seat) {
+            <div
+              class="side"
+              [class.second]="seat === 1"
+              [class.pending]="
+                pair.winner !== null && pair.winner !== 'draw' && pair.winner !== seat
+              "
+            >
+              <mv-player [playerId]="pair.players[seat]" />
+              <span class="hand" [class.ready]="pair.ready[seat]">
+                @if (pair.hands[seat] !== null) {
+                  <mv-hand [hand]="pair.hands[seat]!" />
+                } @else if (pair.ready[seat]) {
+                  <mv-glyph [symbol]="0" />
+                } @else {
+                  ?
+                }
+              </span>
+              <span class="fans">
+                @for (id of fans(pair.players[seat]).slice(0, 5); track id) {
+                  <mv-player mini [playerId]="id" />
+                }
+              </span>
+            </div>
+          }
+          <strong class="score">{{ pair.score[0] }} × {{ pair.score[1] }}</strong>
+        </div>
+      }
+    </div>
+    @if (game().resting; as id) {
+      <p class="lead"><mv-player [playerId]="id" /> {{ t.rpsResting }}</p>
+    }
+  }
+</section>

@@ -88,6 +88,10 @@ export const GAME_IDS = [
   'silent',
   'four',
   'conquest',
+  'duel',
+  'rps',
+  'spies',
+  'ship',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -145,10 +149,28 @@ export const GAMES: readonly GameInfo[] = [
     humansOnly: true,
     rules: { seconds: [120, 40, 300, 20], rounds: [4, 2, 6, 1] },
   },
+  /** `seconds`: tempo para responder a uma ordem. `rounds`: quantos setores. */
+  {
+    id: 'ship',
+    minPlayers: 2,
+    humansOnly: true,
+    rules: { seconds: [16, 8, 40, 2], rounds: [4, 2, 8, 1] },
+  },
+  /** `seconds`: tempo para escolher. `rounds`: quantos campeonatos. */
+  { id: 'rps', minPlayers: 2, rules: { seconds: [8, 5, 20, 1], rounds: [2, 1, 5, 1] } },
   /** `seconds`: tempo de cada jogada. */
   { id: 'four', minPlayers: 2, rules: { seconds: [20, 8, 60, 2], rounds: [2, 1, 6, 1] } },
   { id: 'conquest', minPlayers: 2, rules: { seconds: [90, 40, 240, 10], rounds: [2, 1, 5, 1] } },
   { id: 'tug', minPlayers: 2, rules: { seconds: [45, 20, 120, 5], rounds: [3, 1, 7, 2] } },
+  /** `rounds`: quantos duelos. */
+  { id: 'duel', minPlayers: 3, rules: { seconds: [30, 15, 90, 5], rounds: [6, 3, 15, 1] } },
+  /** `seconds`: tempo da dica e de cada palpite. */
+  {
+    id: 'spies',
+    minPlayers: 4,
+    humansOnly: true,
+    rules: { seconds: [60, 20, 180, 10], rounds: [2, 1, 4, 1] },
+  },
   /** `rounds`: quantas vezes cada um desenha. */
   {
     id: 'draw',
@@ -319,7 +341,8 @@ export type GameAction =
   | { readonly type: 'seen' }
   /** O que o jogador montou no cadeado da Fuga. */
   | { readonly type: 'combo'; readonly round: number; readonly values: readonly number[] }
-  | { readonly type: 'clue'; readonly text: string }
+  /** `count`: de quantas palavras é a dica, só no Espiões. */
+  | { readonly type: 'clue'; readonly text: string; readonly count?: number | undefined }
   | { readonly type: 'accuse'; readonly playerId: string }
   | { readonly type: 'word'; readonly word: string }
   /** `reactionMs` nulo: tocou antes da hora. O tempo é medido no celular, para a internet não decidir. */
@@ -602,6 +625,7 @@ export const HIGHLIGHT_KINDS = [
   'steps',
   'duels',
   'conquered',
+  'repairs',
   'tries',
   'closest',
   'averageTime',
@@ -1176,7 +1200,125 @@ export interface TuneView extends GameViewBase {
   } | null;
 }
 
+/** Duelo: dois respondem às mesmas perguntas, e o resto aposta. Quem vence continua. */
+export interface DuelView extends GameViewBase {
+  readonly id: 'duel';
+  readonly phase: 'betting' | 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly duelists: readonly [string, string];
+  readonly hits: readonly [number, number];
+  /** Acertos para vencer. */
+  readonly target: number;
+  /** Quem já apostou. Em quem, só com as apostas fechadas. */
+  readonly bets: readonly { readonly playerId: string; readonly on: 0 | 1 | null }[];
+  readonly yourBet: 0 | 1 | null;
+  readonly winner: 0 | 1 | null;
+  /** Vitórias seguidas de quem está no lugar 0. */
+  readonly streak: number;
+  /** Número a mandar de volta em `choose`: a pergunta de quem duela. */
+  readonly step: number;
+  readonly challenge: QuickChallenge | null;
+  readonly lockedMs: number;
+}
+
+/** 0 pedra, 1 papel e 2 tesoura. */
+export type Hand = 0 | 1 | 2;
+
+export interface RpsPair {
+  readonly players: readonly [string, string];
+  /** Vitórias no confronto. */
+  readonly score: readonly [number, number];
+  readonly ready: readonly [boolean, boolean];
+  /** Nulos até a hora de mostrar. */
+  readonly hands: readonly [Hand | null, Hand | null];
+  /** Quem levou esta jogada. */
+  readonly winner: 0 | 1 | 'draw' | null;
+}
+
+/** Pedra, Papel e Tesoura: mata-mata com todos ao mesmo tempo. Quem perde vira torcida de quem ganhou. */
+export interface RpsView extends GameViewBase {
+  readonly id: 'rps';
+  readonly phase: 'choosing' | 'showing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `choose`. */
+  readonly step: number;
+  /** Vitórias para passar. */
+  readonly target: number;
+  readonly pairs: readonly RpsPair[];
+  /** Passa direto por falta de adversário. */
+  readonly resting: string | null;
+  /** A torcida de cada um que continua. */
+  readonly crews: readonly { readonly playerId: string; readonly fans: readonly string[] }[];
+  readonly yourHand: Hand | null;
+  readonly champion: string | null;
+}
+
+export const SPIES = { words: 16, stop: 16, maxCount: 4 } as const;
+export type SpyOwner = Team | 'neutral' | 'bomb';
+
+/** Espiões: o capitão dá uma dica, e o time acha as próprias palavras. */
+export interface SpiesView extends GameViewBase {
+  readonly id: 'spies';
+  readonly phase: 'clue' | 'guessing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `choose`: a palavra, ou `SPIES.stop` para parar. */
+  readonly step: number;
+  readonly sides: readonly [readonly string[], readonly string[]];
+  readonly captains: readonly [string, string];
+  readonly turn: Team;
+  readonly words: readonly {
+    readonly text: string;
+    readonly opened: boolean;
+    /** Nulo para quem não pode saber: só os capitães recebem antes da hora. */
+    readonly owner: SpyOwner | null;
+  }[];
+  /** Quantas faltam para cada time. */
+  readonly left: readonly [number, number];
+  readonly clue: { readonly text: string; readonly count: number } | null;
+  /** Quantas ainda podem ser abertas nesta vez. */
+  readonly tries: number;
+  readonly votes: readonly { readonly playerId: string; readonly option: number }[];
+  readonly winner: Team | null;
+}
+
+/** `value` nulo: um botão. Com número, um seletor de 1 a `SHIP.levels`. */
+export interface ShipControl {
+  readonly name: string;
+  readonly value: number | null;
+}
+
+export const SHIP = { controls: 4, levels: 4 } as const;
+
+/** Pane na Nave: cada celular tem uma parte do painel e recebe ordens para o painel dos outros. */
+export interface ShipView extends GameViewBase {
+  readonly id: 'ship';
+  readonly phase: 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Casco da nave, de 0 a 100. */
+  readonly hull: number;
+  readonly completed: number;
+  readonly goal: number;
+  /** Seus controles. Na ação, `option` é a posição vezes 10, mais o valor do seletor. */
+  readonly controls: readonly ShipControl[];
+  /** A ordem que só você vê. */
+  readonly order: {
+    readonly id: number;
+    readonly name: string;
+    readonly value: number | null;
+    readonly remainingMs: number;
+  } | null;
+  readonly won: boolean | null;
+}
+
 export type GameView =
+  | DuelView
+  | RpsView
+  | SpiesView
+  | ShipView
   | EscapeView
   | TugView
   | MazeView
