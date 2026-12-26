@@ -3,7 +3,7 @@
     <p class="offline" role="status">Sem conexão. Tentando voltar...</p>
   }
   @if (room.game; as game) {
-    <main class="stage" [attr.data-stage]="game.id + '-' + game.phase">
+    <main class="stage" [attr.data-stage]="room.selectedGame + '-' + game.phase">
       @switch (game.id) {
         @case ('guess') {
           <app-guess-stage [game]="game" />
@@ -13,6 +13,21 @@
         }
         @case ('reflex') {
           <app-reflex-stage [game]="game" />
+        }
+        @case ('blackjack') {
+          <app-blackjack-stage [game]="game" />
+        }
+        @case ('choice') {
+          <app-choice-stage [game]="game" />
+        }
+        @case ('lastcard') {
+          <app-last-card-stage [game]="game" />
+        }
+        @case ('sequence') {
+          <app-sequence-stage [game]="game" />
+        }
+        @case ('word') {
+          <app-word-stage [game]="game" />
         }
       }
     </main>

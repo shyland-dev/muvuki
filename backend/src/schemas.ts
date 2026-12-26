@@ -1,4 +1,11 @@
-import { AVATARS, CODE_ALPHABET, CODE_LENGTH, LIMITS, type ClientMessage } from '@muvuki/shared';
+import {
+  AVATARS,
+  CODE_ALPHABET,
+  CODE_LENGTH,
+  GAME_IDS,
+  LIMITS,
+  type ClientMessage,
+} from '@muvuki/shared';
 import { z } from 'zod';
 
 const code = z
@@ -33,6 +40,24 @@ const action = z.discriminatedUnion('type', [
     round: z.number().int(),
     reactionMs: z.number().min(0).max(10_000).nullable(),
   }),
+  z.object({
+    type: z.literal('choose'),
+    round: z.number().int(),
+    option: z.number().int().min(0).max(15),
+  }),
+  z.object({
+    type: z.literal('card.play'),
+    cardId: z.number().int(),
+    color: z.number().int().min(0).max(3).nullable(),
+  }),
+  z.object({ type: z.literal('card.draw') }),
+  z.object({ type: z.literal('card.pass') }),
+  z.object({ type: z.literal('hit') }),
+  z.object({ type: z.literal('stand') }),
+  z.object({
+    type: z.literal('sequence'),
+    values: z.array(z.number().int().min(0).max(3)).max(20),
+  }),
 ]);
 
 const message = z.discriminatedUnion('type', [
@@ -46,7 +71,7 @@ const message = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('player.resume'), code, token }),
   z.object({ type: z.literal('player.leave') }),
-  z.object({ type: z.literal('vote'), gameId: z.enum(['guess', 'impostor', 'reflex']) }),
+  z.object({ type: z.literal('vote'), gameId: z.enum(GAME_IDS) }),
   z.object({ type: z.literal('ready'), ready: z.boolean() }),
   z.object({ type: z.literal('host.start') }),
   z.object({ type: z.literal('host.kick'), playerId }),

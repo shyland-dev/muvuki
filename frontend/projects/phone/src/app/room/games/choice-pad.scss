@@ -1,0 +1,12 @@
+:host {
+  display: contents;
+}
+
+.cards {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 44);
+
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  column-gap: calc(var(--shy-responsive-unit) * 10);
+}

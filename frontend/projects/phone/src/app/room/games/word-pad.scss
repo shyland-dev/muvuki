@@ -1,0 +1,36 @@
+:host {
+  display: contents;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, calc(var(--shy-responsive-unit) * 26));
+  justify-content: center;
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+}
+
+.tile {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  height: calc(var(--shy-responsive-unit) * 26);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 4);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 4);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 4);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 4);
+  background-color: var(--shy-neutral-600);
+  color: white;
+  font-size: calc(var(--shy-responsive-unit) * 14);
+  font-weight: 700;
+}
+
+.near {
+  background-color: var(--muvuki-ink-3);
+  color: var(--muvuki-on-player);
+}
+
+.right {
+  background-color: var(--muvuki-ink-2);
+  color: var(--muvuki-on-player);
+}

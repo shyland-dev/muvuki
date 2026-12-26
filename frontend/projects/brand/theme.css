@@ -57,4 +57,22 @@
   --muvuki-player-7: #b18cff;
   --muvuki-player-8: #f4f1f5;
   --muvuki-on-player: var(--shy-neutral-950);
+
+  /* Vermelho, azul, verde e amarelo, na ordem de `INKS`. Nas cartas e botões, cada cor tem também uma forma. */
+  --muvuki-ink-0: #ff6b6b;
+  --muvuki-ink-1: #5aa9ff;
+  --muvuki-ink-2: #6fdc6a;
+  --muvuki-ink-3: #ffd23f;
+}
+
+/* Vídeo mudo que impede o descanso da tela (`KeepAwake`). Ocupa a tela toda porque alguns navegadores ignoram vídeos pequenos. */
+.awake-video {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
 }

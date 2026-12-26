@@ -1,0 +1,48 @@
+<p class="lead">
+  Palavra Secreta {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+<h1 class="headline">Descubra a palavra de {{ length }} letras</h1>
+<div class="grid">
+  @for (word of game().yourTries; track $index; let row = $index) {
+    @for (letter of word.split(''); track $index) {
+      <span
+        class="tile"
+        [class.right]="board().marks[row]?.[$index] === 2"
+        [class.near]="board().marks[row]?.[$index] === 1"
+        >{{ letter }}</span
+      >
+    }
+  }
+</div>
+@if (game().word; as word) {
+  <p class="secret">{{ word }}</p>
+  <p class="lead">
+    {{ board().solved ? 'Você acertou em ' + formatTime(board().timeMs!) : 'Não foi dessa vez' }}:
+    +{{ board().points }}
+    pontos
+  </p>
+} @else if (board().solved || game().yourTries.length === maxTries) {
+  <p class="lead">
+    {{ board().solved ? 'Acertou!' : 'Acabaram as tentativas.' }} Esperando os outros.
+  </p>
+} @else {
+  <form class="stack" (ngSubmit)="send()">
+    <shy-form-field
+      [label]="'Tentativa ' + (game().yourTries.length + 1) + ' de ' + maxTries"
+      hint="Verde: lugar certo. Amarelo: existe em outro lugar."
+    >
+      <input
+        shyInput
+        name="word"
+        autocomplete="off"
+        autocapitalize="characters"
+        spellcheck="false"
+        [maxlength]="length"
+        [ngModel]="text()"
+        (ngModelChange)="text.set($event)"
+      />
+    </shy-form-field>
+    <button shyButton type="submit" size="lg" block [disabled]="!valid()">Tentar</button>
+  </form>
+}

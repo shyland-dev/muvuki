@@ -1,0 +1,61 @@
+:host {
+  display: contents;
+}
+
+.yours {
+  color: var(--muvuki-accent-400);
+}
+
+.table {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 50);
+
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 10);
+}
+
+.table .stack {
+  row-gap: calc(var(--shy-responsive-unit) * 2);
+}
+
+.seat {
+  font-size: calc(var(--shy-responsive-unit) * 7);
+}
+
+.colors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+}
+
+.hand {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 33);
+
+  display: grid;
+  grid-template-columns: repeat(auto-fill, calc(var(--shy-responsive-unit) * 33));
+  justify-content: center;
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  list-style-type: none;
+}
+
+.hand-card {
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  border-top-style: none;
+  border-right-style: none;
+  border-bottom-style: none;
+  border-left-style: none;
+  background-color: transparent;
+}
+
+.blocked {
+  opacity: 0.35;
+}

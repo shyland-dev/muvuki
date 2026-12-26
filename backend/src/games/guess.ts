@@ -5,7 +5,6 @@ import { QUESTIONS, type Question } from './guess-questions.ts';
 const ROUNDS = 5;
 const ANSWER_MS = 30_000;
 const REVEAL_MS = 9_000;
-const CLOSEST_BONUS = 50;
 
 export class GuessGame extends Game {
   private readonly questions: Question[];
@@ -17,12 +16,14 @@ export class GuessGame extends Game {
   constructor(context: GameContext, now: number) {
     super(context);
     this.questions = this.shuffle(QUESTIONS).slice(0, ROUNDS);
+    this.openAnswers(now);
     this.deadline = now + ANSWER_MS;
   }
 
   override act(playerId: string, action: GameAction, now: number): void {
     if (action.type !== 'guess' || this.phase !== 'answering' || this.guesses.has(playerId)) return;
     this.guesses.set(playerId, action.value);
+    this.register(playerId, now);
     this.settle(now);
   }
 
@@ -42,6 +43,7 @@ export class GuessGame extends Game {
       this.phase = 'answering';
       this.guesses = new Map();
       this.result = null;
+      this.openAnswers(now);
       this.deadline = now + ANSWER_MS;
     }
   }
@@ -72,13 +74,20 @@ export class GuessGame extends Game {
     const { answer, tolerance } = this.question;
     const errors = new Map([...this.guesses].map(([id, guess]) => [id, Math.abs(guess - answer)]));
     const best = Math.min(...errors.values());
+    // O bônus é de quem chegou mais perto. Se mais de um chegou, decide quem enviou antes.
+    const bonuses = this.speedBonus((id) => errors.get(id) === best);
     const entries = this.context.players.map((playerId) => {
       const error = errors.get(playerId);
-      if (error === undefined) return { playerId, guess: null, points: 0 };
+      if (error === undefined) return { playerId, guess: null, timeMs: null, points: 0 };
       const accuracy = Math.round(100 * Math.max(0, 1 - error / tolerance));
-      const bonus = this.context.players.length > 1 && error === best ? CLOSEST_BONUS : 0;
-      this.award(playerId, accuracy + bonus);
-      return { playerId, guess: this.guesses.get(playerId)!, points: accuracy + bonus };
+      const points = accuracy + (bonuses.get(playerId) ?? 0);
+      this.award(playerId, points);
+      return {
+        playerId,
+        guess: this.guesses.get(playerId)!,
+        timeMs: this.timeOf(playerId),
+        points,
+      };
     });
     return { answer, entries: entries.sort((a, b) => b.points - a.points) };
   }
