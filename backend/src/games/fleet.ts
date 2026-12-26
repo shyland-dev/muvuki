@@ -11,6 +11,8 @@ const { columns, rows } = FLEET;
 const SIZE = columns * rows;
 /** Menos que isso por time, e a partida com pouca gente demoraria demais. */
 const FEWEST_SHOTS = 3;
+/** Vezes seguidas sem nenhum tiro, até a rodada acabar. */
+const MAX_IDLE = 3;
 
 interface Fleet {
   readonly ships: number[][];
@@ -51,6 +53,7 @@ export class FleetGame extends Game {
   private readonly aims = new Map<string, number[]>();
   private last: [number[], number[]] = [[], []];
   private winner: Team | null = null;
+  private idle = 0;
 
   constructor(context: GameContext, now: number) {
     super(context);
@@ -105,8 +108,9 @@ export class FleetGame extends Game {
   override advance(now: number): void {
     if (this.phase === 'aiming') this.fire(now);
     else if (this.phase === 'showing') {
-      const sunk = this.fleets.map((_, team) => !this.left(team as Team));
-      if (sunk.includes(true)) this.close(sunk[0] && sunk[1] ? null : sunk[0] ? 1 : 0, now);
+      const [first, second] = [this.left(0), this.left(1)];
+      if (!first || !second || this.idle === MAX_IDLE)
+        this.close(first === second ? null : first > second ? 0 : 1, now);
       else this.open(now);
     } else if (this.round + 1 === this.rounds) this.finished = true;
     else {
@@ -188,6 +192,7 @@ export class FleetGame extends Game {
 
   private fire(now: number): void {
     this.last = [[], []];
+    this.idle = [...this.aims.values()].some((cells) => cells.length) ? 0 : this.idle + 1;
     for (const [id, cells] of this.aims) {
       const target: Team = this.teamOf(id) ? 0 : 1;
       const { ships, shots } = this.fleets[target];
@@ -223,6 +228,7 @@ export class FleetGame extends Game {
     const fleet = (): Fleet => ({ ships: placeShips(this.context.random), shots: new Set() });
     this.fleets = [fleet(), fleet()];
     this.winner = null;
+    this.idle = 0;
     this.open(now);
   }
 }

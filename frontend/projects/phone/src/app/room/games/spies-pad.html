@@ -9,6 +9,8 @@
 </p>
 @if (game().winner !== null) {
   <p class="secret">{{ game().winner === team() ? t.tugWonYou : t.tugLostYou }}</p>
+} @else if (game().phase === 'reveal') {
+  <p class="secret">{{ t.fourDraw }}</p>
 } @else if (game().phase === 'clue' && isCaptain() && isYourTurn()) {
   <h1 class="headline">{{ t.spiesYourClue }}</h1>
   <form class="stack" (ngSubmit)="sendClue()">

@@ -1090,6 +1090,24 @@ test('an update waits for the match, blocks new ones and keeps the room', () => 
   play('quiz', players);
 });
 
+test('every game ends on its own, even if nobody plays', () => {
+  const players = crowd(4);
+  for (const index of [1, 2, 3])
+    players[0]!.say({
+      type: 'host.addQuestion',
+      question: { question: `Pergunta ${index}`, right: 'a', wrong: ['b', 'c', 'd'] },
+    });
+  const stuck: GameId[] = [];
+  for (const { id } of GAMES) {
+    play(id, players);
+    for (let second = 0; second < 2_400 && screen.room.phase === 'playing'; second++)
+      mock.timers.tick(1_000);
+    if (screen.room.phase === 'playing') stuck.push(id);
+    players[0]!.say({ type: 'host.lobby' });
+  }
+  assert.deepEqual(stuck, []);
+});
+
 test('a tournament continues after an update, even with a match interrupted', () => {
   let players = crowd(4);
   vote(players, 'tournament');
