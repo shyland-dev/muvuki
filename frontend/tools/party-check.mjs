@@ -237,6 +237,7 @@ class Bot {
         if (game.holder !== you) return null;
         return { type: 'choose', round: game.step, option: 0 };
       case 'word-answering':
+        if (this.waits) return null;
         return { type: 'word', word: ['CARTA', 'LIVRO', 'PEDRA', 'NOITE'][this.index % 4] };
     }
     return null;
@@ -899,8 +900,18 @@ try {
   await endGame();
 
   // Palavra Secreta: as letras dos outros não aparecem na TV
+  bots[0].waits = true;
   await play('word');
   await stage('word-answering');
+  // A jogada de outra pessoa não apaga o que se digita, e o campo não passa do tamanho da palavra.
+  await type('word', 'zebrados');
+  bots[0].waits = false;
+  bots[0].play(bots[0].room.game);
+  await sleep(500);
+  assert(
+    (await phone.evaluate(`document.querySelector('input[name="word"]').value`)) === 'zebra',
+    'typing must survive the moves of the others and stop at five letters',
+  );
   for (let index = 1; index <= 6; index++) {
     await type('word', 'zebra');
     await tap(t.tryWord);
