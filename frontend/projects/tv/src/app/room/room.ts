@@ -35,6 +35,7 @@ import { MemoryStage } from './games/memory-stage';
 import { TapsStage } from './games/taps-stage';
 import { BombStage } from './games/bomb-stage';
 import { BossStage } from './games/boss-stage';
+import { EscapeStage } from './games/escape-stage';
 import { TugStage } from './games/tug-stage';
 import { DefuseStage } from './games/defuse-stage';
 import { TuneStage } from './games/tune-stage';
@@ -63,6 +64,7 @@ function enterFullscreen(): void {
     BombStage,
     BossStage,
     TugStage,
+    EscapeStage,
     DefuseStage,
     TuneStage,
     DrawStage,

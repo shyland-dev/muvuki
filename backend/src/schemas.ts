@@ -44,6 +44,11 @@ const text = (max: number) =>
 const action = z.discriminatedUnion('type', [
   z.object({ type: z.literal('guess'), value: z.number().min(-1e9).max(1e9) }),
   z.object({ type: z.literal('seen') }),
+  z.object({
+    type: z.literal('combo'),
+    round: z.number().int(),
+    values: z.array(z.number().int().min(0).max(9)).min(1).max(4),
+  }),
   z.object({ type: z.literal('clue'), text: text(LIMITS.clueLength) }),
   z.object({ type: z.literal('accuse'), playerId }),
   z.object({ type: z.literal('word'), word: z.string().max(40) }),

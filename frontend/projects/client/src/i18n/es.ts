@@ -124,6 +124,10 @@ export const es: Messages = {
       description: 'El manual está repartido entre los celulares. ¡Hablen!',
     },
     tune: { name: 'Sintonía', description: 'Una pista, una escala y un punto secreto.' },
+    escape: {
+      name: 'Escape',
+      description: 'Cuatro candados, un reloj y pistas repartidas.',
+    },
     tug: { name: 'Tira y Afloja', description: 'Dos equipos. Cada acierto tira de la cuerda.' },
     boss: { name: 'El Jefe', description: 'Todos juntos contra un robot gigante.' },
     bomb: { name: 'Bomba de Tiempo', description: 'Responde para pasar la bomba.' },
@@ -178,6 +182,7 @@ export const es: Messages = {
     fooled: (_, count) => `engañó ${plural(count, 'vez', 'veces')}`,
     drawn: (text, _, of) => `dibujo acertado por ${text} de ${of}`,
     defused: (text, _, of) => `desactivó ${text} de ${of}`,
+    opened: (text, _, of) => `abrió ${text} de ${of} candados`,
     pulls: (_, count) => `tiró ${plural(count, 'vez', 'veces')}`,
     blocks: (_, count) => `bloqueó ${plural(count, 'ataque', 'ataques')}`,
     known: (text, _, of) => `${text} de ${of} acertaron sobre ti`,
@@ -375,6 +380,32 @@ export const es: Messages = {
   tugYours: 'Tu equipo:',
   tugWonYou: '¡Tu equipo ganó la ronda!',
   tugLostYou: 'El otro equipo ganó la ronda.',
+  // Fuga
+  escapeLocks: {
+    code: 'Descubran los 4 números',
+    order: 'Pongan los símbolos en orden',
+    doors: 'Solo una puerta es la salida. ¿Cuál?',
+    sum: '¿Cuánto da esta suma?',
+  },
+  escapeClues: 'Tus pistas',
+  escapeNoClue: 'No tienes pistas para este candado. ¡Escucha a los demás!',
+  escapeOpen: 'Abrir',
+  escapeClear: 'Borrar',
+  escapeWon: '¡Escaparon!',
+  escapeLost: '¡Se acabó el tiempo!',
+  escapeTried: 'probó',
+  escapeProgress: (opened, locks) => `Candado ${opened} de ${locks}`,
+  escapeDoor: (number) => `Puerta ${number}`,
+  escapeDigit: (position, value) => `El número ${position} es ${value}`,
+  escapeStep: (position, delta) =>
+    delta
+      ? `El número ${position} es el ${position - 1} ${delta > 0 ? 'más' : 'menos'} ${Math.abs(delta)}`
+      : `El número ${position} es igual al ${position - 1}`,
+  escapeFirst: 'va primero',
+  escapeAfter: 'va justo después de',
+  escapeNotSymbol: 'La salida no tiene',
+  escapeNotInk: (ink) => `La salida no es de color ${ink.toLowerCase()}`,
+  escapeWorth: 'vale',
   // Plateia
   audience: 'Público',
   audienceYou: 'Estás en el público',
@@ -595,6 +626,11 @@ export const es: Messages = {
       'Una persona ve un punto secreto en una escala, como frío y caliente.',
       'Da una pista. Los demás conversan y marcan dónde creen que está.',
       'Vale el promedio del grupo: cuanto más cerca, más ganan todos.',
+    ],
+    escape: [
+      '¡Están encerrados! La TV muestra un candado a la vez.',
+      'Cada pista está en un solo celular. Léanlas en voz alta y júntenlas.',
+      'Cualquiera puede abrir. Cada error quita 15 segundos del reloj.',
     ],
     tug: [
       'Dos equipos tiran de la misma cuerda. Sin equipos, el juego los divide.',

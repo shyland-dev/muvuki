@@ -1,0 +1,72 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.escape.name }} ·
+  @if (game().phase === 'searching') {
+    {{ t.escapeProgress(game().opened + 1, game().locks) }} ·
+    <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+  }
+</p>
+@if (game().won !== null) {
+  <p class="secret">{{ game().won ? t.escapeWon : t.escapeLost }}</p>
+} @else {
+  @let lock = game().lock;
+  <h1 class="headline">{{ t.escapeLocks[lock.kind] }}</h1>
+  <section>
+    <h2 class="lead">{{ t.escapeClues }}</h2>
+    @for (clue of game().clues; track $index) {
+      <p class="clue">
+        @switch (clue.kind) {
+          @case ('digit') {
+            {{ t.escapeDigit(clue.position + 1, clue.value) }}
+          }
+          @case ('step') {
+            {{ t.escapeStep(clue.position + 1, clue.delta) }}
+          }
+          @case ('first') {
+            <mv-glyph [symbol]="clue.symbol" /> {{ t.escapeFirst }}
+          }
+          @case ('after') {
+            <mv-glyph [symbol]="clue.symbol" /> {{ t.escapeAfter }}
+            <mv-glyph [symbol]="clue.previous" />
+          }
+          @case ('notInk') {
+            <mv-ink [ink]="clue.ink" /> {{ t.escapeNotInk(i18n.inks()[clue.ink]!) }}
+          }
+          @case ('notSymbol') {
+            {{ t.escapeNotSymbol }} <mv-glyph [symbol]="clue.symbol" />
+          }
+          @case ('worth') {
+            <mv-glyph [symbol]="clue.symbol" /> {{ t.escapeWorth }} {{ clue.value }}
+          }
+        }
+      </p>
+    } @empty {
+      <p>{{ t.escapeNoClue }}</p>
+    }
+  </section>
+  <p class="slots">
+    @for (value of slots(); track $index) {
+      <span class="slot"><mv-combo-value [lock]="lock" [value]="value" /></span>
+    }
+  </p>
+  <div class="keys" [class.few]="keys().length === 4" [class.doors]="keys().length === 8">
+    @for (key of keys(); track key) {
+      <button
+        type="button"
+        class="option"
+        [disabled]="lock.kind === 'order' && values().includes(key)"
+        (click)="press(key)"
+      >
+        <mv-combo-value [lock]="lock" [value]="key" />
+      </button>
+    }
+  </div>
+  <div class="actions">
+    <button type="button" class="option" [disabled]="!values().length" (click)="values.set([])">
+      {{ t.escapeClear }}
+    </button>
+    <button type="button" class="option open" [disabled]="!isFull()" (click)="open()">
+      {{ t.escapeOpen }}
+    </button>
+  </div>
+}

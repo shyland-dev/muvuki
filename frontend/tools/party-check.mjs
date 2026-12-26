@@ -639,6 +639,68 @@ try {
   guest.send({ type: 'player.leave' });
   await tv.waitFor(`!document.body.innerText.includes(${JSON.stringify(`${t.audience} 1`)})`);
 
+  // Fuga: as pistas ficam só nos celulares. O teste passa por todos os cadeados chutando as opções.
+  await play('escape');
+  await stage('escape-searching');
+  assert(!(await tv.evaluate(`!!document.querySelector('.clue')`)), 'a clue leaked to the TV');
+  const escape = () => bots[0].room.game;
+  const { game: escapeGame } = bots[0].room;
+  // Cada tipo de cadeado, com o texto mais comprido possível em cada tela.
+  for (const lock of [
+    { kind: 'code' },
+    { kind: 'order', symbols: [1, 2, 3, 4] },
+    { kind: 'sum', symbols: [5, 6, 7] },
+    {
+      kind: 'doors',
+      doors: Array.from({ length: 8 }, (_, index) => ({ ink: index % 4, symbol: index % 8 })),
+    },
+  ]) {
+    const values = { code: [1, 2, 3, 4], order: [0, 1, 2, 3], sum: [4, 2], doors: [7] }[lock.kind];
+    const clues = {
+      code: [
+        { kind: 'digit', position: 0, value: 4 },
+        { kind: 'step', position: 1, delta: -3 },
+      ],
+      order: [
+        { kind: 'first', symbol: 1 },
+        { kind: 'after', symbol: 2, previous: 1 },
+      ],
+      sum: [{ kind: 'worth', symbol: 5, value: 27 }],
+      doors: [
+        { kind: 'notInk', ink: 0 },
+        { kind: 'notSymbol', symbol: 3 },
+      ],
+    }[lock.kind];
+    const lastTry = { playerId: bots[6].room.you, values };
+    for (const [page, you] of [
+      [tv, null],
+      [phone, 'p1'],
+    ])
+      await page.evaluate(
+        `window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(
+          JSON.stringify({
+            type: 'state',
+            room: {
+              ...bots[0].room,
+              you,
+              game: { ...escapeGame, step: 90, lock, lastTry, clues: you ? clues : [] },
+            },
+          }),
+        )} }))`,
+      );
+    await phone.waitFor(`document.querySelectorAll('.clue').length === ${clues.length}`);
+    await stage('escape-searching', undefined, `escape-${lock.kind}`);
+  }
+  // Erra até acabar o tempo.
+  while (escape().phase === 'searching') {
+    const { step, lock } = escape();
+    const values = { code: [0, 0, 0, 0], order: [0, 0, 0, 0], sum: [0, 0], doors: [0] }[lock.kind];
+    bots[1].send({ type: 'game.action', action: { type: 'combo', round: step, values } });
+    await sleep(150);
+  }
+  await stage('escape-reveal');
+  await endGame();
+
   // Desarme a Bomba: a TV não recebe o manual, e o grupo junta os pedaços para acertar
   await play('defuse');
   await stage('defuse-playing');

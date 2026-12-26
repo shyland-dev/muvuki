@@ -4,6 +4,8 @@ import type {
   ClientMessage,
   CloseReason,
   ErrorCode,
+  EscapeClue,
+  EscapeView,
   GameAction,
   GameId,
   GameView,
@@ -1469,4 +1471,65 @@ test('awards follow what each one did, without repeating a winner', () => {
       { playerId: 'd', kind: 'unlucky' },
     ],
   );
+});
+
+test('escape: each clue is on one phone, and the clues together open every lock', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('escape', players);
+  const view = (peer: FakePeer) => peer.room.game as EscapeView;
+  const solve = ({ lock }: EscapeView, clues: readonly EscapeClue[]): number[] => {
+    const find = <K extends EscapeClue['kind']>(kind: K) =>
+      clues.filter((clue): clue is Extract<EscapeClue, { kind: K }> => clue.kind === kind);
+    switch (lock.kind) {
+      case 'code': {
+        const values = [find('digit')[0]!.value];
+        for (const { delta } of find('step').sort((a, b) => a.position - b.position))
+          values.push(values.at(-1)! + delta);
+        return values;
+      }
+      case 'order': {
+        const order = [find('first')[0]!.symbol];
+        while (order.length < 4)
+          order.push(find('after').find((clue) => clue.previous === order.at(-1))!.symbol);
+        return order.map((symbol) => lock.symbols.indexOf(symbol));
+      }
+      case 'doors': {
+        const left = lock.doors.filter(
+          (door) =>
+            !find('notInk').some((clue) => clue.ink === door.ink) &&
+            !find('notSymbol').some((clue) => clue.symbol === door.symbol),
+        );
+        assert.equal(left.length, 1);
+        return [lock.doors.indexOf(left[0]!)];
+      }
+      case 'sum': {
+        const total = find('worth').reduce((sum, clue) => sum + clue.value, 0);
+        assert.equal(find('worth').length, 3);
+        return [Math.floor(total / 10), total % 10];
+      }
+    }
+  };
+  const [ana, bia] = players as [FakePeer, FakePeer];
+  const before = view(screen).remainingMs!;
+  const wrong = [9, 9, 9, 9].slice(0, 1);
+  bia.say({ type: 'game.action', action: { type: 'combo', round: view(bia).step, values: wrong } });
+  if (view(screen).opened === 0) assert.equal(view(screen).remainingMs, before - 15_000);
+  for (let lock = view(screen).opened; lock < 4; lock++) {
+    assert.deepEqual(view(screen).clues, []);
+    const clues = players.flatMap((peer) => view(peer).clues);
+    assert.equal(new Set(clues.map((clue) => JSON.stringify(clue))).size, clues.length);
+    const values = solve(view(ana), clues);
+    ana.say({ type: 'game.action', action: { type: 'combo', round: view(ana).step, values } });
+    assert.equal(view(screen).opened, lock + 1);
+  }
+  assert.equal(view(screen).won, true);
+});
+
+test('escape: the clues of a dropped player go to the others', () => {
+  const players = ['Ana', 'Bia'].map(join) as [FakePeer, FakePeer];
+  play('escape', players);
+  const clues = (peer: FakePeer) => (peer.room.game as EscapeView).clues.length;
+  const total = clues(players[0]) + clues(players[1]);
+  players[1].drop();
+  assert.equal(clues(players[0]), total);
 });

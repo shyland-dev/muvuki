@@ -78,6 +78,7 @@ export const GAME_IDS = [
   'defuse',
   'tune',
   'tug',
+  'escape',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -113,6 +114,13 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'math', minPlayers: 1, rules: { seconds: [12, 4, 60, 2], rounds: [10, 3, 20, 1] } },
   { id: 'colors', minPlayers: 1, rules: { seconds: [7, 3, 30, 1], rounds: [10, 3, 20, 1] } },
   { id: 'bomb', minPlayers: 2, rules: { rounds: [5, 2, 15, 1] } },
+  /** `seconds`: o tempo para abrir todos os cadeados. */
+  {
+    id: 'escape',
+    minPlayers: 2,
+    humansOnly: true,
+    rules: { seconds: [300, 180, 600, 60], rounds: [1, 1, 3, 1] },
+  },
   { id: 'tug', minPlayers: 2, rules: { seconds: [45, 20, 120, 5], rounds: [3, 1, 7, 2] } },
   /** `rounds`: quantas vezes cada um desenha. */
   {
@@ -282,6 +290,8 @@ export type SeenQuestions = Readonly<Record<string, string>>;
 export type GameAction =
   | { readonly type: 'guess'; readonly value: number }
   | { readonly type: 'seen' }
+  /** O que o jogador montou no cadeado da Fuga. */
+  | { readonly type: 'combo'; readonly round: number; readonly values: readonly number[] }
   | { readonly type: 'clue'; readonly text: string }
   | { readonly type: 'accuse'; readonly playerId: string }
   | { readonly type: 'word'; readonly word: string }
@@ -553,6 +563,7 @@ export const HIGHLIGHT_KINDS = [
   'blocks',
   'defused',
   'pulls',
+  'opened',
   'tries',
   'closest',
   'averageTime',
@@ -936,6 +947,57 @@ export interface TugView extends GameViewBase {
   readonly lockedMs: number;
 }
 
+/** O que a TV mostra de cada cadeado da Fuga. `combo` são sempre números, a partir de zero. */
+export type EscapeLock =
+  /** Quatro algarismos. */
+  | { readonly kind: 'code' }
+  /** Os quatro símbolos na ordem certa: a posição de cada um em `symbols`. */
+  | { readonly kind: 'order'; readonly symbols: readonly number[] }
+  /** Uma porta entre oito. */
+  | {
+      readonly kind: 'doors';
+      readonly doors: readonly { readonly ink: number; readonly symbol: number }[];
+    }
+  /** A soma dos símbolos, com dois algarismos. */
+  | { readonly kind: 'sum'; readonly symbols: readonly number[] };
+
+/** Uma pista da Fuga. As posições começam em zero. */
+export type EscapeClue =
+  | { readonly kind: 'digit'; readonly position: number; readonly value: number }
+  /** O número desta posição é o da anterior mais `delta`. */
+  | { readonly kind: 'step'; readonly position: number; readonly delta: number }
+  | { readonly kind: 'first'; readonly symbol: number }
+  | { readonly kind: 'after'; readonly symbol: number; readonly previous: number }
+  | { readonly kind: 'notInk'; readonly ink: number }
+  | { readonly kind: 'notSymbol'; readonly symbol: number }
+  | { readonly kind: 'worth'; readonly symbol: number; readonly value: number };
+
+/** Fuga: cadeados em sequência, com as pistas espalhadas pelos celulares e um relógio só. */
+export interface EscapeView extends GameViewBase {
+  readonly id: 'escape';
+  readonly phase: 'searching' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `combo`. */
+  readonly step: number;
+  readonly opened: number;
+  readonly locks: number;
+  readonly lock: EscapeLock;
+  /** Só as de quem recebe: vazio na TV. */
+  readonly clues: readonly EscapeClue[];
+  /** Última tentativa errada neste cadeado. */
+  readonly lastTry: { readonly playerId: string; readonly values: readonly number[] } | null;
+  readonly won: boolean | null;
+}
+
+/** Quantos valores cada cadeado pede. */
+export const ESCAPE_SIZES: Readonly<Record<EscapeLock['kind'], number>> = {
+  code: 4,
+  order: 4,
+  doors: 1,
+  sum: 2,
+};
+
 /** `color`: a cor do símbolo. `code`: o número da cor do símbolo. `wires`: qual fio cortar. */
 export type DefuseStep =
   | { readonly kind: 'color' | 'code'; readonly symbol: number }
@@ -982,6 +1044,7 @@ export interface TuneView extends GameViewBase {
 }
 
 export type GameView =
+  | EscapeView
   | TugView
   | DefuseView
   | TuneView
