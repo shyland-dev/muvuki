@@ -24,6 +24,8 @@ Com uma sala aberta, a TV e o celular não apagam a tela (`KeepAwake`): Wake Loc
 - **Votação:** os jogos com voto ficam fixos no painel, com o avatar de quem votou. Os outros passam nos lugares que sobram.
 - **Aleatório e Torneio:** não são jogos, mas também recebem votos. O Aleatório sorteia um jogo. O Torneio sorteia 3, 5 ou 7 que cabem no número de jogadores e joga todos em sequência: cada um vale até 1000 pontos, pela posição, e o último vale o dobro.
 - **Início automático:** com mais de 75% prontos, a sala segue em 5 segundos sem esperar os outros. Com todos prontos, segue na hora.
+- **Queda de conexão:** a vaga fica guardada por 2 minutos, e a TV e o celular mostram quanto falta.
+- **Tempo da festa:** conta a partir da primeira partida.
 - **Tela acesa:** a TV toca um vídeo discreto atrás da página, em tela cheia depois do primeiro toque ou tecla. É a única situação em que a LG diz segurar o protetor de tela. No celular vale o Wake Lock.
 - **Ajustes:** o dono muda tempos e rodadas de cada jogo, com os limites em `GAMES` (shared), e as opções da sala (`OPTION_KEYS`).
 - **Placar:** é do grupo. Quando alguém entra ou sai, começa outro; o mesmo grupo de volta reencontra os pontos.

@@ -22,7 +22,8 @@ import {
   nextTournamentGame,
   standings,
 } from '@muvuki/client';
-import { TOURNAMENT } from '@muvuki/shared';
+import { SEAT_MS, TOURNAMENT } from '@muvuki/shared';
+import { Router } from '@angular/router';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { JoinForm } from '../join/join-form';
 import { GuessPad } from './games/guess-pad';
@@ -81,6 +82,7 @@ export class RoomPage {
   protected readonly standings = computed(() => standings(this.socket.room()));
   protected readonly firstPlace = computed(() => this.i18n.number(TOURNAMENT.firstPlace));
   protected readonly nextTournamentGame = nextTournamentGame;
+  protected readonly seatMs = SEAT_MS;
   protected readonly sizes = TOURNAMENT.sizes;
   protected readonly confirmingEnd = linkedSignal({
     source: () => this.socket.room()?.game?.phase,
@@ -89,6 +91,12 @@ export class RoomPage {
 
   constructor() {
     inject(KeepAwake);
+    const router = inject(Router);
+    // O código digitado pode ser outro que o do QR Code: a URL acompanha a sala em que se entrou.
+    effect(() => {
+      const code = this.socket.room()?.code;
+      if (code && code !== untracked(this.code)) void router.navigate([code], { replaceUrl: true });
+    });
     effect(() => {
       const code = this.code()?.toUpperCase();
       untracked(() => {

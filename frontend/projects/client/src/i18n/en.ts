@@ -56,6 +56,8 @@ export const en: Messages = {
   language: 'Room language',
   players: 'Players',
   reconnecting: 'reconnecting',
+  leavesIn: 'offline · leaves in',
+  seatKept: 'Your seat is kept for',
   readyStatus: 'ready',
   hostStatus: 'host',
   nextGame: 'Next game',

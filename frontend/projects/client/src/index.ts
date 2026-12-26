@@ -17,3 +17,4 @@ export * from './rank';
 export * from './room-socket';
 export * from './special-icon';
 export * from './starting-bar';
+export * from './offline-players';
