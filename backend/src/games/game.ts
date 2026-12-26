@@ -16,8 +16,8 @@ export interface GameContext {
 
 /** Erro previsto de uma ação, mostrado a quem a enviou. */
 export class ActionError extends Error {
-  readonly code: 'clue_reveals_word';
-  constructor(code: 'clue_reveals_word') {
+  readonly code: 'clue_reveals_word' | 'lie_is_truth';
+  constructor(code: 'clue_reveals_word' | 'lie_is_truth') {
     super(code);
     this.code = code;
   }

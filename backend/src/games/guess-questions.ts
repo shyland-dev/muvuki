@@ -871,4 +871,328 @@ export const QUESTIONS: readonly Question[] = [
     answer: 37,
     tolerance: 20,
   },
+  {
+    text: {
+      pt: ['Em que ano foram os primeiros Jogos Olímpicos modernos?', ''],
+      en: ['In what year were the first modern Olympic Games?', ''],
+      es: ['¿En qué año fueron los primeros Juegos Olímpicos modernos?', ''],
+    },
+    answer: 1896,
+    tolerance: 40,
+  },
+  {
+    text: {
+      pt: ['Em que ano a penicilina foi descoberta?', ''],
+      en: ['In what year was penicillin discovered?', ''],
+      es: ['¿En qué año se descubrió la penicilina?', ''],
+    },
+    answer: 1928,
+    tolerance: 40,
+  },
+  {
+    text: {
+      pt: ['Em que ano estreou o primeiro filme Star Wars?', ''],
+      en: ['In what year did the first Star Wars movie come out?', ''],
+      es: ['¿En qué año se estrenó la primera película de Star Wars?', ''],
+    },
+    answer: 1977,
+    tolerance: 20,
+  },
+  {
+    text: {
+      pt: ['Em que ano os irmãos Wright fizeram o primeiro voo?', ''],
+      en: ['In what year did the Wright brothers make their first flight?', ''],
+      es: ['¿En qué año hicieron los hermanos Wright su primer vuelo?', ''],
+    },
+    answer: 1903,
+    tolerance: 25,
+  },
+  {
+    text: {
+      pt: ['Em que ano o Brasil ganhou a quinta Copa do Mundo masculina?', ''],
+      en: ["In what year did Brazil win its fifth men's World Cup?", ''],
+      es: ['¿En qué año ganó Brasil su quinta Copa del Mundo masculina?', ''],
+    },
+    answer: 2002,
+    tolerance: 12,
+  },
+  {
+    text: {
+      pt: ['Em que ano começou a Segunda Guerra Mundial?', ''],
+      en: ['In what year did World War II begin?', ''],
+      es: ['¿En qué año empezó la Segunda Guerra Mundial?', ''],
+    },
+    answer: 1939,
+    tolerance: 15,
+  },
+  {
+    text: {
+      pt: ['Em que ano o Facebook foi criado?', ''],
+      en: ['In what year was Facebook created?', ''],
+      es: ['¿En qué año se creó Facebook?', ''],
+    },
+    answer: 2004,
+    tolerance: 10,
+  },
+  {
+    text: {
+      pt: ['Em que ano foi lançado Super Mario Bros., no Japão?', ''],
+      en: ['In what year was Super Mario Bros. released in Japan?', ''],
+      es: ['¿En qué año salió Super Mario Bros. en Japón?', ''],
+    },
+    answer: 1985,
+    tolerance: 12,
+  },
+  {
+    text: {
+      pt: ['Em que ano saiu a versão final de Minecraft?', ''],
+      en: ['In what year did the full version of Minecraft come out?', ''],
+      es: ['¿En qué año salió la versión final de Minecraft?', ''],
+    },
+    answer: 2011,
+    tolerance: 10,
+  },
+  {
+    text: {
+      pt: ['Em que ano estreou O Cantor de Jazz, marco do cinema falado?', ''],
+      en: ['In what year did The Jazz Singer, a landmark of sound film, come out?', ''],
+      es: ['¿En qué año se estrenó El cantor de jazz, hito del cine sonoro?', ''],
+    },
+    answer: 1927,
+    tolerance: 25,
+  },
+  {
+    text: {
+      pt: ['Quantos ossos tem uma mão?', 'ossos'],
+      en: ['How many bones are in one hand?', 'bones'],
+      es: ['¿Cuántos huesos tiene una mano?', 'huesos'],
+    },
+    answer: 27,
+    tolerance: 20,
+  },
+  {
+    text: {
+      pt: ['Quantos metros tem o Burj Khalifa, em Dubai?', 'metros'],
+      en: ['How many meters tall is the Burj Khalifa in Dubai?', 'meters'],
+      es: ['¿Cuántos metros mide el Burj Khalifa, en Dubái?', 'metros'],
+    },
+    answer: 828,
+    tolerance: 400,
+  },
+  {
+    text: {
+      pt: ['Quantos metros tem a Estátua da Liberdade, com o pedestal?', 'metros'],
+      en: ['How many meters tall is the Statue of Liberty, with its pedestal?', 'meters'],
+      es: ['¿Cuántos metros mide la Estatua de la Libertad, con el pedestal?', 'metros'],
+    },
+    answer: 93,
+    tolerance: 60,
+  },
+  {
+    text: {
+      pt: ['Quantos quilômetros tem o diâmetro da Terra?', 'km'],
+      en: ["How many kilometers is Earth's diameter?", 'km'],
+      es: ['¿Cuántos kilómetros mide el diámetro de la Tierra?', 'km'],
+    },
+    answer: 12742,
+    tolerance: 7000,
+  },
+  {
+    text: {
+      pt: ['A quantos milhões de km a Terra fica do Sol, arredondando?', 'milhões de km'],
+      en: ['How many million km is Earth from the Sun, rounded?', 'million km'],
+      es: ['¿A cuántos millones de km está la Tierra del Sol, redondeando?', 'millones de km'],
+    },
+    answer: 150,
+    tolerance: 90,
+  },
+  {
+    text: {
+      pt: ['Quantos dias terrestres dura um ano em Marte?', 'dias'],
+      en: ['How many Earth days does a year on Mars last?', 'days'],
+      es: ['¿Cuántos días terrestres dura un año en Marte?', 'días'],
+    },
+    answer: 687,
+    tolerance: 350,
+  },
+  {
+    text: {
+      pt: ['De quantos em quantos anos o cometa Halley volta, em média?', 'anos'],
+      en: ["About how many years pass between visits of Halley's Comet?", 'years'],
+      es: ['¿Cada cuántos años vuelve el cometa Halley, en promedio?', 'años'],
+    },
+    answer: 76,
+    tolerance: 45,
+  },
+  {
+    text: {
+      pt: ['Quantas luas tem Marte?', 'luas'],
+      en: ['How many moons does Mars have?', 'moons'],
+      es: ['¿Cuántas lunas tiene Marte?', 'lunas'],
+    },
+    answer: 2,
+    tolerance: 4,
+  },
+  {
+    text: {
+      pt: ['Qual é o número atômico do ferro?', ''],
+      en: ['What is the atomic number of iron?', ''],
+      es: ['¿Cuál es el número atómico del hierro?', ''],
+    },
+    answer: 26,
+    tolerance: 20,
+  },
+  {
+    text: {
+      pt: ['Quantas patas tem um caranguejo, contando as garras?', 'patas'],
+      en: ['How many legs does a crab have, counting its claws?', 'legs'],
+      es: ['¿Cuántas patas tiene un cangrejo, contando las pinzas?', 'patas'],
+    },
+    answer: 10,
+    tolerance: 6,
+  },
+  {
+    text: {
+      pt: ['Quantas partes tem o estômago de uma vaca?', 'partes'],
+      en: ["How many compartments does a cow's stomach have?", 'compartments'],
+      es: ['¿Cuántas partes tiene el estómago de una vaca?', 'partes'],
+    },
+    answer: 4,
+    tolerance: 4,
+  },
+  {
+    text: {
+      pt: ['Em quantos dias o ovo de galinha choca?', 'dias'],
+      en: ['How many days does a chicken egg take to hatch?', 'days'],
+      es: ['¿En cuántos días eclosiona un huevo de gallina?', 'días'],
+    },
+    answer: 21,
+    tolerance: 14,
+  },
+  {
+    text: {
+      pt: ['Quantos quadradinhos tem um sudoku comum?', 'quadradinhos'],
+      en: ['How many small squares are in a standard sudoku?', 'squares'],
+      es: ['¿Cuántas casillas tiene un sudoku común?', 'casillas'],
+    },
+    answer: 81,
+    tolerance: 45,
+  },
+  {
+    text: {
+      pt: ['Quantas letras tem o alfabeto grego?', 'letras'],
+      en: ['How many letters are in the Greek alphabet?', 'letters'],
+      es: ['¿Cuántas letras tiene el alfabeto griego?', 'letras'],
+    },
+    answer: 24,
+    tolerance: 12,
+  },
+  {
+    text: {
+      pt: ['Quantos jogadores tem um time de rugby union em campo?', 'jogadores'],
+      en: ['How many players does a rugby union team have on the field?', 'players'],
+      es: ['¿Cuántos jugadores tiene un equipo de rugby union en el campo?', 'jugadores'],
+    },
+    answer: 15,
+    tolerance: 8,
+  },
+  {
+    text: {
+      pt: ['Quantos buracos tem um campo de golfe oficial?', 'buracos'],
+      en: ['How many holes does a full golf course have?', 'holes'],
+      es: ['¿Cuántos hoyos tiene un campo de golf completo?', 'hoyos'],
+    },
+    answer: 18,
+    tolerance: 10,
+  },
+  {
+    text: {
+      pt: ['A quantos metros do gol fica a marca do pênalti?', 'metros'],
+      en: ['How many meters from the goal is the soccer penalty spot?', 'meters'],
+      es: ['¿A cuántos metros de la portería está el punto de penalti?', 'metros'],
+    },
+    answer: 11,
+    tolerance: 8,
+  },
+  {
+    text: {
+      pt: ['Quantas estrelas tem a bandeira da União Europeia?', 'estrelas'],
+      en: ['How many stars are on the flag of the European Union?', 'stars'],
+      es: ['¿Cuántas estrellas tiene la bandera de la Unión Europea?', 'estrellas'],
+    },
+    answer: 12,
+    tolerance: 9,
+  },
+  {
+    text: {
+      pt: ['Quantos países independentes tem a América do Sul?', 'países'],
+      en: ['How many independent countries are in South America?', 'countries'],
+      es: ['¿Cuántos países independientes tiene América del Sur?', 'países'],
+    },
+    answer: 12,
+    tolerance: 7,
+  },
+  {
+    text: {
+      pt: ['Quanto é 25 vezes 25?', ''],
+      en: ['What is 25 times 25?', ''],
+      es: ['¿Cuánto es 25 por 25?', ''],
+    },
+    answer: 625,
+    tolerance: 300,
+  },
+  {
+    text: {
+      pt: ['Quantos números primos existem até 100?', 'números'],
+      en: ['How many prime numbers are there up to 100?', 'numbers'],
+      es: ['¿Cuántos números primos hay hasta 100?', 'números'],
+    },
+    answer: 25,
+    tolerance: 18,
+  },
+  {
+    text: {
+      pt: ['Quantos graus tem a soma dos ângulos internos de um hexágono?', 'graus'],
+      en: ['What is the sum of the interior angles of a hexagon?', 'degrees'],
+      es: ['¿Cuánto suman los ángulos internos de un hexágono?', 'grados'],
+    },
+    answer: 720,
+    tolerance: 360,
+  },
+  {
+    text: {
+      pt: ['Quantos metros tem uma milha, arredondando?', 'metros'],
+      en: ['How many meters are in a mile, rounded?', 'meters'],
+      es: ['¿Cuántos metros tiene una milla, redondeando?', 'metros'],
+    },
+    answer: 1609,
+    tolerance: 800,
+  },
+  {
+    text: {
+      pt: ['Quantos gramas tem uma libra, arredondando?', 'gramas'],
+      en: ['How many grams are in a pound, rounded?', 'grams'],
+      es: ['¿Cuántos gramos tiene una libra, redondeando?', 'gramos'],
+    },
+    answer: 454,
+    tolerance: 250,
+  },
+  {
+    text: {
+      pt: ['Quantos anos Elizabeth II reinou, em anos completos?', 'anos'],
+      en: ['How many full years did Elizabeth II reign?', 'years'],
+      es: ['¿Cuántos años completos reinó Isabel II?', 'años'],
+    },
+    answer: 70,
+    tolerance: 35,
+  },
+  {
+    text: {
+      pt: ['Quantos anos Nelson Mandela ficou preso?', 'anos'],
+      en: ['How many years did Nelson Mandela spend in prison?', 'years'],
+      es: ['¿Cuántos años estuvo preso Nelson Mandela?', 'años'],
+    },
+    answer: 27,
+    tolerance: 18,
+  },
 ];

@@ -11,11 +11,16 @@ import type {
   RoomView,
   ServerMessage,
 } from '@muvuki/shared';
-import { GAMES, LANGUAGES, LIMITS } from '@muvuki/shared';
+import { GAMES, LANGUAGES, LIMITS, MEMORY_PAIRS } from '@muvuki/shared';
 import { handTotal } from '../src/games/blackjack.ts';
+import { BLUFF_QUESTIONS } from '../src/games/bluff-questions.ts';
 import { QUESTIONS } from '../src/games/guess-questions.ts';
+import { WORD_SETS } from '../src/games/impostor-words.ts';
+import { LIKELY_PROMPTS } from '../src/games/likely-prompts.ts';
 import { QUIZ_QUESTIONS } from '../src/games/quiz-questions.ts';
+import { RATHER_PAIRS } from '../src/games/rather-pairs.ts';
 import { SECRET_WORDS } from '../src/games/secret-words.ts';
+import { FACTS } from '../src/games/truth-facts.ts';
 import { markWord } from '../src/games/word.ts';
 import { Hub } from '../src/hub.ts';
 import { TIMES, type Peer } from '../src/room.ts';
@@ -523,9 +528,137 @@ test('question banks have no duplicates and secret words have the right length',
     const texts = [
       ...QUESTIONS.map(({ text }) => text[language][0]),
       ...quiz.map(([text]) => text),
+      ...FACTS.map(({ text }) => text[language]),
+      ...LIKELY_PROMPTS.map((prompt) => prompt[language]),
+      ...RATHER_PAIRS.map((pair) => pair[language].join()),
+      ...BLUFF_QUESTIONS.map((question) => question[language][0]),
+      // Uma palavra em duas categorias deixaria o Intruso sem resposta certa.
+      ...WORD_SETS[language].flatMap(({ words }) => words),
+      ...SECRET_WORDS[language],
     ];
+    for (const question of BLUFF_QUESTIONS)
+      for (const answer of question[language].slice(1))
+        assert.ok(answer.length <= LIMITS.lieLength, answer);
     assert.equal(new Set(texts).size, texts.length);
     for (const [text, ...options] of quiz) assert.equal(new Set(options).size, 4, text);
     for (const word of SECRET_WORDS[language]) assert.match(word, /^[A-Z]{5}$/);
   }
+});
+
+test('bluff: lies stay hidden, nobody votes for their own, and fooling others scores', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  const [ana, bia, caio] = players as [FakePeer, FakePeer, FakePeer];
+  play('bluff', players);
+  const { prompt } = gameOf(ana, 'bluff');
+  const truth = BLUFF_QUESTIONS.find((question) => question.pt[0] === prompt)!.pt[1];
+  assert.equal(act(ana, { type: 'lie', text: `${truth}!` }), 'lie_is_truth');
+  act(ana, { type: 'lie', text: 'um pastel' });
+  assert.ok(!JSON.stringify([bia.room, screen.room]).includes('PASTEL'));
+  assert.ok(!JSON.stringify([ana.room, screen.room]).includes(truth.toUpperCase()));
+  act(bia, { type: 'lie', text: 'Um Pastel' });
+  act(caio, { type: 'lie', text: 'uma bota' });
+  // Duas mentiras iguais, uma diferente, a verdade e uma do banco.
+  const { options, yourOption } = gameOf(ana, 'bluff');
+  assert.equal(options.length, 4);
+  assert.equal(yourOption, options.indexOf('UM PASTEL'));
+  const choose = (player: FakePeer, text: string) =>
+    act(player, { type: 'choose', round: 1, option: options.indexOf(text) });
+  choose(ana, 'UM PASTEL');
+  assert.equal(gameOf(ana, 'bluff').yourChoice, null);
+  choose(ana, 'UMA BOTA');
+  choose(bia, truth.toLocaleUpperCase('pt-BR'));
+  choose(caio, 'UM PASTEL');
+  const { result } = gameOf(screen, 'bluff');
+  const points = (player: FakePeer) =>
+    result!.entries.find((entry) => entry.playerId === player.room.you)!.points;
+  assert.deepEqual([points(ana), points(bia), points(caio)], [50, 200, 50]);
+});
+
+test('memory: faces stay on the server, a pair plays again and a miss passes the turn', () => {
+  const players = ['Ana', 'Bia'].map(join);
+  play('memory', players);
+  const view = () => gameOf(screen, 'memory');
+  const holder = () => players.find((player) => player.room.you === view().turn)!;
+  assert.ok(view().cards.every((card) => card.face === null));
+  assert.equal(view().cards.length, MEMORY_PAIRS * 2);
+  const other = players.find((player) => player !== holder())!;
+  act(other, { type: 'flip', card: 0 });
+  assert.ok(view().cards.every((card) => card.face === null));
+  // Conhece as cartas aos poucos e joga até o fim.
+  const known = new Map<number, string>();
+  let misses = 0;
+  for (let step = 0; view().phase !== 'reveal'; step++) {
+    assert.ok(step < 500, 'memory never ends');
+    const before = view().turn;
+    const free = view().cards.flatMap((card, index) => (card.ownerId ? [] : [index]));
+    const match = free.find((a) =>
+      free.some((b) => a !== b && known.has(a) && known.get(a) === known.get(b)),
+    );
+    const first = match ?? free.find((index) => !known.has(index))!;
+    act(holder(), { type: 'flip', card: first });
+    known.set(first, view().cards[first]!.face!);
+    const second =
+      free.find((index) => index !== first && known.get(index) === known.get(first)) ??
+      free.find((index) => index !== first && !known.has(index))!;
+    act(holder(), { type: 'flip', card: second });
+    known.set(second, view().cards[second]!.face!);
+    if (view().phase === 'showing') {
+      misses++;
+      mock.timers.tick(2_000);
+      assert.notEqual(view().turn, before);
+    } else if (view().phase === 'playing') assert.equal(view().turn, before);
+  }
+  assert.ok(misses < 100);
+  assert.equal(
+    view().pairs.reduce((sum, entry) => sum + entry.pairs, 0),
+    MEMORY_PAIRS,
+  );
+});
+
+test('taps: impossible counts are capped and the total never goes down', () => {
+  const players = ['Ana', 'Bia'].map(join);
+  const [ana, bia] = players as [FakePeer, FakePeer];
+  play('taps', players);
+  act(ana, { type: 'taps', round: 1, count: 5 });
+  assert.equal(gameOf(screen, 'taps').racers[0]!.count, 0);
+  mock.timers.tick(4_000);
+  assert.equal(gameOf(screen, 'taps').phase, 'go');
+  mock.timers.tick(1_000);
+  act(ana, { type: 'taps', round: 1, count: 900 });
+  act(bia, { type: 'taps', round: 1, count: 9 });
+  act(bia, { type: 'taps', round: 1, count: 3 });
+  assert.deepEqual(
+    gameOf(screen, 'taps').racers.map((racer) => racer.count),
+    [25, 9],
+  );
+});
+
+test('bomb: only a right answer passes it, and the holder scores nothing', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('bomb', players);
+  const view = () => gameOf(screen, 'bomb');
+  const holder = () => players.find((player) => player.room.you === view().holder)!;
+  assert.equal(view().remainingMs, null);
+  for (let index = 0; index < 8; index++) {
+    const { step, holder: before } = view();
+    act(holder(), { type: 'choose', round: step, option: 0 });
+    assert.equal(view().step, step + 1);
+    assert.equal(view().holder !== before, view().last!.right);
+    // Resposta atrasada, da pergunta anterior.
+    act(holder(), { type: 'choose', round: step, option: 0 });
+    assert.equal(view().step, step + 1);
+    if (view().last!.right) continue;
+    // Quem erra não pode responder na mesma hora.
+    act(holder(), { type: 'choose', round: step + 1, option: 0 });
+    assert.equal(view().step, step + 1);
+    mock.timers.tick(1_500);
+  }
+  const current = view().holder;
+  // Quem cai não fica com a bomba.
+  holder().drop();
+  assert.notEqual(view().holder, current);
+  mock.timers.tick(35_000);
+  assert.equal(view().phase, 'reveal');
+  for (const entry of view().entries!)
+    assert.equal(entry.points === 0, entry.playerId === view().holder);
 });

@@ -23,6 +23,8 @@
 }
 
 .go {
+  --muvuki-countdown-color: var(--muvuki-on-accent);
+
   background-color: var(--muvuki-accent-400);
   color: var(--muvuki-on-accent);
 }

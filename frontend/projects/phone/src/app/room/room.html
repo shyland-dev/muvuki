@@ -6,6 +6,8 @@
   @if (room.game; as game) {
     @if (game.id === 'reflex' && game.participating) {
       <app-reflex-pad [game]="game" />
+    } @else if (game.id === 'taps' && game.participating && game.phase !== 'reveal') {
+      <app-taps-pad [game]="game" />
     } @else {
       <main class="sheet">
         @if (!game.participating) {
@@ -25,6 +27,14 @@
           <app-sequence-pad [game]="game" />
         } @else if (game.id === 'word') {
           <app-word-pad [game]="game" />
+        } @else if (game.id === 'bluff') {
+          <app-bluff-pad [game]="game" />
+        } @else if (game.id === 'memory') {
+          <app-memory-pad [game]="game" />
+        } @else if (game.id === 'taps') {
+          <app-taps-pad [game]="game" />
+        } @else if (game.id === 'bomb') {
+          <app-bomb-pad [game]="game" />
         }
         @if (error(); as error) {
           <p class="error" role="alert">{{ error }}</p>

@@ -21,6 +21,10 @@ import { SequenceStage } from './games/sequence-stage';
 import { WordStage } from './games/word-stage';
 import { ImpostorStage } from './games/impostor-stage';
 import { ReflexStage } from './games/reflex-stage';
+import { BluffStage } from './games/bluff-stage';
+import { MemoryStage } from './games/memory-stage';
+import { TapsStage } from './games/taps-stage';
+import { BombStage } from './games/bomb-stage';
 import { Lobby } from './lobby';
 
 @Component({
@@ -28,6 +32,10 @@ import { Lobby } from './lobby';
   imports: [
     ButtonComponent,
     BlackjackStage,
+    BluffStage,
+    MemoryStage,
+    TapsStage,
+    BombStage,
     ChoiceStage,
     Confetti,
     Countdown,

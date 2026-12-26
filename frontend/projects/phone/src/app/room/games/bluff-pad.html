@@ -1,0 +1,65 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.bluff.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+<h1 class="headline">{{ game().prompt }}</h1>
+@if (game().phase === 'writing') {
+  @if (game().yourLie; as lie) {
+    <p class="secret">{{ lie }}</p>
+    <p class="lead">{{ t.answerSent }}</p>
+  } @else {
+    <form class="stack" (ngSubmit)="send()">
+      <shy-form-field [label]="t.yourLie" [hint]="t.lieHint">
+        <input
+          shyInput
+          name="lie"
+          autocomplete="off"
+          [maxlength]="lieLength"
+          [ngModel]="lie()"
+          (ngModelChange)="lie.set($event)"
+        />
+      </shy-form-field>
+      <button shyButton type="submit" size="lg" block [disabled]="!lie().trim()">
+        {{ t.send }}
+      </button>
+    </form>
+  }
+} @else {
+  @if (entry(); as entry) {
+    <p class="secret">{{ t.points(entry.points) }}</p>
+    @if (entry.fooled) {
+      <p class="lead">{{ t.fooled(entry.fooled) }}</p>
+    }
+    <p class="lead">{{ t.bluffLegend }}</p>
+  } @else {
+    <p class="lead">{{ game().yourChoice === null ? t.bluffVote : t.answerSent }}</p>
+  }
+  <div class="stack">
+    @for (option of game().options; track option; let index = $index) {
+      <button
+        type="button"
+        class="option"
+        [disabled]="
+          game().yourChoice !== null || game().yourOption === index || game().result !== null
+        "
+        [attr.aria-pressed]="game().yourChoice === index"
+        [class.right]="game().result?.correct === index"
+        (click)="choose(index)"
+      >
+        @for (id of game().result?.authors?.[index]; track id) {
+          <mv-player mini [playerId]="id" />
+        }
+        {{ option }}
+        @if (game().yourOption === index) {
+          ({{ t.yourLie }})
+        }
+        @for (entry of game().result?.entries; track entry.playerId) {
+          @if (entry.choice === index) {
+            <mv-player mini [playerId]="entry.playerId" />
+          }
+        }
+      </button>
+    }
+  </div>
+}

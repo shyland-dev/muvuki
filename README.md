@@ -4,14 +4,15 @@ Minigames de festa no navegador: a TV é o painel e os celulares são os control
 
 1. Abra o site na TV ou em um monitor.
 2. Escaneie o QR Code com o celular para entrar na sala.
-3. Vote no minigame, dê ready e jogue.
+3. Vote no minigame, toque em Pronto e jogue.
 
 Grátis, sem contas e sem instalar nada. Em desenvolvimento.
 
 ## Jogos
 
-- **Solo ou em grupo:** Palpite, Sabichão, Última Carta (sozinho, contra dois robôs), Vinte e Um, Maior ou Menor, Palavra Secreta, Reflexo, Sequência, Conta Rápida e Cor Trocada.
-- **A partir de 3 jogadores:** Impostor e Quem é mais...
+- **Solo ou em grupo:** Palpite, Sabichão, Última Carta (sozinho, contra dois robôs), Vinte e Um, Maior ou Menor, Palavra Secreta, Reflexo, Sequência, Conta Rápida, Cor Trocada, Verdade ou Mentira, O Intruso, Memória e Dedo Nervoso.
+- **A partir de 2 jogadores:** Bomba-Relógio.
+- **A partir de 3 jogadores:** Impostor, Blefe, Quem é mais... e O Que Você Prefere?
 
 O servidor registra a hora de chegada de cada resposta: entre quem acerta, quem envia antes ganha mais pontos. A regra fica em `Game` (`register` e `speedBonus`) e vale para todo jogo com resposta certa.
 
