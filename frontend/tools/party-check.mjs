@@ -139,6 +139,12 @@ class Bot {
     switch (`${game.id}-${game.phase}`) {
       case 'guess-answering':
         return { type: 'guess', value: 100 * (this.index + 1) };
+      case 'tune-clue':
+        return game.guideId === you ? { type: 'clue', text: 'dica bem comprida mesmo' } : null;
+      case 'tune-guessing':
+        if (game.guideId === you) return null;
+        this.send({ type: 'game.action', action: { type: 'guess', value: 14 * this.index } });
+        return { type: 'seen' };
       case 'boss-fighting':
         // Espera o primeiro ataque. Depois erra de propósito, para a luta acabar logo.
         if (game.round === 1 && game.step > 1 && !this.hasDefended) return null;
@@ -579,6 +585,57 @@ try {
   );
   await phone.evaluate(`document.querySelector('mv-color-pads .pad')?.click()`);
   await stage('boss-reveal', 60_000);
+  await endGame();
+
+  // Desarme a Bomba: a TV não recebe o manual, e o grupo junta os pedaços para acertar
+  await play('defuse');
+  await stage('defuse-playing');
+  assert(
+    !(await tv.evaluate(`!!document.querySelector('.manual')`)),
+    'the manual leaked to the TV',
+  );
+  assert(
+    (await phone.evaluate(`document.querySelectorAll('.manual .line').length`)) === 2,
+    'the phone must have its piece of the manual',
+  );
+  const defuse = () => bots[0].room.game;
+  while (defuse().phase === 'playing') {
+    const { operatorId, step } = defuse();
+    // Tenta em ordem: o que falta para acertar pode estar só no celular, que o teste não lê.
+    const operator = bots.find((bot) => bot.room.you === operatorId);
+    for (let option = 0; option < 6 && defuse().step === step; option++) {
+      if (defuse().phase !== 'playing') break;
+      if (operator)
+        operator.send({ type: 'game.action', action: { type: 'choose', round: step, option } });
+      else
+        await phone.evaluate(
+          `document.querySelectorAll('mv-color-pads .pad, .numbers .option')[${option}]?.click()`,
+        );
+      await sleep(120);
+    }
+  }
+  await stage('defuse-reveal');
+  await endGame();
+
+  // Sintonia: o ponto secreto só vai para quem dá a dica
+  await play('tune');
+  await tv.waitFor(`!!document.querySelector('app-tune-stage')`);
+  if (bots[0].room.game.guideId === 'p1') {
+    await stage('tune-clue');
+    assert(!(await tv.evaluate(`!!document.querySelector('.target')`)), 'the target leaked');
+    await type('clue', 'sorvete');
+    await tap(t.send);
+  }
+  await stage('tune-guessing');
+  if (bots[0].room.game.guideId !== 'p1') {
+    await phone.evaluate(`(() => {
+      const slider = document.querySelector('.slider');
+      slider.value = '70';
+      slider.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    await tap(t.tuneConfirm);
+  }
+  await stage('tune-reveal');
   await endGame();
 
   // Palpite

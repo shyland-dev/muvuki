@@ -42,6 +42,8 @@ import { MemoryPad } from './games/memory-pad';
 import { TapsPad } from './games/taps-pad';
 import { BombPad } from './games/bomb-pad';
 import { BossPad } from './games/boss-pad';
+import { DefusePad } from './games/defuse-pad';
+import { TunePad } from './games/tune-pad';
 import { DrawPad } from './games/draw-pad';
 import { FriendsPad } from './games/friends-pad';
 import { Lobby } from './lobby';
@@ -57,6 +59,8 @@ import { ReactionBar } from './reaction-bar';
     TapsPad,
     BombPad,
     BossPad,
+    DefusePad,
+    TunePad,
     DrawPad,
     FriendsPad,
     ChoicePad,

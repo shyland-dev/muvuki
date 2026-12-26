@@ -1267,3 +1267,79 @@ test('boss: the attack color is only on the screen, and the team wins or loses t
   mock.timers.tick(10_000);
   assert.equal(screen.room.phase, 'results');
 });
+
+const viewOf = <Id extends GameView['id']>(peer: FakePeer, id: Id) => {
+  const { game } = peer.room;
+  assert.equal(game?.id, id);
+  return game as Extract<GameView, { id: Id }>;
+};
+
+test('defuse: the operator never holds the answer, and the group solves it together', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('defuse', players);
+  assert.deepEqual(viewOf(screen, 'defuse').manual, [], 'the screen has no manual');
+  const rows = players.flatMap((peer) => viewOf(peer, 'defuse').manual);
+  assert.equal(rows.length, 16);
+  const find = (page: string, key: number) =>
+    rows.find((row) => row.page === page && row.key === key)!;
+  const needed = () => {
+    const { current } = viewOf(screen, 'defuse');
+    if (current.kind === 'wires') return [find('wires', current.wires[0]!)];
+    const symbol = find('symbols', current.symbol);
+    return current.kind === 'color' ? [symbol] : [symbol, find('codes', symbol.value)];
+  };
+  const press = (option: number) => {
+    const { operatorId, step } = viewOf(screen, 'defuse');
+    for (const peer of players)
+      if (peer.room.you === operatorId)
+        peer.say({ type: 'game.action', action: { type: 'choose', round: step, option } });
+  };
+  const before = viewOf(screen, 'defuse').remainingMs!;
+  press(needed().at(-1)!.value === 0 ? 1 : 0);
+  assert.equal(viewOf(screen, 'defuse').mistakes, 1);
+  assert.ok(viewOf(screen, 'defuse').remainingMs! <= before - 10_000);
+  while (viewOf(screen, 'defuse').phase === 'playing') {
+    const { operatorId } = viewOf(screen, 'defuse');
+    const operator = players.find((peer) => peer.room.you === operatorId)!;
+    for (const row of needed())
+      assert.ok(
+        !viewOf(operator, 'defuse').manual.some(
+          ({ page, key }) => page === row.page && key === row.key,
+        ),
+        'the operator must ask the others',
+      );
+    press(needed().at(-1)!.value);
+  }
+  assert.equal(viewOf(screen, 'defuse').won, true);
+});
+
+test('defuse: a dropped player never blocks the bomb', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('defuse', players);
+  players[1]!.drop();
+  const { operatorId } = viewOf(screen, 'defuse');
+  assert.notEqual(operatorId, players[1]!.room.you);
+  mock.timers.tick(90_000);
+  assert.equal(viewOf(screen, 'defuse').won, false);
+});
+
+test('tune: only the guide sees the spot, and the group average scores', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('tune', players);
+  const { guideId } = viewOf(screen, 'tune');
+  const guide = players.find((peer) => peer.room.you === guideId)!;
+  const others = players.filter((peer) => peer !== guide);
+  const target = viewOf(guide, 'tune').target!;
+  for (const peer of [screen, ...others]) assert.equal(viewOf(peer, 'tune').target, null);
+  others[0]!.say({ type: 'game.action', action: { type: 'clue', text: 'intruso' } });
+  assert.equal(viewOf(screen, 'tune').phase, 'clue', 'only the guide gives the clue');
+  guide.say({ type: 'game.action', action: { type: 'clue', text: 'sorvete' } });
+  // Um para cada lado: a média cai no ponto.
+  others.forEach((peer, index) => {
+    peer.say({ type: 'game.action', action: { type: 'guess', value: target + (index ? 4 : -4) } });
+    peer.say({ type: 'game.action', action: { type: 'seen' } });
+  });
+  const { result, phase } = viewOf(screen, 'tune');
+  assert.equal(phase, 'reveal');
+  assert.ok(result!.entries.every((entry) => entry.points >= 100));
+});

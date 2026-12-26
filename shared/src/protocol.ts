@@ -73,6 +73,8 @@ export const GAME_IDS = [
   'draw',
   'friends',
   'boss',
+  'defuse',
+  'tune',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -114,6 +116,19 @@ export const GAMES: readonly GameInfo[] = [
     minPlayers: 3,
     humansOnly: true,
     rules: { seconds: [60, 20, 180, 10], rounds: [1, 1, 3, 1] },
+  },
+  /** `seconds`: tempo de cada bomba. */
+  {
+    id: 'defuse',
+    minPlayers: 2,
+    humansOnly: true,
+    rules: { seconds: [90, 40, 240, 10], rounds: [3, 1, 5, 1] },
+  },
+  {
+    id: 'tune',
+    minPlayers: 3,
+    humansOnly: true,
+    rules: { seconds: [60, 20, 180, 10], rounds: [4, 2, 8, 1] },
   },
   { id: 'friends', minPlayers: 3, humansOnly: true, rules: { seconds: [20, 10, 60, 5] } },
   {
@@ -479,6 +494,7 @@ export const HIGHLIGHT_KINDS = [
   'drawn',
   'known',
   'blocks',
+  'defused',
   'tries',
   'closest',
   'averageTime',
@@ -832,7 +848,62 @@ export interface BossView extends GameViewBase {
   readonly won: boolean | null;
 }
 
+/** Uma linha do manual. `key` e `value` são índices, e o que cada um significa depende da página. */
+export interface DefuseRow {
+  /** `symbols`: símbolo e cor. `codes`: cor e número. `wires`: cor do primeiro fio e qual cortar. */
+  readonly page: 'symbols' | 'codes' | 'wires';
+  readonly key: number;
+  readonly value: number;
+}
+
+/** `color`: a cor do símbolo. `code`: o número da cor do símbolo. `wires`: qual fio cortar. */
+export type DefuseStep =
+  | { readonly kind: 'color' | 'code'; readonly symbol: number }
+  | { readonly kind: 'wires'; readonly wires: readonly number[] };
+
+/** Desarme a Bomba: a TV mostra o problema, e os celulares, pedaços do manual. */
+export interface DefuseView extends GameViewBase {
+  readonly id: 'defuse';
+  readonly phase: 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `choose`. */
+  readonly step: number;
+  readonly solved: number;
+  readonly steps: number;
+  readonly mistakes: number;
+  /** Só ele aperta os botões, e nunca tem a resposta no próprio manual. */
+  readonly operatorId: string;
+  readonly current: DefuseStep;
+  /** Vazio na TV. */
+  readonly manual: readonly DefuseRow[];
+  readonly won: boolean | null;
+}
+
+/** Sintonia: uma dica para o grupo achar um ponto em uma escala. */
+export interface TuneView extends GameViewBase {
+  readonly id: 'tune';
+  readonly phase: 'clue' | 'guessing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly guideId: string;
+  readonly left: string;
+  readonly right: string;
+  readonly clue: string | null;
+  /** De 0 a 100. Até o fim, só quem dá a dica recebe. */
+  readonly target: number | null;
+  readonly markers: readonly { readonly playerId: string; readonly value: number }[];
+  /** Quem já confirmou a marca. */
+  readonly done: readonly string[];
+  readonly result: {
+    readonly average: number | null;
+    readonly entries: readonly ScoreEntry[];
+  } | null;
+}
+
 export type GameView =
+  | DefuseView
+  | TuneView
   | BossView
   | DrawView
   | FriendsView

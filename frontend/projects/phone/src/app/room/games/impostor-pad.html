@@ -69,7 +69,7 @@
   }
   @case ('voting') {
     <h1 class="headline">{{ t.whoIsImpostor }}</h1>
-    <div class="stack">
+    <div class="stack choices">
       @for (id of others(); track id) {
         <button
           type="button"
@@ -85,7 +85,7 @@
   @case ('lastChance') {
     @if (game().options; as options) {
       <h1 class="headline">{{ t.lastChance }}</h1>
-      <div class="stack">
+      <div class="stack choices">
         @for (word of options; track word) {
           <button
             shyButton

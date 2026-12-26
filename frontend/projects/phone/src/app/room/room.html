@@ -42,6 +42,10 @@
           <app-draw-pad [game]="game" />
         } @else if (game.id === 'friends') {
           <app-friends-pad [game]="game" />
+        } @else if (game.id === 'defuse') {
+          <app-defuse-pad [game]="game" />
+        } @else if (game.id === 'tune') {
+          <app-tune-pad [game]="game" />
         } @else if (game.id === 'boss') {
           <app-boss-pad [game]="game" />
         } @else if (game.id === 'bomb') {
