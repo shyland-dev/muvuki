@@ -84,6 +84,7 @@ export class ChoiceGame extends Game {
       prompt,
       options,
       optionsArePlayers: this.config.optionsArePlayers ?? false,
+      authorId: null,
       ink: ink ?? null,
       answered: [...this.choices.keys()],
       yourChoice: participating ? (this.choices.get(viewer) ?? null) : null,

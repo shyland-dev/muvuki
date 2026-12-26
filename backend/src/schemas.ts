@@ -2,13 +2,17 @@ import {
   AVATARS,
   CODE_ALPHABET,
   CODE_LENGTH,
+  DRAW_COLORS,
   GAME_IDS,
   LANGUAGES,
   LIMITS,
   MEMORY_PAIRS,
   OPTION_KEYS,
+  PAPER,
+  REACTIONS,
   RULE_KEYS,
   SPECIAL_VOTES,
+  TEAMS,
   TOURNAMENT,
   TRUTH_BETS,
   type ClientMessage,
@@ -81,6 +85,32 @@ const action = z.discriminatedUnion('type', [
       .max(MEMORY_PAIRS * 2 - 1),
   }),
   z.object({
+    type: z.literal('stroke'),
+    round: z.number().int(),
+    isNew: z.boolean(),
+    stroke: z.object({
+      color: z
+        .number()
+        .int()
+        .min(0)
+        .max(DRAW_COLORS.length - 1),
+      wide: z.boolean(),
+      points: z
+        .array(z.number().int().min(0).max(Math.max(PAPER.width, PAPER.height)))
+        .min(2)
+        .max(LIMITS.strokeNumbers)
+        .refine((points) => points.length % 2 === 0),
+    }),
+  }),
+  z.object({ type: z.literal('stroke.undo') }),
+  z.object({ type: z.literal('stroke.clear') }),
+  z.object({
+    type: z.literal('about'),
+    question: text(LIMITS.questionLength),
+    right: text(LIMITS.answerLength),
+    wrong: z.tuple([text(LIMITS.answerLength), text(LIMITS.answerLength)]),
+  }),
+  z.object({
     type: z.literal('taps'),
     round: z.number().int(),
     count: z.number().int().min(0).max(1_000),
@@ -105,6 +135,8 @@ const message = z.discriminatedUnion('type', [
   z.object({ type: z.literal('player.leave') }),
   z.object({ type: z.literal('vote'), choice: z.enum([...SPECIAL_VOTES, ...GAME_IDS]) }),
   z.object({ type: z.literal('ready'), ready: z.boolean() }),
+  z.object({ type: z.literal('react'), reaction: z.enum(REACTIONS) }),
+  z.object({ type: z.literal('team'), team: z.literal(TEAMS) }),
   z.object({ type: z.literal('host.start') }),
   z.object({ type: z.literal('host.lineup'), size: z.literal(TOURNAMENT.sizes) }),
   z.object({ type: z.literal('host.kick'), playerId }),

@@ -1,0 +1,45 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>
+    {{ t.games.draw.name }} {{ game().round }}/{{ game().rounds }} · {{ t.drawingNow }}
+    <mv-player [playerId]="game().artistId" />
+  </span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="table">
+  <mv-drawing class="paper" [strokes]="game().strokes" />
+  <div class="side">
+    @if (game().word; as word) {
+      <h1 class="word">{{ word }}</h1>
+    } @else {
+      <h1 class="word blanks">{{ game().blanks }}</h1>
+    }
+    @if (game().entries; as entries) {
+      <ol class="list">
+        @for (entry of entries; track entry.playerId) {
+          <li>
+            <mv-player [playerId]="entry.playerId" />
+            <strong>+{{ entry.points }}</strong>
+          </li>
+        }
+      </ol>
+    } @else {
+      <ul class="list">
+        @for (id of game().solved; track id) {
+          <li>
+            <mv-player [playerId]="id" /><strong>{{ t.gotItRight }}</strong>
+          </li>
+        } @empty {
+          <li class="lead">{{ t.drawHint }}</li>
+        }
+      </ul>
+      <ul class="misses">
+        @for (miss of game().misses; track $index) {
+          @if ($index < 4) {
+            <li><mv-player mini [playerId]="miss.playerId" /> {{ miss.text }}</li>
+          }
+        }
+      </ul>
+    }
+  </div>
+</section>

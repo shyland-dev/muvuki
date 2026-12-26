@@ -22,6 +22,7 @@ import {
 } from '@muvuki/shared';
 import { handTotal } from '../src/games/blackjack.ts';
 import { BLUFF_QUESTIONS } from '../src/games/bluff-questions.ts';
+import { DRAW_WORDS } from '../src/games/draw-words.ts';
 import { QUESTIONS } from '../src/games/guess-questions.ts';
 import { WORD_SETS } from '../src/games/impostor-words.ts';
 import { LIKELY_PROMPTS } from '../src/games/likely-prompts.ts';
@@ -583,6 +584,95 @@ test('bluff: lies stay hidden, nobody votes for their own, and fooling others sc
   assert.deepEqual([points(ana), points(bia), points(caio)], [50, 200, 50]);
 });
 
+test('draw: only the artist sees the word, strokes go to the screens and right guesses pay both', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('draw', players);
+  const view = (peer: FakePeer) => gameOf(peer, 'draw');
+  const { artistId } = view(screen);
+  const artist = players.find((player) => player.room.you === artistId)!;
+  const [first, second] = players.filter((player) => player !== artist) as [FakePeer, FakePeer];
+  const word = view(artist).word!;
+  assert.ok(DRAW_WORDS.some((names) => names.pt[0] === word));
+  assert.deepEqual([view(screen).word, view(first).word], [null, null]);
+  assert.equal(view(screen).blanks.length, word.length);
+  // O traço vai só para as telas, sem reenviar a sala inteira.
+  const before = [screen, first].map((peer) => peer.log.length);
+  const stroke = { color: 1, wide: false, points: [10, 10, 20, 20] };
+  act(artist, { type: 'stroke', round: 1, isNew: true, stroke });
+  act(artist, { type: 'stroke', round: 1, isNew: false, stroke: { ...stroke, points: [30, 30] } });
+  act(first, { type: 'stroke', round: 1, isNew: true, stroke });
+  assert.deepEqual(
+    screen.log.slice(before[0]).filter((message) => message.type === 'stroke').length,
+    2,
+  );
+  assert.ok(!first.log.slice(before[1]).some((message) => message.type === 'stroke'));
+  // Quem desenha não adivinha. O erro aparece para todos, o acerto não mostra a palavra.
+  act(artist, { type: 'word', word });
+  act(first, { type: 'word', word: 'xilofone' });
+  assert.deepEqual(view(screen).strokes, [{ ...stroke, points: [10, 10, 20, 20, 30, 30] }]);
+  assert.deepEqual(view(first).strokes, []);
+  assert.deepEqual(view(screen).misses, [{ playerId: first.room.you, text: 'xilofone' }]);
+  assert.deepEqual(view(screen).solved, []);
+  mock.timers.tick(1_000);
+  act(first, { type: 'word', word: ` ${word.toUpperCase()}!` });
+  assert.deepEqual(view(second).solved, [first.room.you]);
+  assert.equal(view(second).word, null);
+  act(artist, { type: 'stroke.undo' });
+  assert.deepEqual(view(screen).strokes, []);
+  mock.timers.tick(view(screen).remainingMs!);
+  assert.equal(view(screen).phase, 'reveal');
+  assert.equal(view(screen).word, word);
+  const points = (player: FakePeer) =>
+    view(screen).entries!.find((entry) => entry.playerId === player.room.you)!.points;
+  assert.equal(points(artist), 75);
+  assert.ok(points(first) >= 100);
+  assert.equal(points(second), 0);
+  // A próxima rodada troca de artista e começa com o papel limpo.
+  mock.timers.tick(view(screen).remainingMs!);
+  assert.notEqual(view(screen).artistId, artistId);
+  assert.deepEqual([view(screen).round, view(screen).strokes.length], [2, 0]);
+});
+
+test('friends: each question is answered by the others, and being known pays', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('friends', players);
+  const about = (player: FakePeer, wrong: [string, string]) =>
+    act(player, {
+      type: 'about',
+      question: `Pergunta de ${player.room.you}`,
+      right: 'Sim',
+      wrong,
+    });
+  assert.equal(about(players[0]!, ['sim!', 'Não']), 'answers_repeat');
+  for (const player of players) about(player, ['Não', 'Talvez']);
+  const view = () => gameOf(screen, 'choice');
+  assert.equal(view().gameId, 'friends');
+  assert.equal(view().rounds, 3);
+  const { authorId, options, prompt } = view();
+  assert.equal(prompt, `Pergunta de ${authorId}`);
+  assert.equal(view().result, null);
+  const author = players.find((player) => player.room.you === authorId)!;
+  const [first, second] = players.filter((player) => player !== author) as [FakePeer, FakePeer];
+  const choose = (player: FakePeer, text: string) =>
+    act(player, { type: 'choose', round: 1, option: options.indexOf(text) });
+  choose(author, 'Sim');
+  assert.deepEqual(view().answered, []);
+  choose(first, 'Sim');
+  choose(second, 'Não');
+  const points = (player: FakePeer) =>
+    view().result!.entries.find((entry) => entry.playerId === player.room.you)!.points;
+  assert.equal(points(author), 50);
+  assert.ok(points(first) >= 100);
+  assert.equal(points(second), 0);
+});
+
+test('friends: a game without questions ends', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('friends', players);
+  mock.timers.tick(screen.room.game!.remainingMs!);
+  assert.equal(screen.room.phase, 'results');
+});
+
 test('memory: faces stay on the server, a pair plays again and a miss passes the turn', () => {
   const players = ['Ana', 'Bia'].map(join);
   play('memory', players);
@@ -1036,4 +1126,41 @@ test('a screen carries the seen questions to its next party', () => {
     seen = seenBy(tv);
   }
   assert.equal(new Set(all).size, all.length);
+});
+
+test('teams: balanced when turned on, changed only in the lobby and kept in an update', () => {
+  const players = ['Ana', 'Bia', 'Caio', 'Duda'].map(join);
+  const teams = () => screen.room.players.map((player) => player.team);
+  assert.deepEqual(teams(), [null, null, null, null]);
+  players[1]!.say({ type: 'host.option', key: 'teams', value: true });
+  assert.deepEqual(teams(), [null, null, null, null]);
+  players[0]!.say({ type: 'host.option', key: 'teams', value: true });
+  assert.deepEqual(teams(), [0, 1, 0, 1]);
+  players[0]!.say({ type: 'team', team: 1 });
+  // Quem chega vai para o time menor.
+  join('Enzo');
+  assert.deepEqual(teams(), [1, 1, 0, 1, 0]);
+  const next = new Hub();
+  next.restore(JSON.parse(JSON.stringify(hub.suspend())));
+  hub = next;
+  screen = Object.assign(new FakePeer(hub), { code: screen.code });
+  screen.say({ type: 'screen.join', code: screen.code });
+  assert.deepEqual(teams(), [1, 1, 0, 1, 0]);
+});
+
+test('reactions go only to the screens, at a limited pace', () => {
+  const [ana, bia] = [join('Ana'), join('Bia')];
+  const sent = () => screen.log.filter((message) => message.type === 'reaction');
+  const states = ana.log.length;
+  ana.say({ type: 'react', reaction: 'fire' });
+  ana.say({ type: 'react', reaction: 'love' });
+  bia.say({ type: 'react', reaction: 'wow' });
+  assert.deepEqual(sent(), [
+    { type: 'reaction', playerId: ana.room.you, reaction: 'fire' },
+    { type: 'reaction', playerId: bia.room.you, reaction: 'wow' },
+  ]);
+  assert.equal(ana.log.length, states);
+  mock.timers.tick(400);
+  ana.say({ type: 'react', reaction: 'love' });
+  assert.equal(sent().length, 3);
 });

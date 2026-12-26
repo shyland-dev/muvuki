@@ -4,6 +4,7 @@ import {
   GAMES,
   HIGHLIGHT_KINDS,
   LIMITS,
+  REACTION_GAP_MS,
   SEAT_MS,
   TOURNAMENT,
   type Avatar,
@@ -21,6 +22,7 @@ import {
   type ScoreEntry,
   type SeenQuestions,
   type ServerMessage,
+  type Team,
   type Vote,
 } from '@muvuki/shared';
 import { loadSeen, saveSeen } from './games/banks.ts';
@@ -68,6 +70,9 @@ interface Player {
   offlineSince: number;
   ready: boolean;
   vote: Vote | null;
+  /** Sempre definido, para os times poderem ser ligados a qualquer momento. */
+  team: Team;
+  reactedAt: number;
 }
 
 interface Tournament {
@@ -87,7 +92,11 @@ type Board = Map<string, ScoreRecord>;
 export interface RoomSnapshot {
   readonly code: string;
   readonly language: Language;
-  readonly players: readonly Omit<Player, 'peer' | 'offlineSince' | 'ready'>[];
+  /** `team` falta nas salas guardadas antes dos times. */
+  readonly players: readonly (Omit<
+    Player,
+    'peer' | 'offlineSince' | 'ready' | 'team' | 'reactedAt'
+  > & { readonly team?: Team })[];
   readonly hostId: string | null;
   readonly nextId: number;
   readonly phase: RoomView['phase'];
@@ -115,7 +124,14 @@ const exists = (id: Vote | null) => CHOICES.some((choice) => choice.id === id);
 const nameKey = (name: string) => name.toLocaleLowerCase('pt-BR');
 
 const defaultSettings = (): RoomSettings => ({
-  options: { guide: true, music: true, sounds: true, speedBonus: true, resetScores: true },
+  options: {
+    teams: false,
+    guide: true,
+    music: true,
+    sounds: true,
+    speedBonus: true,
+    resetScores: true,
+  },
   rules: {},
 });
 
@@ -205,6 +221,8 @@ export class Room {
       offlineSince: 0,
       ready: false,
       vote: null,
+      team: this.smallerTeam,
+      reactedAt: 0,
     };
     this.players.push(player);
     this.hostId ??= player.id;
@@ -272,13 +290,14 @@ export class Room {
     return {
       code: this.code,
       language: this.language,
-      players: this.players.map(({ id, token, name, avatar, color, vote }) => ({
+      players: this.players.map(({ id, token, name, avatar, color, vote, team }) => ({
         id,
         token,
         name,
         avatar,
         color,
         vote,
+        team,
       })),
       hostId: this.hostId,
       nextId: this.nextId,
@@ -305,8 +324,10 @@ export class Room {
   restore(saved: RoomSnapshot): void {
     const now = Date.now();
     const defaults = defaultSettings();
-    this.players = saved.players.map((player) => ({
+    this.players = saved.players.map((player, index) => ({
       ...player,
+      team: player.team ?? (index % 2 ? 1 : 0),
+      reactedAt: 0,
       vote: exists(player.vote) ? player.vote : null,
       peer: null,
       offlineSince: now,
@@ -369,6 +390,18 @@ export class Room {
         if (this.phase !== 'lobby') break;
         player.vote = message.choice;
         break;
+      case 'react': {
+        const now = Date.now();
+        if (now - player.reactedAt < REACTION_GAP_MS) return null;
+        player.reactedAt = now;
+        for (const screen of this.screens.values())
+          screen.send({ type: 'reaction', playerId: player.id, reaction: message.reaction });
+        // Nada mudou na sala: não precisa mandar o estado a todos.
+        return null;
+      }
+      case 'team':
+        if (this.phase === 'lobby') player.team = message.team;
+        break;
       case 'ready':
         if (this.phase === 'playing') break;
         player.ready = message.ready;
@@ -401,6 +434,7 @@ export class Room {
             ...this.settings,
             options: { ...this.settings.options, [message.key]: message.value },
           };
+        if (message.key === 'teams' && message.value && this.phase === 'lobby') this.balanceTeams();
         break;
       case 'host.rule':
         if (isHost && this.phase === 'lobby')
@@ -420,7 +454,7 @@ export class Room {
       case 'game.action':
         if (!this.game || !this.game.scores().some((entry) => entry.playerId === player.id)) break;
         try {
-          this.game.act(player.id, message.action, Date.now());
+          if (this.game.act(player.id, message.action, Date.now()) === 'silent') return null;
         } catch (error) {
           if (error instanceof ActionError) return error.code;
           throw error;
@@ -434,6 +468,16 @@ export class Room {
   }
 
   // ---------- Regras da sala ----------
+
+  private get smallerTeam(): Team {
+    const second = this.players.filter((player) => player.team === 1).length;
+    return second < this.players.length - second ? 1 : 0;
+  }
+
+  /** Quem saiu pode ter deixado um time vazio. */
+  private balanceTeams(): void {
+    this.players.forEach((player, index) => (player.team = index % 2 ? 1 : 0));
+  }
 
   private get online(): Player[] {
     return this.players.filter((player) => player.peer !== null);
@@ -552,6 +596,9 @@ export class Room {
         draw: (bank, count) => this.draw(bank, count),
         isActive: (id) => this.players.some((player) => player.id === id && player.peer !== null),
         random: this.random,
+        toScreens: (update) => {
+          for (const screen of this.screens.values()) screen.send(update);
+        },
       },
       Date.now(),
     );
@@ -816,6 +863,7 @@ export class Room {
         host: player.id === this.hostId,
         score: board?.get(nameKey(player.name))?.points ?? 0,
         vote: player.vote,
+        team: this.settings.options.teams ? player.team : null,
       })),
       leadingVote: this.phase === 'lobby' ? this.leadingVote : null,
       selectedGame: this.gameId,

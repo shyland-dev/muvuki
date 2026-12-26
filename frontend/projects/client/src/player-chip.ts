@@ -18,7 +18,9 @@ import { RoomSocket } from './room-socket';
         class="chip"
         [class.mini]="mini()"
         [class.offline]="!player.connected"
+        [class.team]="player.team !== null"
         [style.background-color]="'var(--muvuki-player-' + player.color + ')'"
+        [style.--muvuki-chip-team]="'var(--muvuki-team-' + player.team + ')'"
       >
         <img
           class="avatar"
@@ -75,6 +77,13 @@ import { RoomSocket } from './room-socket';
       padding-left: calc(var(--shy-responsive-unit) * 1);
     }
 
+    /* A sombra acompanha o canto redondo; o contorno, no Chromium 68, não. */
+    .team {
+      box-shadow:
+        0 0 0 calc(var(--shy-responsive-unit) * 0.7) var(--shy-color-bg),
+        0 0 0 calc(var(--shy-responsive-unit) * 2) var(--muvuki-chip-team);
+    }
+
     .offline {
       opacity: 0.5;
     }
@@ -101,6 +110,7 @@ export class PlayerChip {
         avatar: 'robot',
         color: 8,
         connected: true,
+        team: null,
       };
     return this.socket.room()?.players.find((player) => player.id === id);
   });

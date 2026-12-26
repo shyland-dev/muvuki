@@ -38,12 +38,17 @@
           <app-memory-pad [game]="game" />
         } @else if (game.id === 'taps') {
           <app-taps-pad [game]="game" />
+        } @else if (game.id === 'draw') {
+          <app-draw-pad [game]="game" />
+        } @else if (game.id === 'friends') {
+          <app-friends-pad [game]="game" />
         } @else if (game.id === 'bomb') {
           <app-bomb-pad [game]="game" />
         }
         @if (error(); as error) {
           <p class="error" role="alert">{{ error }}</p>
         }
+        <app-reaction-bar />
         @if (room.match; as match) {
           @if (match.rounds.length) {
             <details [open]="game.phase === 'reveal'">
@@ -159,6 +164,7 @@
       </p>
       <h1 class="headline">{{ t.games[room.selectedGame].name }}</h1>
       <mv-guide-steps class="guide" [gameId]="room.selectedGame" />
+      <app-reaction-bar />
       <div class="sticky">
         <button
           shyButton
@@ -196,6 +202,8 @@
       @if (next) {
         <p class="lead">{{ t.upNext(t.games[next].name) }}</p>
       }
+      <app-reaction-bar />
+      <mv-team-scores [players]="standings()" />
       <ol class="stack">
         @for (player of standings(); track player.id) {
           <li class="standing">

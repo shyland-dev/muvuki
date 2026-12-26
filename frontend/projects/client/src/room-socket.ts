@@ -1,9 +1,11 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import { addStroke } from './drawing';
 import type {
   ClientMessage,
   CloseReason,
   ErrorCode,
   GameAction,
+  Reaction,
   RoomView,
   SeenQuestions,
   ServerMessage,
@@ -21,6 +23,9 @@ interface Session {
 }
 
 const SEEN_KEY = 'muvuki.seen';
+/** Quanto uma reação fica na TV, e quantas cabem ao mesmo tempo. */
+export const REACTION_MS = 3_500;
+const REACTIONS_SHOWN = 16;
 const RETRY_MS = [500, 1_000, 2_000, 4_000, 8_000];
 /** Durante a troca de versão o servidor volta em segundos. */
 const UPDATE_RETRY_MS = 1_500;
@@ -45,6 +50,11 @@ export class RoomSocket {
   readonly status = signal<'idle' | 'connecting' | 'online' | 'reconnecting'>('idle');
   readonly error = signal<ClientError | null>(null);
   readonly closed = signal<CloseReason | null>(null);
+  /** Só a TV recebe. */
+  readonly reactions = signal<
+    readonly { readonly id: number; readonly playerId: string; readonly reaction: Reaction }[]
+  >([]);
+  private reactionCount = 0;
   readonly you = computed(
     () => this.room()?.players.find((player) => player.id === this.room()?.you) ?? null,
   );
@@ -132,6 +142,26 @@ export class RoomSocket {
         this.room.set(message.room);
         this.status.set('online');
         break;
+      case 'stroke':
+        this.room.update((room) => {
+          const game = room?.game;
+          if (!room || game?.id !== 'draw' || game.round !== message.round) return room;
+          return { ...room, game: { ...game, strokes: addStroke(game.strokes, message) } };
+        });
+        break;
+      case 'reaction': {
+        const { playerId, reaction } = message;
+        const id = ++this.reactionCount;
+        this.reactions.update((list) => [
+          ...list.slice(1 - REACTIONS_SHOWN),
+          { id, playerId, reaction },
+        ]);
+        setTimeout(
+          () => this.reactions.update((list) => list.filter((item) => item.id !== id)),
+          REACTION_MS,
+        );
+        break;
+      }
       case 'seen':
         try {
           localStorage.setItem(SEEN_KEY, JSON.stringify(message.seen));

@@ -11,6 +11,8 @@ import {
   ratherGame,
   truthGame,
 } from './choice-games.ts';
+import { DrawGame } from './draw.ts';
+import { FriendsGame } from './friends.ts';
 import type { Game, GameContext } from './game.ts';
 import { GuessGame } from './guess.ts';
 import { ImpostorGame } from './impostor.ts';
@@ -41,4 +43,6 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   memory: (context, now) => new MemoryGame(context, now),
   taps: (context, now) => new TapsGame(context, now),
   bomb: (context, now) => new BombGame(context, now),
+  draw: (context, now) => new DrawGame(context, now),
+  friends: (context, now) => new FriendsGame(context, now),
 };
