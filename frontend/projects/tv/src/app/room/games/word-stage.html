@@ -1,14 +1,16 @@
+@let t = i18n.text();
 <header class="stage-header">
-  <span>Palavra Secreta {{ game().round }}/{{ game().rounds }}</span>
+  <span>{{ t.games.word.name }} {{ game().round }}/{{ game().rounds }}</span>
   <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
 </header>
 <section class="stage-center">
   @if (game().word; as word) {
     <h1 class="huge">{{ word }}</h1>
   } @else {
-    <h1 class="headline">Descubram a palavra de 5 letras</h1>
+    <h1 class="headline">{{ t.wordTitle(columns.length) }}</h1>
     <p class="lead">
-      <span class="tile right"></span> lugar certo <span class="tile near"></span> outro lugar
+      <span class="tile right"></span> {{ t.rightPlace }} <span class="tile near"></span>
+      {{ t.otherPlace }}
     </p>
   }
   <ul class="boards">
@@ -28,7 +30,7 @@
           }
         </div>
         <span class="result">
-          {{ board.solved ? 'em ' + formatTime(board.timeMs!) : '' }}
+          {{ board.solved ? t.solvedIn(i18n.time(board.timeMs!)) : '' }}
           {{ board.points === null ? '' : '+' + board.points }}
         </span>
       </li>

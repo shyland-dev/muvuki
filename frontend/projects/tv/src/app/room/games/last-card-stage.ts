@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { ColorCardFace, Countdown, Ink, PlayerChip } from '@muvuki/client';
-import { INKS, type LastCardView } from '@muvuki/shared';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ColorCardFace, Countdown, I18n, Ink, PlayerChip } from '@muvuki/client';
+import type { LastCardView } from '@muvuki/shared';
 
 @Component({
   selector: 'app-last-card-stage',
@@ -11,5 +11,5 @@ import { INKS, type LastCardView } from '@muvuki/shared';
 })
 export class LastCardStage {
   readonly game = input.required<LastCardView>();
-  protected readonly inks = INKS;
+  protected readonly i18n = inject(I18n);
 }

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { I18n } from './i18n/i18n';
 import { RoomSocket } from './room-socket';
 
 /** Avatar e nome sobre a cor do jogador. */
@@ -15,7 +16,7 @@ import { RoomSocket } from './room-socket';
         <span class="name">{{ player.name }}</span>
       </span>
     } @else {
-      <span class="chip gone">Saiu</span>
+      <span class="chip gone">{{ i18n.text().gone }}</span>
     }
   `,
   styles: `
@@ -66,12 +67,18 @@ import { RoomSocket } from './room-socket';
 })
 export class PlayerChip {
   readonly playerId = input.required<string>();
+  protected readonly i18n = inject(I18n);
   private readonly socket = inject(RoomSocket);
   protected readonly player = computed(() => {
     const id = this.playerId();
     // Adversários do jogo solo.
     if (id.startsWith('bot'))
-      return { name: `Robô ${id.slice(3)}`, avatar: 'robot', color: 8, connected: true };
+      return {
+        name: this.i18n.text().bot(id.slice(3)),
+        avatar: 'robot',
+        color: 8,
+        connected: true,
+      };
     return this.socket.room()?.players.find((player) => player.id === id);
   });
 }

@@ -1,12 +1,8 @@
+@let t = i18n.text();
 <main class="lobby" data-stage="lobby">
   <section class="invite">
     <h1 class="logo">Muvuki</h1>
-    <svg
-      class="qr"
-      [attr.viewBox]="qr().viewBox"
-      role="img"
-      aria-label="QR Code para entrar na sala"
-    >
+    <svg class="qr" [attr.viewBox]="qr().viewBox" role="img" [attr.aria-label]="t.qrCode">
       <path [attr.d]="qr().path" />
     </svg>
     <p class="address">{{ address }}</p>
@@ -14,7 +10,7 @@
   </section>
 
   <section class="content">
-    <h2 class="title">Jogadores {{ online() }}/{{ maxPlayers }}</h2>
+    <h2 class="title">{{ t.players }} {{ online() }}/{{ maxPlayers }}</h2>
     <ul class="players">
       @for (player of room().players; track player.id) {
         <li>
@@ -22,11 +18,11 @@
           <span class="status">
             {{
               !player.connected
-                ? 'reconectando'
+                ? t.reconnecting
                 : player.ready
-                  ? 'ready'
+                  ? t.readyStatus
                   : player.host
-                    ? 'dono'
+                    ? t.hostStatus
                     : ''
             }}
           </span>
@@ -34,7 +30,7 @@
       }
     </ul>
 
-    <h2 class="title">Próximo jogo</h2>
+    <h2 class="title">{{ t.nextGame }}</h2>
     <div class="games">
       @for (game of showcase(); track game.id) {
         <shy-card
@@ -42,15 +38,15 @@
           [class.selected]="game.id === room().selectedGame"
           [class.unavailable]="!game.available"
         >
-          <h3 class="game-name">{{ game.name }}</h3>
-          <p class="game-text">{{ game.description }}</p>
+          <h3 class="game-name">{{ t.games[game.id].name }}</h3>
+          <p class="game-text">{{ t.games[game.id].description }}</p>
           <p class="game-votes">
             {{
               game.votes
-                ? game.votes + (game.votes === 1 ? ' voto' : ' votos')
+                ? t.votes(game.votes)
                 : game.minPlayers === 1
-                  ? 'Solo ou em grupo'
-                  : game.minPlayers + ' ou mais jogadores'
+                  ? t.solo
+                  : t.minPlayers(game.minPlayers)
             }}
           </p>
         </shy-card>

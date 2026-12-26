@@ -1,17 +1,18 @@
+@let t = i18n.text();
 <header class="stage-header">
-  <span>Reflexo {{ game().round }}/{{ game().rounds }}</span>
+  <span>{{ t.games.reflex.name }} {{ game().round }}/{{ game().rounds }}</span>
 </header>
 <section class="stage-center">
   @switch (game().phase) {
     @case ('waiting') {
-      <h1 class="headline">Olhos no celular...</h1>
-      <p class="lead">Toque só quando a tela do celular ficar verde-limão.</p>
+      <h1 class="headline">{{ t.eyesOnPhone }}</h1>
+      <p class="lead">{{ t.reflexHint }}</p>
     }
     @case ('go') {
-      <h1 class="huge">JÁ!</h1>
+      <h1 class="huge">{{ t.now }}</h1>
     }
     @case ('reveal') {
-      <h1 class="headline">Quem foi mais rápido</h1>
+      <h1 class="headline">{{ t.fastest }}</h1>
       <ol class="board">
         @for (entry of game().result; track entry.playerId) {
           <li>
@@ -19,9 +20,9 @@
             <span>
               {{
                 entry.falseStart
-                  ? 'queimou a largada'
+                  ? t.falseStart
                   : entry.reactionMs === null
-                    ? 'não tocou'
+                    ? t.didNotTap
                     : entry.reactionMs + ' ms'
               }}
             </span>

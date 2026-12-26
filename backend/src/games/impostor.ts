@@ -39,7 +39,7 @@ export class ImpostorGame extends Game {
 
   constructor(context: GameContext, now: number) {
     super(context);
-    const set = this.shuffle(WORD_SETS)[0]!;
+    const set = this.shuffle(WORD_SETS[context.language])[0]!;
     const words = this.shuffle(set.words).slice(0, OPTIONS);
     this.category = set.category;
     this.word = words[0]!;

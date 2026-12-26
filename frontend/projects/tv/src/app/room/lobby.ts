@@ -7,7 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { PlayerChip, buildQr, gameInfo } from '@muvuki/client';
+import { I18n, PlayerChip, buildQr } from '@muvuki/client';
 import { GAMES, LIMITS, type RoomView } from '@muvuki/shared';
 import { CardComponent } from '@shyland-dev/ui';
 
@@ -24,6 +24,7 @@ const PAGE_MS = 5_000;
 })
 export class Lobby {
   readonly room = input.required<RoomView>();
+  protected readonly i18n = inject(I18n);
   protected readonly maxPlayers = LIMITS.playersPerRoom;
   protected readonly address = `${location.host}/play`;
   private readonly code = computed(() => this.room().code);
@@ -50,10 +51,11 @@ export class Lobby {
   });
   protected readonly hint = computed(() => {
     const { players, selectedGame } = this.room();
-    if (!players.length) return 'Esperando o primeiro jogador. Quem entrar primeiro vira o dono.';
-    if (!selectedGame) return 'Votem no próximo jogo pelo celular.';
-    const { name, description } = gameInfo(selectedGame);
-    return `${name}: ${description} Quando todos derem ready, começa.`;
+    const { games, hintEmpty, hintReady, hintVote } = this.i18n.text();
+    if (!players.length) return hintEmpty;
+    if (!selectedGame) return hintVote;
+    const { name, description } = games[selectedGame];
+    return `${name}: ${description} ${hintReady}`;
   });
 
   constructor() {

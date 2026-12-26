@@ -7,7 +7,7 @@ import {
   input,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Countdown, RoomSocket, formatTime } from '@muvuki/client';
+import { Countdown, I18n, RoomSocket } from '@muvuki/client';
 import { WORD_LENGTH, WORD_TRIES, type WordView } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 
@@ -20,9 +20,9 @@ import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-de
 })
 export class WordPad {
   readonly game = input.required<WordView>();
+  protected readonly i18n = inject(I18n);
   private readonly socket = inject(RoomSocket);
   protected readonly you = computed(() => this.socket.room()?.you ?? '');
-  protected readonly formatTime = formatTime;
   protected readonly length = WORD_LENGTH;
   protected readonly maxTries = WORD_TRIES;
   protected readonly board = computed(() =>

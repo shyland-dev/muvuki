@@ -7,6 +7,7 @@ import {
   type CloseReason,
   type ErrorCode,
   type GameId,
+  type Language,
   type RoomView,
   type ServerMessage,
 } from '@muvuki/shared';
@@ -46,6 +47,7 @@ const newToken = () => randomBytes(32).toString('base64url');
 
 export class Room {
   readonly code: string;
+  private language: Language;
   private readonly onEmpty: () => void;
   private readonly random: () => number;
   private players: Player[] = [];
@@ -61,8 +63,14 @@ export class Room {
   private timer: NodeJS.Timeout | undefined;
   private closed = false;
 
-  constructor(code: string, onEmpty: () => void, random: () => number = Math.random) {
+  constructor(
+    code: string,
+    language: Language,
+    onEmpty: () => void,
+    random: () => number = Math.random,
+  ) {
     this.code = code;
+    this.language = language;
     this.onEmpty = onEmpty;
     this.random = random;
     this.schedule();
@@ -166,6 +174,10 @@ export class Room {
       case 'host.lobby':
         if (isHost && this.phase !== 'lobby') this.backToLobby();
         break;
+      case 'host.language':
+        // As perguntas da partida já foram sorteadas no idioma anterior.
+        if (isHost && this.phase !== 'playing') this.language = message.language;
+        break;
       case 'host.kick': {
         const target = this.players.find((item) => item.id === message.playerId);
         if (isHost && target && target !== player) this.remove(target, 'kicked');
@@ -222,6 +234,7 @@ export class Room {
     this.game = GAME_FACTORIES[gameId](
       {
         players: ids,
+        language: this.language,
         isActive: (id) => this.players.some((player) => player.id === id && player.peer !== null),
         random: this.random,
       },
@@ -339,6 +352,7 @@ export class Room {
   private view(viewer: string | null): RoomView {
     return {
       code: this.code,
+      language: this.language,
       phase: this.phase,
       you: viewer,
       players: this.players.map((player) => ({

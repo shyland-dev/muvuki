@@ -1,5 +1,6 @@
+@let t = i18n.text();
 <p class="lead">
-  {{ gameInfo(game().gameId).name }} {{ game().round }}/{{ game().rounds }} ·
+  {{ t.games[game().gameId].name }} {{ game().round }}/{{ game().rounds }} ·
   <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
 </p>
 @if (game().card; as card) {
@@ -9,7 +10,7 @@
   </div>
 }
 @if (game().optionsArePlayers) {
-  <p class="lead">Quem é mais provável de...</p>
+  <p class="lead">{{ t.likelyLead }}</p>
 }
 <h1
   [class]="game().ink === null ? 'headline' : 'secret'"
@@ -36,14 +37,10 @@
   }
 </div>
 @if (entry(); as entry) {
-  <p class="secret">+{{ entry.points }} pontos</p>
+  <p class="secret">{{ t.points(entry.points) }}</p>
   <p class="lead">
-    {{
-      entry.timeMs === null
-        ? 'Você não respondeu.'
-        : 'Você respondeu em ' + formatTime(entry.timeMs) + '.'
-    }}
+    {{ entry.timeMs === null ? t.youDidNotAnswer : t.answeredIn(i18n.time(entry.timeMs)) }}
   </p>
 } @else if (game().yourChoice !== null) {
-  <p class="lead">Resposta enviada. Esperando os outros.</p>
+  <p class="lead">{{ t.answerSent }}</p>
 }

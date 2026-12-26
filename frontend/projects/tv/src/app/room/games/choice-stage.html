@@ -1,5 +1,6 @@
+@let t = i18n.text();
 <header class="stage-header">
-  <span>{{ gameInfo(game().gameId).name }} {{ game().round }}/{{ game().rounds }}</span>
+  <span>{{ t.games[game().gameId].name }} {{ game().round }}/{{ game().rounds }}</span>
   <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
 </header>
 <section class="stage-center">
@@ -10,7 +11,7 @@
     </div>
   }
   @if (game().optionsArePlayers) {
-    <p class="lead">Quem é mais provável de...</p>
+    <p class="lead">{{ t.likelyLead }}</p>
   }
   <h1
     [class]="game().ink === null ? 'headline' : 'huge'"
@@ -37,7 +38,7 @@
       @for (entry of result.entries; track entry.playerId) {
         <li>
           <span><mv-player [playerId]="entry.playerId" /></span>
-          <span>{{ entry.timeMs === null ? 'sem resposta' : formatTime(entry.timeMs) }}</span>
+          <span>{{ entry.timeMs === null ? t.noAnswer : i18n.time(entry.timeMs) }}</span>
           <span class="points">+{{ entry.points }}</span>
         </li>
       }
@@ -49,6 +50,6 @@
       }
     </ul>
   } @else {
-    <p class="lead">{{ game().answered.length }} de {{ game().players.length }} já votaram</p>
+    <p class="lead">{{ t.votedCount(game().answered.length, game().players.length) }}</p>
   }
 </section>

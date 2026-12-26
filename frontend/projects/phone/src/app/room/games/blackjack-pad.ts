@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Countdown, RoomSocket, SuitCardFace } from '@muvuki/client';
+import { Countdown, I18n, RoomSocket, SuitCardFace } from '@muvuki/client';
 import { type BlackjackView } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 
@@ -12,6 +12,7 @@ import { ButtonComponent } from '@shyland-dev/ui';
 })
 export class BlackjackPad {
   readonly game = input.required<BlackjackView>();
+  protected readonly i18n = inject(I18n);
   private readonly socket = inject(RoomSocket);
   protected readonly you = computed(() => this.socket.room()?.you ?? '');
   protected readonly hand = computed(() =>

@@ -1,6 +1,7 @@
+@let t = i18n.text();
 @if (socket.room(); as room) {
   @if (socket.status() === 'reconnecting') {
-    <p class="offline" role="status">Sem conexão. Tentando voltar...</p>
+    <p class="offline" role="status">{{ t.offline }}</p>
   }
   @if (room.game; as game) {
     <main class="stage" [attr.data-stage]="room.selectedGame + '-' + game.phase">
@@ -34,21 +35,21 @@
   } @else if (room.results; as results) {
     <main class="stage" data-stage="results">
       <header class="stage-header">
-        <span>{{ gameInfo(results.gameId).name }}</span>
-        <span>Sala {{ room.code }}</span>
+        <span>{{ t.games[results.gameId].name }}</span>
+        <span>{{ t.room(room.code) }}</span>
       </header>
       <section class="stage-center">
-        <h1 class="headline">Placar da festa</h1>
+        <h1 class="headline">{{ t.scoreboard }}</h1>
         <ol class="board">
           @for (player of standings(); track player.id) {
             <li>
-              <span>{{ player.position }}º <mv-player [playerId]="player.id" /></span>
+              <span>{{ t.place(player.position) }} <mv-player [playerId]="player.id" /></span>
               <span>+{{ points(player.id) }}</span>
               <span class="points">{{ player.score }}</span>
             </li>
           }
         </ol>
-        <p class="lead">Dê ready no celular para escolher o próximo jogo.</p>
+        <p class="lead">{{ t.scoreboardHint }}</p>
       </section>
     </main>
   } @else {
@@ -57,7 +58,7 @@
 } @else {
   <main class="welcome" [attr.data-stage]="'home'">
     <h1 class="logo">Muvuki</h1>
-    <p class="headline">A TV é o painel. O celular é o controle.</p>
+    <p class="headline">{{ t.slogan }}</p>
     @if (notice(); as notice) {
       <p class="notice" role="status">{{ notice }}</p>
     }
@@ -71,8 +72,10 @@
       [loading]="socket.status() !== 'idle'"
       (click)="create()"
     >
-      Criar sala nesta tela
+      {{ t.createRoom }}
     </button>
-    <p class="lead">Está no celular? <a href="/play/">Entre em uma sala</a></p>
+    <p class="lead">
+      {{ t.onPhone }} <a href="/play/">{{ t.enterRoom }}</a>
+    </p>
   </main>
 }

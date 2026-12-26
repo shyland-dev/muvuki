@@ -1,5 +1,7 @@
+@let t = i18n.text();
 <p class="lead">
-  Categoria: {{ game().category }} · <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+  {{ t.category }} {{ game().category }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
 </p>
 
 @if (game().secret; as secret) {
@@ -11,13 +13,13 @@
       (click)="visible.set(!visible())"
     >
       @if (!visible()) {
-        <span>Toque para ver seu segredo</span>
+        <span>{{ t.revealSecret }}</span>
       } @else if (secret.impostor) {
-        <strong class="secret">Você é o impostor</strong>
-        <span>Disfarce e descubra a palavra.</span>
+        <strong class="secret">{{ t.youAreImpostor }}</strong>
+        <span>{{ t.impostorTip }}</span>
       } @else {
         <strong class="secret">{{ secret.word }}</strong>
-        <span>Toque para esconder.</span>
+        <span>{{ t.hideSecret }}</span>
       }
     </button>
   }
@@ -26,14 +28,14 @@
 @switch (game().phase) {
   @case ('secret') {
     <button shyButton type="button" size="lg" block [disabled]="done()" (click)="seen()">
-      {{ done() ? 'Esperando os outros...' : 'Já vi' }}
+      {{ done() ? t.waitingOthers : t.seen }}
     </button>
   }
   @case ('clues') {
     @if (game().turn === you()) {
-      <h1 class="headline">Sua vez de dar uma dica</h1>
+      <h1 class="headline">{{ t.yourClueTurn }}</h1>
       <form class="stack" (ngSubmit)="sendClue()">
-        <shy-form-field label="Dica" hint="Curta e sem entregar a palavra">
+        <shy-form-field [label]="t.clue" [hint]="t.clueHint">
           <input
             shyInput
             name="clue"
@@ -44,21 +46,21 @@
           />
         </shy-form-field>
         <button shyButton type="submit" size="lg" block [disabled]="!clue().trim()">
-          Enviar dica
+          {{ t.sendClue }}
         </button>
       </form>
     } @else if (game().turn; as turn) {
-      <p class="lead">Vez de <mv-player [playerId]="turn" /></p>
+      <p class="lead">{{ t.turnOf }} <mv-player [playerId]="turn" /></p>
     }
   }
   @case ('discussion') {
-    <h1 class="headline">Conversem: quem é o impostor?</h1>
+    <h1 class="headline">{{ t.discuss }}</h1>
     <button shyButton type="button" size="lg" block [disabled]="done()" (click)="seen()">
-      {{ done() ? 'Esperando os outros...' : 'Pronto para votar' }}
+      {{ done() ? t.waitingOthers : t.readyToVote }}
     </button>
   }
   @case ('voting') {
-    <h1 class="headline">Quem é o impostor?</h1>
+    <h1 class="headline">{{ t.whoIsImpostor }}</h1>
     <div class="stack">
       @for (id of others(); track id) {
         <button
@@ -74,7 +76,7 @@
   }
   @case ('lastChance') {
     @if (game().options; as options) {
-      <h1 class="headline">Descobriram você! Qual é a palavra?</h1>
+      <h1 class="headline">{{ t.lastChance }}</h1>
       <div class="stack">
         @for (word of options; track word) {
           <button
@@ -90,12 +92,12 @@
         }
       </div>
     } @else {
-      <h1 class="headline">Impostor descoberto!</h1>
-      <p class="lead">Ele ainda pode acertar a palavra.</p>
+      <h1 class="headline">{{ t.impostorFound }}</h1>
+      <p class="lead">{{ t.impostorCanGuess }}</p>
     }
   }
   @case ('reveal') {
-    <h1 class="headline">Fim da rodada</h1>
-    <p class="secret">+{{ points() }} pontos</p>
+    <h1 class="headline">{{ t.roundOver }}</h1>
+    <p class="secret">{{ t.points(points()) }}</p>
   }
 }

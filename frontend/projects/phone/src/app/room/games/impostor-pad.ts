@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Countdown, PlayerChip, RoomSocket } from '@muvuki/client';
+import { Countdown, I18n, PlayerChip, RoomSocket } from '@muvuki/client';
 import { LIMITS, type ImpostorView } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 
@@ -20,6 +20,7 @@ import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-de
 })
 export class ImpostorPad {
   readonly game = input.required<ImpostorView>();
+  protected readonly i18n = inject(I18n);
   private readonly socket = inject(RoomSocket);
   protected readonly you = computed(() => this.socket.room()?.you ?? '');
   protected readonly clueLength = LIMITS.clueLength;

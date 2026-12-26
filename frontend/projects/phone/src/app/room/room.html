@@ -1,6 +1,7 @@
+@let t = i18n.text();
 @if (socket.room(); as room) {
   @if (socket.status() === 'reconnecting') {
-    <p class="offline" role="status">Sem conexão. Tentando voltar...</p>
+    <p class="offline" role="status">{{ t.offline }}</p>
   }
   @if (room.game; as game) {
     @if (game.id === 'reflex' && game.participating) {
@@ -8,8 +9,8 @@
     } @else {
       <main class="sheet">
         @if (!game.participating) {
-          <h1 class="headline">Jogo em andamento</h1>
-          <p class="lead">Acompanhe pela TV. Você entra na próxima partida.</p>
+          <h1 class="headline">{{ t.gameRunning }}</h1>
+          <p class="lead">{{ t.watchTv }}</p>
         } @else if (game.id === 'guess') {
           <app-guess-pad [game]="game" />
         } @else if (game.id === 'impostor') {
@@ -37,14 +38,14 @@
             size="sm"
             (click)="endGame()"
           >
-            {{ confirmingEnd() ? 'Encerrar para todos?' : 'Encerrar jogo' }}
+            {{ confirmingEnd() ? t.endGameConfirm : t.endGame }}
           </button>
         }
       </main>
     }
   } @else if (room.results) {
     <main class="sheet">
-      <h1 class="headline">Placar da festa</h1>
+      <h1 class="headline">{{ t.scoreboard }}</h1>
       <ol class="stack">
         @for (player of standings(); track player.id) {
           <li class="standing">
@@ -62,7 +63,7 @@
         [variant]="ready ? 'outline' : 'solid'"
         (click)="toggleReady(!ready)"
       >
-        {{ ready ? 'Esperando os outros...' : 'Próximo jogo' }}
+        {{ ready ? t.waitingOthers : t.nextGame }}
       </button>
     </main>
   } @else {

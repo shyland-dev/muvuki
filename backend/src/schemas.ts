@@ -3,6 +3,7 @@ import {
   CODE_ALPHABET,
   CODE_LENGTH,
   GAME_IDS,
+  LANGUAGES,
   LIMITS,
   type ClientMessage,
 } from '@muvuki/shared';
@@ -61,7 +62,7 @@ const action = z.discriminatedUnion('type', [
 ]);
 
 const message = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('screen.create') }),
+  z.object({ type: z.literal('screen.create'), language: z.enum(LANGUAGES).optional() }),
   z.object({ type: z.literal('screen.join'), code, token: token.optional() }),
   z.object({
     type: z.literal('player.join'),
@@ -76,6 +77,7 @@ const message = z.discriminatedUnion('type', [
   z.object({ type: z.literal('host.start') }),
   z.object({ type: z.literal('host.kick'), playerId }),
   z.object({ type: z.literal('host.lobby') }),
+  z.object({ type: z.literal('host.language'), language: z.enum(LANGUAGES) }),
   z.object({ type: z.literal('game.action'), action }),
 ]);
 

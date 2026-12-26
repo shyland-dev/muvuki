@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { Countdown, PlayerChip } from '@muvuki/client';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { Countdown, I18n, PlayerChip } from '@muvuki/client';
 import type { ImpostorView } from '@muvuki/shared';
 
 @Component({
@@ -15,4 +15,5 @@ import type { ImpostorView } from '@muvuki/shared';
 })
 export class ImpostorStage {
   readonly game = input.required<ImpostorView>();
+  protected readonly i18n = inject(I18n);
 }

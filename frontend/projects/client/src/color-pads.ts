@@ -9,8 +9,9 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { INKS, SEQUENCE_STEP_MS } from '@muvuki/shared';
+import { SEQUENCE_STEP_MS } from '@muvuki/shared';
 import { Ink } from './cards';
+import { I18n } from './i18n/i18n';
 import { RoomSocket } from './room-socket';
 
 /** Os quatro botões da Sequência. Com `sequence`, acende uma cor por vez no ritmo do servidor. */
@@ -18,13 +19,13 @@ import { RoomSocket } from './room-socket';
   selector: 'mv-color-pads',
   imports: [Ink],
   template: `
-    @for (ink of inks; track ink.name; let index = $index) {
+    @for (ink of i18n.inks(); track $index; let index = $index) {
       <button
         type="button"
         class="pad"
         [class.dim]="!enabled() && lit() !== index"
         [disabled]="!enabled()"
-        [attr.aria-label]="ink.name"
+        [attr.aria-label]="ink"
         [style.background-color]="'var(--muvuki-ink-' + index + ')'"
         (click)="pressed.emit(index)"
       >
@@ -73,7 +74,7 @@ export class ColorPads {
   readonly remainingMs = input(0);
   readonly enabled = input(false, { transform: booleanAttribute });
   readonly pressed = output<number>();
-  protected readonly inks = INKS;
+  protected readonly i18n = inject(I18n);
   private readonly socket = inject(RoomSocket);
   private readonly now = signal(performance.now());
   protected readonly lit = computed(() => {
