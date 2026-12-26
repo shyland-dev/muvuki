@@ -1,0 +1,40 @@
+@let t = i18n.text();
+<details>
+  <summary>{{ t.history }}</summary>
+  <ol class="stack">
+    @for (match of room().history; track $index) {
+      <li class="match">
+        <strong>{{ t.games[match.gameId].name }}</strong>
+        <span class="lead">{{ formatDuration(match.durationMs) }}</span>
+        <span class="lead people">
+          @for (score of match.scores; track score.name) {
+            <span class="score">
+              <img alt="" [src]="'avatars/' + score.avatar + '.svg'" /> {{ score.name }}
+              <strong>{{ score.points }}</strong>
+            </span>
+          }
+        </span>
+      </li>
+    } @empty {
+      <li class="lead">{{ t.noHistory }}</li>
+    }
+  </ol>
+  @if (room().savedBoards.length) {
+    <h2 class="saved">{{ t.savedScores }}</h2>
+    <p class="lead">{{ t.savedScoresHint }}</p>
+    <ol class="stack">
+      @for (board of room().savedBoards; track $index) {
+        <li class="match">
+          <span class="lead people">
+            @for (score of board; track score.name) {
+              <span class="score">
+                <img alt="" [src]="'avatars/' + score.avatar + '.svg'" /> {{ score.name }}
+                <strong>{{ score.points }}</strong>
+              </span>
+            }
+          </span>
+        </li>
+      }
+    </ol>
+  }
+</details>

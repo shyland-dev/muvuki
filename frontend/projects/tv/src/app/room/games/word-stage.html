@@ -25,7 +25,8 @@
                 [class.right]="board.marks[row]?.[column] === 2"
                 [class.near]="board.marks[row]?.[column] === 1"
                 [class.miss]="board.marks[row]?.[column] === 0"
-              ></span>
+                >{{ board.tries?.[row]?.[column] }}</span
+              >
             }
           }
         </div>

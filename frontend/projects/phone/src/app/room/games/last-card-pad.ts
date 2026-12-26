@@ -6,13 +6,21 @@ import {
   linkedSignal,
   input,
 } from '@angular/core';
-import { ColorCardFace, Countdown, I18n, Ink, PlayerChip, RoomSocket } from '@muvuki/client';
+import {
+  CardMoveLine,
+  ColorCardFace,
+  Countdown,
+  I18n,
+  Ink,
+  PlayerChip,
+  RoomSocket,
+} from '@muvuki/client';
 import type { ColorCard, LastCardView } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 
 @Component({
   selector: 'app-last-card-pad',
-  imports: [ButtonComponent, ColorCardFace, Countdown, Ink, PlayerChip],
+  imports: [ButtonComponent, CardMoveLine, ColorCardFace, Countdown, Ink, PlayerChip],
   templateUrl: './last-card-pad.html',
   styleUrl: './last-card-pad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

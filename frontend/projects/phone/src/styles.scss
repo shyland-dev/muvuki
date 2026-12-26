@@ -57,6 +57,37 @@ body {
   list-style-type: none;
 }
 
+details {
+  border-top-width: calc(var(--shy-responsive-unit) * 1);
+  border-top-style: solid;
+  border-top-color: var(--shy-color-border);
+  padding-top: calc(var(--shy-responsive-unit) * 6);
+}
+
+summary {
+  padding-top: calc(var(--shy-responsive-unit) * 3);
+  padding-bottom: calc(var(--shy-responsive-unit) * 5);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Jogador, jogada e pontos. */
+.play {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+
+  strong {
+    color: var(--muvuki-accent-400);
+  }
+}
+
+.times {
+  font-size: calc(var(--shy-responsive-unit) * 7.5);
+  text-align: center;
+}
+
 .option {
   padding-top: calc(var(--shy-responsive-unit) * 6);
   padding-right: calc(var(--shy-responsive-unit) * 8);

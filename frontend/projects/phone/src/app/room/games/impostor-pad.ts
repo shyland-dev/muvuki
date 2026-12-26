@@ -40,7 +40,8 @@ export class ImpostorPad {
 
   protected sendClue(): void {
     const text = this.clue().trim();
-    if (text) this.socket.act({ type: 'clue', text });
+    if (!text) return;
+    this.socket.act({ type: 'clue', text });
   }
 
   protected accuse(playerId: string): void {

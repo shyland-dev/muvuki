@@ -10,6 +10,37 @@ mv-color-card {
   --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 28);
 }
 
+.table {
+  display: grid;
+  /* Colunas fixas: a mesa não sai do lugar a cada jogada. */
+  grid-template-columns: calc(var(--shy-responsive-unit) * 150) calc(
+      var(--shy-responsive-unit) * 270
+    );
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 16);
+  min-height: calc(var(--shy-responsive-unit) * 96);
+}
+
+.moves {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 11);
+
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  text-align: left;
+  row-gap: calc(var(--shy-responsive-unit) * 3);
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  color: var(--shy-color-text-muted);
+  font-size: calc(var(--shy-responsive-unit) * 10);
+  list-style-type: none;
+}
+
+.moves li + li {
+  opacity: 0.6;
+}
+
 .last {
   color: var(--muvuki-accent-400);
 }

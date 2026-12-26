@@ -22,6 +22,18 @@
     {{ board().solved ? t.wordSolved(i18n.time(board().timeMs!)) : t.wordFailed }}:
     {{ t.points(board().points ?? 0) }}
   </p>
+  @if (game().boards.length > 1) {
+    <h2 class="headline">{{ t.allTries }}</h2>
+    <ol class="stack">
+      @for (item of game().boards; track item.playerId) {
+        <li class="play">
+          <mv-player [playerId]="item.playerId" />
+          <span class="tries">{{ item.tries?.join(' ') || t.noAnswer }}</span>
+          <strong>+{{ item.points }}</strong>
+        </li>
+      }
+    </ol>
+  }
 } @else if (board().solved || game().yourTries.length === maxTries) {
   <p class="lead">
     {{ board().solved ? t.wordRight : t.noTriesLeft }}

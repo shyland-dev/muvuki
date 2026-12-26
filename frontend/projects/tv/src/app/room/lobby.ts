@@ -7,7 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { I18n, PlayerChip, buildQr } from '@muvuki/client';
+import { Elapsed, I18n, PlayerChip, buildQr } from '@muvuki/client';
 import { GAMES, LIMITS, type RoomView } from '@muvuki/shared';
 import { CardComponent } from '@shyland-dev/ui';
 
@@ -17,7 +17,7 @@ const PAGE_MS = 5_000;
 
 @Component({
   selector: 'app-lobby',
-  imports: [CardComponent, PlayerChip],
+  imports: [CardComponent, Elapsed, PlayerChip],
   templateUrl: './lobby.html',
   styleUrl: './lobby.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

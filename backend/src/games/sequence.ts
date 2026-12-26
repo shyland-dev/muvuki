@@ -2,7 +2,6 @@ import { SEQUENCE_STEP_MS, type GameAction, type SequenceView } from '@muvuki/sh
 import { Game, type GameContext } from './game.ts';
 
 const FIRST_LENGTH = 3;
-const MAX_ROUNDS = 12;
 const PADS = 4;
 const REVEAL_MS = 3_500;
 const PER_ROUND = 30;
@@ -52,12 +51,13 @@ export class SequenceGame extends Game {
           if (this.done.get(id)) this.award(id, PER_ROUND + (bonuses.get(id) ?? 0));
           else this.alive.delete(id);
         }
+        this.endRound();
         this.phase = 'reveal';
         this.deadline = now + REVEAL_MS;
         break;
       }
       case 'reveal':
-        if (!this.alive.size || this.round + 1 === MAX_ROUNDS) this.finished = true;
+        if (!this.alive.size || this.round + 1 === this.rounds) this.finished = true;
         else {
           this.round++;
           this.grow();

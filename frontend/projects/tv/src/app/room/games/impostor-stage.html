@@ -40,7 +40,13 @@
       @if (game().result; as result) {
         <h1 class="headline">
           {{
-            !result.caught ? t.impostorEscaped : result.guessedWord ? t.foundButGuessed : t.groupWon
+            result.caught
+              ? result.guessedWord
+                ? t.foundButGuessed
+                : t.groupWon
+              : result.guessedWord
+                ? t.guessedInClue
+                : t.impostorEscaped
           }}
         </h1>
         <p class="huge">{{ result.word }}</p>
@@ -49,6 +55,12 @@
           @for (entry of result.entries; track entry.playerId) {
             <li>
               <span><mv-player [playerId]="entry.playerId" /></span>
+              <span class="detail">
+                {{ cluesOf(entry.playerId) }}
+                @if (voteOf(entry.playerId); as vote) {
+                  · {{ t.votedFor }} <mv-player mini [playerId]="vote" />
+                }
+              </span>
               <span class="points">+{{ entry.points }}</span>
             </li>
           }
@@ -58,10 +70,10 @@
   }
   @if (game().clues.length && game().phase !== 'reveal') {
     <ol class="board">
-      @for (clue of game().clues; track clue.playerId) {
+      @for (id of cluePlayers(); track id) {
         <li>
-          <span><mv-player [playerId]="clue.playerId" /></span>
-          <span>{{ clue.text ?? t.noClue }}</span>
+          <span><mv-player [playerId]="id" /></span>
+          <span>{{ cluesOf(id) }}</span>
         </li>
       }
     </ol>

@@ -1,4 +1,4 @@
-import type { GameAction, GameView, Language, ScoreEntry } from '@muvuki/shared';
+import type { GameAction, GameView, Language, RuleKey, ScoreEntry } from '@muvuki/shared';
 
 export interface GameContext {
   /** Participantes, na ordem de entrada na sala. */
@@ -6,6 +6,10 @@ export interface GameContext {
   readonly language: Language;
   /** Quem caiu não trava a etapa: o jogo segue sem esperar por ele. */
   readonly isActive: (playerId: string) => boolean;
+  readonly rules: Readonly<Record<RuleKey, number>>;
+  readonly speedBonus: boolean;
+  /** Sorteia do banco sem repetir o que a sala já viu, até o banco acabar. */
+  readonly draw: <T>(bank: readonly T[], count: number) => T[];
   /** De 0 (inclusive) a 1 (exclusive). */
   readonly random: () => number;
 }
@@ -34,11 +38,14 @@ export abstract class Game {
   /** Momento da próxima troca automática de etapa. */
   deadline = 0;
   finished = false;
+  /** Pontos por rodada encerrada. */
+  readonly history: ScoreEntry[][] = [];
   protected readonly context: GameContext;
   protected readonly points: Map<string, number>;
   /** Quanto cada resposta demorou, na ordem de chegada. Medido no servidor, para ninguém forjar. */
   private readonly arrivals = new Map<string, number>();
   private openedAt = 0;
+  private counted: ReadonlyMap<string, number> = new Map();
 
   constructor(context: GameContext) {
     this.context = context;
@@ -63,6 +70,25 @@ export abstract class Game {
     this.points.set(playerId, (this.points.get(playerId) ?? 0) + points);
   }
 
+  protected get rounds(): number {
+    return this.context.rules.rounds;
+  }
+
+  protected get answerMs(): number {
+    return this.context.rules.seconds * 1_000;
+  }
+
+  /** Fecha a rodada depois de dar os pontos dela: é o que alimenta o placar da partida. */
+  protected endRound(): void {
+    this.history.push(
+      this.context.players.map((playerId) => ({
+        playerId,
+        points: this.points.get(playerId)! - (this.counted.get(playerId) ?? 0),
+      })),
+    );
+    this.counted = new Map(this.points);
+  }
+
   /** Abre uma etapa de respostas e zera o registro de chegada. */
   protected openAnswers(now: number): void {
     this.arrivals.clear();
@@ -82,7 +108,7 @@ export abstract class Game {
   /** Regra de todos os jogos com resposta certa: entre quem acertou, quem enviou antes ganha mais. */
   protected speedBonus(isRight: (playerId: string) => boolean): Map<string, number> {
     const count = this.context.players.length;
-    if (count === 1) return new Map();
+    if (count === 1 || !this.context.speedBonus) return new Map();
     return new Map(
       [...this.arrivals.keys()]
         .filter(isRight)

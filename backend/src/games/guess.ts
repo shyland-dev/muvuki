@@ -2,8 +2,6 @@ import type { GameAction, GuessView } from '@muvuki/shared';
 import { Game, type GameContext } from './game.ts';
 import { QUESTIONS, type Question } from './guess-questions.ts';
 
-const ROUNDS = 5;
-const ANSWER_MS = 30_000;
 const REVEAL_MS = 9_000;
 
 export class GuessGame extends Game {
@@ -15,9 +13,9 @@ export class GuessGame extends Game {
 
   constructor(context: GameContext, now: number) {
     super(context);
-    this.questions = this.shuffle(QUESTIONS).slice(0, ROUNDS);
+    this.questions = context.draw(QUESTIONS, this.rounds);
     this.openAnswers(now);
-    this.deadline = now + ANSWER_MS;
+    this.deadline = now + this.answerMs;
   }
 
   override act(playerId: string, action: GameAction, now: number): void {
@@ -34,9 +32,10 @@ export class GuessGame extends Game {
   override advance(now: number): void {
     if (this.phase === 'answering') {
       this.result = this.grade();
+      this.endRound();
       this.phase = 'reveal';
       this.deadline = now + REVEAL_MS;
-    } else if (this.round + 1 === ROUNDS) {
+    } else if (this.round + 1 === this.rounds) {
       this.finished = true;
     } else {
       this.round++;
@@ -44,7 +43,7 @@ export class GuessGame extends Game {
       this.guesses = new Map();
       this.result = null;
       this.openAnswers(now);
-      this.deadline = now + ANSWER_MS;
+      this.deadline = now + this.answerMs;
     }
   }
 
@@ -58,7 +57,7 @@ export class GuessGame extends Game {
       players: this.context.players,
       remainingMs: this.remaining(now),
       round: this.round + 1,
-      rounds: ROUNDS,
+      rounds: this.rounds,
       question,
       unit,
       answered: [...this.guesses.keys()],

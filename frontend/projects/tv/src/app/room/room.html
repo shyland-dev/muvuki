@@ -31,6 +31,19 @@
           <app-word-stage [game]="game" />
         }
       }
+      <footer class="stage-footer">
+        <span>
+          @if (room.match; as match) {
+            {{ t.match }} <mv-elapsed [ms]="match.elapsedMs" /> ·
+          }
+          {{ t.party }} <mv-elapsed [ms]="room.elapsedMs ?? 0" />
+        </span>
+        <span>
+          @for (total of totals(); track total.playerId) {
+            <mv-player mini [playerId]="total.playerId" /><strong>{{ total.points }}</strong>
+          }
+        </span>
+      </footer>
     </main>
   } @else if (room.results; as results) {
     <main class="stage" data-stage="results">
@@ -51,6 +64,12 @@
         </ol>
         <p class="lead">{{ t.scoreboardHint }}</p>
       </section>
+      <footer class="stage-footer">
+        <span>
+          {{ t.match }} {{ formatDuration(results.durationMs) }} · {{ t.party }}
+          <mv-elapsed [ms]="room.elapsedMs ?? 0" />
+        </span>
+      </footer>
     </main>
   } @else {
     <app-lobby [room]="room" />

@@ -1,15 +1,15 @@
-import type { ColorCard, GameAction, LastCardView } from '@muvuki/shared';
+import type { CardMove, ColorCard, GameAction, LastCardView } from '@muvuki/shared';
 import { colorDeck } from './cards.ts';
 import { Game, type GameContext } from './game.ts';
 
 const HAND = 7;
-const TURN_MS = 30_000;
 const BOT_MS = 1_800;
 const REVEAL_MS = 12_000;
 /** Depois disso, vence quem tiver menos cartas. */
 const MAX_MS = 15 * 60_000;
 const WINNER = 200;
 const PER_CARD = 10;
+const MOVES = 8;
 
 /** Descarte por cor ou valor; vence quem ficar sem cartas. Quem joga sozinho enfrenta dois robôs. */
 export class LastCardGame extends Game {
@@ -23,7 +23,7 @@ export class LastCardGame extends Game {
   private direction: 1 | -1 = 1;
   /** Carta recém-comprada que ainda pode ser jogada. */
   private drawnId: number | null = null;
-  private lastMove: LastCardView['lastMove'] = null;
+  private readonly moves: CardMove[] = [];
   private winnerId: string | null = null;
   private readonly endsAt: number;
 
@@ -93,7 +93,7 @@ export class LastCardGame extends Game {
       direction: this.direction,
       top: this.top,
       color: this.color,
-      lastMove: this.lastMove,
+      moves: this.moves,
       hand: hand.map((card) => ({ ...card, playable: yourTurn && this.canPlay(card) })),
       canDraw: yourTurn && this.drawnId === null,
       canPass: yourTurn && this.drawnId !== null,
@@ -124,7 +124,7 @@ export class LastCardGame extends Game {
 
   private startTurn(now: number): void {
     this.drawnId = null;
-    this.deadline = Math.min(this.endsAt, now + (this.isBot(this.turn) ? BOT_MS : TURN_MS));
+    this.deadline = Math.min(this.endsAt, now + (this.isBot(this.turn) ? BOT_MS : this.answerMs));
   }
 
   private step(times = 1): void {
@@ -138,8 +138,8 @@ export class LastCardGame extends Game {
     this.hands.set(playerId, hand);
     this.discard.push(card);
     this.color = card.color ?? color!;
-    this.lastMove = { playerId, type: 'play', cards: 1, victimId: null };
     if (!hand.length) {
+      this.log({ playerId, card, cards: 0, victimId: null });
       this.finish(playerId, now);
       return;
     }
@@ -149,17 +149,13 @@ export class LastCardGame extends Game {
     const penalty = card.value === 'draw2' ? 2 : card.value === 'wild4' ? 4 : 0;
     this.step();
     if (penalty) {
-      this.lastMove = {
-        playerId,
-        type: 'play',
-        cards: this.draw(this.turn, penalty),
-        victimId: this.turn,
-      };
+      const cards = this.draw(this.turn, penalty);
+      this.log({ playerId, card, cards, victimId: this.turn });
       this.step();
     } else if (skips) {
-      this.lastMove = { playerId, type: 'play', cards: 0, victimId: this.turn };
+      this.log({ playerId, card, cards: 0, victimId: this.turn });
       this.step();
-    }
+    } else this.log({ playerId, card, cards: 0, victimId: null });
     this.startTurn(now);
     this.settle(now);
   }
@@ -167,7 +163,7 @@ export class LastCardGame extends Game {
   private drawForTurn(now: number, thenPass = false): void {
     const playerId = this.turn;
     const cards = this.draw(playerId, 1);
-    this.lastMove = { playerId, type: 'draw', cards, victimId: null };
+    this.log({ playerId, card: null, cards, victimId: null });
     const drawn = this.hands.get(playerId)!.at(-1)!;
     if (cards && !thenPass && this.matches(drawn)) this.drawnId = drawn.id;
     else this.pass(now);
@@ -205,6 +201,11 @@ export class LastCardGame extends Game {
     return cards.length;
   }
 
+  private log(move: CardMove): void {
+    this.moves.unshift(move);
+    this.moves.splice(MOVES);
+  }
+
   private fewestCards(): string {
     return [...this.seats].sort(
       (a, b) => this.hands.get(a)!.length - this.hands.get(b)!.length,
@@ -218,6 +219,7 @@ export class LastCardGame extends Game {
         id,
         id === winnerId ? WINNER : Math.max(0, 100 - PER_CARD * this.hands.get(id)!.length),
       );
+    this.endRound();
     this.phase = 'reveal';
     this.drawnId = null;
     this.deadline = now + REVEAL_MS;

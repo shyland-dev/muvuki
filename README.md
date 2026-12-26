@@ -17,6 +17,13 @@ O servidor registra a hora de chegada de cada resposta: entre quem acerta, quem 
 
 Com uma sala aberta, a TV e o celular não apagam a tela (`KeepAwake`): Wake Lock ou, nas TVs antigas, um vídeo mudo atrás da página.
 
+## Sala
+
+- **Ajustes:** o dono muda tempos e rodadas de cada jogo, com os limites em `GAMES` (shared), e as opções da sala (`OPTION_KEYS`).
+- **Placar:** é do grupo. Quando alguém entra ou sai, começa outro; o mesmo grupo de volta reencontra os pontos.
+- **Perguntas:** os jogos sorteiam com `context.draw`, que não repete o que a sala já viu até o banco acabar.
+- **Rodadas:** todo jogo chama `endRound()` ao dar pontos. É o que alimenta o placar da partida e o histórico.
+
 ## Idiomas
 
 Português, inglês e espanhol. O idioma é da sala: o dono troca no salão, pelo celular, e a TV e todos os celulares mudam juntos, com perguntas e palavras. A sala nasce no último idioma usado naquela tela ou no do navegador.
