@@ -1,9 +1,14 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-/** Símbolo e nome. A altura do nome é `--muvuki-logo-size`. */
+/** O servidor marca a versão publicada na página. No `ng serve` não há versão. */
+const RELEASE = document.querySelector<HTMLMetaElement>('meta[name="release"]')?.content ?? '';
+
+/** Símbolo, nome e versão. A altura do nome é `--muvuki-logo-size` e a da versão, `--muvuki-release-size`. */
 @Component({
   selector: 'mv-logo',
-  template: `<img alt="" src="logo.svg" /><span>Muvuki</span>`,
+  template: `<img alt="" src="logo.svg" /><span
+      >Muvuki<small>{{ release }}</small></span
+    >`,
   styles: `
     :host {
       display: inline-grid;
@@ -15,6 +20,14 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       font-weight: 700;
       line-height: 1.1;
       vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    small {
+      margin-left: calc(var(--shy-responsive-unit) * 3);
+      color: var(--shy-color-text-muted);
+      font-size: var(--muvuki-release-size, calc(var(--shy-responsive-unit) * 9));
+      font-weight: 500;
     }
 
     img {
@@ -24,4 +37,6 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Logo {}
+export class Logo {
+  protected readonly release = RELEASE;
+}

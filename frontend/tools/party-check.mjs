@@ -181,6 +181,7 @@ const secretWord = () => secrets().find((secret) => secret.word)?.word;
 const impostorId = () => secrets().find((secret) => secret.impostor)?.id ?? 'p1';
 
 const stateFolder = await mkdtemp(join(tmpdir(), 'muvuki-state-'));
+const RELEASE = 'v0.123';
 const startServer = async () => {
   const child = spawn(process.execPath, ['../backend/src/main.ts'], {
     env: {
@@ -188,6 +189,7 @@ const startServer = async () => {
       PORT: String(PORT),
       CLIENT_DIR: '../dist',
       STATE_FILE: join(stateFolder, 'rooms.json'),
+      RELEASE,
     },
   });
   child.stderr.pipe(process.stderr);
@@ -735,6 +737,8 @@ try {
     await page.waitFor(shows(t.updateNow));
     // Finge que a página é da versão anterior: ela precisa recarregar sozinha.
     await page.evaluate(`document.querySelector('meta[name="version"]').content = 'old'`);
+    const release = await page.evaluate(`document.querySelector('mv-logo small').innerText`);
+    assert(release === RELEASE, `unexpected release next to the name: ${release}`);
   }
   const stopped = once(server, 'exit');
   server.kill('SIGTERM');

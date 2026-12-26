@@ -23,6 +23,8 @@ export interface ServerOptions {
   readonly trustProxy: boolean;
   /** Arquivo em que as salas passam de uma versão do servidor para a outra. Sem ele, reiniciar derruba as salas. */
   readonly stateFile?: string | undefined;
+  /** Versão publicada, que aparece ao lado do nome. */
+  readonly release?: string | undefined;
 }
 
 /** Recupera as salas da versão anterior. Um problema no arquivo não impede o servidor de subir. */
@@ -36,20 +38,28 @@ async function restoreRooms(hub: Hub, file: string): Promise<void> {
 }
 
 /** Páginas com a versão marcada, para elas saberem quando recarregar. */
-async function loadPages(clientDir: string) {
+async function loadPages(clientDir: string, release: string) {
   const [tv, phone] = await Promise.all(
     ['tv', 'phone'].map((name) => readFile(join(clientDir, name, 'index.html'), 'utf8')),
   );
   const version = createHash('sha256')
-    .update(tv! + phone!)
+    .update(tv! + phone! + release)
     .digest('hex')
     .slice(0, 12);
   const mark = (html: string) =>
-    html.replace('</head>', `<meta name="version" content="${version}" /></head>`);
+    html.replace(
+      '</head>',
+      `<meta name="version" content="${version}" /><meta name="release" content="${release}" /></head>`,
+    );
   return { version, tv: mark(tv!), phone: mark(phone!) };
 }
 
-export async function createServer({ clientDir, trustProxy, stateFile }: ServerOptions) {
+export async function createServer({
+  clientDir,
+  trustProxy,
+  stateFile,
+  release = 'dev',
+}: ServerOptions) {
   const app = Fastify({ logger: { level: 'warn' } });
   const hub = new Hub();
   if (stateFile) {
@@ -57,7 +67,7 @@ export async function createServer({ clientDir, trustProxy, stateFile }: ServerO
     // Só apaga depois de estar no ar: se a versão nova não subir, a anterior volta e encontra as salas.
     app.addHook('onListen', () => rm(stateFile, { force: true }));
   }
-  const pages = clientDir ? await loadPages(clientDir) : null;
+  const pages = clientDir ? await loadPages(clientDir, release) : null;
   const connectionsPerIp = new Map<string, number>();
 
   app.addHook('onSend', async (_request, reply) => {
@@ -70,6 +80,7 @@ export async function createServer({ clientDir, trustProxy, stateFile }: ServerO
   });
   app.get('/api/health', async () => ({
     status: 'ok',
+    release,
     updating: hub.isUpdating,
     playing: hub.playingCount,
     rooms: hub.roomCount,

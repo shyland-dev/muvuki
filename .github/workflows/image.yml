@@ -32,6 +32,7 @@ jobs:
         run: >
           docker buildx build --platform linux/arm64 --push
           --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          --build-arg "RELEASE=v0.$GITHUB_RUN_NUMBER"
           --tag "$IMAGE:$GITHUB_REF_NAME" --tag "$IMAGE:$GITHUB_SHA" .
 
   deploy:

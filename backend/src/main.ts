@@ -1,12 +1,20 @@
 import { resolve } from 'node:path';
 import { createServer } from './server.ts';
 
-const { PORT = '3000', HOST = '127.0.0.1', CLIENT_DIR, TRUST_PROXY, STATE_FILE } = process.env;
+const {
+  PORT = '3000',
+  HOST = '127.0.0.1',
+  CLIENT_DIR,
+  TRUST_PROXY,
+  STATE_FILE,
+  RELEASE,
+} = process.env;
 
 const { app, hub } = await createServer({
   clientDir: CLIENT_DIR ? resolve(CLIENT_DIR) : undefined,
   trustProxy: TRUST_PROXY === '1',
   stateFile: STATE_FILE,
+  release: RELEASE,
 });
 await app.listen({ port: Number(PORT), host: HOST });
 console.log(`Muvuki listening on http://${HOST}:${PORT}`);
