@@ -2,8 +2,20 @@
   display: contents;
 }
 
+/* Mais apertado que os outros jogos: pergunta de duas linhas, nove respostas e oito jogadores na mesma tela. */
+.stage-center {
+  row-gap: calc(var(--shy-responsive-unit) * 6);
+}
+
+.board {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 13);
+
+  row-gap: calc(var(--shy-responsive-unit) * 3);
+  font-size: calc(var(--shy-responsive-unit) * 11);
+}
+
 .prompt {
-  font-size: calc(var(--shy-responsive-unit) * 18);
+  font-size: calc(var(--shy-responsive-unit) * 16);
 }
 
 .legend {

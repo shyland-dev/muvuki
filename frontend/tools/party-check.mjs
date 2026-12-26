@@ -16,7 +16,6 @@ import { pt } from '../projects/client/src/i18n/pt.ts';
 import { openBrowser, waitForOutput } from './browser.mjs';
 
 const MESSAGES = { pt, en, es };
-const LANGUAGE_BUTTONS = { pt: 'Português', en: 'English', es: 'Español' };
 const language = process.env.CHECK_LANGUAGE ?? 'pt';
 const t = MESSAGES[language];
 if (!t) throw new Error(`Unknown CHECK_LANGUAGE: ${language}`);
@@ -309,7 +308,7 @@ try {
 
   // O dono troca o idioma e as duas telas mudam juntas. Termina no idioma da partida.
   for (const next of [...LANGUAGES.filter((item) => item !== language), language]) {
-    await tap(LANGUAGE_BUTTONS[next]);
+    await phone.evaluate(`document.querySelector('.language[lang="${next}"]').click()`);
     for (const [page, text] of [
       [tv, MESSAGES[next].nextGame],
       [phone, MESSAGES[next].voteTitle],
@@ -329,7 +328,14 @@ try {
   // Tela acesa: Wake Lock no celular e vídeo na TV, cujo navegador não tem o recurso
   await tv.waitFor(`document.documentElement.dataset.awake === 'video'`);
   await tv.waitFor(`document.querySelector('.awake-video').currentTime > 0.5`);
+  assert(
+    (await tv.evaluate('getComputedStyle(document.body).backgroundColor')) === 'rgba(0, 0, 0, 0)',
+    'the page background must not cover the video',
+  );
   await phone.waitFor(`!!document.documentElement.dataset.awake`);
+  // Se a TV parar o vídeo, ele volta sozinho.
+  await tv.evaluate(`document.querySelector('.awake-video').pause()`);
+  await tv.waitFor(`!document.querySelector('.awake-video').paused`, 15_000);
 
   // Jogos votados ficam fixos na TV: primeiro dois, depois um para cada jogador
   const pinned = async (ids) => {
