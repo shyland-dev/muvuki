@@ -36,21 +36,29 @@
 
     <h2 class="title">Próximo jogo</h2>
     <div class="games">
-      @for (game of games(); track game.id) {
+      @for (game of showcase(); track game.id) {
         <shy-card
           class="game"
           [class.selected]="game.id === room().selectedGame"
           [class.unavailable]="!game.available"
         >
           <h3 class="game-name">{{ game.name }}</h3>
+          <p class="game-text">{{ game.description }}</p>
           <p class="game-votes">
             {{
-              game.available
+              game.votes
                 ? game.votes + (game.votes === 1 ? ' voto' : ' votos')
-                : game.minPlayers + ' ou mais jogadores'
+                : game.minPlayers === 1
+                  ? 'Solo ou em grupo'
+                  : game.minPlayers + ' ou mais jogadores'
             }}
           </p>
         </shy-card>
+      }
+    </div>
+    <div class="pages" aria-hidden="true">
+      @for (page of pages; track page) {
+        <span [class.current]="page === current()"></span>
       }
     </div>
     <p class="hint" role="status">{{ hint() }}</p>
