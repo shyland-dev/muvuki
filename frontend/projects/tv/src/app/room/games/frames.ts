@@ -1,3 +1,4 @@
+import type { BoardFrame } from '@muvuki/shared';
 import { computed, effect, signal, untracked, type Signal } from '@angular/core';
 
 interface Board {
@@ -26,3 +27,10 @@ export function playFrames(game: () => Board, ms: number): Signal<number> {
 
 /** Leva uma peça a uma casa do tamanho dela. Em `%`, mudar o tamanho da janela não anima nada. */
 export const move = (column: number, row: number) => `translate(${column * 100}%, ${row * 100}%)`;
+
+/** Quem divide a casa fica lado a lado, em linhas de `perRow`. */
+export const sideBySide = (frame: BoardFrame, perRow: number) =>
+  frame.map(({ playerId, cell }, index) => {
+    const slot = frame.slice(0, index).filter((other) => other.cell === cell).length;
+    return { playerId, cell: cell!, slot: move(slot % perRow, Math.floor(slot / perRow)) };
+  });

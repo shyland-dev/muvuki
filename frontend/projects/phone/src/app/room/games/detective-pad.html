@@ -1,0 +1,76 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.detective.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (game().phase === 'reveal') {
+  <p class="secret">
+    {{ game().winners.includes(you()) ? t.detectiveYouSolved : t.detectiveMissed }}
+  </p>
+} @else if (game().phase === 'moving') {
+  @for (find of game().yourFinds; track find.card) {
+    <p class="find">
+      @if (find.from) {
+        <span><mv-player [playerId]="find.from" /> {{ t.detectiveTold }}</span>
+      } @else {
+        <span>{{ t.detectiveFound }}</span>
+      }
+      <strong>{{ t.detectiveCards[find.card] }}</strong>
+    </p>
+  } @empty {
+    <p class="secret">{{ t.detectiveNothing }}</p>
+  }
+} @else if (game().yourChoice !== null) {
+  <h1 class="headline">
+    {{
+      game().yourChoice === 'accusation'
+        ? t.detectiveAccused
+        : t.detectiveGoing(t.detectiveCards[12 + $any(game().yourChoice)]!)
+    }}
+  </h1>
+} @else if (accusation()) {
+  <h1 class="headline">{{ t.detectivePick }}</h1>
+  <div class="pair">
+    <button shyButton type="button" [disabled]="!isReady()" (click)="accuse()">
+      {{ t.detectiveAccuse }}
+    </button>
+    <button type="button" class="option" (click)="accusation.set(null)">
+      {{ t.detectiveCancel }}
+    </button>
+  </div>
+} @else {
+  <h1 class="headline">{{ t.detectiveWhere }}</h1>
+  <div class="rooms">
+    @for (room of rows; track room) {
+      <button type="button" class="option" (click)="visit(room)">
+        {{ t.detectiveCards[12 + room] }}
+      </button>
+    }
+  </div>
+  @if (canAccuse()) {
+    <button type="button" class="option right" (click)="accusation.set([null, null, null])">
+      {{ t.detectiveAccuse }}
+    </button>
+  }
+}
+<div class="notes">
+  @for (kind of kinds; track kind) {
+    <div class="column">
+      <small>{{ t.detectiveKinds[kind] }}</small>
+      @for (row of rows; track row) {
+        @let card = kind * perKind + row;
+        <button
+          type="button"
+          [class.known]="game().yourKnown.includes(card)"
+          [class.marked]="marked().includes(card)"
+          [class.answer]="game().solution?.includes(card)"
+          [attr.aria-pressed]="accusation()?.[kind] === card"
+          (click)="toggle(kind, card)"
+        >
+          {{ t.detectiveCards[card] }}
+        </button>
+      }
+    </div>
+  }
+</div>
+<p class="lead">{{ t.detectiveNotes }}</p>

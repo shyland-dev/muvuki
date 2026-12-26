@@ -1,0 +1,42 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.treasure.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (game().won !== null) {
+  <p class="secret">{{ game().won ? t.treasureWon : t.treasureLost }}</p>
+} @else {
+  <h1 class="headline">{{ t.treasureClues }}</h1>
+}
+<ul class="facts">
+  @for (fact of game().yourFacts; track $index) {
+    <li>
+      @switch (fact.kind) {
+        @case ('distance') {
+          <span class="mark"><mv-glyph [symbol]="landmarks[fact.landmark]!" /></span>
+          {{ t.treasureSteps(fact.steps) }}
+        }
+        @case ('half') {
+          <span class="mark">?</span> {{ t.treasureHalves[fact.side] }}
+        }
+        @default {
+          <mv-terrain [terrain]="fact.terrain" />
+          {{
+            fact.kind === 'near'
+              ? t.treasureNear(t.treasureTerrains[fact.terrain]!, fact.not)
+              : t.treasureOn(t.treasureTerrains[fact.terrain]!, fact.not)
+          }}
+        }
+      }
+    </li>
+  }
+</ul>
+<mv-island
+  [game]="game()"
+  [yours]="yourVote()"
+  [playable]="game().won === null"
+  (pick)="vote($event)"
+/>
+<p class="lead">
+  {{ t.treasureShovels }} <strong>{{ game().shovels }}</strong> · {{ t.treasureVote }}
+</p>

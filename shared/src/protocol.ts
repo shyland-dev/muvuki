@@ -96,6 +96,10 @@ export const GAME_IDS = [
   'race',
   'sumo',
   'fleet',
+  'tycoon',
+  'auction',
+  'detective',
+  'treasure',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -159,6 +163,19 @@ export const GAMES: readonly GameInfo[] = [
     minPlayers: 2,
     humansOnly: true,
     rules: { seconds: [16, 8, 40, 2], rounds: [4, 2, 8, 1] },
+  },
+  /** `seconds`: tempo de cada escolha. `rounds`: quantas voltas do dado. */
+  { id: 'tycoon', minPlayers: 2, rules: { seconds: [12, 6, 40, 2], rounds: [10, 5, 20, 1] } },
+  /** `seconds`: tempo para dar o lance. `rounds`: quantos lotes. */
+  { id: 'auction', minPlayers: 2, rules: { seconds: [20, 10, 60, 5], rounds: [6, 3, 12, 1] } },
+  /** `seconds`: tempo para escolher a sala. `rounds`: quantos casos. */
+  { id: 'detective', minPlayers: 2, rules: { seconds: [25, 10, 90, 5], rounds: [1, 1, 3, 1] } },
+  /** `seconds`: tempo de cada ilha. `rounds`: quantas ilhas. */
+  {
+    id: 'treasure',
+    minPlayers: 2,
+    humansOnly: true,
+    rules: { seconds: [120, 60, 300, 10], rounds: [3, 1, 6, 1] },
   },
   /** `seconds`: tempo para escolher quanto andar. */
   { id: 'race', minPlayers: 2, rules: { seconds: [12, 6, 40, 2], rounds: [1, 1, 3, 1] } },
@@ -641,6 +658,7 @@ export const HIGHLIGHT_KINDS = [
   'repairs',
   'pushed',
   'dominoes',
+  'bought',
   'tries',
   'closest',
   'averageTime',
@@ -1439,7 +1457,143 @@ export interface FleetView extends GameViewBase {
   readonly winner: Team | null;
 }
 
+export const TYCOON = {
+  cells: 20,
+  highest: 6,
+  money: 300,
+  maxLevel: 3,
+  salary: 60,
+  gift: 50,
+  tax: 50,
+  /** Parte do preço, por nível. */
+  rent: 0.4,
+} as const;
+
+export interface TycoonCell {
+  readonly kind: 'start' | 'lot' | 'gift' | 'tax';
+  readonly price: number;
+  readonly owner: string | null;
+  /** 0 sem dono, 1 terreno e, depois, uma casa por nível. */
+  readonly level: number;
+}
+
+/** Magnata: todos andam pela cidade ao mesmo tempo. O dinheiro de cada um só aparece no celular dele. */
+export interface TycoonView extends GameViewBase {
+  readonly id: 'tycoon';
+  readonly phase: 'choosing' | 'moving' | 'buying' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `choose`. */
+  readonly step: number;
+  readonly cells: readonly TycoonCell[];
+  /** Uma casa por quadro. O último é a posição atual. */
+  readonly frames: readonly BoardFrame[];
+  /** Quem já decidiu nesta etapa ou não tem o que decidir. */
+  readonly ready: readonly string[];
+  /** Aluguéis pagos nesta volta. */
+  readonly rents: readonly {
+    readonly from: string;
+    readonly to: string;
+    readonly amount: number;
+  }[];
+  readonly yourMoney: number | null;
+  /** O que entrou e saiu do seu bolso nesta volta. */
+  readonly yourChange: number;
+  /** Os dois números que você pode andar. `option` é a posição. */
+  readonly yourSteps: readonly number[];
+  readonly yourPick: number | null;
+  /** Compra ou obra à venda para você. `option` 1 aceita. */
+  readonly yourOffer: { readonly cell: number; readonly price: number } | null;
+  /** Dinheiro e imóveis de todos, só no fim. */
+  readonly fortunes: readonly { readonly playerId: string; readonly worth: number }[];
+}
+
+export const AUCTION = { money: 100, maxMoney: 120, step: 5 } as const;
+
+/** A pista de cada um sobre o valor do lote. Todas são verdade. */
+export type AuctionClue =
+  | { readonly kind: 'over' | 'under'; readonly value: number }
+  | { readonly kind: 'between'; readonly low: number; readonly high: number };
+
+/** Leilão: lances secretos. Os iguais se anulam, e o maior que sobrar leva o lote. */
+export interface AuctionView extends GameViewBase {
+  readonly id: 'auction';
+  readonly phase: 'bidding' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly ready: readonly string[];
+  readonly purses: readonly { readonly playerId: string; readonly money: number }[];
+  readonly yourClue: AuctionClue | null;
+  readonly yourBid: number | null;
+  readonly result: {
+    readonly value: number;
+    readonly winner: string | null;
+    readonly bids: readonly {
+      readonly playerId: string;
+      readonly bid: number;
+      readonly tied: boolean;
+    }[];
+  } | null;
+}
+
+/** Cartas: 0 a 5 suspeitos, 6 a 11 objetos e 12 a 17 salas. */
+export const DETECTIVE = { perKind: 6, visits: 8 } as const;
+
+/** Detetive: cada visita a uma sala descarta uma carta. Quem encontra alguém ganha outra pista. */
+export interface DetectiveView extends GameViewBase {
+  readonly id: 'detective';
+  readonly phase: 'choosing' | 'moving' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `choose`, com a sala, ou em `combo`, com a acusação. */
+  readonly step: number;
+  readonly visit: number;
+  readonly chosen: readonly string[];
+  /** Sala de cada um depois da última visita. */
+  readonly places: readonly { readonly playerId: string; readonly room: number | null }[];
+  /** Quem já errou uma acusação. */
+  readonly wrong: readonly string[];
+  readonly yourKnown: readonly number[];
+  /** O que você descobriu na última visita. `from`: quem contou. */
+  readonly yourFinds: readonly { readonly card: number; readonly from: string | null }[];
+  readonly yourChoice: number | 'accusation' | null;
+  readonly solution: readonly [number, number, number] | null;
+  readonly winners: readonly string[];
+}
+
+/** 0 praia, 1 floresta, 2 montanha e 3 lago. */
+export const TREASURE = { columns: 8, rows: 6, lake: 3, shovels: 3 } as const;
+
+/** Um fato sobre a casa do tesouro. */
+export type TreasureFact =
+  | { readonly kind: 'terrain' | 'near'; readonly terrain: number; readonly not: boolean }
+  /** Metade de cima, da direita, de baixo ou da esquerda. */
+  | { readonly kind: 'half'; readonly side: number }
+  | { readonly kind: 'distance'; readonly landmark: number; readonly steps: number };
+
+/** Caça ao Tesouro: cada celular tem um pedaço das pistas, e juntas elas só servem em uma casa. */
+export interface TreasureView extends GameViewBase {
+  readonly id: 'treasure';
+  readonly phase: 'searching' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `choose`. */
+  readonly step: number;
+  readonly terrain: readonly number[];
+  readonly landmarks: readonly number[];
+  readonly dug: readonly number[];
+  readonly shovels: number;
+  readonly votes: readonly { readonly playerId: string; readonly cell: number }[];
+  readonly yourFacts: readonly TreasureFact[];
+  readonly treasure: number | null;
+  readonly won: boolean | null;
+}
+
 export type GameView =
+  | TycoonView
+  | AuctionView
+  | DetectiveView
+  | TreasureView
   | DominoView
   | RaceView
   | SumoView

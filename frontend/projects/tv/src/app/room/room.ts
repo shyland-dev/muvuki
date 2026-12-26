@@ -37,6 +37,10 @@ import { BombStage } from './games/bomb-stage';
 import { BossStage } from './games/boss-stage';
 import { EscapeStage } from './games/escape-stage';
 import { TugStage } from './games/tug-stage';
+import { TycoonStage } from './games/tycoon-stage';
+import { AuctionStage } from './games/auction-stage';
+import { DetectiveStage } from './games/detective-stage';
+import { TreasureStage } from './games/treasure-stage';
 import { DominoStage } from './games/domino-stage';
 import { RaceStage } from './games/race-stage';
 import { SumoStage } from './games/sumo-stage';
@@ -76,6 +80,10 @@ function enterFullscreen(): void {
     BombStage,
     BossStage,
     TugStage,
+    TycoonStage,
+    AuctionStage,
+    DetectiveStage,
+    TreasureStage,
     DominoStage,
     RaceStage,
     SumoStage,

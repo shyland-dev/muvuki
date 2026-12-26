@@ -44,6 +44,10 @@ import { BombPad } from './games/bomb-pad';
 import { BossPad } from './games/boss-pad';
 import { EscapePad } from './games/escape-pad';
 import { TugPad } from './games/tug-pad';
+import { TycoonPad } from './games/tycoon-pad';
+import { AuctionPad } from './games/auction-pad';
+import { DetectivePad } from './games/detective-pad';
+import { TreasurePad } from './games/treasure-pad';
 import { DominoPad } from './games/domino-pad';
 import { RacePad } from './games/race-pad';
 import { SumoPad } from './games/sumo-pad';
@@ -75,6 +79,10 @@ import { ReactionBar } from './reaction-bar';
     BombPad,
     BossPad,
     TugPad,
+    TycoonPad,
+    AuctionPad,
+    DetectivePad,
+    TreasurePad,
     DominoPad,
     RacePad,
     SumoPad,
