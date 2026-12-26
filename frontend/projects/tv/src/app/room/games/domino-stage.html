@@ -1,0 +1,43 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.domino.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    @if (game().winner; as winner) {
+      <mv-player [playerId]="winner" /> {{ t.dominoWon }}
+    } @else {
+      <mv-player [playerId]="game().turn" /> {{ t.dominoTurn }}
+    }
+  </h1>
+  <div class="table" [class.long]="isLong()">
+    @for (place of places(); track place.key) {
+      <mv-domino
+        [tile]="place.tile"
+        [class.end]="place.isEnd"
+        [style.grid-row-start]="place.row"
+        [style.grid-column-start]="place.column"
+      />
+    }
+  </div>
+  <p class="lead events">
+    @if (game().blocked) {
+      {{ t.dominoBlocked }}
+    } @else {
+      {{ t.dominoPile(game().pile) }}
+      @for (event of game().events.slice(-4); track event.playerId) {
+        · <mv-player mini [playerId]="event.playerId" />
+        {{ event.passed ? t.dominoPassed : t.dominoDrew(event.drew) }}
+      }
+    }
+  </p>
+  <ul class="hands">
+    @for (hand of game().hands; track hand.playerId) {
+      <li [class.turn]="!game().winner && hand.playerId === game().turn">
+        <mv-player mini [playerId]="hand.playerId" />
+        <strong>{{ hand.count }}</strong>
+      </li>
+    }
+  </ul>
+</section>

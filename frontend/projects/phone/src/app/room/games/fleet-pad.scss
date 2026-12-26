@@ -1,0 +1,24 @@
+:host {
+  --muvuki-cell-size: calc(var(--shy-responsive-unit) * 18.5);
+  display: contents;
+}
+.seas {
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 8);
+  column-gap: calc(var(--shy-responsive-unit) * 8);
+}
+.own {
+  --muvuki-cell-size: calc(var(--shy-responsive-unit) * 12);
+}
+.seas .lead {
+  margin-top: 0;
+  margin-bottom: calc(var(--shy-responsive-unit) * 4);
+  text-align: center;
+}
+@media (min-aspect-ratio: 18/10) {
+  .seas {
+    grid-template-columns: auto auto;
+    justify-content: center;
+    column-gap: calc(var(--shy-responsive-unit) * 20);
+  }
+}

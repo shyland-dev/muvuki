@@ -92,6 +92,10 @@ export const GAME_IDS = [
   'rps',
   'spies',
   'ship',
+  'domino',
+  'race',
+  'sumo',
+  'fleet',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -156,6 +160,14 @@ export const GAMES: readonly GameInfo[] = [
     humansOnly: true,
     rules: { seconds: [16, 8, 40, 2], rounds: [4, 2, 8, 1] },
   },
+  /** `seconds`: tempo para escolher quanto andar. */
+  { id: 'race', minPlayers: 2, rules: { seconds: [12, 6, 40, 2], rounds: [1, 1, 3, 1] } },
+  /** `seconds`: tempo para programar os passos. */
+  { id: 'sumo', minPlayers: 2, rules: { seconds: [15, 8, 60, 1], rounds: [2, 1, 5, 1] } },
+  /** `seconds`: tempo de cada peça. */
+  { id: 'domino', minPlayers: 2, rules: { seconds: [25, 10, 90, 5], rounds: [2, 1, 5, 1] } },
+  /** `seconds`: tempo para mirar. */
+  { id: 'fleet', minPlayers: 2, rules: { seconds: [15, 8, 60, 1], rounds: [1, 1, 3, 1] } },
   /** `seconds`: tempo para escolher. `rounds`: quantos campeonatos. */
   { id: 'rps', minPlayers: 2, rules: { seconds: [8, 5, 20, 1], rounds: [2, 1, 5, 1] } },
   /** `seconds`: tempo de cada jogada. */
@@ -627,6 +639,8 @@ export const HIGHLIGHT_KINDS = [
   'duels',
   'conquered',
   'repairs',
+  'pushed',
+  'dominoes',
   'tries',
   'closest',
   'averageTime',
@@ -1315,7 +1329,121 @@ export interface ShipView extends GameViewBase {
   readonly won: boolean | null;
 }
 
+export interface DominoTile {
+  readonly a: number;
+  readonly b: number;
+}
+
+/** Dominó: a mesa na TV e a mão no celular. Quem não pode jogar compra sozinho ou passa. */
+export interface DominoView extends GameViewBase {
+  readonly id: 'domino';
+  readonly phase: 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `choose`. */
+  readonly step: number;
+  /** Da ponta esquerda para a direita, já viradas. */
+  readonly chain: readonly DominoTile[];
+  readonly turn: string;
+  readonly pile: number;
+  readonly hands: readonly { readonly playerId: string; readonly count: number }[];
+  /** O que aconteceu sozinho desde a última peça. */
+  readonly events: readonly {
+    readonly playerId: string;
+    readonly drew: number;
+    readonly passed: boolean;
+  }[];
+  /** Na ação, `option` é a posição na mão vezes 2, mais 1 para a ponta direita. */
+  readonly yourHand: readonly (DominoTile & { readonly left: boolean; readonly right: boolean })[];
+  readonly winner: string | null;
+  /** O jogo travou: ganhou quem tinha menos pontos na mão. */
+  readonly blocked: boolean;
+}
+
+/** Onde cada um está. Nulo: fora do tabuleiro. */
+export type BoardFrame = readonly { readonly playerId: string; readonly cell: number | null }[];
+
+export const RACE = { cells: 28, columns: 7, highest: 6 } as const;
+export type RaceCell = 'boost' | 'trap' | 'star' | 'swap' | null;
+
+/** Corrida Maluca: todos escolhem em segredo quanto andar, e quem repete o número anda menos. */
+export interface RaceView extends GameViewBase {
+  readonly id: 'race';
+  readonly phase: 'choosing' | 'moving' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `choose`. */
+  readonly step: number;
+  readonly track: readonly RaceCell[];
+  /** Os quadros da última jogada. O último é a posição atual. */
+  readonly frames: readonly BoardFrame[];
+  readonly chosen: readonly string[];
+  readonly picks: readonly {
+    readonly playerId: string;
+    readonly value: number;
+    readonly moved: number;
+  }[];
+  readonly yourPick: number | null;
+  readonly winners: readonly string[];
+}
+
+export const SUMO = { moves: 3 } as const;
+
+/** Sumô: cada um programa três passos, e todos andam juntos. Quem cai da plataforma sai. */
+export interface SumoView extends GameViewBase {
+  readonly id: 'sumo';
+  readonly phase: 'planning' | 'running' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `combo`: 0 cima, 1 direita, 2 baixo, 3 esquerda e 4 parado. */
+  readonly step: number;
+  readonly columns: number;
+  readonly rows: number;
+  /** Quantas voltas da borda já caíram, e quantas terão caído no fim desta jogada. */
+  readonly fallen: number;
+  readonly falling: number;
+  readonly frames: readonly BoardFrame[];
+  readonly planned: readonly string[];
+  readonly alive: readonly string[];
+  readonly winners: readonly string[];
+}
+
+export const FLEET = { columns: 8, rows: 6 } as const;
+
+export interface Sea {
+  readonly shots: readonly { readonly cell: number; readonly hit: boolean }[];
+  /** Só os afundados, ou todos para o dono do mar e no fim. */
+  readonly ships: readonly { readonly cells: readonly number[]; readonly sunk: boolean }[];
+  /** Navios de pé. */
+  readonly left: number;
+}
+
+/** Batalha Naval: todos os tiros de uma rodada caem juntos. */
+export interface FleetView extends GameViewBase {
+  readonly id: 'fleet';
+  readonly phase: 'aiming' | 'showing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `choose`. */
+  readonly step: number;
+  readonly sides: readonly [readonly string[], readonly string[]];
+  /** O mar de cada time. Um time atira no do outro. */
+  readonly seas: readonly [Sea, Sea];
+  /** As miras do seu time. Vazio na TV. */
+  readonly aims: readonly { readonly playerId: string; readonly cell: number }[];
+  /** Quem já gastou os tiros. */
+  readonly ready: readonly string[];
+  readonly yourShots: number;
+  /** Onde caíram os últimos tiros, no mar de cada time. */
+  readonly last: readonly [readonly number[], readonly number[]];
+  readonly winner: Team | null;
+}
+
 export type GameView =
+  | DominoView
+  | RaceView
+  | SumoView
+  | FleetView
   | DuelView
   | RpsView
   | SpiesView

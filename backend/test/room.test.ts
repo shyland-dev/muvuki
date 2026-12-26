@@ -5,22 +5,26 @@ import type {
   ClientMessage,
   CloseReason,
   ConquestView,
+  DominoView,
   DuelView,
   ErrorCode,
   EscapeClue,
   EscapeView,
+  FleetView,
   FourView,
   GameAction,
   GameId,
   GameView,
   ImpostorView,
   MazeView,
+  RaceView,
   RpsView,
   RoomView,
   ServerMessage,
   ShipView,
   SilentView,
   SpiesView,
+  SumoView,
   TugView,
   Vote,
 } from '@muvuki/shared';
@@ -35,8 +39,10 @@ import {
 import { giveAwards } from '../src/awards.ts';
 import { handTotal } from '../src/games/blackjack.ts';
 import { BLUFF_QUESTIONS } from '../src/games/bluff-questions.ts';
+import { placeShips } from '../src/games/fleet.ts';
 import { landing, lineAt } from '../src/games/four.ts';
 import { buildMaze } from '../src/games/maze.ts';
+import { raceMoves } from '../src/games/race.ts';
 import { beats } from '../src/games/rps.ts';
 import { DRAW_WORDS } from '../src/games/draw-words.ts';
 import { QUESTIONS } from '../src/games/guess-questions.ts';
@@ -1915,4 +1921,133 @@ test('house questions: only the host writes and reads them, and the screen keeps
   ana.say({ type: 'host.removeQuestion', index: 0 });
   for (const player of players) player.say({ type: 'vote', choice: 'house' });
   assert.equal(screen.room.leadingVote, null);
+});
+
+for (const count of [2, 4, 8, 12])
+  test(`dominoes with ${count}: tiles always match, hands are secret, and someone wins`, () => {
+    const players = Array.from({ length: count }, (_, index) => join(`P${index}`));
+    play('domino', players);
+    const view = (peer = screen) => peer.room.game as DominoView;
+    assert.deepEqual(view().yourHand, []);
+    for (let turn = 0; turn < 60 && view().phase === 'playing'; turn++) {
+      const peer = players.find((item) => item.room.you === view().turn)!;
+      const { yourHand, step } = view(peer);
+      const index = yourHand.findIndex((tile) => tile.left || tile.right);
+      // Quem não pode jogar compra ou passa sozinho: a vez só chega a quem tem peça.
+      assert.ok(index >= 0);
+      const bad = yourHand.findIndex((tile) => !tile.right);
+      const choose = (option: number) =>
+        peer.say({ type: 'game.action', action: { type: 'choose', round: step, option } });
+      if (bad >= 0) choose(bad * 2 + 1);
+      assert.equal(view().step, step);
+      choose(index * 2 + (yourHand[index]!.left ? 0 : 1));
+      const { chain } = view();
+      chain.slice(1).forEach((tile, i) => assert.equal(tile.a, chain[i]!.b));
+    }
+    assert.equal(view().phase, 'reveal');
+    assert.ok(view().winner);
+  });
+
+test('race: whoever repeats a number moves less, and the picks stay secret', () => {
+  const moves = raceMoves(
+    new Map([
+      ['a', 6],
+      ['b', 6],
+      ['c', 6],
+      ['d', 2],
+      ['e', 1],
+      ['f', 1],
+    ]),
+  );
+  assert.deepEqual([...moves.values()], [4, 4, 4, 2, 0, 0]);
+  const players = ['Ana', 'Bia'].map(join);
+  play('race', players);
+  const view = (peer = screen) => peer.room.game as RaceView;
+  const choose = (peer: FakePeer, option: number) =>
+    peer.say({ type: 'game.action', action: { type: 'choose', round: view().step, option } });
+  choose(players[0]!, 5);
+  assert.deepEqual(view().chosen, ['p1']);
+  assert.deepEqual(view().picks, []);
+  assert.equal(view(players[1]).yourPick, null);
+  choose(players[1]!, 5);
+  assert.equal(view().phase, 'moving');
+  assert.equal(view().frames.length, 3);
+  assert.ok(view().frames[1]!.every(({ cell }) => cell === 4));
+  for (let turn = 0; turn < 200 && view().phase !== 'reveal'; turn++) {
+    if (view().phase === 'choosing') players.forEach((peer, index) => choose(peer, 6 - index));
+    mock.timers.tick(1_000);
+  }
+  assert.ok(view().winners.length);
+  assert.ok(view().frames[0]!.some(({ cell }) => cell === 27));
+});
+
+test('sumo: plans are secret, everyone moves together, and the ring ends the round', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('sumo', players);
+  const view = () => screen.room.game as SumoView;
+  const plan = (peer: FakePeer, values: number[]) =>
+    peer.say({ type: 'game.action', action: { type: 'combo', round: view().step, values } });
+  // Plano com passo inválido não conta.
+  plan(players[0]!, [0, 1, 7]);
+  assert.deepEqual(view().planned, []);
+  // Três passos para cima derrubam qualquer um que comece a até duas casas da borda.
+  for (let turn = 0; turn < 200 && view().phase !== 'reveal'; turn++) {
+    if (view().phase === 'planning') {
+      for (const peer of players) if (view().alive.includes(peer.room.you!)) plan(peer, [0, 0, 0]);
+      assert.equal(view().frames.length, 5);
+      for (const frame of view().frames) {
+        const cells = frame.flatMap(({ cell }) => (cell === null ? [] : [cell]));
+        assert.equal(new Set(cells).size, cells.length);
+      }
+    }
+    mock.timers.tick(1_000);
+  }
+  assert.equal(view().phase, 'reveal');
+  assert.ok(view().winners.length);
+});
+
+test('sea battle: ships never touch each other', () => {
+  for (let count = 0; count < 200; count++) {
+    const ships = placeShips(Math.random);
+    assert.deepEqual(
+      ships.map((ship) => ship.length),
+      [4, 3, 2, 2],
+    );
+    ships.forEach((ship, index) => {
+      for (const other of ships.slice(index + 1).flat())
+        for (const cell of ship) {
+          const across = Math.abs((cell % 8) - (other % 8));
+          const down = Math.abs(Math.floor(cell / 8) - Math.floor(other / 8));
+          assert.ok(across > 1 || down > 1);
+        }
+    });
+  }
+});
+
+test('sea battle: each team only sees its own ships, and sinking them all wins', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('fleet', players);
+  const view = (peer = screen) => peer.room.game as FleetView;
+  assert.ok(view().seas.every((sea) => sea.ships.length === 0 && sea.left === 4));
+  const { sides } = view();
+  const peersOf = (team: 0 | 1) => players.filter((peer) => sides[team].includes(peer.room.you!));
+  const [attackers, defenders] = [peersOf(0), peersOf(1)];
+  assert.equal(view(attackers[0]).seas[1].ships.length, 0);
+  const targets = view(defenders[0]).seas[1].ships.flatMap((ship) => ship.cells);
+  assert.equal(targets.length, 11);
+  const shots = (team: FakePeer[]) => team.reduce((total, peer) => total + view(peer).yourShots, 0);
+  assert.equal(shots(attackers), shots(defenders));
+  for (let turn = 0; turn < 200 && view().phase !== 'reveal'; turn++) {
+    if (view().phase === 'aiming')
+      for (const peer of attackers.filter((item) => !view().ready.includes(item.room.you!)))
+        for (let shot = 0; shot < view(peer).yourShots; shot++)
+          peer.say({
+            type: 'game.action',
+            action: { type: 'choose', round: view().step, option: targets.shift() ?? 0 },
+          });
+    assert.deepEqual(view().aims, []);
+    mock.timers.tick(1_000);
+  }
+  assert.equal(view().phase, 'reveal');
+  assert.equal(view().winner, 0);
 });

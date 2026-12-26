@@ -68,6 +68,14 @@
           <app-spies-pad [game]="game" />
         } @else if (game.id === 'ship') {
           <app-ship-pad [game]="game" />
+        } @else if (game.id === 'domino') {
+          <app-domino-pad [game]="game" />
+        } @else if (game.id === 'race') {
+          <app-race-pad [game]="game" />
+        } @else if (game.id === 'sumo') {
+          <app-sumo-pad [game]="game" />
+        } @else if (game.id === 'fleet') {
+          <app-fleet-pad [game]="game" />
         } @else if (game.id === 'tug') {
           <app-tug-pad [game]="game" />
         } @else if (game.id === 'boss') {

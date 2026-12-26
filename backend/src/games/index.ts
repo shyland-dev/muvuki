@@ -5,6 +5,10 @@ import { BombGame } from './bomb.ts';
 import { BossGame } from './boss.ts';
 import { ConquestGame } from './conquest.ts';
 import { ShipGame } from './ship.ts';
+import { FleetGame } from './fleet.ts';
+import { SumoGame } from './sumo.ts';
+import { RaceGame } from './race.ts';
+import { DominoGame } from './domino.ts';
 import { SpiesGame } from './spies.ts';
 import { RpsGame } from './rps.ts';
 import { DuelGame } from './duel.ts';
@@ -66,6 +70,10 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   four: (context, now) => new FourGame(context, now),
   conquest: (context, now) => new ConquestGame(context, now),
   ship: (context, now) => new ShipGame(context, now),
+  fleet: (context, now) => new FleetGame(context, now),
+  sumo: (context, now) => new SumoGame(context, now),
+  race: (context, now) => new RaceGame(context, now),
+  domino: (context, now) => new DominoGame(context, now),
   spies: (context, now) => new SpiesGame(context, now),
   rps: (context, now) => new RpsGame(context, now),
   duel: (context, now) => new DuelGame(context, now),

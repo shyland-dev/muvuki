@@ -1,0 +1,43 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.sumo.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    @if (game().phase === 'reveal') {
+      @for (id of game().winners; track id) {
+        <mv-player [mini]="game().winners.length > 2" [playerId]="id" />
+      }
+      {{ t.sumoWon }}
+    } @else if (game().phase === 'running') {
+      {{ t.sumoRun }}
+    } @else {
+      {{ t.sumoPlan }}
+    }
+  </h1>
+  <div
+    class="ring"
+    [class.small]="game().rows > 5"
+    [style.grid-template-columns]="'repeat(' + game().columns + ', auto)'"
+  >
+    @for (cell of cells(); track $index) {
+      <span class="cell" [class.shaking]="cell.shaking" [class.gone]="cell.gone"></span>
+    }
+    @for (token of tokens(); track token.playerId) {
+      <span class="token" [class.out]="token.isOut" [style.transform]="token.transform">
+        <mv-player mini [playerId]="token.playerId" />
+      </span>
+    }
+  </div>
+  <p class="lead">
+    @if (game().phase === 'planning') {
+      @for (id of game().alive; track id) {
+        <mv-player mini [class.pending]="!game().planned.includes(id)" [playerId]="id" />
+      }
+      @if (game().falling > game().fallen) {
+        {{ t.sumoFalling }}
+      }
+    }
+  </p>
+</section>

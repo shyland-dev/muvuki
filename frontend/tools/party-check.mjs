@@ -192,7 +192,42 @@ class Bot {
       case 'rps-choosing':
         if (this.waits || !game.pairs.some((pair) => pair.players.includes(you))) return null;
         return { type: 'choose', round: game.step, option: this.index % 3 };
+      case 'domino-playing': {
+        const index = game.yourHand.findIndex((tile) => tile.left || tile.right);
+        if (this.waits || game.turn !== you || index < 0) return null;
+        const side = game.yourHand[index].left ? 0 : 1;
+        return { type: 'choose', round: game.step, option: index * 2 + side };
+      }
+      case 'race-choosing':
+        return this.waits
+          ? null
+          : { type: 'choose', round: game.step, option: 1 + (this.index % 6) };
+      case 'sumo-planning':
+        if (this.waits || !game.alive.includes(you)) return null;
+        return {
+          type: 'combo',
+          round: game.step,
+          values: [this.index % 4, (this.index + 1) % 4, this.index % 5],
+        };
+      case 'fleet-aiming': {
+        if (this.waits) return null;
+        const team = game.sides[1].includes(you) ? 1 : 0;
+        const shot = game.seas[1 - team].shots.map((item) => item.cell);
+        const free = Array.from({ length: 48 }, (_, cell) => cell).filter(
+          (cell) => !shot.includes(cell),
+        );
+        // Cada um do time mira em casas diferentes.
+        const seat = game.sides[team].indexOf(you);
+        const aims = Array.from({ length: game.yourShots }, (_, shotIndex) => ({
+          type: 'choose',
+          round: game.step,
+          option: free[seat + shotIndex * game.sides[team].length],
+        }));
+        for (const aim of aims.slice(1)) this.send({ type: 'game.action', action: aim });
+        return aims[0];
+      }
       case 'conquest-playing':
+        if (this.waits) return null;
         return { type: 'choose', round: game.step, option: game.targets[0] ?? this.index % 4 };
       case 'four-playing': {
         const board = game.boards.find((item) => item.players.includes(you));
@@ -878,6 +913,9 @@ try {
   await stage('conquest-playing', undefined, 'conquest-map');
   await phone.evaluate(`document.querySelector('mv-territory .target').click()`);
   await phone.waitFor(`!document.querySelector('mv-territory')`);
+  // Ninguém mais joga: a última jogada a caminho não pode trocar o estado montado.
+  for (const bot of bots) bot.waits = true;
+  await sleep(500 + Math.max(...bots.map((bot) => bot.room.game.lockedMs)));
   for (const [page, you] of [
     [tv, null],
     [phone, 'p1'],
@@ -888,6 +926,7 @@ try {
       game: { ...bots[0].room.game, phase: 'reveal', winner: 1, challenge: null, targets: [] },
     });
   await stage('conquest-reveal');
+  for (const bot of bots) bot.waits = false;
   await endGame();
 
   const act = (bot, action) => bot.send({ type: 'game.action', action });
@@ -1023,6 +1062,146 @@ try {
   await stage('ship-reveal');
   await showBoth({ ...ship(), hull: 0, won: false });
   await stage('ship-reveal', undefined, 'ship-lost');
+  await endGame();
+
+  // Dominó: a mesa na TV e a mão no celular
+  hold(true);
+  await play('domino');
+  await stage('domino-playing');
+  assert(
+    !(await tv.evaluate(`!!document.querySelector('.hand')`)),
+    'the hand of someone leaked to the TV',
+  );
+  const domino = bots[0].room.game;
+  /** Uma fila que encaixa, com o maior tamanho possível. */
+  const chain = Array.from({ length: PLAYERS > 4 ? 55 : 28 }, (_, i) => {
+    const pip = (n) => n % (PLAYERS > 4 ? 10 : 7);
+    const lap = Math.floor(i / 10);
+    return { a: pip(i * (lap + 1)), b: pip((i + 1) * (lap + 1)) };
+  }).filter(
+    (tile, i, all) =>
+      all.findIndex(
+        (other) =>
+          Math.min(other.a, other.b) === Math.min(tile.a, tile.b) &&
+          Math.max(other.a, other.b) === Math.max(tile.a, tile.b),
+      ) === i,
+  );
+  const hand = Array.from({ length: 13 }, (_, i) => ({
+    a: i % 7,
+    b: (i * 3) % 10,
+    left: i % 3 === 0,
+    right: i % 6 === 0,
+  }));
+  await showBoth(
+    {
+      ...domino,
+      chain,
+      turn: 'p1',
+      pile: 12,
+      events: domino.players
+        .slice(0, 4)
+        .map((playerId, i) => ({ playerId, drew: i, passed: i > 1 })),
+    },
+    { yourHand: hand },
+  );
+  await phone.waitFor(`document.querySelectorAll('.tile.fits').length === 5`);
+  await stage('domino-playing', undefined, 'domino-full');
+  await phone.evaluate(`document.querySelector('.tile.fits').click()`);
+  await phone.waitFor(`document.querySelectorAll('.sides .option').length === 2`);
+  await stage('domino-playing', undefined, 'domino-sides');
+  await showBoth(
+    { ...domino, chain, phase: 'reveal', winner: 'p1', blocked: true },
+    { yourHand: [] },
+  );
+  await stage('domino-reveal');
+  // A partida de verdade: o celular joga a primeira peça que serve.
+  const { step: firstStep } = bots[0].room.game;
+  await phone.evaluate(
+    `window.autoplay = setInterval(() => (document.querySelector('.sides .option') ?? document.querySelector('.tile.fits'))?.click(), 200)`,
+  );
+  await show(phone, { ...bots[0].room, you: 'p1' });
+  hold(false);
+  while (bots[0].room.game.step < firstStep + PLAYERS + 1) await sleep(50);
+  await phone.evaluate('clearInterval(window.autoplay)');
+  await endGame();
+
+  // Corrida Maluca: quem repete o número anda menos, e os bonecos andam na TV
+  hold(true);
+  await play('race');
+  await stage('race-choosing');
+  const position = `[...document.querySelectorAll('.token')].map((item) => item.style.transform).join()`;
+  const atStart = await tv.evaluate(position);
+  await phone.evaluate(`document.querySelector('.numbers .option:nth-child(5)').click()`);
+  await phone.waitFor(`document.querySelectorAll('.numbers .option:disabled').length === 5`);
+  assert(
+    !(await tv.evaluate(`!!document.querySelector('.picks strong')`)),
+    'a secret number leaked to the TV',
+  );
+  hold(false);
+  await stage('race-moving');
+  await tv.waitFor(`${position} !== ${JSON.stringify(atStart)}`);
+  for (const bot of bots) bot.waits = true;
+  while (bots[0].room.game.phase !== 'choosing') await sleep(50);
+  const { game: race } = bots[0].room;
+  const crowdAt = (cell) =>
+    race.players.map((playerId, i) => ({ playerId, cell: i % 3 ? cell : 27 }));
+  await showBoth({ ...race, phase: 'reveal', frames: [crowdAt(26)], winners: ['p1'] });
+  await stage('race-reveal');
+  await endGame();
+
+  // Sumô: três passos no celular, e a plataforma encolhe na TV
+  await play('sumo');
+  await stage('sumo-planning');
+  await phone.evaluate(`document.querySelector('.to0').click()`);
+  await phone.evaluate(`document.querySelector('.to1').click()`);
+  await stage('sumo-planning', undefined, 'sumo-half');
+  await phone.evaluate(`document.querySelector('.to4').click()`);
+  await phone.waitFor(`!document.querySelector('.cross')`);
+  hold(false);
+  await stage('sumo-running');
+  for (const bot of bots) bot.waits = true;
+  while (bots[0].room.game.phase === 'running') await sleep(50);
+  const { game: sumo } = bots[0].room;
+  await showBoth({ ...sumo, phase: 'planning', fallen: 0, falling: 1 });
+  await stage('sumo-planning', undefined, 'sumo-falling');
+  await showBoth({ ...sumo, phase: 'reveal', fallen: 1, falling: 2, winners: [sumo.players[0]] });
+  await stage('sumo-reveal');
+  await endGame();
+
+  // Batalha Naval: a TV e o outro time não recebem os navios de pé
+  await play('fleet');
+  await stage('fleet-aiming');
+  assert(
+    !(await tv.evaluate(`!!document.querySelector('mv-sea .ship')`)),
+    'a ship leaked to the TV',
+  );
+  assert(
+    (await phone.evaluate(`document.querySelectorAll('mv-sea .ship').length`)) === 11,
+    'the phone must see only its own ships',
+  );
+  await phone.evaluate(
+    `window.autoplay = setInterval(() => document.querySelector('mv-sea button:not(:disabled):last-child, mv-sea button:not(:disabled)')?.click(), 150)`,
+  );
+  await phone.waitFor(`!document.querySelector('mv-sea button:not(:disabled)')`);
+  await stage('fleet-aiming', undefined, 'fleet-aimed');
+  hold(false);
+  await stage('fleet-showing');
+  await phone.evaluate('clearInterval(window.autoplay)');
+  for (const bot of bots) bot.waits = true;
+  while (bots[0].room.game.phase !== 'aiming') await sleep(50);
+  const { game: fleet } = bots[0].room;
+  const wreck = [8, 9, 10, 11];
+  const sea = {
+    shots: [...wreck, 20, 30, 45].map((cell) => ({ cell, hit: cell < 21 })),
+    ships: [
+      { cells: wreck, sunk: true },
+      { cells: [20, 28, 36], sunk: false },
+    ],
+    left: 3,
+  };
+  await showBoth({ ...fleet, phase: 'reveal', seas: [sea, sea], aims: [], winner: 1 });
+  await stage('fleet-reveal');
+  for (const bot of bots) bot.waits = false;
   await endGame();
 
   // Desarme a Bomba: a TV não recebe o manual, e o grupo junta os pedaços para acertar
