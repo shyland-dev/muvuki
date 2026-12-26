@@ -8,6 +8,7 @@ import {
   SEAT_MS,
   TOURNAMENT,
   type Avatar,
+  type Face,
   HOUSE,
   type HouseQuestion,
   type Reaction,
@@ -104,7 +105,7 @@ interface Player {
   readonly id: string;
   readonly token: string;
   readonly name: string;
-  readonly avatar: Avatar;
+  readonly avatar: Face;
   readonly color: number;
   peer: Peer | null;
   offlineSince: number;
@@ -303,7 +304,7 @@ export class Room {
   private seat(
     peer: Peer | null,
     name: string,
-    avatar: Avatar,
+    avatar: Face,
     robot: RobotLevel | null,
     token = newToken(),
   ): Player {
@@ -332,7 +333,7 @@ export class Room {
     if (this.players.length >= LIMITS.playersPerRoom) return;
     const used = new Set(this.players.map((player) => nameKey(player.name)));
     const name = ROBOT_NAMES.find((item) => !used.has(nameKey(item)));
-    if (name) this.seat(null, name, 'robot', level);
+    if (name) this.seat(null, name, 'bot', level);
   }
 
   resumePlayer(peer: Peer, token: string): ErrorCode | null {
@@ -453,6 +454,8 @@ export class Room {
       ...player,
       team: player.team ?? (index % 2 ? 1 : 0),
       robot: player.robot ?? null,
+      // Os robôs de salas guardadas antes usavam o avatar dos jogadores.
+      avatar: typeof player.robot === 'number' ? 'bot' : player.avatar,
       reactedAt: 0,
       vote: exists(player.vote) ? player.vote : null,
       peer: null,

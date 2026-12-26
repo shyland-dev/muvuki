@@ -1190,6 +1190,7 @@ test('robots fill the room, are always ready and give their seat to people', () 
   assert.equal(screen.room.players.length, LIMITS.playersPerRoom);
   const robots = screen.room.players.filter((player) => player.robot !== null);
   assert.equal(robots.length, LIMITS.playersPerRoom - 2);
+  assert.ok(robots.every((player) => player.avatar === 'bot'));
   assert.ok(robots.every((player) => player.ready && player.connected && !player.leavesInMs));
   assert.equal(new Set(robots.map((player) => player.name)).size, robots.length);
   // Os jogos de conversa continuam exigindo três pessoas.
