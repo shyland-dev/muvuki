@@ -98,6 +98,10 @@ export class Lobby {
     this.socket.send({ type: 'host.kick', playerId });
   }
 
+  protected openAwards(): void {
+    this.socket.send({ type: 'host.awards' });
+  }
+
   protected leave(): void {
     this.socket.send({ type: 'player.leave' });
   }

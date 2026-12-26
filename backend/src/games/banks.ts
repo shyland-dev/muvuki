@@ -8,6 +8,7 @@ import { QUIZ_QUESTIONS } from './quiz-questions.ts';
 import { RATHER_PAIRS } from './rather-pairs.ts';
 import { SECRET_WORDS } from './secret-words.ts';
 import { FACTS } from './truth-facts.ts';
+import { TUNE_SCALES } from './tune-scales.ts';
 
 type Bank = readonly unknown[];
 
@@ -20,6 +21,7 @@ const BANKS = new Map<string, Bank>([
   ['likely', LIKELY_PROMPTS],
   ['bluff', BLUFF_QUESTIONS],
   ['draw', DRAW_WORDS],
+  ['tune', TUNE_SCALES],
   ...LANGUAGES.flatMap((language): [string, Bank][] => [
     [`word-${language}`, SECRET_WORDS[language]],
     [`impostor-${language}`, WORD_SETS[language]],

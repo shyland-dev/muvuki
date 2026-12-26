@@ -55,6 +55,15 @@
         @case ('friends') {
           <app-friends-stage [game]="game" />
         }
+        @case ('defuse') {
+          <app-defuse-stage [game]="game" />
+        }
+        @case ('tune') {
+          <app-tune-stage [game]="game" />
+        }
+        @case ('tug') {
+          <app-tug-stage [game]="game" />
+        }
         @case ('boss') {
           <app-boss-stage [game]="game" />
         }
@@ -116,6 +125,9 @@
               ? t.tournamentProgress(room.tournament.index + 1, room.tournament.games.length)
               : t.howToPlay
           }}
+          @if (room.audience.length) {
+            · {{ t.audience }}: {{ t.audienceBets(bets(), room.audience.length) }}
+          }
         </span>
         <mv-countdown class="clock" [remainingMs]="room.guideMs ?? 0" />
       </header>
@@ -130,6 +142,29 @@
         </ul>
       </section>
     </main>
+  } @else if (room.awards; as awards) {
+    <mv-confetti />
+    <main class="stage" data-stage="awards">
+      <header class="stage-header">
+        <span>{{ t.awardsHint }}</span>
+        <span>{{ t.party }} <mv-elapsed [ms]="room.elapsedMs ?? 0" /></span>
+      </header>
+      <section class="stage-center">
+        <h1 class="headline">{{ t.awards }}</h1>
+        <ul class="awards">
+          @for (award of awards; track award.playerId) {
+            <li [style.animation-delay.ms]="$index * 500">
+              <mv-player [playerId]="award.playerId" />
+              <strong>{{ t.awardKinds[award.kind].name }}</strong>
+              <span>{{ t.awardKinds[award.kind].description }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+      <footer class="stage-footer">
+        <span><mv-logo /></span>
+      </footer>
+    </main>
   } @else if (room.results; as results) {
     <mv-confetti />
     @let next = nextTournamentGame(room);
@@ -137,7 +172,11 @@
     <main class="stage" [attr.data-stage]="isOver ? 'champion' : 'results'">
       <header class="stage-header">
         <span>{{ t.games[results.gameId].name }}</span>
-        <span>{{ t.room(room.code) }}</span>
+        @if (room.audienceResult; as result) {
+          <span>{{ t.audience }}: {{ t.audienceRight(result.right, result.total) }}</span>
+        } @else {
+          <span>{{ t.room(room.code) }}</span>
+        }
       </header>
       <section class="stage-center">
         <h1 class="headline">

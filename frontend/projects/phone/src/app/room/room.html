@@ -8,7 +8,9 @@
     </p>
   }
   <mv-starting-bar />
-  @if (room.game; as game) {
+  @if (socket.watcher(); as watcher) {
+    <app-audience [room]="room" [you]="watcher" />
+  } @else if (room.game; as game) {
     @if (game.id === 'reflex' && game.participating) {
       <app-reflex-pad [game]="game" />
     } @else if (game.id === 'taps' && game.participating && game.phase !== 'reveal') {
@@ -42,6 +44,12 @@
           <app-draw-pad [game]="game" />
         } @else if (game.id === 'friends') {
           <app-friends-pad [game]="game" />
+        } @else if (game.id === 'defuse') {
+          <app-defuse-pad [game]="game" />
+        } @else if (game.id === 'tune') {
+          <app-tune-pad [game]="game" />
+        } @else if (game.id === 'tug') {
+          <app-tug-pad [game]="game" />
         } @else if (game.id === 'boss') {
           <app-boss-pad [game]="game" />
         } @else if (game.id === 'bomb') {
@@ -195,6 +203,29 @@
         </button>
       }
     </main>
+  } @else if (room.awards; as awards) {
+    <main class="sheet">
+      <h1 class="headline">{{ t.awards }}</h1>
+      @if (yourAward(); as award) {
+        <p class="lead">{{ t.yourAward }}</p>
+        <p class="secret">{{ t.awardKinds[award.kind].name }}</p>
+        <p class="lead">{{ t.awardKinds[award.kind].description }}</p>
+      }
+      <app-reaction-bar />
+      <ol class="stack">
+        @for (award of awards; track award.playerId) {
+          <li class="standing">
+            <mv-player [playerId]="award.playerId" />
+            <strong>{{ t.awardKinds[award.kind].name }}</strong>
+          </li>
+        }
+      </ol>
+      @if (socket.you()?.host) {
+        <button shyButton type="button" size="lg" block (click)="toLobby()">
+          {{ t.nextGame }}
+        </button>
+      }
+    </main>
   } @else if (room.results; as results) {
     <main class="sheet">
       @let next = nextTournamentGame(room);
@@ -242,6 +273,11 @@
       >
         {{ ready ? t.waitingOthers : t.nextGame }}
       </button>
+      @if (!next && socket.you()?.host) {
+        <button shyButton type="button" variant="soft" block (click)="openAwards()">
+          {{ t.awards }}
+        </button>
+      }
       @if (next && socket.you()?.host) {
         <button
           shyButton

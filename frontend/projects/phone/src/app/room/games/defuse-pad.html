@@ -1,0 +1,63 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.defuse.name }} {{ game().round }}/{{ game().rounds }} · {{ t.defuseStep }}
+  {{ game().solved }}/{{ game().steps }}
+  @if (game().phase === 'playing') {
+    · <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+  }
+</p>
+@if (game().won !== null) {
+  <p class="secret">{{ game().won ? t.defuseWon : t.boom }}</p>
+} @else {
+  @if (isOperator()) {
+    <h1 class="secret">{{ t.defuseYou }}</h1>
+    <p class="lead">{{ t.defuseTasks[game().current.kind] }}</p>
+    @if (game().current.kind === 'color') {
+      <mv-color-pads enabled (pressed)="press($event)" />
+    } @else {
+      <div class="numbers">
+        @for (number of numbers(); track number) {
+          <button type="button" class="option" (click)="press(number)">{{ number + 1 }}</button>
+        }
+      </div>
+    }
+  } @else {
+    <h1 class="headline">{{ t.defuseNotYou }}</h1>
+    <p class="lead">{{ t.defuseOperator }} <mv-player [playerId]="game().operatorId" /></p>
+  }
+  <h2 class="headline">{{ t.defuseManual }}</h2>
+  <div class="manual">
+    @for (item of pages(); track item.page) {
+      <section>
+        <h3 class="lead">{{ t.defusePages[item.page] }}</h3>
+        @for (row of item.rows; track row.key) {
+          <p class="line">
+            <span>
+              @if (row.page === 'symbols') {
+                <mv-glyph [symbol]="row.key" />
+              } @else {
+                @if (row.page === 'wires') {
+                  {{ t.defuseWire }}
+                }
+                <mv-ink [ink]="row.key" /> {{ i18n.inks()[row.key] }}
+              }
+            </span>
+            <strong>
+              @switch (row.page) {
+                @case ('symbols') {
+                  <mv-ink [ink]="row.value" /> {{ i18n.inks()[row.value] }}
+                }
+                @case ('codes') {
+                  {{ row.value + 1 }}
+                }
+                @case ('wires') {
+                  {{ t.defuseCut(row.value + 1) }}
+                }
+              }
+            </strong>
+          </p>
+        }
+      </section>
+    }
+  </div>
+}

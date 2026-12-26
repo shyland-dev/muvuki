@@ -92,6 +92,23 @@
               </div>
             }
           }
+          @for (guest of room().audience; track guest.id) {
+            <div class="row">
+              <span>
+                <mv-player [playerId]="guest.id" /> <span class="lead">{{ t.audience }}</span>
+              </span>
+              <button
+                shyButton
+                type="button"
+                variant="ghost"
+                intent="danger"
+                size="sm"
+                (click)="kick(guest.id)"
+              >
+                {{ t.remove }}
+              </button>
+            </div>
+          }
         </div>
       </details>
     }
@@ -161,6 +178,11 @@
     }
     @if (you.host) {
       <app-settings-panel [room]="room()" />
+      @if (room().history.length) {
+        <button shyButton type="button" variant="soft" block (click)="openAwards()">
+          {{ t.awards }}
+        </button>
+      }
     }
     <app-history-panel [room]="room()" />
     <button shyButton type="button" variant="ghost" intent="neutral" size="sm" (click)="leave()">

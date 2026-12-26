@@ -10,6 +10,7 @@ import type {
   ImpostorView,
   RoomView,
   ServerMessage,
+  TugView,
   Vote,
 } from '@muvuki/shared';
 import {
@@ -20,6 +21,7 @@ import {
   TOURNAMENT,
   type SeenQuestions,
 } from '@muvuki/shared';
+import { giveAwards } from '../src/awards.ts';
 import { handTotal } from '../src/games/blackjack.ts';
 import { BLUFF_QUESTIONS } from '../src/games/bluff-questions.ts';
 import { DRAW_WORDS } from '../src/games/draw-words.ts';
@@ -104,6 +106,10 @@ test('the first player becomes host and names are unique', () => {
 
 test('room, screen and per-IP limits', () => {
   for (let index = 0; index < LIMITS.playersPerRoom; index++) join(`P${index}`);
+  // Depois das vagas, a plateia. Só então a sala está cheia.
+  for (let index = 0; index < LIMITS.audiencePerRoom; index++) join(`A${index}`);
+  assert.equal(screen.room.players.length, LIMITS.playersPerRoom);
+  assert.equal(screen.room.audience.length, LIMITS.audiencePerRoom);
   const extra = new FakePeer(hub);
   assert.equal(
     extra.say({ type: 'player.join', code: screen.code, name: 'X', avatar: 'fox' }),
@@ -1266,4 +1272,201 @@ test('boss: the attack color is only on the screen, and the team wins or loses t
   assert.equal(boss(screen).won, false);
   mock.timers.tick(10_000);
   assert.equal(screen.room.phase, 'results');
+});
+
+const viewOf = <Id extends GameView['id']>(peer: FakePeer, id: Id) => {
+  const { game } = peer.room;
+  assert.equal(game?.id, id);
+  return game as Extract<GameView, { id: Id }>;
+};
+
+test('defuse: the operator never holds the answer, and the group solves it together', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('defuse', players);
+  assert.deepEqual(viewOf(screen, 'defuse').manual, [], 'the screen has no manual');
+  const rows = players.flatMap((peer) => viewOf(peer, 'defuse').manual);
+  assert.equal(rows.length, 16);
+  const find = (page: string, key: number) =>
+    rows.find((row) => row.page === page && row.key === key)!;
+  const needed = () => {
+    const { current } = viewOf(screen, 'defuse');
+    if (current.kind === 'wires') return [find('wires', current.wires[0]!)];
+    const symbol = find('symbols', current.symbol);
+    return current.kind === 'color' ? [symbol] : [symbol, find('codes', symbol.value)];
+  };
+  const press = (option: number) => {
+    const { operatorId, step } = viewOf(screen, 'defuse');
+    for (const peer of players)
+      if (peer.room.you === operatorId)
+        peer.say({ type: 'game.action', action: { type: 'choose', round: step, option } });
+  };
+  const before = viewOf(screen, 'defuse').remainingMs!;
+  press(needed().at(-1)!.value === 0 ? 1 : 0);
+  assert.equal(viewOf(screen, 'defuse').mistakes, 1);
+  assert.ok(viewOf(screen, 'defuse').remainingMs! <= before - 10_000);
+  while (viewOf(screen, 'defuse').phase === 'playing') {
+    const { operatorId } = viewOf(screen, 'defuse');
+    const operator = players.find((peer) => peer.room.you === operatorId)!;
+    for (const row of needed())
+      assert.ok(
+        !viewOf(operator, 'defuse').manual.some(
+          ({ page, key }) => page === row.page && key === row.key,
+        ),
+        'the operator must ask the others',
+      );
+    press(needed().at(-1)!.value);
+  }
+  assert.equal(viewOf(screen, 'defuse').won, true);
+});
+
+test('defuse: a dropped player never blocks the bomb', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('defuse', players);
+  players[1]!.drop();
+  const { operatorId } = viewOf(screen, 'defuse');
+  assert.notEqual(operatorId, players[1]!.room.you);
+  mock.timers.tick(90_000);
+  assert.equal(viewOf(screen, 'defuse').won, false);
+});
+
+test('tune: only the guide sees the spot, and the group average scores', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('tune', players);
+  const { guideId } = viewOf(screen, 'tune');
+  const guide = players.find((peer) => peer.room.you === guideId)!;
+  const others = players.filter((peer) => peer !== guide);
+  const target = viewOf(guide, 'tune').target!;
+  for (const peer of [screen, ...others]) assert.equal(viewOf(peer, 'tune').target, null);
+  others[0]!.say({ type: 'game.action', action: { type: 'clue', text: 'intruso' } });
+  assert.equal(viewOf(screen, 'tune').phase, 'clue', 'only the guide gives the clue');
+  guide.say({ type: 'game.action', action: { type: 'clue', text: 'sorvete' } });
+  // Um para cada lado: a média cai no ponto.
+  others.forEach((peer, index) => {
+    peer.say({ type: 'game.action', action: { type: 'guess', value: target + (index ? 4 : -4) } });
+    peer.say({ type: 'game.action', action: { type: 'seen' } });
+  });
+  const { result, phase } = viewOf(screen, 'tune');
+  assert.equal(phase, 'reveal');
+  assert.ok(result!.entries.every((entry) => entry.points >= 100));
+});
+
+test('the audience bets, reacts, keeps its place and takes a free seat', () => {
+  const players = Array.from({ length: LIMITS.playersPerRoom }, (_, index) => join(`P${index}`));
+  const guest = join('Gabi');
+  assert.equal(guest.room.players.length, LIMITS.playersPerRoom);
+  assert.equal(guest.room.audience[0]!.name, 'Gabi');
+  // O apelido vale para os dois grupos, e a plateia não joga nem vota.
+  assert.equal(
+    new FakePeer(hub).say({
+      type: 'player.join',
+      code: screen.code,
+      name: 'gabi',
+      avatar: 'fox',
+    }),
+    'name_taken',
+  );
+  assert.equal(guest.say({ type: 'vote', choice: 'quiz' }), 'invalid_message');
+  guest.say({ type: 'react', reaction: 'fire' });
+  assert.ok(
+    screen.log.some(
+      (item) => item.type === 'reaction' && item.playerId === guest.room.audience[0]!.id,
+    ),
+  );
+
+  // Fora do jogo não há aposta.
+  guest.say({ type: 'audience.pick', playerId: 'p1' });
+  assert.equal(guest.room.yourPick, null);
+  play('math', players);
+  guest.say({ type: 'audience.pick', playerId: 'p1' });
+  assert.equal(guest.room.yourPick, 'p1');
+  assert.equal(screen.room.yourPick, null);
+  assert.equal(screen.room.audience[0]!.hasPicked, true);
+  mock.timers.tick(TIMES.bets);
+  assert.equal(guest.room.betsMs, null);
+  guest.say({ type: 'audience.pick', playerId: 'p2' });
+  assert.equal(guest.room.yourPick, 'p1');
+
+  // Quem cai volta para o mesmo lugar.
+  guest.drop();
+  const back = new FakePeer(hub);
+  assert.equal(back.say({ type: 'player.resume', code: screen.code, token: guest.token }), null);
+  assert.equal(back.room.audience.length, 1);
+
+  players[0]!.say({ type: 'host.lobby' });
+  back.say({ type: 'audience.seat' });
+  assert.equal(back.room.audience.length, 1);
+  players[7]!.say({ type: 'player.leave' });
+  back.say({ type: 'audience.seat' });
+  assert.equal(back.room.audience.length, 0);
+  assert.equal(back.room.players.at(-1)?.name, 'Gabi');
+  // A sessão continua a mesma na vaga nova.
+  back.drop();
+  const again = new FakePeer(hub);
+  assert.equal(again.say({ type: 'player.resume', code: screen.code, token: guest.token }), null);
+  assert.equal(again.room.players.length, LIMITS.playersPerRoom);
+});
+
+test('tug of war: right answers pull the rope to the side of the team', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('tug', players);
+  const view = (peer: FakePeer) => peer.room.game as TugView;
+  const { sides } = view(screen);
+  assert.deepEqual([...sides[0], ...sides[1]].sort(), ['p1', 'p2', 'p3']);
+  assert.ok(sides[0].length && sides[1].length);
+  assert.equal(view(screen).challenge, null);
+  // Só o segundo time responde, tentando as opções até acertar.
+  const puller = players.find((peer) => peer.room.you === sides[1][0])!;
+  for (let turn = 0; turn < 200 && view(puller).phase === 'pulling'; turn++) {
+    puller.say({
+      type: 'game.action',
+      action: { type: 'choose', round: view(puller).step, option: turn % 4 },
+    });
+    assert.ok(view(screen).rope >= 0);
+    mock.timers.tick(500);
+  }
+  assert.equal(view(screen).phase, 'reveal');
+  assert.equal(view(screen).winner, 1);
+  assert.deepEqual(view(screen).wins, [0, 1]);
+});
+
+test('the party gives one award to each player and goes back to the lobby', () => {
+  const [ana, bia] = [join('Ana'), join('Bia')];
+  ana.say({ type: 'host.awards' });
+  assert.equal(screen.room.phase, 'lobby');
+  play('math', [ana, bia]);
+  for (let second = 0; second < 600 && screen.room.game; second++) mock.timers.tick(1_000);
+  bia.say({ type: 'host.awards' });
+  assert.equal(screen.room.phase, 'results');
+  ana.say({ type: 'host.awards' });
+  assert.equal(screen.room.phase, 'awards');
+  assert.deepEqual(
+    screen.room.awards!.map((award) => award.playerId),
+    ['p1', 'p2'],
+  );
+  mock.timers.tick(TIMES.awards);
+  assert.equal(screen.room.phase, 'lobby');
+  assert.equal(screen.room.awards, null);
+});
+
+test('awards follow what each one did, without repeating a winner', () => {
+  const tally = new Tally();
+  tally.add('a', 'gamesWon', 2);
+  tally.add('b', 'gamesWon', 1);
+  tally.add('a', 'fooled', 5);
+  tally.add('b', 'fooled', 3);
+  tally.add('c', 'falseStarts', 2);
+  for (let index = 0; index < 5; index++) {
+    tally.add('a', 'right', 1, 1);
+    tally.add('b', 'right', index % 2, 1);
+    tally.add('d', 'right', 0, 1);
+  }
+  assert.deepEqual(
+    giveAwards(['a', 'b', 'c', 'd'], tally, (id) => id),
+    [
+      { playerId: 'a', kind: 'champion' },
+      { playerId: 'b', kind: 'spirit' },
+      { playerId: 'c', kind: 'hasty' },
+      { playerId: 'd', kind: 'unlucky' },
+    ],
+  );
 });

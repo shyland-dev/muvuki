@@ -8,6 +8,7 @@ import {
   SEAT_MS,
   TOURNAMENT,
   type Avatar,
+  type Reaction,
   type ClientMessage,
   type CloseReason,
   type ErrorCode,
@@ -27,6 +28,7 @@ import {
   type Vote,
 } from '@muvuki/shared';
 import { loadSeen, saveSeen } from './games/banks.ts';
+import { giveAwards } from './awards.ts';
 import { ActionError, shuffle, type Game, type RobotMove } from './games/game.ts';
 import { Tally, type SavedTally } from './games/tally.ts';
 import { GAME_FACTORIES } from './games/index.ts';
@@ -44,6 +46,10 @@ export const TIMES = {
   guide: 90_000,
   /** Placar entre dois jogos do torneio. */
   between: 30_000,
+  /** Prêmios da festa. */
+  awards: 120_000,
+  /** Tempo da plateia para apostar depois que a partida começa. */
+  bets: 20_000,
   /** Contagem quando quase todos estão prontos. */
   ready: 5_000,
 } as const;
@@ -58,6 +64,20 @@ const ROBOT_NAMES = ['Bip', 'Chip', 'Pixel', 'Turbo', 'Zap', 'Tilt', 'Byte', 'Zu
 /** Partidas e placares guardados por sala. */
 const HISTORY = 12;
 const BOARDS = 8;
+
+/** Alguém da plateia. */
+interface Watcher {
+  readonly id: string;
+  readonly token: string;
+  readonly name: string;
+  readonly avatar: Avatar;
+  peer: Peer | null;
+  offlineSince: number;
+  reactedAt: number;
+  score: number;
+  /** Em quem apostou nesta partida. */
+  pick: string | null;
+}
 
 /** Uma conexão, vista pela sala. */
 export interface Peer {
@@ -121,6 +141,9 @@ export interface RoomSnapshot {
   readonly history: readonly MatchRecord[];
   readonly boards: readonly (readonly [string, readonly (readonly [string, ScoreRecord])[]])[];
   readonly gameBoardKey: string;
+  /** Ausentes nas salas guardadas antes da plateia e dos prêmios. */
+  readonly audience?: readonly Omit<Watcher, 'peer' | 'offlineSince' | 'pick' | 'reactedAt'>[];
+  readonly partyTally?: SavedTally;
   /** Ausente nas salas guardadas pela v0.15. */
   readonly seen?: SeenQuestions;
 }
@@ -159,6 +182,13 @@ export class Room {
   private readonly onEmpty: () => void;
   private readonly random: () => number;
   private players: Player[] = [];
+  private audience: Watcher[] = [];
+  private audienceResult: RoomView['audienceResult'] = null;
+  private betsUntil = 0;
+  /** O que cada um fez na festa inteira, para os prêmios. */
+  private partyTally = new Tally();
+  private awards: RoomView['awards'] = null;
+  private awardsUntil = 0;
   private readonly screens = new Map<string, Peer>();
   private hostId: string | null = null;
   private nextId = 1;
@@ -215,11 +245,14 @@ export class Room {
   }
 
   addPlayer(peer: Peer, name: string, avatar: Avatar): ErrorCode | null {
-    if (this.players.some((player) => nameKey(player.name) === nameKey(name))) return 'name_taken';
+    if (
+      [...this.players, ...this.audience].some((person) => nameKey(person.name) === nameKey(name))
+    )
+      return 'name_taken';
     if (this.players.length >= LIMITS.playersPerRoom) {
       // Gente tem preferência: o último robô dá o lugar.
       const robot = this.players.findLast((player) => player.robot !== null);
-      if (!robot) return 'room_full';
+      if (!robot) return this.addWatcher(peer, name, avatar);
       this.remove(robot, 'left');
     }
     const player = this.seat(peer, name, avatar, null);
@@ -229,13 +262,39 @@ export class Room {
     return null;
   }
 
-  private seat(peer: Peer | null, name: string, avatar: Avatar, robot: RobotLevel | null): Player {
+  /** Com a sala cheia, quem chega assiste, reage e aposta. */
+  private addWatcher(peer: Peer, name: string, avatar: Avatar): ErrorCode | null {
+    if (this.audience.length >= LIMITS.audiencePerRoom) return 'room_full';
+    const watcher: Watcher = {
+      id: `a${this.nextId++}`,
+      token: newToken(),
+      name,
+      avatar,
+      peer,
+      offlineSince: 0,
+      reactedAt: 0,
+      score: 0,
+      pick: null,
+    };
+    this.audience.push(watcher);
+    peer.send({ type: 'welcome', code: this.code, token: watcher.token });
+    this.update();
+    return null;
+  }
+
+  private seat(
+    peer: Peer | null,
+    name: string,
+    avatar: Avatar,
+    robot: RobotLevel | null,
+    token = newToken(),
+  ): Player {
     const used = new Set(this.players.map((player) => player.color));
     let color = 1;
     while (used.has(color)) color++;
     const player: Player = {
       id: `p${this.nextId++}`,
-      token: newToken(),
+      token,
       name,
       avatar,
       color,
@@ -259,7 +318,9 @@ export class Room {
   }
 
   resumePlayer(peer: Peer, token: string): ErrorCode | null {
-    const player = this.players.find((item) => item.token === token && item.robot === null);
+    const player =
+      this.players.find((item) => item.token === token && item.robot === null) ??
+      this.audience.find((item) => item.token === token);
     if (!player) return 'session_expired';
     const previous = player.peer;
     player.peer = peer;
@@ -273,6 +334,11 @@ export class Room {
   disconnect(peer: Peer): void {
     if (this.closed) return;
     for (const [token, screen] of this.screens) if (screen === peer) this.screens.delete(token);
+    const watcher = this.audience.find((item) => item.peer === peer);
+    if (watcher) {
+      watcher.peer = null;
+      watcher.offlineSince = Date.now();
+    }
     const player = this.playerOf(peer);
     if (player) {
       player.peer = null;
@@ -345,6 +411,14 @@ export class Room {
       boards: [...this.boards].map(([key, board]) => [key, [...board]]),
       gameBoardKey: this.gameBoardKey,
       seen: saveSeen(this.seen),
+      audience: this.audience.map(({ id, token, name, avatar, score }) => ({
+        id,
+        token,
+        name,
+        avatar,
+        score,
+      })),
+      partyTally: this.partyTally.save(),
     };
   }
 
@@ -362,6 +436,14 @@ export class Room {
       offlineSince: now,
       ready: false,
     }));
+    this.audience = (saved.audience ?? []).map((watcher) => ({
+      ...watcher,
+      peer: null,
+      offlineSince: now,
+      reactedAt: 0,
+      pick: null,
+    }));
+    this.partyTally = Tally.from(saved.partyTally ?? []);
     this.hostId = saved.hostId;
     this.nextId = saved.nextId;
     this.settings = {
@@ -389,7 +471,8 @@ export class Room {
       (!saved.gameId || exists(saved.gameId))
     ) {
       // Partida interrompida no torneio recomeça pelo guia dela.
-      this.phase = saved.phase === 'playing' ? 'guide' : saved.phase;
+      this.phase =
+        saved.phase === 'playing' ? 'guide' : saved.phase === 'awards' ? 'lobby' : saved.phase;
       this.gameId = saved.gameId;
       this.results = saved.results && {
         ...saved.results,
@@ -408,6 +491,8 @@ export class Room {
   // ---------- Mensagens ----------
 
   handle(peer: Peer, message: ClientMessage): ErrorCode | null {
+    const watcher = this.audience.find((item) => item.peer === peer);
+    if (watcher) return this.handleWatcher(watcher, message);
     const player = this.playerOf(peer);
     if (!player) return 'invalid_message';
     const isHost = player.id === this.hostId;
@@ -419,15 +504,10 @@ export class Room {
         if (this.phase !== 'lobby') break;
         player.vote = message.choice;
         break;
-      case 'react': {
-        const now = Date.now();
-        if (now - player.reactedAt < REACTION_GAP_MS) return null;
-        player.reactedAt = now;
-        for (const screen of this.screens.values())
-          screen.send({ type: 'reaction', playerId: player.id, reaction: message.reaction });
+      case 'react':
         // Nada mudou na sala: não precisa mandar o estado a todos.
+        this.react(player, message.reaction);
         return null;
-      }
       case 'team':
         if (this.phase === 'lobby') player.team = message.team;
         break;
@@ -445,6 +525,10 @@ export class Room {
         break;
       case 'host.lobby':
         if (isHost && this.phase !== 'lobby') this.backToLobby();
+        break;
+      case 'host.awards':
+        if (isHost && !this.nextGame && (this.phase === 'lobby' || this.phase === 'results'))
+          this.openAwards();
         break;
       case 'host.robot':
         if (isHost && this.phase === 'lobby') this.addRobot(message.level);
@@ -481,6 +565,8 @@ export class Room {
       case 'host.kick': {
         const target = this.players.find((item) => item.id === message.playerId);
         if (isHost && target && target !== player) this.remove(target, 'kicked');
+        const guest = this.audience.find((item) => item.id === message.playerId);
+        if (isHost && guest) this.dismiss(guest, 'kicked');
         break;
       }
       case 'game.action':
@@ -497,6 +583,93 @@ export class Room {
     }
     this.update();
     return null;
+  }
+
+  private handleWatcher(watcher: Watcher, message: ClientMessage): ErrorCode | null {
+    switch (message.type) {
+      case 'player.leave':
+        this.dismiss(watcher, 'left');
+        break;
+      case 'react':
+        this.react(watcher, message.reaction);
+        return null;
+      case 'audience.pick':
+        if (this.betsMs !== null && this.online.some((player) => player.id === message.playerId))
+          watcher.pick = message.playerId;
+        break;
+      case 'audience.seat':
+        this.promote(watcher);
+        break;
+      case 'ready':
+        // O celular desbloqueado manda isto para saber se a conexão ainda vale.
+        break;
+      default:
+        return 'invalid_message';
+    }
+    this.update();
+    return null;
+  }
+
+  private react(person: Player | Watcher, reaction: Reaction): void {
+    const now = Date.now();
+    if (now - person.reactedAt < REACTION_GAP_MS) return;
+    person.reactedAt = now;
+    for (const screen of this.screens.values())
+      screen.send({ type: 'reaction', playerId: person.id, reaction });
+  }
+
+  private dismiss(watcher: Watcher, reason: CloseReason): void {
+    this.audience = this.audience.filter((item) => item !== watcher);
+    watcher.peer?.close(reason);
+  }
+
+  /** Da plateia para uma vaga livre. A sessão do celular continua a mesma. */
+  private promote(watcher: Watcher): void {
+    if (this.phase !== 'lobby' || this.players.length >= LIMITS.playersPerRoom) return;
+    this.audience = this.audience.filter((item) => item !== watcher);
+    const player = this.seat(watcher.peer, watcher.name, watcher.avatar, null, watcher.token);
+    this.hostId ??= player.id;
+  }
+
+  /** Do guia até pouco depois do começo da partida. */
+  private get betsMs(): number | null {
+    if (!this.audience.length) return null;
+    if (this.phase === 'guide') return Math.max(0, this.guideUntil - Date.now());
+    if (this.phase !== 'playing') return null;
+    return this.betsUntil > Date.now() ? this.betsUntil - Date.now() : null;
+  }
+
+  /** Acerta quem apostou em alguém que ficou em primeiro. */
+  private settleBets(scores: readonly ScoreEntry[]): void {
+    const best = Math.max(...scores.map((entry) => entry.points));
+    const bets = this.audience.filter((watcher) => watcher.pick !== null);
+    let right = 0;
+    for (const watcher of bets) {
+      const points = scores.find((entry) => entry.playerId === watcher.pick)?.points ?? 0;
+      if (points > 0 && points === best) {
+        watcher.score++;
+        right++;
+      }
+    }
+    this.audienceResult = bets.length ? { right, total: bets.length } : null;
+  }
+
+  /** O próximo do torneio, se houver. */
+  private get nextGame(): GameId | undefined {
+    return this.tournament?.games[this.tournament.index + 1];
+  }
+
+  private openAwards(): void {
+    if (!this.history.length) return;
+    this.awards = giveAwards(
+      this.online.map((player) => player.id),
+      this.partyTally,
+      (id) => nameKey(this.players.find((player) => player.id === id)!.name),
+    );
+    this.phase = 'awards';
+    this.tournament = null;
+    this.awardsUntil = Date.now() + TIMES.awards;
+    for (const player of this.players) player.ready = false;
   }
 
   // ---------- Regras da sala ----------
@@ -554,6 +727,7 @@ export class Room {
       return;
     }
     if (this.phase === 'lobby') this.prepare();
+    else if (this.phase === 'awards') this.backToLobby();
     else if (this.phase === 'lineup') this.openTournamentGame(0);
     else if (this.phase === 'guide') this.start();
     else if (this.phase !== 'results') return;
@@ -613,6 +787,8 @@ export class Room {
     if (!this.settings.options.guide) return this.start();
     this.phase = 'guide';
     this.guideUntil = Date.now() + TIMES.guide;
+    this.audienceResult = null;
+    for (const watcher of this.audience) watcher.pick = null;
     for (const player of this.players) player.ready = false;
   }
 
@@ -637,6 +813,10 @@ export class Room {
         speedBonus: this.settings.options.speedBonus,
         draw: (bank, count) => this.draw(bank, count),
         isActive: (id) => this.online.some((player) => player.id === id),
+        teamOf: (id) =>
+          this.settings.options.teams
+            ? (this.players.find((player) => player.id === id)?.team ?? null)
+            : null,
         random: this.random,
         toScreens: (update) => {
           for (const screen of this.screens.values()) screen.send(update);
@@ -644,6 +824,10 @@ export class Room {
       },
       Date.now(),
     );
+    // Sem o guia ou jogando de novo, as apostas anteriores não valem.
+    if (this.phase !== 'guide') for (const watcher of this.audience) watcher.pick = null;
+    this.audienceResult = null;
+    this.betsUntil = this.gameStartedAt + TIMES.bets;
     this.phase = 'playing';
     this.results = null;
     for (const player of this.players) player.ready = false;
@@ -656,6 +840,8 @@ export class Room {
     const scores = tournament
       ? placePoints(this.game!.scores(), TOURNAMENT.firstPlace * (isLast ? 2 : 1))
       : this.game!.scores();
+    this.settleBets(scores);
+    this.noteParty(scores);
     if (tournament) this.noteTournament(tournament, scores);
     const records: ScoreRecord[] = [];
     for (const { playerId, points } of scores) {
@@ -682,19 +868,31 @@ export class Room {
     this.resultsUntil = Date.now() + (tournament && !isLast ? TIMES.between : TIMES.results);
   }
 
+  private keyOf(id: string): string | null {
+    const player = this.players.find((item) => item.id === id);
+    return player ? nameKey(player.name) : null;
+  }
+
+  private noteParty(scores: readonly ScoreEntry[]): void {
+    this.partyTally.merge(this.game!.tally, (id) => this.keyOf(id));
+    const best = Math.max(...scores.map((entry) => entry.points));
+    // Se todos empataram, como nos jogos cooperativos, ninguém venceu.
+    if (best <= 0 || scores.every((entry) => entry.points === best)) return;
+    for (const { playerId, points } of scores) {
+      const key = this.keyOf(playerId);
+      if (key !== null && points === best) this.partyTally.add(key, 'gamesWon', 1);
+    }
+  }
+
   /** Guarda o jogo no torneio e anota a posição de cada um, que é o que dá os pontos dele. */
   private noteTournament(tournament: Tournament, scores: readonly ScoreEntry[]): void {
     const { tally } = this.game!;
-    const keyOf = (id: string) => {
-      const player = this.players.find((item) => item.id === id);
-      return player ? nameKey(player.name) : null;
-    };
-    tournament.tally.merge(tally, keyOf);
+    tournament.tally.merge(tally, (id) => this.keyOf(id));
     const round = new Map<string, number>();
     for (const { playerId, points } of scores) {
       const place = scores.filter((other) => other.points > points).length + 1;
       if (points > 0) tally.add(playerId, 'place', place);
-      const key = keyOf(playerId);
+      const key = this.keyOf(playerId);
       if (key === null) continue;
       round.set(key, points);
       if (points > 0 && place === 1) tournament.tally.add(key, 'gamesWon', 1);
@@ -772,6 +970,8 @@ export class Room {
     this.gameId = null;
     this.results = null;
     this.tournament = null;
+    this.awards = null;
+    this.audienceResult = null;
     for (const player of this.players) {
       player.ready = false;
       player.vote = null;
@@ -819,7 +1019,7 @@ export class Room {
 
   private get almostReady(): boolean {
     const { humans } = this;
-    if (this.updating || this.phase === 'playing') return false;
+    if (this.updating || this.phase === 'playing' || this.phase === 'awards') return false;
     if (this.phase === 'lobby' && !this.leadingVote) return false;
     return humans.filter((player) => player.ready).length > humans.length * READY_SHARE;
   }
@@ -855,6 +1055,11 @@ export class Room {
     if (this.game) deadlines.push(this.game.deadline);
     for (const { at } of this.robotMoves.values()) deadlines.push(at);
     if (this.phase === 'results') deadlines.push(this.resultsUntil);
+    if (this.phase === 'awards') deadlines.push(this.awardsUntil);
+    if (this.phase === 'playing' && this.audience.length && this.betsUntil > Date.now())
+      deadlines.push(this.betsUntil);
+    for (const { peer, offlineSince } of this.audience)
+      if (!peer) deadlines.push(offlineSince + TIMES.seat);
     if (this.phase === 'guide' || this.phase === 'lineup') deadlines.push(this.guideUntil);
     if (this.readyUntil) deadlines.push(this.readyUntil);
     if (this.emptySince) deadlines.push(this.emptySince + TIMES.empty);
@@ -881,9 +1086,16 @@ export class Room {
       )
         this.passHost();
     }
+    for (const watcher of [...this.audience])
+      if (!watcher.peer && now >= watcher.offlineSince + TIMES.seat) this.dismiss(watcher, 'left');
     this.playRobots(now);
     if (this.game && now >= this.game.deadline) this.game.advance(now);
-    const until = this.phase === 'results' ? this.resultsUntil : this.guideUntil;
+    const until =
+      this.phase === 'results'
+        ? this.resultsUntil
+        : this.phase === 'awards'
+          ? this.awardsUntil
+          : this.guideUntil;
     const isWaiting = this.phase !== 'playing' && this.phase !== 'lobby';
     if ((isWaiting && now >= until) || (this.readyUntil && now >= this.readyUntil)) {
       this.readyUntil = 0;
@@ -900,13 +1112,14 @@ export class Room {
 
   private *peers(): Iterable<Peer> {
     yield* [...this.screens.values()];
-    for (const { peer } of [...this.players]) if (peer) yield peer;
+    for (const { peer } of [...this.players, ...this.audience]) if (peer) yield peer;
   }
 
   private broadcast(): void {
     for (const screen of this.screens.values())
       screen.send({ type: 'state', room: this.view(null) });
-    for (const { id, peer } of this.players) peer?.send({ type: 'state', room: this.view(id) });
+    for (const { id, peer } of [...this.players, ...this.audience])
+      peer?.send({ type: 'state', room: this.view(id) });
   }
 
   private view(viewer: string | null): RoomView {
@@ -940,6 +1153,18 @@ export class Room {
         team: this.settings.options.teams ? player.team : null,
         robot: player.robot,
       })),
+      audience: this.audience.map(({ id, name, avatar, peer, score, pick }) => ({
+        id,
+        name,
+        avatar,
+        connected: peer !== null,
+        score,
+        hasPicked: pick !== null,
+      })),
+      betsMs: this.betsMs,
+      yourPick: this.audience.find((watcher) => watcher.id === viewer)?.pick ?? null,
+      audienceResult: this.audienceResult,
+      awards: this.awards,
       leadingVote: this.phase === 'lobby' ? this.leadingVote : null,
       selectedGame: this.gameId,
       startsInMs: this.readyUntil ? Math.max(0, this.readyUntil - now) : null,
