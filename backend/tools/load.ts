@@ -63,7 +63,7 @@ async function openRoom(index: number): Promise<void> {
     timers.push(
       setInterval(() => {
         sentAt = performance.now();
-        send({ type: 'vote', gameId: 'guess' });
+        send({ type: 'vote', choice: 'guess' });
         send({ type: 'ready', ready: true });
       }, 1_000),
     );

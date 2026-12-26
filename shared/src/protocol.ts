@@ -107,6 +107,26 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'rather', minPlayers: 3, rules: { seconds: [20, 8, 60, 2], rounds: [6, 3, 15, 1] } },
 ];
 
+/** Escolhas especiais da votação: `random` sorteia um jogo; `tournament`, uma sequência deles. */
+export const SPECIAL_VOTES = ['random', 'tournament'] as const;
+export type SpecialVote = (typeof SPECIAL_VOTES)[number];
+export type Vote = GameId | SpecialVote;
+
+/** Tudo em que dá para votar, na ordem em que aparece. */
+export const CHOICES: readonly { readonly id: Vote; readonly minPlayers: number }[] = [
+  { id: 'random', minPlayers: 1 },
+  { id: 'tournament', minPlayers: 2 },
+  ...GAMES,
+];
+
+export const TOURNAMENT = {
+  /** Quantos jogos o dono pode escolher. */
+  sizes: [3, 5, 7],
+  standardSize: 5,
+  /** Cada jogo vale pela posição, para um que dá muitos pontos não decidir tudo. O último vale o dobro. */
+  firstPlace: 1_000,
+} as const;
+
 /** Ajustes da sala. `guide`: explica cada jogo antes de começar. `resetScores`: placar novo quando alguém entra ou sai. */
 export const OPTION_KEYS = ['guide', 'speedBonus', 'resetScores'] as const;
 export type OptionKey = (typeof OPTION_KEYS)[number];
@@ -189,9 +209,11 @@ export type ClientMessage =
     }
   | { readonly type: 'player.resume'; readonly code: string; readonly token: string }
   | { readonly type: 'player.leave' }
-  | { readonly type: 'vote'; readonly gameId: GameId }
+  | { readonly type: 'vote'; readonly choice: Vote }
   | { readonly type: 'ready'; readonly ready: boolean }
   | { readonly type: 'host.start' }
+  /** Sorteia de novo os jogos do torneio, com `size` jogos. */
+  | { readonly type: 'host.lineup'; readonly size: number }
   | { readonly type: 'host.kick'; readonly playerId: string }
   | { readonly type: 'host.lobby' }
   | { readonly type: 'host.language'; readonly language: Language }
@@ -240,20 +262,26 @@ export interface PlayerView {
   readonly ready: boolean;
   readonly host: boolean;
   readonly score: number;
-  readonly vote: GameId | null;
+  readonly vote: Vote | null;
 }
 
 export interface RoomView {
   readonly code: string;
   readonly language: Language;
-  /** `guide`: como jogar, antes da partida. */
-  readonly phase: 'lobby' | 'guide' | 'playing' | 'results';
-  /** Tempo até a partida começar sozinha. Nulo fora do guia. */
+  /** `lineup`: os jogos sorteados do torneio. `guide`: como jogar, antes da partida. */
+  readonly phase: 'lobby' | 'lineup' | 'guide' | 'playing' | 'results';
+  /** Tempo até a partida começar sozinha. Nulo fora do guia e da lista do torneio. */
   readonly guideMs: number | null;
   readonly players: readonly PlayerView[];
   /** Nulo na TV. */
   readonly you: string | null;
+  /** A escolha que está ganhando a votação. Nula fora do salão. */
+  readonly leadingVote: Vote | null;
+  /** O jogo do guia, da partida ou do placar. Nulo no salão. */
   readonly selectedGame: GameId | null;
+  /** Contagem para seguir sem esperar os últimos, com mais de 75% prontos. */
+  readonly startsInMs: number | null;
+  readonly tournament: TournamentView | null;
   readonly game: GameView | null;
   /** Desde a entrada do primeiro jogador. Nulo com a sala vazia. */
   readonly elapsedMs: number | null;
@@ -270,6 +298,14 @@ export interface RoomView {
   readonly history: readonly MatchRecord[];
   /** Placares de outras formações da sala. Vazio durante o jogo. */
   readonly savedBoards: readonly (readonly ScoreRecord[])[];
+}
+
+export interface TournamentView {
+  readonly games: readonly GameId[];
+  /** Posição do jogo atual em `games`. */
+  readonly index: number;
+  /** Soma dos jogos encerrados. */
+  readonly scores: readonly ScoreEntry[];
 }
 
 /** Pontos de cada jogador em cada rodada encerrada. */

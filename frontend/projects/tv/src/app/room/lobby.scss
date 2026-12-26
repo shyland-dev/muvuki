@@ -121,6 +121,24 @@
   border-left-color: var(--shy-color-border);
 }
 
+/* Aleatório e Torneio não são jogos: cartão rosa, com ícone. */
+.special {
+  --muvuki-icon-size: calc(var(--shy-responsive-unit) * 11);
+
+  background-color: var(--shy-primary-950);
+  border-top-color: var(--shy-primary-600);
+  border-right-color: var(--shy-primary-600);
+  border-bottom-color: var(--shy-primary-600);
+  border-left-color: var(--shy-primary-600);
+}
+
+.special .game-name {
+  display: grid;
+  grid-template-columns: var(--muvuki-icon-size) 1fr;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 3);
+}
+
 .selected {
   border-top-color: var(--muvuki-accent-400);
   border-right-color: var(--muvuki-accent-400);

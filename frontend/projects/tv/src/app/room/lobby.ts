@@ -7,8 +7,8 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { Logo, Elapsed, I18n, PlayerChip, buildQr } from '@muvuki/client';
-import { GAMES, LIMITS, type RoomView } from '@muvuki/shared';
+import { SpecialIcon, Logo, Elapsed, I18n, PlayerChip, buildQr } from '@muvuki/client';
+import { CHOICES, LIMITS, type RoomView } from '@muvuki/shared';
 import { CardComponent } from '@shyland-dev/ui';
 
 /** Jogos por página do mostruário: uma linha só, para a tela não crescer com o catálogo. */
@@ -17,7 +17,7 @@ const PAGE_MS = 5_000;
 
 @Component({
   selector: 'app-lobby',
-  imports: [Logo, CardComponent, Elapsed, PlayerChip],
+  imports: [SpecialIcon, Logo, CardComponent, Elapsed, PlayerChip],
   templateUrl: './lobby.html',
   styleUrl: './lobby.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,7 +33,7 @@ export class Lobby {
     () => this.room().players.filter((player) => player.connected).length,
   );
   private readonly games = computed(() =>
-    GAMES.map((game) => ({
+    CHOICES.map((game) => ({
       ...game,
       available: this.online() >= game.minPlayers,
       voters: this.room().players.filter((player) => player.connected && player.vote === game.id),
@@ -41,9 +41,9 @@ export class Lobby {
   );
   /** Jogos com voto ficam fixos, do mais votado para o menos. O escolhido vem primeiro. */
   private readonly voted = computed(() => {
-    const { selectedGame } = this.room();
+    const { leadingVote } = this.room();
     const weight = ({ id, voters }: { id: string; voters: readonly unknown[] }) =>
-      voters.length + (id === selectedGame ? 0.5 : 0);
+      voters.length + (id === leadingVote ? 0.5 : 0);
     return this.games()
       .filter((game) => game.voters.length)
       .sort((a, b) => weight(b) - weight(a));
@@ -53,7 +53,7 @@ export class Lobby {
   /** Os outros jogos passam nos lugares que sobram. */
   private readonly free = computed(() => Math.max(0, PAGE_SIZE - this.voted().length));
   protected readonly pages = computed(() => {
-    const others = GAMES.length - this.voted().length;
+    const others = CHOICES.length - this.voted().length;
     return Array.from({ length: this.free() && Math.ceil(others / this.free()) }, (_, i) => i);
   });
   private readonly turn = signal(0);
@@ -64,11 +64,11 @@ export class Lobby {
     return [...this.voted(), ...others.slice(start, start + this.free())];
   });
   protected readonly hint = computed(() => {
-    const { players, selectedGame } = this.room();
+    const { players, leadingVote } = this.room();
     const { games, hintEmpty, hintReady, hintVote } = this.i18n.text();
     if (!players.length) return hintEmpty;
-    if (!selectedGame) return hintVote;
-    const { name, description } = games[selectedGame];
+    if (!leadingVote) return hintVote;
+    const { name, description } = games[leadingVote];
     return `${name}: ${description} ${hintReady}`;
   });
 

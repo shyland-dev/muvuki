@@ -10,8 +10,9 @@ import type {
   ImpostorView,
   RoomView,
   ServerMessage,
+  Vote,
 } from '@muvuki/shared';
-import { GAMES, LANGUAGES, LIMITS, MEMORY_PAIRS } from '@muvuki/shared';
+import { GAMES, LANGUAGES, LIMITS, MEMORY_PAIRS, TOURNAMENT } from '@muvuki/shared';
 import { handTotal } from '../src/games/blackjack.ts';
 import { BLUFF_QUESTIONS } from '../src/games/bluff-questions.ts';
 import { QUESTIONS } from '../src/games/guess-questions.ts';
@@ -63,7 +64,7 @@ const join = (name: string) => {
   return peer;
 };
 const play = (gameId: GameId, players: FakePeer[]) => {
-  for (const player of players) player.say({ type: 'vote', gameId });
+  for (const player of players) player.say({ type: 'vote', choice: gameId });
   for (const player of players) player.say({ type: 'ready', ready: true });
   // O guia aparece antes de cada jogo e espera todos de novo.
   assert.equal(screen.room.phase, 'guide');
@@ -140,9 +141,9 @@ test('only the host kicks, and the host vote breaks ties', () => {
   const bia = join('Bia');
   bia.say({ type: 'host.kick', playerId: ana.room.you! });
   assert.equal(ana.closed, null);
-  bia.say({ type: 'vote', gameId: 'guess' });
-  ana.say({ type: 'vote', gameId: 'reflex' });
-  assert.equal(screen.room.selectedGame, 'reflex');
+  bia.say({ type: 'vote', choice: 'guess' });
+  ana.say({ type: 'vote', choice: 'reflex' });
+  assert.equal(screen.room.leadingVote, 'reflex');
   ana.say({ type: 'host.kick', playerId: bia.room.you! });
   assert.equal(bia.closed, 'kicked');
   assert.equal(screen.room.players.length, 1);
@@ -166,7 +167,7 @@ test('only the host changes the language, never during a game', () => {
 
 test('a game that needs more players cannot start', () => {
   const ana = join('Ana');
-  ana.say({ type: 'vote', gameId: 'impostor' });
+  ana.say({ type: 'vote', choice: 'impostor' });
   ana.say({ type: 'ready', ready: true });
   assert.equal(screen.room.phase, 'lobby');
 });
@@ -340,7 +341,7 @@ test('scores restart when the group changes and come back with the same group', 
 
 test('the guide starts the game by itself and can be turned off', () => {
   const ana = join('Ana');
-  ana.say({ type: 'vote', gameId: 'reflex' });
+  ana.say({ type: 'vote', choice: 'reflex' });
   ana.say({ type: 'host.start' });
   assert.equal(screen.room.phase, 'guide');
   assert.equal(screen.room.guideMs, TIMES.guide);
@@ -348,7 +349,7 @@ test('the guide starts the game by itself and can be turned off', () => {
   assert.equal(screen.room.phase, 'playing');
   ana.say({ type: 'host.lobby' });
   ana.say({ type: 'host.option', key: 'guide', value: false });
-  ana.say({ type: 'vote', gameId: 'reflex' });
+  ana.say({ type: 'vote', choice: 'reflex' });
   ana.say({ type: 'host.start' });
   assert.equal(screen.room.phase, 'playing');
 });
@@ -661,4 +662,141 @@ test('bomb: only a right answer passes it, and the holder scores nothing', () =>
   assert.equal(view().phase, 'reveal');
   for (const entry of view().entries!)
     assert.equal(entry.points === 0, entry.playerId === view().holder);
+});
+
+/** Deixa o tempo passar até a etapa chegar. */
+const waitFor = (phase: RoomView['phase']) => {
+  for (let second = 0; second < 3_000 && screen.room.phase !== phase; second++)
+    mock.timers.tick(1_000);
+  assert.equal(screen.room.phase, phase);
+};
+const crowd = (count: number) =>
+  Array.from({ length: count }, (_, index) => join(`Jogador ${index}`));
+const vote = (players: FakePeer[], choice: Vote) => {
+  for (const player of players) player.say({ type: 'vote', choice });
+};
+const getReady = (players: FakePeer[]) => {
+  for (const player of players) player.say({ type: 'ready', ready: true });
+};
+
+test('random vote draws a game that fits the players', () => {
+  const players = crowd(2);
+  for (let round = 0; round < 20; round++) {
+    vote(players, 'random');
+    assert.equal(screen.room.leadingVote, 'random');
+    getReady(players);
+    assert.equal(screen.room.phase, 'guide');
+    const game = GAMES.find(({ id }) => id === screen.room.selectedGame)!;
+    assert.ok(game.minPlayers <= 2);
+    players[0]!.say({ type: 'host.lobby' });
+  }
+});
+
+test('starts after a countdown with more than 75% ready', () => {
+  const players = crowd(8);
+  vote(players, 'quiz');
+  getReady(players.slice(0, 6));
+  assert.equal(screen.room.startsInMs, null, '75% is not enough');
+  getReady(players.slice(6, 7));
+  assert.equal(screen.room.startsInMs, TIMES.ready);
+  players[6]!.say({ type: 'ready', ready: false });
+  assert.equal(screen.room.startsInMs, null);
+  mock.timers.tick(TIMES.ready);
+  assert.equal(screen.room.phase, 'lobby');
+  getReady(players.slice(6, 7));
+  mock.timers.tick(TIMES.ready);
+  assert.equal(screen.room.phase, 'guide');
+  assert.equal(screen.room.startsInMs, null);
+});
+
+test('does not count down without a vote', () => {
+  const players = crowd(8);
+  getReady(players.slice(0, 7));
+  assert.equal(screen.room.startsInMs, null);
+});
+
+test('tournament plays the drawn games in order and scores by position', () => {
+  const players = crowd(4);
+  vote(players, 'tournament');
+  getReady(players);
+  assert.equal(screen.room.phase, 'lineup');
+  assert.equal(screen.room.tournament!.games.length, TOURNAMENT.standardSize);
+  players[1]!.say({ type: 'host.lineup', size: 7 });
+  assert.equal(screen.room.tournament!.games.length, TOURNAMENT.standardSize, 'host only');
+  players[0]!.say({ type: 'host.lineup', size: 3 });
+  const { games } = screen.room.tournament!;
+  assert.equal(new Set(games).size, 3);
+  assert.ok(games.some((id) => GAMES.find((game) => game.id === id)!.minPlayers > 1));
+  getReady(players);
+  for (const [index, id] of games.entries()) {
+    assert.equal(screen.room.phase, 'guide');
+    assert.equal(screen.room.selectedGame, id);
+    assert.equal(screen.room.tournament!.index, index);
+    waitFor('playing');
+    waitFor('results');
+    const { scores } = screen.room.results!;
+    const first = TOURNAMENT.firstPlace * (index === 2 ? 2 : 1);
+    for (const { points } of scores) assert.ok(points >= 0 && points <= first);
+    players[0]!.say({ type: 'host.replay' });
+    assert.equal(screen.room.phase, 'results', 'no replay in a tournament');
+    if (index < 2) mock.timers.tick(TIMES.between);
+  }
+  const total = screen.room.tournament!.scores;
+  for (const player of screen.room.players)
+    assert.equal(player.score, total.find((entry) => entry.playerId === player.id)!.points);
+  mock.timers.tick(TIMES.results);
+  assert.equal(screen.room.phase, 'lobby');
+  assert.equal(screen.room.tournament, null);
+});
+
+test('tournament position points: ties share the place and zero earns nothing', () => {
+  const players = crowd(4);
+  vote(players, 'tournament');
+  getReady(players);
+  let found = false;
+  for (let draw = 0; draw < 200 && !found; draw++) {
+    players[0]!.say({ type: 'host.lineup', size: 3 });
+    found = screen.room.tournament!.games[0] === 'taps';
+  }
+  assert.ok(found);
+  getReady(players);
+  getReady(players);
+  const counts = [50, 50, 20, 0];
+  for (let second = 0; second < 300 && screen.room.phase === 'playing'; second++) {
+    const game = screen.room.game;
+    if (game?.id === 'taps' && game.phase === 'go')
+      players.forEach((player, index) =>
+        player.say({
+          type: 'game.action',
+          action: { type: 'taps', round: game.round, count: counts[index]! },
+        }),
+      );
+    mock.timers.tick(1_000);
+  }
+  assert.deepEqual(
+    screen.room.results!.scores.map((entry) => entry.points),
+    [1_000, 1_000, 500, 0],
+  );
+});
+
+test('tournament swaps a game that no longer fits when players leave', () => {
+  const players = crowd(3);
+  vote(players, 'tournament');
+  getReady(players);
+  let found = false;
+  const needsThree = (id: GameId) => GAMES.find((game) => game.id === id)!.minPlayers === 3;
+  for (let draw = 0; draw < 200 && !found; draw++) {
+    players[0]!.say({ type: 'host.lineup', size: 3 });
+    found = needsThree(screen.room.tournament!.games[0]!);
+  }
+  assert.ok(found);
+  getReady(players);
+  assert.equal(screen.room.phase, 'guide');
+  players[2]!.say({ type: 'player.leave' });
+  getReady(players.slice(0, 2));
+  // O jogo novo ganha o próprio guia.
+  assert.equal(screen.room.phase, 'guide');
+  assert.ok(!needsThree(screen.room.selectedGame!));
+  getReady(players.slice(0, 2));
+  assert.equal(screen.room.phase, 'playing');
 });

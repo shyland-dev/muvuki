@@ -8,6 +8,8 @@ import {
   MEMORY_PAIRS,
   OPTION_KEYS,
   RULE_KEYS,
+  SPECIAL_VOTES,
+  TOURNAMENT,
   type ClientMessage,
 } from '@muvuki/shared';
 import { z } from 'zod';
@@ -89,9 +91,10 @@ const message = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('player.resume'), code, token }),
   z.object({ type: z.literal('player.leave') }),
-  z.object({ type: z.literal('vote'), gameId: z.enum(GAME_IDS) }),
+  z.object({ type: z.literal('vote'), choice: z.enum([...SPECIAL_VOTES, ...GAME_IDS]) }),
   z.object({ type: z.literal('ready'), ready: z.boolean() }),
   z.object({ type: z.literal('host.start') }),
+  z.object({ type: z.literal('host.lineup'), size: z.literal(TOURNAMENT.sizes) }),
   z.object({ type: z.literal('host.kick'), playerId }),
   z.object({ type: z.literal('host.lobby') }),
   z.object({ type: z.literal('host.language'), language: z.enum(LANGUAGES) }),

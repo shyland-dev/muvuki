@@ -24,7 +24,7 @@ export class SettingsPanel {
   private readonly socket = inject(RoomSocket);
   protected readonly options = OPTION_KEYS;
   protected readonly game = computed(() => {
-    const id = this.socket.you()?.vote ?? this.room().selectedGame;
+    const id = this.socket.you()?.vote ?? this.room().leadingVote;
     return GAMES.find((game) => game.id === id) ?? null;
   });
   protected readonly rules = computed(() => {

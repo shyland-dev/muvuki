@@ -21,3 +21,20 @@
   align-items: center;
   column-gap: calc(var(--shy-responsive-unit) * 6);
 }
+
+.sizes {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  column-gap: calc(var(--shy-responsive-unit) * 3);
+}
+
+.sizes .option {
+  padding-right: calc(var(--shy-responsive-unit) * 2);
+  padding-left: calc(var(--shy-responsive-unit) * 2);
+  text-align: center;
+}
+
+.double {
+  margin-left: calc(var(--shy-responsive-unit) * 4);
+  color: var(--muvuki-accent-400);
+}

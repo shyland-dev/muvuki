@@ -3,6 +3,7 @@
   @if (socket.status() === 'reconnecting') {
     <p class="offline" role="status">{{ t.offline }}</p>
   }
+  <mv-starting-bar />
   @if (room.game; as game) {
     @if (game.id === 'reflex' && game.participating) {
       <app-reflex-pad [game]="game" />
@@ -60,15 +61,86 @@
             size="sm"
             (click)="endGame()"
           >
-            {{ confirmingEnd() ? t.endGameConfirm : t.endGame }}
+            {{ confirmingEnd() ? t.endGameConfirm : room.tournament ? t.endTournament : t.endGame }}
           </button>
         }
       </main>
     }
+  } @else if (room.phase === 'lineup' && room.tournament) {
+    @let lineup = room.tournament.games;
+    @let isReady = socket.you()?.ready ?? false;
+    <main class="sheet">
+      <p class="lead">
+        {{ t.games.tournament.name }} · <mv-countdown [remainingMs]="room.guideMs ?? 0" /> s
+      </p>
+      <h1 class="headline">{{ t.lineupTitle }}</h1>
+      <ol class="stack">
+        @for (id of lineup; track id) {
+          <li>
+            <strong>{{ $index + 1 }}. {{ t.games[id].name }}</strong>
+            @if ($last) {
+              <span class="double">{{ t.doublePoints }}</span>
+            }
+          </li>
+        }
+      </ol>
+      <p class="lead">{{ t.tournamentRule(firstPlace()) }}</p>
+      @if (socket.you()?.host) {
+        <div class="sizes" role="group" [attr.aria-label]="t.lineupSize">
+          @for (size of sizes; track size) {
+            <button
+              type="button"
+              class="option"
+              [attr.aria-pressed]="size === lineup.length"
+              (click)="drawLineup(size)"
+            >
+              {{ t.gameCount(size) }}
+            </button>
+          }
+        </div>
+        <button shyButton type="button" variant="soft" block (click)="drawLineup(lineup.length)">
+          {{ t.redraw }}
+        </button>
+      }
+      <div class="sticky">
+        <button
+          shyButton
+          type="button"
+          size="lg"
+          block
+          [variant]="isReady ? 'outline' : 'solid'"
+          (click)="toggleReady(!isReady)"
+        >
+          {{ isReady ? t.waitingOthers : t.ready }}
+        </button>
+      </div>
+      @if (socket.you()?.host) {
+        <button shyButton type="button" variant="soft" block (click)="startNow()">
+          {{ t.startNow }}
+        </button>
+        <button
+          shyButton
+          type="button"
+          variant="ghost"
+          intent="neutral"
+          size="sm"
+          (click)="toLobby()"
+        >
+          {{ t.back }}
+        </button>
+      }
+    </main>
   } @else if (room.phase === 'guide' && room.selectedGame) {
     @let isReady = socket.you()?.ready ?? false;
     <main class="sheet">
-      <p class="lead">{{ t.howToPlay }} · <mv-countdown [remainingMs]="room.guideMs ?? 0" /> s</p>
+      <p class="lead">
+        {{
+          room.tournament
+            ? t.tournamentProgress(room.tournament.index + 1, room.tournament.games.length)
+            : t.howToPlay
+        }}
+        · <mv-countdown [remainingMs]="room.guideMs ?? 0" /> s
+      </p>
       <h1 class="headline">{{ t.games[room.selectedGame].name }}</h1>
       <mv-guide-steps class="guide" [gameId]="room.selectedGame" />
       <div class="sticky">
@@ -95,13 +167,19 @@
           size="sm"
           (click)="toLobby()"
         >
-          {{ t.back }}
+          {{ room.tournament ? t.endTournament : t.back }}
         </button>
       }
     </main>
   } @else if (room.results; as results) {
     <main class="sheet">
-      <h1 class="headline">{{ t.scoreboard }}</h1>
+      @let next = nextTournamentGame(room);
+      <h1 class="headline">
+        {{ !room.tournament ? t.scoreboard : next ? t.tournamentScores : t.tournamentOver }}
+      </h1>
+      @if (next) {
+        <p class="lead">{{ t.upNext(t.games[next].name) }}</p>
+      }
       <ol class="stack">
         @for (player of standings(); track player.id) {
           <li class="standing">
@@ -114,7 +192,7 @@
         {{ t.games[results.gameId].name }} · {{ formatDuration(results.durationMs) }}
       </h2>
       <mv-match-scores [rounds]="results.rounds" />
-      @if (socket.you()?.host) {
+      @if (socket.you()?.host && !room.tournament) {
         <button shyButton type="button" size="lg" block (click)="replay()">
           {{ t.playAgain }}
         </button>
@@ -125,11 +203,23 @@
         type="button"
         size="lg"
         block
-        [variant]="ready || socket.you()?.host ? 'outline' : 'solid'"
+        [variant]="ready || (socket.you()?.host && !room.tournament) ? 'outline' : 'solid'"
         (click)="toggleReady(!ready)"
       >
         {{ ready ? t.waitingOthers : t.nextGame }}
       </button>
+      @if (next && socket.you()?.host) {
+        <button
+          shyButton
+          type="button"
+          variant="ghost"
+          intent="neutral"
+          size="sm"
+          (click)="toLobby()"
+        >
+          {{ t.endTournament }}
+        </button>
+      }
     </main>
   } @else {
     <app-lobby [room]="room" />

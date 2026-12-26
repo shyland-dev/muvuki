@@ -11,8 +11,11 @@ import {
   RoomSocket,
   formatDuration,
   matchTotals,
-  rank,
+  StartingBar,
+  nextTournamentGame,
+  standings,
 } from '@muvuki/client';
+import { TOURNAMENT } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { GuessStage } from './games/guess-stage';
 import { BlackjackStage } from './games/blackjack-stage';
@@ -58,6 +61,7 @@ function enterFullscreen(): void {
     Lobby,
     PlayerChip,
     ReflexStage,
+    StartingBar,
   ],
   templateUrl: './room.html',
   styleUrl: './room.scss',
@@ -73,7 +77,13 @@ export class RoomPage {
   });
   protected readonly formatDuration = formatDuration;
   protected readonly totals = computed(() => matchTotals(this.socket.room()?.match?.rounds ?? []));
-  protected readonly standings = computed(() => rank(this.socket.room()?.players ?? []));
+  protected readonly standings = computed(() => standings(this.socket.room()));
+  protected readonly firstPlace = computed(() => this.i18n.number(TOURNAMENT.firstPlace));
+  protected readonly nextTournamentGame = nextTournamentGame;
+  /** Quem está em primeiro no torneio. */
+  protected readonly winners = computed(() =>
+    this.standings().filter((player) => player.position === 1 && player.score > 0),
+  );
 
   constructor() {
     inject(KeepAwake);
