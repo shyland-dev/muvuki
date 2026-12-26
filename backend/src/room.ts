@@ -7,11 +7,16 @@ import {
   type CloseReason,
   type ErrorCode,
   type GameId,
+  type GameInfo,
   type Language,
+  type MatchRecord,
+  type RoomSettings,
+  type RuleKey,
+  type ScoreRecord,
   type RoomView,
   type ServerMessage,
 } from '@muvuki/shared';
-import { ActionError, type Game } from './games/game.ts';
+import { ActionError, shuffle, type Game } from './games/game.ts';
 import { GAME_FACTORIES } from './games/index.ts';
 
 export const TIMES = {
@@ -21,8 +26,12 @@ export const TIMES = {
   host: 15_000,
   /** Sala sem ninguém conectado no celular. */
   empty: 600_000,
-  results: 30_000,
+  results: 60_000,
 } as const;
+
+/** Partidas e placares guardados por sala. */
+const HISTORY = 12;
+const BOARDS = 8;
 
 /** Uma conexão, vista pela sala. */
 export interface Peer {
@@ -40,8 +49,17 @@ interface Player {
   offlineSince: number;
   ready: boolean;
   vote: GameId | null;
-  score: number;
 }
+
+/** Placar de uma formação da sala, por apelido: quem sai e volta reencontra os pontos. */
+type Board = Map<string, ScoreRecord>;
+
+const nameKey = (name: string) => name.toLocaleLowerCase('pt-BR');
+
+const defaultSettings = (): RoomSettings => ({
+  options: { speedBonus: true, resetScores: true },
+  rules: {},
+});
 
 const newToken = () => randomBytes(32).toString('base64url');
 
@@ -59,6 +77,15 @@ export class Room {
   private gameId: GameId | null = null;
   private results: RoomView['results'] = null;
   private resultsUntil = 0;
+  private settings = defaultSettings();
+  private startedAt = 0;
+  private gameStartedAt = 0;
+  private readonly history: MatchRecord[] = [];
+  private readonly boards = new Map<string, Board>();
+  /** Formação que começou a partida: quem entra no meio não muda o placar dela. */
+  private gameBoardKey = '';
+  /** O que a sala já viu de cada banco de perguntas. */
+  private readonly seen = new Map<readonly unknown[], Set<unknown>>();
   private emptySince = Date.now();
   private timer: NodeJS.Timeout | undefined;
   private closed = false;
@@ -91,9 +118,7 @@ export class Room {
 
   addPlayer(peer: Peer, name: string, avatar: Avatar): ErrorCode | null {
     if (this.players.length >= LIMITS.playersPerRoom) return 'room_full';
-    const key = name.toLocaleLowerCase('pt-BR');
-    if (this.players.some((player) => player.name.toLocaleLowerCase('pt-BR') === key))
-      return 'name_taken';
+    if (this.players.some((player) => nameKey(player.name) === nameKey(name))) return 'name_taken';
     const used = new Set(this.players.map((player) => player.color));
     let color = 1;
     while (used.has(color)) color++;
@@ -107,9 +132,9 @@ export class Room {
       offlineSince: 0,
       ready: false,
       vote: null,
-      score: 0,
     };
     this.players.push(player);
+    this.startedAt ||= Date.now();
     this.hostId ??= player.id;
     peer.send({ type: 'welcome', code: this.code, token: player.token });
     this.update();
@@ -178,6 +203,26 @@ export class Room {
         // As perguntas da partida já foram sorteadas no idioma anterior.
         if (isHost && this.phase !== 'playing') this.language = message.language;
         break;
+      case 'host.replay':
+        if (isHost && this.phase === 'results') this.start(this.gameId);
+        break;
+      case 'host.option':
+        if (isHost && this.phase === 'lobby')
+          this.settings = {
+            ...this.settings,
+            options: { ...this.settings.options, [message.key]: message.value },
+          };
+        break;
+      case 'host.rule':
+        if (isHost && this.phase === 'lobby')
+          this.changeRule(message.gameId, message.key, message.value);
+        break;
+      case 'host.defaults':
+        if (isHost && this.phase === 'lobby') this.settings = defaultSettings();
+        break;
+      case 'host.clearScores':
+        if (isHost && this.phase === 'lobby') this.boards.delete(this.boardKey);
+        break;
       case 'host.kick': {
         const target = this.players.find((item) => item.id === message.playerId);
         if (isHost && target && target !== player) this.remove(target, 'kicked');
@@ -226,15 +271,20 @@ export class Room {
     else if (this.phase === 'lobby') this.start();
   }
 
-  private start(): void {
-    const gameId = this.selectedGame;
-    if (!gameId) return;
+  private start(gameId = this.selectedGame): void {
+    const info = GAMES.find((game) => game.id === gameId);
     const ids = this.online.map((player) => player.id);
+    if (!gameId || !info || ids.length < info.minPlayers) return;
+    this.gameBoardKey = this.rosterKey;
+    this.gameStartedAt = Date.now();
     this.gameId = gameId;
     this.game = GAME_FACTORIES[gameId](
       {
         players: ids,
         language: this.language,
+        rules: this.rulesOf(info),
+        speedBonus: this.settings.options.speedBonus,
+        draw: (bank, count) => this.draw(bank, count),
         isActive: (id) => this.players.some((player) => player.id === id && player.peer !== null),
         random: this.random,
       },
@@ -247,14 +297,81 @@ export class Room {
 
   private finishGame(): void {
     const scores = this.game!.scores();
+    const records: ScoreRecord[] = [];
     for (const { playerId, points } of scores) {
       const player = this.players.find((item) => item.id === playerId);
-      if (player) player.score += points;
+      if (!player) continue;
+      const { name, avatar, color } = player;
+      const total = (this.board.get(nameKey(name))?.points ?? 0) + points;
+      this.board.set(nameKey(name), { name, avatar, color, points: total });
+      records.push({ name, avatar, color, points });
     }
-    this.results = { gameId: this.gameId!, scores };
+    const durationMs = Date.now() - this.gameStartedAt;
+    this.history.unshift({ gameId: this.gameId!, durationMs, scores: records });
+    this.history.splice(HISTORY);
+    this.results = { gameId: this.gameId!, scores, durationMs, rounds: this.game!.history };
     this.game = null;
     this.phase = 'results';
     this.resultsUntil = Date.now() + TIMES.results;
+  }
+
+  private rulesOf({ id, rules }: GameInfo): Record<RuleKey, number> {
+    const changed = this.settings.rules[id];
+    const valueOf = (key: RuleKey) => changed?.[key] ?? rules[key]?.[0] ?? 0;
+    return {
+      seconds: valueOf('seconds'),
+      discussion: valueOf('discussion'),
+      rounds: valueOf('rounds'),
+    };
+  }
+
+  private changeRule(gameId: GameId, key: RuleKey, value: number): void {
+    const range = GAMES.find((game) => game.id === gameId)!.rules[key];
+    if (!range || value < range[1] || value > range[2]) return;
+    const { rules } = this.settings;
+    this.settings = {
+      ...this.settings,
+      rules: { ...rules, [gameId]: { ...rules[gameId], [key]: value } },
+    };
+  }
+
+  /** Sorteia só o que a sala ainda não viu. Quando não há o bastante, o banco recomeça. */
+  private draw<T>(bank: readonly T[], count: number): T[] {
+    let seen = this.seen.get(bank);
+    if (!seen || bank.length - seen.size < count) this.seen.set(bank, (seen = new Set()));
+    const drawn = shuffle(
+      bank.filter((item) => !seen.has(item)),
+      this.random,
+    ).slice(0, count);
+    for (const item of drawn) seen.add(item);
+    return drawn;
+  }
+
+  // ---------- Placares ----------
+
+  private get rosterKey(): string {
+    if (!this.settings.options.resetScores) return '*';
+    return this.players
+      .map((player) => nameKey(player.name))
+      .sort()
+      .join('\n');
+  }
+
+  private get boardKey(): string {
+    return this.phase === 'lobby' ? this.rosterKey : this.gameBoardKey;
+  }
+
+  /** Placar em uso. Só passa a ser guardado quando recebe pontos. */
+  private get board(): Board {
+    const key = this.boardKey;
+    let board = this.boards.get(key);
+    if (!board) {
+      board = new Map();
+      this.boards.set(key, board);
+      const [oldest] = this.boards.keys();
+      if (this.boards.size > BOARDS) this.boards.delete(oldest!);
+    }
+    return board;
   }
 
   private backToLobby(): void {
@@ -350,6 +467,9 @@ export class Room {
   }
 
   private view(viewer: string | null): RoomView {
+    const now = Date.now();
+    const board = this.boards.get(this.boardKey);
+    const playing = this.phase === 'playing';
     return {
       code: this.code,
       language: this.language,
@@ -363,12 +483,25 @@ export class Room {
         connected: player.peer !== null,
         ready: player.ready,
         host: player.id === this.hostId,
-        score: player.score,
+        score: board?.get(nameKey(player.name))?.points ?? 0,
         vote: player.vote,
       })),
       selectedGame: this.phase === 'lobby' ? this.selectedGame : this.gameId,
-      game: this.game?.view(viewer, Date.now()) ?? null,
+      game: this.game?.view(viewer, now) ?? null,
+      elapsedMs: this.startedAt ? now - this.startedAt : null,
+      settings: this.settings,
+      match: this.game && {
+        elapsedMs: now - this.gameStartedAt,
+        rounds: this.game.history,
+      },
       results: this.results,
+      history: playing ? [] : this.history,
+      savedBoards: playing
+        ? []
+        : [...this.boards.values()]
+            .filter((item) => item !== board && item.size)
+            .map((item) => [...item.values()].sort((a, b) => b.points - a.points))
+            .reverse(),
     };
   }
 }

@@ -7,13 +7,20 @@ import {
   input,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Countdown, I18n, RoomSocket } from '@muvuki/client';
+import { Countdown, I18n, PlayerChip, RoomSocket } from '@muvuki/client';
 import { WORD_LENGTH, WORD_TRIES, type WordView } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 
 @Component({
   selector: 'app-word-pad',
-  imports: [ButtonComponent, Countdown, FormFieldComponent, FormsModule, InputComponent],
+  imports: [
+    ButtonComponent,
+    Countdown,
+    FormFieldComponent,
+    FormsModule,
+    InputComponent,
+    PlayerChip,
+  ],
   templateUrl: './word-pad.html',
   styleUrl: './word-pad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -25,6 +25,15 @@
   font-weight: 700;
 }
 
+.tries {
+  grid-row-start: 2;
+  grid-column-start: 1;
+  grid-column-end: -1;
+  padding-top: calc(var(--shy-responsive-unit) * 2);
+  color: var(--shy-color-text-muted);
+  font-size: calc(var(--shy-responsive-unit) * 7.5);
+}
+
 .near {
   background-color: var(--muvuki-ink-3);
   color: var(--muvuki-on-player);

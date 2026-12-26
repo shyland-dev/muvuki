@@ -1,0 +1,61 @@
+@let t = i18n.text();
+<details>
+  <summary>{{ t.settings }}</summary>
+  <div class="stack">
+    @if (game(); as game) {
+      <h2 class="lead">{{ t.rulesOf(t.games[game.id].name) }}</h2>
+      @for (rule of rules(); track rule.key) {
+        <div class="rule">
+          <span>{{ t.rules[rule.key] }}</span>
+          <button
+            type="button"
+            class="option step"
+            [attr.aria-label]="t.less + ': ' + t.rules[rule.key]"
+            [disabled]="rule.less === rule.value"
+            (click)="change(rule.key, rule.less)"
+          >
+            −
+          </button>
+          <strong>{{ rule.text }}</strong>
+          <button
+            type="button"
+            class="option step"
+            [attr.aria-label]="t.more + ': ' + t.rules[rule.key]"
+            [disabled]="rule.more === rule.value"
+            (click)="change(rule.key, rule.more)"
+          >
+            +
+          </button>
+        </div>
+      }
+    } @else {
+      <p class="lead">{{ t.rulesHint }}</p>
+    }
+    @for (key of options; track key) {
+      <button
+        type="button"
+        class="option switch"
+        role="switch"
+        [attr.aria-checked]="room().settings.options[key]"
+        (click)="toggle(key)"
+      >
+        <span>{{ t.options[key] }}</span>
+        <span class="track" [class.on]="room().settings.options[key]"></span>
+      </button>
+    }
+    <button shyButton type="button" variant="outline" size="sm" block (click)="restore()">
+      {{ t.defaults }}
+    </button>
+    <button
+      shyButton
+      type="button"
+      variant="outline"
+      intent="danger"
+      size="sm"
+      block
+      (click)="clearScores()"
+    >
+      {{ t.clearScores }}
+    </button>
+  </div>
+</details>

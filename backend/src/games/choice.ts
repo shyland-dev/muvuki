@@ -14,7 +14,6 @@ export interface ChoiceRound {
 
 export interface ChoiceConfig {
   readonly id: ChoiceGameId;
-  readonly answerMs: number;
   readonly revealMs: number;
   readonly optionsArePlayers?: boolean;
   readonly rounds: readonly ChoiceRound[];
@@ -34,7 +33,7 @@ export class ChoiceGame extends Game {
     super(context);
     this.config = config;
     this.openAnswers(now);
-    this.deadline = now + config.answerMs;
+    this.deadline = now + this.answerMs;
   }
 
   override act(playerId: string, action: GameAction, now: number): void {
@@ -53,6 +52,7 @@ export class ChoiceGame extends Game {
   override advance(now: number): void {
     if (this.phase === 'answering') {
       this.result = this.grade();
+      this.endRound();
       this.phase = 'reveal';
       this.deadline = now + this.config.revealMs;
     } else if (this.index + 1 === this.config.rounds.length) {
@@ -63,7 +63,7 @@ export class ChoiceGame extends Game {
       this.choices.clear();
       this.result = null;
       this.openAnswers(now);
-      this.deadline = now + this.config.answerMs;
+      this.deadline = now + this.answerMs;
     }
   }
 

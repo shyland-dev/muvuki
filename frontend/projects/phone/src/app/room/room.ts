@@ -8,7 +8,16 @@ import {
   linkedSignal,
   untracked,
 } from '@angular/core';
-import { I18n, KeepAwake, PlayerChip, RoomSocket, rank } from '@muvuki/client';
+import {
+  Elapsed,
+  I18n,
+  KeepAwake,
+  MatchScores,
+  PlayerChip,
+  RoomSocket,
+  formatDuration,
+  rank,
+} from '@muvuki/client';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { JoinForm } from '../join/join-form';
 import { GuessPad } from './games/guess-pad';
@@ -27,6 +36,8 @@ import { Lobby } from './lobby';
     ButtonComponent,
     BlackjackPad,
     ChoicePad,
+    Elapsed,
+    MatchScores,
     LastCardPad,
     SequencePad,
     WordPad,
@@ -50,6 +61,7 @@ export class RoomPage {
     const code = this.socket.error();
     return code && this.i18n.text().errors[code];
   });
+  protected readonly formatDuration = formatDuration;
   protected readonly standings = computed(() => rank(this.socket.room()?.players ?? []));
   protected readonly confirmingEnd = linkedSignal({
     source: () => this.socket.room()?.game?.phase,
@@ -68,6 +80,10 @@ export class RoomPage {
 
   protected toggleReady(ready: boolean): void {
     this.socket.send({ type: 'ready', ready });
+  }
+
+  protected replay(): void {
+    this.socket.send({ type: 'host.replay' });
   }
 
   /** Pede um segundo toque: encerra a partida de todos. */

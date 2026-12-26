@@ -1,4 +1,4 @@
-import type { Avatar, CloseReason, GameId } from '@muvuki/shared';
+import type { Avatar, CloseReason, GameId, OptionKey, RuleKey } from '@muvuki/shared';
 import type { ClientError } from '../room-socket';
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
@@ -62,7 +62,7 @@ export const pt = {
   language: 'Idioma da sala',
   players: 'Jogadores',
   reconnecting: 'reconectando',
-  readyStatus: 'ready',
+  readyStatus: 'pronto',
   hostStatus: 'dono',
   nextGame: 'Próximo jogo',
   votes: (count: number) => plural(count, 'voto', 'votos'),
@@ -72,12 +72,12 @@ export const pt = {
     `${count === 1 ? 'Falta' : 'Faltam'} mais ${plural(count, 'jogador', 'jogadores')}`,
   hintEmpty: 'Esperando o primeiro jogador. Quem entrar primeiro vira o dono.',
   hintVote: 'Votem no próximo jogo pelo celular.',
-  hintReady: 'Quando todos derem ready, começa.',
+  hintReady: 'Quando todos estiverem prontos, começa.',
   room: (code: string) => `Sala ${code}`,
   youAreHost: 'você é o dono',
   voteTitle: 'Vote no próximo jogo',
-  ready: 'Ready',
-  readyCancel: 'Ready! Toque para cancelar',
+  ready: 'Pronto',
+  readyCancel: 'Pronto! Toque para cancelar',
   startNow: 'Começar sem esperar',
   remove: 'Remover',
   leaveRoom: 'Sair da sala',
@@ -108,7 +108,7 @@ export const pt = {
   endGameConfirm: 'Encerrar para todos?',
   scoreboard: 'Placar da festa',
   place: (position: number) => `${position}º`,
-  scoreboardHint: 'Dê ready no celular para escolher o próximo jogo.',
+  scoreboardHint: 'Toque em Próximo jogo no celular para escolher outro.',
   waitingOthers: 'Esperando os outros...',
   points: (count: number) => `+${plural(count, 'ponto', 'pontos')}`,
   round: (round: number, rounds: number) => `Rodada ${round}/${rounds}`,
@@ -233,6 +233,37 @@ export const pt = {
   lastChance: 'Descobriram você! Qual é a palavra?',
   impostorCanGuess: 'Ele ainda pode acertar a palavra.',
   roundOver: 'Fim da rodada',
+  // Tempo, placar e histórico
+  party: 'Festa',
+  match: 'Partida',
+  playAgain: 'Jogar de novo',
+  matchScores: 'Placar da partida',
+  total: 'Total',
+  history: 'Histórico',
+  noHistory: 'Nenhuma partida ainda.',
+  savedScores: 'Placares guardados',
+  savedScoresHint: 'Cada grupo tem o próprio placar. Quando o mesmo grupo volta, os pontos voltam.',
+  lastMoves: 'Últimas jogadas',
+  allTries: 'Tentativas de todos',
+  votedFor: 'votou em',
+  guessedInClue: 'O impostor acertou a palavra na dica!',
+  // Ajustes do dono
+  settings: 'Ajustes da sala',
+  rulesOf: (game: string) => `Regras: ${game}`,
+  rulesHint: 'Vote em um jogo para mudar os tempos e as rodadas dele.',
+  rules: {
+    seconds: 'Tempo por jogada',
+    discussion: 'Tempo de conversa',
+    rounds: 'Rodadas',
+  } as Record<RuleKey, string>,
+  options: {
+    speedBonus: 'Bônus para quem responde antes',
+    resetScores: 'Placar novo quando alguém entra ou sai',
+  } as Record<OptionKey, string>,
+  less: 'Diminuir',
+  more: 'Aumentar',
+  defaults: 'Voltar tudo ao padrão',
+  clearScores: 'Zerar o placar',
 };
 
 export type Messages = typeof pt;

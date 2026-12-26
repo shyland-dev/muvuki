@@ -2,8 +2,6 @@ import type { BlackjackHand, BlackjackView, GameAction, SuitCard } from '@muvuki
 import { suitDeck } from './cards.ts';
 import { Game, type GameContext } from './game.ts';
 
-const ROUNDS = 5;
-const PLAY_MS = 30_000;
 const REVEAL_MS = 8_000;
 const DEALER_STANDS = 17;
 const NATURAL = 150;
@@ -54,7 +52,7 @@ export class BlackjackGame extends Game {
 
   override advance(now: number): void {
     if (this.phase === 'playing') this.reveal(now);
-    else if (this.round + 1 === ROUNDS) this.finished = true;
+    else if (this.round + 1 === this.rounds) this.finished = true;
     else {
       this.round++;
       this.deal(now);
@@ -70,7 +68,7 @@ export class BlackjackGame extends Game {
       players: this.context.players,
       remainingMs: this.remaining(now),
       round: this.round + 1,
-      rounds: ROUNDS,
+      rounds: this.rounds,
       // A segunda carta da banca é segredo até o fim da rodada.
       dealer: reveal ? this.dealer : this.dealer.slice(0, 1),
       dealerTotal: handTotal(reveal ? this.dealer : this.dealer.slice(0, 1)),
@@ -94,7 +92,7 @@ export class BlackjackGame extends Game {
     this.dealer = this.deck.splice(0, 2);
     this.standing.clear();
     this.phase = 'playing';
-    this.deadline = now + PLAY_MS;
+    this.deadline = now + this.answerMs;
     for (const id of this.context.players) {
       const hand = this.deck.splice(0, 2);
       this.hands.set(id, hand);
@@ -118,6 +116,7 @@ export class BlackjackGame extends Game {
       this.roundPoints.set(id, points);
       this.award(id, points);
     }
+    this.endRound();
     this.phase = 'reveal';
     this.deadline = now + REVEAL_MS;
   }

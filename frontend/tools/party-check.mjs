@@ -418,9 +418,27 @@ try {
     'the TV must show the word at the end',
   );
   await stage('results');
-  await tap(t.nextGame);
-  for (const bot of bots) bot.send({ type: 'ready', ready: true });
+  // Repete o mesmo jogo e volta ao salão
+  await tap(t.playAgain);
+  await stage('impostor-secret');
+  await endGame();
+  // O dono muda as regras do jogo em que votou
+  await tap(t.games.impostor.name);
+  await phone.evaluate(
+    `document.querySelectorAll('details').forEach((item) => (item.open = true))`,
+  );
+  await phone.waitFor(
+    `document.body.innerText.includes(${JSON.stringify(t.rulesOf(t.games.impostor.name))})`,
+  );
+  await phone.evaluate(`document.querySelectorAll('.step')[1].click()`);
+  await phone.waitFor(`document.querySelector('.rule strong').innerText === '40 s'`);
   await stage('lobby');
+  if (shots) {
+    await phone.send('Emulation.setDeviceMetricsOverride', { ...PHONE, height: 2600 });
+    await phone.screenshot(join(shots, '99-settings-phone.png'));
+    await phone.send('Emulation.setDeviceMetricsOverride', PHONE);
+  }
+  await tap(t.defaults);
 
   // Celular recarregado volta para a mesma vaga
   await phone.goto(`${ORIGIN}/play/${code}`);

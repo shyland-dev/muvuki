@@ -1,5 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { I18n, KeepAwake, PlayerChip, RoomSocket, rank } from '@muvuki/client';
+import {
+  Elapsed,
+  I18n,
+  KeepAwake,
+  PlayerChip,
+  RoomSocket,
+  formatDuration,
+  matchTotals,
+  rank,
+} from '@muvuki/client';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { GuessStage } from './games/guess-stage';
 import { BlackjackStage } from './games/blackjack-stage';
@@ -17,6 +26,7 @@ import { Lobby } from './lobby';
     ButtonComponent,
     BlackjackStage,
     ChoiceStage,
+    Elapsed,
     LastCardStage,
     SequenceStage,
     WordStage,
@@ -38,6 +48,8 @@ export class RoomPage {
     const error = this.socket.error();
     return closed ? this.i18n.text().closed[closed] : error ? this.i18n.text().errors[error] : null;
   });
+  protected readonly formatDuration = formatDuration;
+  protected readonly totals = computed(() => matchTotals(this.socket.room()?.match?.rounds ?? []));
   protected readonly standings = computed(() => rank(this.socket.room()?.players ?? []));
 
   constructor() {

@@ -10,11 +10,17 @@
   </section>
 
   <section class="content">
-    <h2 class="title">{{ t.players }} {{ online() }}/{{ maxPlayers }}</h2>
+    <h2 class="title">
+      {{ t.players }} {{ online() }}/{{ maxPlayers }}
+      @if (room().elapsedMs; as elapsed) {
+        <span class="elapsed">{{ t.party }} <mv-elapsed [ms]="elapsed" /></span>
+      }
+    </h2>
     <ul class="players">
       @for (player of room().players; track player.id) {
         <li>
           <mv-player [playerId]="player.id" />
+          <strong class="score">{{ player.score || '' }}</strong>
           <span class="status">
             {{
               !player.connected

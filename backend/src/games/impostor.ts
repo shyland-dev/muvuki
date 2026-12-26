@@ -4,18 +4,25 @@ import { WORD_SETS } from './impostor-words.ts';
 
 const PHASE_MS = {
   secret: 20_000,
-  clues: 35_000,
-  discussion: 60_000,
   voting: 30_000,
   lastChance: 20_000,
   reveal: 15_000,
-} as const satisfies Record<ImpostorView['phase'], number>;
+} as const satisfies Partial<Record<ImpostorView['phase'], number>>;
 
 const OPTIONS = 5;
 const CREW_WIN = 100;
 const RIGHT_VOTE = 50;
 const ESCAPED = 200;
 const GUESSED_WORD = 100;
+
+/** Só as palavras, sem acentos nem pontuação, com espaço nas pontas. */
+const asWords = (text: string) =>
+  ` ${text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()} `;
 
 const normalize = (text: string) =>
   text
@@ -39,11 +46,11 @@ export class ImpostorGame extends Game {
 
   constructor(context: GameContext, now: number) {
     super(context);
-    const set = this.shuffle(WORD_SETS[context.language])[0]!;
-    const words = this.shuffle(set.words).slice(0, OPTIONS);
-    this.category = set.category;
-    this.word = words[0]!;
-    this.options = this.shuffle(words);
+    const [set] = context.draw(WORD_SETS[context.language], 1);
+    this.category = set!.category;
+    this.word = context.draw(set!.words, 1)[0]!;
+    const others = this.shuffle(set!.words.filter((word) => word !== this.word));
+    this.options = this.shuffle([this.word, ...others.slice(0, OPTIONS - 1)]);
     this.impostorId = this.shuffle(context.players)[0]!;
     this.order = this.shuffle(context.players);
     this.deadline = now + PHASE_MS.secret;
@@ -61,7 +68,10 @@ export class ImpostorGame extends Game {
           throw new ActionError('clue_reveals_word');
         }
         this.clues.push({ playerId, text: action.text });
-        this.nextTurn(now);
+        // Acertou a palavra na própria dica: vence na hora, sem votação.
+        if (playerId === this.impostorId && asWords(action.text).includes(asWords(this.word)))
+          this.finish(false, true, now);
+        else this.nextTurn(now);
         return;
       case 'accuse':
         if (
@@ -150,7 +160,7 @@ export class ImpostorGame extends Game {
   }
 
   private get turn(): string | null {
-    return this.phase === 'clues' ? (this.order[this.clues.length] ?? null) : null;
+    return this.phase === 'clues' ? this.order[this.clues.length % this.order.length]! : null;
   }
 
   private enter(phase: ImpostorView['phase'], now: number): void {
@@ -158,13 +168,19 @@ export class ImpostorGame extends Game {
     this.done = new Set();
     // A última chance vem depois dos votos e não pode apagar a ordem deles.
     if (phase === 'voting') this.openAnswers(now);
-    this.deadline = now + PHASE_MS[phase];
+    this.deadline = now + this.durationOf(phase);
+  }
+
+  private durationOf(phase: ImpostorView['phase']): number {
+    if (phase === 'clues') return this.answerMs;
+    if (phase === 'discussion') return this.context.rules.discussion * 1_000;
+    return PHASE_MS[phase];
   }
 
   private nextTurn(now: number): void {
-    if (this.clues.length === this.order.length) this.enter('discussion', now);
+    if (this.clues.length === this.order.length * this.rounds) this.enter('discussion', now);
     else {
-      this.deadline = now + PHASE_MS.clues;
+      this.deadline = now + this.answerMs;
       this.settle(now);
     }
   }
@@ -184,8 +200,10 @@ export class ImpostorGame extends Game {
     for (const id of this.context.players) {
       if (id === this.impostorId) continue;
       if (caught && !guessedWord) this.award(id, CREW_WIN);
-      if (this.votes.get(id) === this.impostorId) this.award(id, RIGHT_VOTE + bonuses.get(id)!);
+      if (this.votes.get(id) === this.impostorId)
+        this.award(id, RIGHT_VOTE + (bonuses.get(id) ?? 0));
     }
+    this.endRound();
     this.enter('reveal', now);
     this.result = {
       impostorId: this.impostorId,

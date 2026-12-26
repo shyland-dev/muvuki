@@ -19,6 +19,15 @@
       }}
     </p>
   }
+  <ol class="stack">
+    @for (item of result.entries; track item.playerId) {
+      <li class="play">
+        <mv-player [playerId]="item.playerId" />
+        <span>{{ item.guess === null ? t.noGuess : i18n.number(item.guess) }}</span>
+        <strong>+{{ item.points }}</strong>
+      </li>
+    }
+  </ol>
 } @else if (game().yourGuess !== null) {
   <p class="secret">{{ i18n.number(game().yourGuess!) }}</p>
   <p class="lead">{{ t.guessSent }}</p>

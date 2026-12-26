@@ -25,6 +25,14 @@
   }
 }
 
+@if (game().clues.length && game().phase !== 'secret') {
+  <ul class="stack">
+    @for (clue of game().clues; track $index) {
+      <li class="lead"><mv-player [playerId]="clue.playerId" /> {{ clue.text ?? t.noClue }}</li>
+    }
+  </ul>
+}
+
 @switch (game().phase) {
   @case ('secret') {
     <button shyButton type="button" size="lg" block [disabled]="done()" (click)="seen()">
@@ -99,5 +107,17 @@
   @case ('reveal') {
     <h1 class="headline">{{ t.roundOver }}</h1>
     <p class="secret">{{ t.points(points()) }}</p>
+    @if (game().result; as result) {
+      <p class="lead">
+        {{ t.impostorWas }} <mv-player [playerId]="result.impostorId" /> · {{ result.word }}
+      </p>
+      <ul class="stack">
+        @for (vote of result.votes; track vote.from) {
+          <li class="lead">
+            <mv-player [playerId]="vote.from" /> {{ t.votedFor }} <mv-player [playerId]="vote.to" />
+          </li>
+        }
+      </ul>
+    }
   }
 }
