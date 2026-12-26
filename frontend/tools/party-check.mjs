@@ -33,6 +33,22 @@ const TV_SCREENS = [
   [1024, 768],
   [1920, 1080],
 ];
+/** O painel também abre em notebooks e tablets. Em pé, ele pode rolar para baixo, mas não para o lado. */
+const PANELS = [
+  [1366, 768],
+  [1440, 900],
+  [1180, 820],
+  [820, 1180],
+];
+/** O controle: celular pequeno, celular deitado, tablet nas duas posições e notebook. A última é a das capturas. */
+const CONTROLS = [
+  [320, 568],
+  [740, 360],
+  [820, 1180],
+  [1180, 820],
+  [1366, 768],
+  [PHONE.width, PHONE.height],
+];
 const ORIGIN = `http://localhost:${PORT}`;
 const BOTS = ['Bia', 'Caio', 'Duda', 'Enzo', 'Fernandinha', 'Gui', 'Maria Eduarda'];
 const chromium68 = process.env.CHROMIUM_68 ?? join(homedir(), '.cache/muvuki/chromium-68');
@@ -44,6 +60,8 @@ const phoneBinary = [
 ].find((path) => path && existsSync(path));
 if (!phoneBinary) throw new Error('No current Chromium found: set CHROMIUM');
 const shots = process.env.SCREENSHOTS;
+/** Grava também os outros aparelhos: demora mais. */
+const devices = shots && process.env.DEVICES;
 if (shots) await mkdir(shots, { recursive: true });
 
 function assert(condition, message) {
@@ -108,7 +126,7 @@ class Bot {
     if (!action) return;
     this.answered = step;
     // Na bomba, responde no ritmo de uma pessoa: o servidor derruba quem manda mensagens demais.
-    const delay = game.id === 'bomb' ? game.lockedMs + 300 : 0;
+    const delay = ['bomb', 'boss'].includes(game.id) ? game.lockedMs + 300 : 0;
     setTimeout(() => this.send({ type: 'game.action', action }), delay);
   }
 
@@ -121,6 +139,13 @@ class Bot {
     switch (`${game.id}-${game.phase}`) {
       case 'guess-answering':
         return { type: 'guess', value: 100 * (this.index + 1) };
+      case 'boss-fighting':
+        // Espera o primeiro ataque. Depois erra de propósito, para a luta acabar logo.
+        if (game.round === 1 && game.step > 1 && !this.hasDefended) return null;
+        return { type: 'choose', round: game.step, option: 0 };
+      case 'boss-defending':
+        this.hasDefended = true;
+        return { type: 'choose', round: game.step, option: 0 };
       case 'reflex-go':
         return { type: 'tap', round: game.round, reactionMs: 200 + this.index * 40 };
       case 'impostor-secret':
@@ -278,8 +303,34 @@ try {
           `tv ${screenWidth}x${screenHeight} overflows on ${name}: ${height}px, ${width}px`,
         );
     }
-    const extra = await phone.evaluate('document.documentElement.scrollWidth - innerWidth');
-    if (extra > 1) problems.push(`phone overflows on ${name}: ${extra}px`);
+    // Os outros aparelhos, uma vez por etapa.
+    if (seen.indexOf(name) < seen.length - 1) return;
+    const resize = async (page, base, [width, height]) => {
+      await page.send('Emulation.setDeviceMetricsOverride', { ...base, width, height });
+      // No celular, `innerWidth` cresce junto com o que passa da tela: vale o tamanho do aparelho.
+      const source = base.mobile ? 'screen.width' : 'innerWidth';
+      await page.waitFor(`${source} === ${width}`);
+      await sleep(60);
+      return page.evaluate(
+        `[document.documentElement.scrollHeight - ${height}, document.documentElement.scrollWidth - ${width}]`,
+      );
+    };
+    for (const size of [...PANELS, [TV.width, TV.height]]) {
+      const [height, width] = await resize(tv, TV, size);
+      const isPortrait = size[1] > size[0];
+      if (width > 1 || (height > 1 && !isPortrait))
+        problems.push(`panel ${size.join('x')} overflows on ${name}: ${height}px, ${width}px`);
+      if (devices && size[0] !== TV.width)
+        await tv.screenshot(join(shots, `device-${name}-tv-${size.join('x')}.png`));
+    }
+    // Antes de entrar na sala, o celular está em branco.
+    if (!bots.length) return;
+    for (const size of CONTROLS) {
+      const [, width] = await resize(phone, PHONE, size);
+      if (width > 1) problems.push(`control ${size.join('x')} overflows on ${name}: ${width}px`);
+      if (devices && size[0] !== PHONE.width)
+        await phone.screenshot(join(shots, `device-${name}-phone-${size.join('x')}.png`));
+    }
   };
   const button = (text) =>
     `[...document.querySelectorAll('button')].find((item) => !item.disabled && item.innerText.includes(${JSON.stringify(text)}))`;
@@ -368,6 +419,16 @@ try {
   await tap(MESSAGES[other].join);
   await phone.waitFor(`!!document.querySelector('app-lobby')`);
   await phone.waitFor(`location.pathname === '/play/${code}'`);
+  // Dois robôs completam a sala e dão o lugar quando ela enche de gente.
+  await phone.evaluate(`document.querySelector('details').open = true`);
+  for (const level of [0, 2]) {
+    await phone.waitFor(`document.querySelectorAll('.robots .option:not(:disabled)').length === 3`);
+    await phone.evaluate(`document.querySelectorAll('.robots .option')[${level}].click()`);
+    await tv.waitFor(
+      `document.body.innerText.includes(${JSON.stringify(MESSAGES[other].robotLevels[level])})`,
+    );
+  }
+  await stage('lobby');
   bots = BOTS.map((_, index) => new Bot(code, index));
   await tv.waitFor(`document.querySelectorAll('app-lobby mv-player:not([mini])').length === 8`);
   await stage('lobby');
@@ -500,6 +561,21 @@ try {
   );
   await tap(t.endTournament);
   await stage('lobby');
+
+  // Chefão: a cor do ataque só aparece na TV
+  await play('boss');
+  await stage('boss-fighting');
+  await phone.evaluate(`document.querySelector('.options .option').click()`);
+  await stage('boss-defending', 30_000);
+  const attack = await tv.evaluate(`document.querySelector('.attack strong').innerText.trim()`);
+  assert(attack, 'the TV must show the color of the attack');
+  assert(
+    bots.every((bot) => bot.room.game.attackColor === null),
+    'the attack leaked to a phone',
+  );
+  await phone.evaluate(`document.querySelector('mv-color-pads .pad')?.click()`);
+  await stage('boss-reveal', 60_000);
+  await endGame();
 
   // Palpite
   await play('guess');

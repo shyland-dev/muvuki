@@ -1,5 +1,5 @@
 import type { GameAction, TapsView } from '@muvuki/shared';
-import { Game, type GameContext } from './game.ts';
+import { Game, type GameContext, type RobotMove } from './game.ts';
 
 const WAIT_MS = 4_000;
 /** Folga para a última contagem de cada celular chegar. */
@@ -30,6 +30,20 @@ export class TapsGame extends Game {
     const possible = Math.ceil((elapsed / 1_000) * MAX_PER_SECOND);
     const count = Math.min(action.count, possible);
     this.counts.set(playerId, Math.max(count, this.counts.get(playerId)!));
+  }
+
+  override robotMove(id: string, skill: number): RobotMove | null {
+    if (this.phase !== 'go') return null;
+    const count = this.counts.get(id)!;
+    return {
+      key: `${this.round}-${count}`,
+      delayMs: 1_000,
+      action: () => ({
+        type: 'taps',
+        round: this.round + 1,
+        count: count + Math.round(3 + skill * 6 + this.context.random() * 2),
+      }),
+    };
   }
 
   /** Só o tempo encerra a corrida. */

@@ -10,11 +10,15 @@ import {
 } from '@muvuki/client';
 import {
   CHOICES,
+  LIMITS,
+  ROBOT_LEVELS,
+  countPlayers,
   GAMES,
   LANGUAGES,
   SPECIAL_VOTES,
   TEAMS,
   type Language,
+  type RobotLevel,
   type RoomView,
   type Team,
   type Vote,
@@ -46,6 +50,8 @@ export class Lobby {
   protected readonly socket = inject(RoomSocket);
   protected readonly languages = LANGUAGES;
   protected readonly teams = TEAMS;
+  protected readonly robotLevels = ROBOT_LEVELS;
+  protected readonly maxPlayers = LIMITS.playersPerRoom;
   protected readonly languageNames = LANGUAGE_NAMES;
   protected readonly games = computed(() => this.tally(GAMES));
   /** Aleatório e Torneio, separados dos jogos. */
@@ -57,19 +63,23 @@ export class Lobby {
     this.socket.send({ type: 'team', team });
   }
 
-  private tally<T extends { readonly id: Vote; readonly minPlayers: number }>(
-    choices: readonly T[],
-  ) {
+  private tally<
+    T extends { readonly id: Vote; readonly minPlayers: number; readonly humansOnly?: true },
+  >(choices: readonly T[]) {
     const online = this.room().players.filter((player) => player.connected);
     return choices.map((choice) => ({
       ...choice,
-      missing: Math.max(0, choice.minPlayers - online.length),
+      missing: Math.max(0, choice.minPlayers - countPlayers(choice, online)),
       votes: online.filter((player) => player.vote === choice.id).length,
     }));
   }
 
   protected changeLanguage(language: Language): void {
     this.socket.send({ type: 'host.language', language });
+  }
+
+  protected addRobot(level: RobotLevel): void {
+    this.socket.send({ type: 'host.robot', level });
   }
 
   protected vote(choice: Vote): void {

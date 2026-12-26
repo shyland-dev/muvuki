@@ -2,6 +2,7 @@ import type { GameId } from '@muvuki/shared';
 import { BlackjackGame } from './blackjack.ts';
 import { BluffGame } from './bluff.ts';
 import { BombGame } from './bomb.ts';
+import { BossGame } from './boss.ts';
 import {
   colorsGame,
   likelyGame,
@@ -43,6 +44,7 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   memory: (context, now) => new MemoryGame(context, now),
   taps: (context, now) => new TapsGame(context, now),
   bomb: (context, now) => new BombGame(context, now),
+  boss: (context, now) => new BossGame(context, now),
   draw: (context, now) => new DrawGame(context, now),
   friends: (context, now) => new FriendsGame(context, now),
 };

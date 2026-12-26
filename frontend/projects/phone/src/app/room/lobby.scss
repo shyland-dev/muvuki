@@ -146,3 +146,15 @@
   grid-template-columns: 1fr auto;
   align-items: center;
 }
+
+.robots {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+
+  .option {
+    padding-right: calc(var(--shy-responsive-unit) * 3);
+    padding-left: calc(var(--shy-responsive-unit) * 3);
+    text-align: center;
+  }
+}

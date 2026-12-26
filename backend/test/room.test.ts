@@ -1164,3 +1164,106 @@ test('reactions go only to the screens, at a limited pace', () => {
   ana.say({ type: 'react', reaction: 'love' });
   assert.equal(sent().length, 3);
 });
+
+const boss = (peer: FakePeer) => {
+  const { game } = peer.room;
+  assert.equal(game?.id, 'boss');
+  return game as Extract<GameView, { id: 'boss' }>;
+};
+
+test('robots fill the room, are always ready and give their seat to people', () => {
+  const ana = join('Ana');
+  const bia = join('Bia');
+  bia.say({ type: 'host.robot', level: 1 });
+  assert.equal(screen.room.players.length, 2, 'only the owner adds robots');
+  for (let index = 0; index < LIMITS.playersPerRoom; index++)
+    ana.say({ type: 'host.robot', level: 2 });
+  assert.equal(screen.room.players.length, LIMITS.playersPerRoom);
+  const robots = screen.room.players.filter((player) => player.robot !== null);
+  assert.equal(robots.length, LIMITS.playersPerRoom - 2);
+  assert.ok(robots.every((player) => player.ready && player.connected && !player.leavesInMs));
+  assert.equal(new Set(robots.map((player) => player.name)).size, robots.length);
+  // Os jogos de conversa continuam exigindo três pessoas.
+  for (const peer of [ana, bia]) peer.say({ type: 'vote', choice: 'bluff' });
+  for (const peer of [ana, bia]) peer.say({ type: 'ready', ready: true });
+  assert.notEqual(screen.room.selectedGame, 'bluff');
+  ana.say({ type: 'host.lobby' });
+
+  join('Caio');
+  assert.equal(screen.room.players.length, LIMITS.playersPerRoom);
+  assert.ok(screen.room.players.some((player) => player.name === 'Caio'));
+  const robot = screen.room.players.find((player) => player.robot !== null)!;
+  ana.say({ type: 'host.kick', playerId: robot.id });
+  assert.equal(screen.room.players.length, LIMITS.playersPerRoom - 1);
+});
+
+test('robots alone do not keep the room open or become host', () => {
+  const ana = join('Ana');
+  ana.say({ type: 'host.robot', level: 0 });
+  ana.drop();
+  mock.timers.tick(TIMES.seat);
+  assert.ok(screen.room.players.every((player) => !player.host));
+  const bia = join('Bia');
+  assert.equal(bia.room.players.find((player) => player.host)?.name, 'Bia');
+  bia.drop();
+  mock.timers.tick(TIMES.seat);
+  mock.timers.tick(TIMES.empty);
+  assert.equal(hub.roomCount, 0);
+});
+
+test('robots play every game that does not depend on conversation', () => {
+  const ana = join('Ana');
+  for (const level of [0, 1, 2] as const) ana.say({ type: 'host.robot', level });
+  for (const { id } of GAMES.filter((game) => !game.humansOnly)) {
+    play(id, [ana]);
+    for (let step = 0; step < 6_000 && screen.room.phase === 'playing'; step++)
+      mock.timers.tick(250);
+    assert.equal(screen.room.phase, 'results', `${id} must end`);
+    const { scores } = screen.room.results!;
+    assert.equal(scores.length, 4, id);
+    assert.ok(
+      scores.some(({ playerId, points }) => playerId !== ana.room.you && points > 0),
+      `the robots must score in ${id}`,
+    );
+    ana.say({ type: 'host.lobby' });
+  }
+});
+
+test('boss: the attack color is only on the screen, and the team wins or loses together', () => {
+  const ana = join('Ana');
+  const bia = join('Bia');
+  play('boss', [ana, bia]);
+  const start = boss(ana);
+  assert.equal(start.life, start.maxLife);
+  assert.equal(boss(screen).challenge, null, 'the challenge is private');
+
+  // Quem erra fere o grupo e espera um pouco.
+  const answer = (peer: FakePeer) =>
+    peer.say({
+      type: 'game.action',
+      action: { type: 'choose', round: boss(peer).step, option: 0 },
+    });
+  while (boss(ana).energy === 100 && boss(ana).phase === 'fighting') answer(ana);
+  assert.ok(boss(ana).energy < 100);
+  const { step } = boss(ana);
+  answer(ana);
+  assert.equal(boss(ana).step, step, 'a wrong answer must lock the phone');
+
+  while (boss(screen).phase === 'fighting') mock.timers.tick(1_000);
+  assert.equal(boss(screen).phase, 'defending');
+  const color = boss(screen).attackColor!;
+  assert.equal(boss(ana).attackColor, null);
+  for (const peer of [ana, bia])
+    peer.say({
+      type: 'game.action',
+      action: { type: 'choose', round: boss(peer).step, option: color },
+    });
+  assert.equal(boss(screen).phase, 'fighting');
+  assert.ok(boss(screen).fighters.every((fighter) => fighter.blocks === 1));
+
+  // Sem ninguém lutando, os ataques vencem.
+  while (screen.room.phase === 'playing' && boss(screen).phase !== 'reveal') mock.timers.tick(500);
+  assert.equal(boss(screen).won, false);
+  mock.timers.tick(10_000);
+  assert.equal(screen.room.phase, 'results');
+});

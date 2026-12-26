@@ -5,7 +5,7 @@ import {
   type GameAction,
   type MemoryView,
 } from '@muvuki/shared';
-import { Game, type GameContext } from './game.ts';
+import { Game, type GameContext, type RobotMove } from './game.ts';
 
 /** Tempo para todos verem o par antes de ele desvirar. */
 const SHOW_MS = 1_800;
@@ -24,6 +24,8 @@ export class MemoryGame extends Game {
   private turn: string;
   private open: number[] = [];
   private misses = 0;
+  /** Cartas que todos já viram. */
+  private readonly known = new Set<number>();
   /** Vezes seguidas em que ninguém jogou: a partida não pode ficar aberta para sempre. */
   private idle = 0;
 
@@ -42,6 +44,7 @@ export class MemoryGame extends Game {
     if (this.owners[card] !== null || this.open.includes(card)) return;
     this.idle = 0;
     this.open.push(card);
+    this.known.add(card);
     if (this.open.length === 1) return;
     if (this.faces[this.open[0]!] === this.faces[card]) this.keepPair(now);
     else {
@@ -49,6 +52,33 @@ export class MemoryGame extends Game {
       this.phase = 'showing';
       this.deadline = now + SHOW_MS;
     }
+  }
+
+  /** Só lembra das cartas que já foram viradas na mesa. */
+  override robotMove(id: string, skill: number): RobotMove | null {
+    if (this.phase !== 'playing' || id !== this.turn) return null;
+    const hidden = this.faces.flatMap((_, card) =>
+      this.owners[card] === null && !this.open.includes(card) ? [card] : [],
+    );
+    const pairOf = (card: number) =>
+      hidden.find(
+        (other) =>
+          other !== card && this.known.has(other) && this.faces[other] === this.faces[card],
+      );
+    const [first] = this.open;
+    const remembered =
+      first === undefined
+        ? hidden.find((card) => this.known.has(card) && pairOf(card) !== undefined)
+        : pairOf(first);
+    return {
+      key: `${this.misses}-${hidden.length}`,
+      delayMs: this.think(skill, 900, 1_600),
+      action: () => ({
+        type: 'flip',
+        card:
+          remembered !== undefined && this.chance(skill) ? remembered : this.shuffle(hidden)[0]!,
+      }),
+    };
   }
 
   override settle(now: number): void {

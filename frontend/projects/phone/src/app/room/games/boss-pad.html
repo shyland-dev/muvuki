@@ -1,0 +1,38 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.boss.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+<mv-meter class="life" [label]="t.bossLife" [value]="game().life" [max]="game().maxLife" />
+<mv-meter [label]="t.bossEnergy" [value]="game().energy" />
+@switch (game().phase) {
+  @case ('fighting') {
+    @if (game().challenge; as challenge) {
+      <h1
+        class="challenge"
+        [style.color]="challenge.ink === null ? null : 'var(--muvuki-ink-' + challenge.ink + ')'"
+      >
+        {{ locked() ? t.bombWait : challenge.prompt }}
+      </h1>
+      <div class="options">
+        @for (option of challenge.options; track game().step + option; let index = $index) {
+          <button type="button" class="option" [disabled]="locked()" (click)="choose(index)">
+            {{ option }}
+          </button>
+        }
+      </div>
+    }
+  }
+  @case ('defending') {
+    <h1 class="headline">{{ defended() ? t.bossBlocked : t.bossLook }}</h1>
+    @if (!defended()) {
+      <mv-color-pads enabled (pressed)="choose($event)" />
+    }
+  }
+  @case ('reveal') {
+    <p class="secret">{{ game().won ? t.bossWon : t.bossLost }}</p>
+    @if (fighter(); as fighter) {
+      <p class="lead">{{ t.bossHits(fighter.hits) }} · {{ t.points(fighter.points) }}</p>
+    }
+  }
+}

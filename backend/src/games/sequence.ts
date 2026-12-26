@@ -1,5 +1,5 @@
 import { SEQUENCE_STEP_MS, type GameAction, type SequenceView } from '@muvuki/shared';
-import { Game, type GameContext } from './game.ts';
+import { Game, type GameContext, type RobotMove } from './game.ts';
 
 const FIRST_LENGTH = 3;
 const PADS = 4;
@@ -30,6 +30,20 @@ export class SequenceGame extends Game {
     this.done.set(playerId, right);
     this.register(playerId, now);
     this.settle(now);
+  }
+
+  override robotMove(id: string, skill: number): RobotMove | null {
+    if (this.phase !== 'input' || !this.alive.has(id) || this.done.has(id)) return null;
+    const { length } = this.sequence;
+    return {
+      key: `${this.round}`,
+      delayMs: 1_000 + length * 500,
+      action: () => ({
+        type: 'sequence',
+        // Quanto maior a sequência, mais fácil esquecer.
+        values: this.chance(1 - ((1 - skill) * length) / 8) ? [...this.sequence] : [],
+      }),
+    };
   }
 
   override settle(now: number): void {

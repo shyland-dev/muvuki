@@ -103,22 +103,16 @@ export function ratherGame(context: GameContext, now: number): ChoiceGame {
 }
 
 /** O nome de uma cor pintado com outra: vale a tinta. */
+export function colorRound({ language, random }: GameContext): ChoiceRound {
+  const names = INKS[language];
+  const ink = between(random, 0, names.length - 1);
+  const word = (ink + between(random, 1, names.length - 1)) % names.length;
+  const others = names.filter((_, index) => index !== ink);
+  return { ...withOptions(names[word]!, names[ink]!, others, random), ink };
+}
+
 export function colorsGame(context: GameContext, now: number): ChoiceGame {
-  const { random } = context;
-  const names = INKS[context.language];
-  const rounds = Array.from({ length: context.rules.rounds }, (): ChoiceRound => {
-    const ink = between(random, 0, names.length - 1);
-    const word = (ink + between(random, 1, names.length - 1)) % names.length;
-    return {
-      ...withOptions(
-        names[word]!,
-        names[ink]!,
-        names.filter((_, i) => i !== ink),
-        random,
-      ),
-      ink,
-    };
-  });
+  const rounds = Array.from({ length: context.rules.rounds }, () => colorRound(context));
   return new ChoiceGame(context, now, { id: 'colors', revealMs: 3_500, rounds });
 }
 

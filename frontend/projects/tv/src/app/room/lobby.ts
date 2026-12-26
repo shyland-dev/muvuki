@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { SpecialIcon, Logo, Elapsed, I18n, PlayerChip, buildQr } from '@muvuki/client';
-import { CHOICES, LIMITS, type RoomView } from '@muvuki/shared';
+import { CHOICES, LIMITS, countPlayers, type RoomView } from '@muvuki/shared';
 import { CardComponent } from '@shyland-dev/ui';
 
 /** Jogos por página do mostruário: uma linha só, para a tela não crescer com o catálogo. */
@@ -35,7 +35,7 @@ export class Lobby {
   private readonly games = computed(() =>
     CHOICES.map((game) => ({
       ...game,
-      available: this.online() >= game.minPlayers,
+      available: countPlayers(game, this.room().players) >= game.minPlayers,
       voters: this.room().players.filter((player) => player.connected && player.vote === game.id),
     })),
   );

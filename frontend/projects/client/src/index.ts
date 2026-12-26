@@ -1,4 +1,5 @@
 export * from './bomb-icon';
+export * from './boss-face';
 export * from './card-move';
 export * from './cards';
 export * from './color-pads';
@@ -13,6 +14,7 @@ export * from './keep-awake';
 export * from './logo';
 export * from './match-scores';
 export * from './memory-board';
+export * from './meter';
 export * from './player-chip';
 export * from './qr';
 export * from './rank';
