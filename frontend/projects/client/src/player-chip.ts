@@ -11,8 +11,8 @@ import { RoomSocket } from './room-socket';
         [class.offline]="!player.connected"
         [style.background-color]="'var(--muvuki-player-' + player.color + ')'"
       >
-        <span aria-hidden="true">{{ player.avatar }}</span>
-        {{ player.name }}
+        <img class="avatar" alt="" [src]="'avatars/' + player.avatar + '.svg'" />
+        <span class="name">{{ player.name }}</span>
       </span>
     } @else {
       <span class="chip gone">Saiu</span>
@@ -20,7 +20,10 @@ import { RoomSocket } from './room-socket';
   `,
   styles: `
     .chip {
-      display: inline-block;
+      display: inline-grid;
+      grid-auto-flow: column;
+      align-items: center;
+      column-gap: calc(var(--shy-responsive-unit) * 2);
       max-width: 100%;
       box-sizing: border-box;
       padding-top: calc(var(--shy-responsive-unit) * 2);
@@ -31,13 +34,23 @@ import { RoomSocket } from './room-socket';
       border-top-right-radius: calc(var(--shy-responsive-unit) * 10);
       border-bottom-right-radius: calc(var(--shy-responsive-unit) * 10);
       border-bottom-left-radius: calc(var(--shy-responsive-unit) * 10);
-      overflow-x: hidden;
-      overflow-y: hidden;
       color: var(--muvuki-on-player);
       font-weight: 600;
+      vertical-align: middle;
+    }
+
+    /* Quem aumenta a fonte do nome ajusta também --muvuki-avatar-size. */
+    .name {
+      min-width: 0;
+      overflow-x: hidden;
+      overflow-y: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      vertical-align: middle;
+    }
+
+    .avatar {
+      width: var(--muvuki-avatar-size, calc(var(--shy-responsive-unit) * 10));
+      height: var(--muvuki-avatar-size, calc(var(--shy-responsive-unit) * 10));
     }
 
     .offline {

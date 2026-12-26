@@ -51,8 +51,14 @@
   border-bottom-right-radius: calc(var(--shy-responsive-unit) * 4);
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 4);
   background-color: var(--shy-color-surface);
-  font-size: calc(var(--shy-responsive-unit) * 12);
-  line-height: 1;
+  line-height: 0;
+
+  img {
+    width: 70%;
+    height: 70%;
+    margin-right: auto;
+    margin-left: auto;
+  }
 }
 
 .avatar[aria-pressed='true'] {

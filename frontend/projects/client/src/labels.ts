@@ -1,4 +1,4 @@
-import { GAMES, type CloseReason, type GameId, type PlayerView } from '@muvuki/shared';
+import { GAMES, type Avatar, type CloseReason, type GameId, type PlayerView } from '@muvuki/shared';
 import type { ClientError } from './room-socket';
 
 export const ERROR_LABELS: Record<ClientError, string> = {
@@ -35,3 +35,22 @@ export function rank(players: readonly PlayerView[]): (PlayerView & { position: 
       position: players.filter((other) => other.score > player.score).length + 1,
     }));
 }
+
+export const AVATAR_LABELS: Record<Avatar, string> = {
+  octopus: 'polvo',
+  fox: 'raposa',
+  frog: 'sapo',
+  panda: 'panda',
+  lion: 'leão',
+  tiger: 'tigre',
+  monkey: 'macaco',
+  pig: 'porco',
+  rabbit: 'coelho',
+  bear: 'urso',
+  koala: 'coala',
+  chicken: 'galinha',
+  unicorn: 'unicórnio',
+  dragon: 'dragão',
+  alien: 'alienígena',
+  robot: 'robô',
+};

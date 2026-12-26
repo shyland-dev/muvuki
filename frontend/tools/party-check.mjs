@@ -7,10 +7,12 @@ import { existsSync, globSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { AVATARS } from '@muvuki/shared';
 import { WebSocket } from 'ws';
 import { openBrowser, waitForOutput } from './browser.mjs';
 
 const PORT = 4390;
+const PHONE = { width: 360, height: 740, deviceScaleFactor: 2, mobile: true };
 const ORIGIN = `http://localhost:${PORT}`;
 const BOTS = ['Bia', 'Caio', 'Duda', 'Enzo', 'Fernandinha', 'Gui', 'Maria Eduarda'];
 const chromium68 = process.env.CHROMIUM_68 ?? join(homedir(), '.cache/muvuki/chromium-68');
@@ -37,7 +39,12 @@ class Bot {
     this.index = index;
     this.socket = new WebSocket(`ws://localhost:${PORT}/ws`, { origin: ORIGIN });
     this.socket.on('open', () =>
-      this.send({ type: 'player.join', code, name: BOTS[index], avatar: '🐸' }),
+      this.send({
+        type: 'player.join',
+        code,
+        name: BOTS[index],
+        avatar: AVATARS[(index * 2 + 1) % AVATARS.length],
+      }),
     );
     this.socket.on('message', (data) => {
       const message = JSON.parse(data);
@@ -118,12 +125,7 @@ try {
     env: phoneBinary.startsWith('/usr/') ? {} : libraries,
   });
   pages.push(phone);
-  await phone.send('Emulation.setDeviceMetricsOverride', {
-    width: 360,
-    height: 740,
-    deviceScaleFactor: 2,
-    mobile: true,
-  });
+  await phone.send('Emulation.setDeviceMetricsOverride', PHONE);
   await phone.send('Emulation.setTouchEmulationEnabled', { enabled: true });
 
   const seen = [];
@@ -133,6 +135,16 @@ try {
     await sleep(150);
     const label = `${String(seen.length + 1).padStart(2, '0')}-${name}`;
     seen.push(name);
+    // A fonte da LG não tem emojis: na TV, todo ícone precisa ser imagem.
+    const emoji = /\p{Emoji_Presentation}/u.exec(await tv.evaluate('document.body.innerText'));
+    if (emoji) problems.push(`emoji as text on the tv, ${name}: ${emoji[0]}`);
+    for (const page of pages) {
+      await page.waitFor('[...document.images].every((image) => image.complete)');
+      const broken = await page.evaluate(
+        '[...document.images].filter((image) => !image.naturalWidth).map((image) => image.src)',
+      );
+      problems.push(...broken.map((src) => `image not loaded on ${name}: ${src}`));
+    }
     if (shots) {
       await tv.screenshot(join(shots, `${label}-tv.png`));
       await phone.screenshot(join(shots, `${label}-phone.png`));
@@ -184,7 +196,19 @@ try {
   await stage('lobby');
   const code = await tv.evaluate(`${text('code')}.trim()`);
   await phone.goto(`${ORIGIN}/play/${code}`);
+  // Abaixo de 16 px, o Safari do iPhone dá zoom ao focar o campo.
+  for (const width of [320, 375, 390, 430, 360]) {
+    await phone.send('Emulation.setDeviceMetricsOverride', { ...PHONE, width });
+    await phone.waitFor(`innerWidth === ${width} && !!document.querySelector('input')`);
+    const size = await phone.evaluate(
+      `Math.min(...[...document.querySelectorAll('input')].map((input) => parseFloat(getComputedStyle(input).fontSize)))`,
+    );
+    assert(size >= 16, `input font is ${size}px at width ${width}: iPhone would zoom in`);
+  }
   await type('name', 'Ana');
+  await phone.waitFor(
+    `document.images.length === ${AVATARS.length} && [...document.images].every((image) => image.naturalWidth)`,
+  );
   if (shots) await phone.screenshot(join(shots, '00-join-phone.png'));
   await tap('Entrar');
   await phone.waitFor(`!!document.querySelector('app-lobby')`);
