@@ -5,6 +5,7 @@ import type {
   ClientMessage,
   CloseReason,
   ConquestView,
+  DuelView,
   ErrorCode,
   EscapeClue,
   EscapeView,
@@ -14,9 +15,12 @@ import type {
   GameView,
   ImpostorView,
   MazeView,
+  RpsView,
   RoomView,
   ServerMessage,
+  ShipView,
   SilentView,
+  SpiesView,
   TugView,
   Vote,
 } from '@muvuki/shared';
@@ -33,6 +37,7 @@ import { handTotal } from '../src/games/blackjack.ts';
 import { BLUFF_QUESTIONS } from '../src/games/bluff-questions.ts';
 import { landing, lineAt } from '../src/games/four.ts';
 import { buildMaze } from '../src/games/maze.ts';
+import { beats } from '../src/games/rps.ts';
 import { DRAW_WORDS } from '../src/games/draw-words.ts';
 import { QUESTIONS } from '../src/games/guess-questions.ts';
 import { WORD_SETS } from '../src/games/impostor-words.ts';
@@ -1603,6 +1608,154 @@ test('conquest: a right answer takes a touching cell, and the screen has no ques
   assert.notEqual(view(screen).cells[targets[0]!], null);
   assert.equal(view(screen).totals[0] + view(screen).totals[1], 11);
   assert.ok(view(ana).challenge);
+});
+
+test('duel: same questions for both, secret bets, and the winner stays', () => {
+  const players = ['Ana', 'Bia', 'Caio', 'Duda'].map(join);
+  play('duel', players);
+  const view = (peer = screen) => peer.room.game as DuelView;
+  const peerOf = (id: string) => players.find((peer) => peer.room.you === id)!;
+  const [first, second] = view().duelists.map(peerOf);
+  const others = players.filter((peer) => peer !== first && peer !== second);
+  const choose = (peer: FakePeer, round: number, option: number) =>
+    peer.say({ type: 'game.action', action: { type: 'choose', round, option } });
+  // Quem duela não aposta.
+  choose(first!, 1, 0);
+  assert.equal(view().bets.length, 0);
+  choose(others[0]!, 1, 0);
+  assert.deepEqual(view().bets, [{ playerId: others[0]!.room.you, on: null }]);
+  choose(others[1]!, 1, 1);
+  assert.equal(view().phase, 'playing');
+  assert.equal(view().challenge, null);
+  assert.deepEqual(view(first).challenge, view(second).challenge);
+  for (let turn = 0; turn < 60 && view().phase === 'playing'; turn++) {
+    choose(first!, view(first).step, turn % 4);
+    if (view().phase === 'playing') mock.timers.tick(100);
+    if (view(first).lockedMs) mock.timers.tick(1_500);
+  }
+  // Pelos cinco acertos ou pelo tempo, só o primeiro acertou.
+  while (view().phase === 'playing') mock.timers.tick(1_000);
+  assert.equal(view().winner, 0);
+  while (view().phase === 'reveal') mock.timers.tick(1_000);
+  assert.equal(view().duelists[0], first!.room.you);
+  assert.notEqual(view().duelists[1], second!.room.you);
+});
+
+test('rock, paper, scissors: what beats what', () => {
+  assert.equal(beats(1, 0), 0);
+  assert.equal(beats(2, 1), 0);
+  assert.equal(beats(0, 2), 0);
+  assert.equal(beats(0, 1), 1);
+  assert.equal(beats(2, 2), 'draw');
+  assert.equal(beats(null, 0), 1);
+});
+
+test('rock, paper, scissors: hands are secret, and losers join the fans until one is left', () => {
+  const players = ['Ana', 'Bia', 'Caio', 'Duda', 'Enzo'].map(join);
+  play('rps', players);
+  const view = () => screen.room.game as RpsView;
+  assert.equal(view().pairs.length, 2);
+  assert.ok(view().resting);
+  for (let turn = 0; turn < 100 && view().phase !== 'reveal'; turn++) {
+    for (const { players: ids } of view().pairs)
+      ids.forEach((id, seat) => {
+        const peer = players.find((item) => item.room.you === id)!;
+        peer.say({
+          type: 'game.action',
+          action: { type: 'choose', round: view().step, option: seat ? 0 : 1 },
+        });
+        if (view().phase === 'choosing')
+          assert.ok(view().pairs.every((pair) => pair.winner !== null || pair.hands[0] === null));
+      });
+    mock.timers.tick(1_000);
+  }
+  const { champion, crews } = view();
+  assert.equal(crews.length, 1);
+  assert.equal(crews[0]!.playerId, champion);
+  assert.equal(crews[0]!.fans.length, 4);
+});
+
+test('spies: only captains see the colors, and the majority opens a word', () => {
+  const players = ['Ana', 'Bia', 'Caio', 'Duda', 'Enzo', 'Fia'].map(join);
+  play('spies', players);
+  const view = (peer = screen) => peer.room.game as SpiesView;
+  const peerOf = (id: string) => players.find((peer) => peer.room.you === id)!;
+  const captain = peerOf(view().captains[0]);
+  const [one, two] = view()
+    .sides[0].filter((id) => id !== captain.room.you)
+    .map(peerOf);
+  assert.ok(view().words.every((word) => word.owner === null));
+  assert.ok(view(one).words.every((word) => word.owner === null));
+  const { words } = view(captain);
+  const count = (owner: unknown) => words.filter((word) => word.owner === owner).length;
+  assert.deepEqual([count(0), count(1), count('neutral'), count('bomb')], [6, 5, 4, 1]);
+  const clue = (text: string) =>
+    captain.say({ type: 'game.action', action: { type: 'clue', text, count: 2 } });
+  assert.equal(clue(`o ${words[0]!.text}`), 'clue_reveals_word');
+  assert.equal(clue('xyz'), null);
+  assert.equal(view().phase, 'guessing');
+  const vote = (peer: FakePeer, option: number) =>
+    peer.say({
+      type: 'game.action',
+      action: { type: 'choose', round: view().step, option },
+    });
+  const right = words.findIndex((word) => word.owner === 0);
+  vote(captain, right);
+  assert.equal(view().votes.length, 0);
+  vote(one!, right);
+  vote(two!, 16);
+  assert.equal(view().words[right]!.opened, false);
+  vote(two!, right);
+  assert.equal(view().words[right]!.owner, 0);
+  assert.deepEqual(view().left, [5, 5]);
+  assert.equal(view().tries, 1);
+  // A bomba entrega a rodada ao outro time.
+  const bomb = words.findIndex((word) => word.owner === 'bomb');
+  vote(one!, bomb);
+  vote(two!, bomb);
+  assert.equal(view().phase, 'reveal');
+  assert.equal(view().winner, 1);
+  assert.ok(view().words.every((word) => word.owner !== null));
+});
+
+test('spies: every side has at least a captain and a guesser', () => {
+  const players = ['Ana', 'Bia', 'Caio', 'Duda'].map(join);
+  players[0]!.say({ type: 'host.option', key: 'teams', value: true });
+  for (const peer of players.slice(0, 3)) peer.say({ type: 'team', team: 0 });
+  players[3]!.say({ type: 'team', team: 1 });
+  play('spies', players);
+  assert.ok((screen.room.game as SpiesView).sides.every((side) => side.length === 2));
+});
+
+test('ship: orders are private, the owner of the piece carries them out, and mistakes hurt', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('ship', players);
+  const view = (peer = screen) => peer.room.game as ShipView;
+  assert.equal(view().order, null);
+  assert.deepEqual(view().controls, []);
+  const obey = () => {
+    for (const asker of players) {
+      const order = view(asker).order;
+      if (!order || view().phase !== 'playing') continue;
+      const owner = players.find((peer) =>
+        view(peer).controls.some((control) => control.name === order.name),
+      )!;
+      const index = view(owner).controls.findIndex((control) => control.name === order.name);
+      owner.say({
+        type: 'game.action',
+        action: { type: 'choose', round: view().round, option: index * 10 + (order.value ?? 0) },
+      });
+    }
+    mock.timers.tick(500);
+  };
+  obey();
+  assert.equal(view().completed, 3);
+  assert.equal(view().hull, 100);
+  while (view().phase === 'playing') obey();
+  assert.equal(view().won, true);
+  // Sem ninguém cumprir nada, as ordens vencem até a nave cair.
+  while (screen.room.game && view().won !== false) mock.timers.tick(1_000);
+  assert.equal(view().hull, 0);
 });
 
 test('the party gives one award to each player and goes back to the lobby', () => {

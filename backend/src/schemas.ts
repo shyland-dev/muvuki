@@ -14,6 +14,7 @@ import {
   ROBOT_LEVELS,
   RULE_KEYS,
   SPECIAL_VOTES,
+  SPIES,
   TEAMS,
   TOURNAMENT,
   TRUTH_BETS,
@@ -50,7 +51,11 @@ const action = z.discriminatedUnion('type', [
     round: z.number().int(),
     values: z.array(z.number().int().min(0).max(9)).min(1).max(4),
   }),
-  z.object({ type: z.literal('clue'), text: text(LIMITS.clueLength) }),
+  z.object({
+    type: z.literal('clue'),
+    text: text(LIMITS.clueLength),
+    count: z.number().int().min(1).max(SPIES.maxCount).optional(),
+  }),
   z.object({ type: z.literal('accuse'), playerId }),
   z.object({ type: z.literal('word'), word: z.string().max(40) }),
   z.object({

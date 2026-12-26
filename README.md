@@ -11,8 +11,8 @@ Grátis, sem contas e sem instalar nada. Em desenvolvimento.
 ## Jogos
 
 - **Solo ou em grupo:** Chefão (todos contra um robô gigante), Labirinto (cooperativo), Palpite, Sabichão, Última Carta (sozinho, contra dois robôs), Vinte e Um, Palavra Secreta, Reflexo, Sequência, Conta Rápida, Cor Trocada, Verdade ou Mentira, O Intruso, Memória e Dedo Nervoso.
-- **A partir de 2 jogadores:** Bomba-Relógio, Quatro em Linha (um contra um), Cabo de Guerra e Conquista (dois times), Desarme a Bomba, Fuga e Sem Palavras (cooperativos).
-- **A partir de 3 jogadores:** Sintonia, Rabisco, Quem Me Conhece?, Impostor, Blefe, Quem é mais... e O Que Você Prefere?
+- **A partir de 2 jogadores:** Bomba-Relógio, Quatro em Linha e Pedra, Papel e Tesoura (um contra um), Cabo de Guerra e Conquista (dois times), Desarme a Bomba, Fuga, Pane na Nave e Sem Palavras (cooperativos).
+- **A partir de 3 jogadores:** Duelo (um contra um, com apostas), Espiões (dois times, a partir de 4), Sintonia, Rabisco, Quem Me Conhece?, Impostor, Blefe, Quem é mais... e O Que Você Prefere?
 
 O servidor registra a hora de chegada de cada resposta: entre quem acerta, quem envia antes ganha mais pontos. A regra fica em `Game` (`register` e `speedBonus`) e vale para todo jogo com resposta certa.
 

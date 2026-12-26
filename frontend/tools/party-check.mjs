@@ -147,7 +147,9 @@ class Bot {
     if (!action) return;
     this.answered = step;
     // Na bomba, responde no ritmo de uma pessoa: o servidor derruba quem manda mensagens demais.
-    const delay = ['bomb', 'boss', 'conquest', 'tug'].includes(game.id) ? game.lockedMs + 300 : 0;
+    const delay = ['bomb', 'boss', 'conquest', 'duel', 'tug'].includes(game.id)
+      ? game.lockedMs + 300
+      : 0;
     setTimeout(() => this.send({ type: 'game.action', action }), delay);
   }
 
@@ -175,6 +177,14 @@ class Bot {
         return { type: 'choose', round: game.step, option: 0 };
       case 'tug-pulling':
         return { type: 'choose', round: game.step, option: this.index % 4 };
+      case 'duel-betting':
+        if (this.waits || game.duelists.includes(you)) return null;
+        return { type: 'choose', round: game.round, option: this.index % 2 };
+      case 'duel-playing':
+        return game.challenge && { type: 'choose', round: game.step, option: this.index % 4 };
+      case 'rps-choosing':
+        if (this.waits || !game.pairs.some((pair) => pair.players.includes(you))) return null;
+        return { type: 'choose', round: game.step, option: this.index % 3 };
       case 'conquest-playing':
         return { type: 'choose', round: game.step, option: game.targets[0] ?? this.index % 4 };
       case 'four-playing': {
@@ -871,6 +881,141 @@ try {
       game: { ...bots[0].room.game, phase: 'reveal', winner: 1, challenge: null, targets: [] },
     });
   await stage('conquest-reveal');
+  await endGame();
+
+  const act = (bot, action) => bot.send({ type: 'game.action', action });
+  const hold = (waits) => {
+    for (const bot of bots) {
+      bot.waits = waits;
+      if (!waits) bot.play(bot.room.game);
+    }
+  };
+  /** O mesmo estado nas duas telas, com o que só o celular recebe. */
+  const showBoth = async (game, yours) => {
+    await show(tv, { ...bots[0].room, you: null, game });
+    await show(phone, { ...bots[0].room, you: 'p1', game: { ...game, ...yours } });
+  };
+
+  // Duelo: o celular aposta ou duela, conforme o sorteio. As outras telas vêm de estados montados.
+  if (PLAYERS > 2) {
+    hold(true);
+    await play('duel');
+    await stage('duel-betting');
+    const { game: duel } = bots[0].room;
+    const rivals = duel.players.filter((id) => id !== 'p1');
+    await showBoth({ ...duel, duelists: [rivals[0], rivals[1]] });
+    await phone.waitFor(`document.querySelectorAll('.stack .option').length === 2`);
+    await stage('duel-betting', undefined, 'duel-bet');
+    const bets = rivals.slice(2).map((playerId, i) => ({ playerId, on: i % 2 }));
+    await showBoth({
+      ...duel,
+      phase: 'playing',
+      duelists: [rivals[0], rivals[1]],
+      bets,
+      hits: [3, 4],
+    });
+    await stage('duel-playing', undefined, 'duel-watch');
+    await showBoth({ ...duel, phase: 'reveal', bets, hits: [3, 5], winner: 1, streak: 3 });
+    await stage('duel-reveal');
+    hold(false);
+    await endGame();
+  }
+
+  // Pedra, Papel e Tesoura: até sobrar um
+  hold(true);
+  await play('rps');
+  await stage('rps-choosing');
+  hold(false);
+  await phone.evaluate(
+    `window.autoplay = setInterval(() => document.querySelector('.hands .option:not(:disabled):nth-child(' + (1 + Math.floor(Math.random() * 3)) + ')')?.click(), 300)`,
+  );
+  await stage('rps-showing');
+  await phone.evaluate('clearInterval(window.autoplay)');
+  // Na jogada seguinte ninguém escolhe, e nada troca o estado montado.
+  for (const bot of bots) bot.waits = true;
+  while (bots[0].room.game.phase !== 'choosing') await sleep(50);
+  const { game: rps } = bots[0].room;
+  const [champion, ...fans] = rps.players;
+  await showBoth({ ...rps, phase: 'reveal', champion, crews: [{ playerId: champion, fans }] });
+  await stage('rps-reveal');
+  for (const bot of bots) bot.waits = false;
+  await endGame();
+
+  // Espiões: só os capitães recebem as cores
+  if (PLAYERS > 3) {
+    await play('spies');
+    await stage('spies-clue');
+    assert(
+      !(await tv.evaluate(`!!document.querySelector('.owner-bomb')`)),
+      'the colors leaked to the TV',
+    );
+    const spies = () => bots[0].room.game;
+    const words = spies().words.map((word, i) => ({
+      ...word,
+      text: i % 3 ? word.text : 'Montanha-russa',
+      owner: [0, 1, 'neutral', 'bomb'][i % 4],
+    }));
+    const [first, second] = spies().sides;
+    const mates = first.includes('p1') ? first : second;
+    const turn = first.includes('p1') ? 0 : 1;
+    const other = mates.find((id) => id !== 'p1');
+    const captainsWith = (id) => (turn ? [first[0], id] : [id, second[0]]);
+    // Quem empresta o estado pode ser um capitão: as cores saem.
+    const hidden = words.map((word) => ({ ...word, owner: null }));
+    const clueView = { ...spies(), turn, captains: captainsWith('p1'), words: hidden };
+    await showBoth(clueView, { words });
+    await phone.waitFor(`!!document.querySelector('.counts')`);
+    await stage('spies-clue', undefined, 'spies-captain');
+    const votes = mates.map((playerId, i) => ({ playerId, option: i < 5 ? 0 : 16 }));
+    await showBoth({
+      ...spies(),
+      phase: 'guessing',
+      turn,
+      captains: captainsWith(other),
+      clue: { text: 'brinquedo bem alto', count: 3 },
+      tries: 3,
+      votes,
+      words: words.map((word, i) => ({
+        ...word,
+        opened: i > 11,
+        owner: i > 11 ? word.owner : null,
+      })),
+    });
+    await phone.waitFor(`!!document.querySelector('.word:not(:disabled)')`);
+    await stage('spies-guessing');
+    await showBoth({ ...spies(), phase: 'reveal', words, winner: 1 });
+    await stage('spies-reveal');
+    await endGame();
+  }
+
+  // Pane na Nave: cada um lê a sua ordem, e o dono da peça cumpre
+  await play('ship');
+  await stage('ship-playing');
+  assert(!(await tv.evaluate(`!!document.querySelector('.order')`)), 'an order leaked to the TV');
+  const ship = () => bots[0].room.game;
+  /** Os bots cumprem o que está no painel deles, até o setor acabar. */
+  const started = Date.now();
+  while (ship().phase === 'playing' && Date.now() - started < 60_000) {
+    const { round } = ship();
+    const order = bots.map((bot) => bot.room.game.order).filter(Boolean);
+    const phoneOrder = await phone.evaluate(
+      `document.querySelector('.order strong')?.innerText ?? ''`,
+    );
+    for (const bot of bots)
+      bot.room.game.controls.forEach((control, index) => {
+        const asked = order.find((item) => item.name === control.name);
+        const level = [1, 2, 3, 4].find((item) => phoneOrder === t.shipSet(control.name, item));
+        const isAsked = asked || level || phoneOrder === t.shipPress(control.name);
+        if (!isAsked) return;
+        const value = asked?.value ?? level ?? 0;
+        if (value && value === control.value) return;
+        act(bot, { type: 'choose', round, option: index * 10 + value });
+      });
+    await sleep(200);
+  }
+  await stage('ship-reveal');
+  await showBoth({ ...ship(), hull: 0, won: false });
+  await stage('ship-reveal', undefined, 'ship-lost');
   await endGame();
 
   // Desarme a Bomba: a TV não recebe o manual, e o grupo junta os pedaços para acertar

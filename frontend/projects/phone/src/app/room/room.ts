@@ -44,6 +44,10 @@ import { BombPad } from './games/bomb-pad';
 import { BossPad } from './games/boss-pad';
 import { EscapePad } from './games/escape-pad';
 import { TugPad } from './games/tug-pad';
+import { DuelPad } from './games/duel-pad';
+import { RpsPad } from './games/rps-pad';
+import { SpiesPad } from './games/spies-pad';
+import { ShipPad } from './games/ship-pad';
 import { MazePad } from './games/maze-pad';
 import { SilentPad } from './games/silent-pad';
 import { FourPad } from './games/four-pad';
@@ -67,6 +71,10 @@ import { ReactionBar } from './reaction-bar';
     BombPad,
     BossPad,
     TugPad,
+    DuelPad,
+    RpsPad,
+    SpiesPad,
+    ShipPad,
     MazePad,
     SilentPad,
     FourPad,

@@ -1,0 +1,64 @@
+:host {
+  display: contents;
+}
+.counts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+}
+.words {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+}
+.word {
+  padding-top: calc(var(--shy-responsive-unit) * 5);
+  padding-right: calc(var(--shy-responsive-unit) * 3);
+  padding-bottom: calc(var(--shy-responsive-unit) * 5);
+  padding-left: calc(var(--shy-responsive-unit) * 3);
+  border-top-style: none;
+  border-right-style: none;
+  border-bottom-style: none;
+  border-left-style: none;
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 4);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 4);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 4);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 4);
+  background-color: var(--shy-neutral-700);
+  color: inherit;
+  font-size: calc(var(--shy-responsive-unit) * 9);
+  font-weight: 600;
+}
+.owner-0 {
+  background-color: var(--muvuki-team-0);
+  color: var(--muvuki-on-player);
+}
+.owner-1 {
+  background-color: var(--muvuki-team-1);
+  color: var(--muvuki-on-player);
+}
+.owner-neutral {
+  background-color: #d9c7a3;
+  color: var(--muvuki-on-player);
+}
+.owner-bomb {
+  background-color: black;
+  color: white;
+  box-shadow: inset 0 0 0 calc(var(--shy-responsive-unit) * 1.5) var(--muvuki-ink-0);
+}
+
+.word.opened {
+  opacity: 0.4;
+  text-decoration-line: line-through;
+}
+.word[aria-pressed='true'] {
+  outline-width: calc(var(--shy-responsive-unit) * 2);
+  outline-style: solid;
+  outline-color: var(--muvuki-accent-400);
+}
+@media (min-aspect-ratio: 18/10) {
+  .words {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

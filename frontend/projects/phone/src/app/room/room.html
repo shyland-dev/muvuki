@@ -60,6 +60,14 @@
           <app-four-pad [game]="game" />
         } @else if (game.id === 'conquest') {
           <app-conquest-pad [game]="game" />
+        } @else if (game.id === 'duel') {
+          <app-duel-pad [game]="game" />
+        } @else if (game.id === 'rps') {
+          <app-rps-pad [game]="game" />
+        } @else if (game.id === 'spies') {
+          <app-spies-pad [game]="game" />
+        } @else if (game.id === 'ship') {
+          <app-ship-pad [game]="game" />
         } @else if (game.id === 'tug') {
           <app-tug-pad [game]="game" />
         } @else if (game.id === 'boss') {

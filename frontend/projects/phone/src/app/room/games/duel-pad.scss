@@ -1,0 +1,16 @@
+:host {
+  display: contents;
+}
+.score {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+  margin-top: 0;
+  margin-bottom: 0;
+  strong {
+    color: var(--muvuki-accent-400);
+    font-size: calc(var(--shy-responsive-unit) * 18);
+  }
+}

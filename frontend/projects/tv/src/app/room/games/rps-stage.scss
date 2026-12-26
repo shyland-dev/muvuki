@@ -1,0 +1,77 @@
+:host {
+  --muvuki-glyph-size: calc(var(--shy-responsive-unit) * 16);
+
+  display: contents;
+}
+.pairs {
+  --muvuki-hand-size: calc(var(--shy-responsive-unit) * 56);
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 20);
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: center;
+  column-gap: calc(var(--shy-responsive-unit) * 40);
+  font-size: calc(var(--shy-responsive-unit) * 13);
+}
+.pairs.many {
+  --muvuki-hand-size: calc(var(--shy-responsive-unit) * 30);
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 12);
+  grid-auto-flow: row;
+  grid-template-columns: repeat(2, calc(var(--shy-responsive-unit) * 250));
+  row-gap: calc(var(--shy-responsive-unit) * 8);
+  font-size: calc(var(--shy-responsive-unit) * 10);
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 8);
+}
+.side {
+  display: grid;
+  justify-items: center;
+  row-gap: calc(var(--shy-responsive-unit) * 3);
+  min-width: calc(var(--shy-responsive-unit) * 84);
+}
+.side.second {
+  grid-column-start: 3;
+}
+.score {
+  grid-row-start: 1;
+  grid-column-start: 2;
+  color: var(--muvuki-accent-400);
+  font-size: calc(var(--shy-responsive-unit) * 22);
+  white-space: nowrap;
+}
+.many .score {
+  font-size: calc(var(--shy-responsive-unit) * 15);
+}
+.hand {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  width: var(--muvuki-hand-size);
+  height: var(--muvuki-hand-size);
+  color: var(--shy-color-text-muted);
+  font-size: calc(var(--shy-responsive-unit) * 24);
+  font-weight: 700;
+}
+.hand.ready {
+  color: var(--muvuki-accent-400);
+}
+.hand mv-hand {
+  animation-name: muvuki-pop;
+  animation-duration: 350ms;
+}
+.fans {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 10);
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: calc(var(--shy-responsive-unit) * 2);
+  min-height: calc(var(--shy-responsive-unit) * 12);
+}
+.champion {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 60);
+  margin-top: 0;
+  margin-bottom: 0;
+  font-size: calc(var(--shy-responsive-unit) * 34);
+}
