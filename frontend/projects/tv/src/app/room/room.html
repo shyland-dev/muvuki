@@ -40,12 +40,33 @@
         </span>
         <span>
           @for (total of totals(); track total.playerId) {
-            <mv-player mini [playerId]="total.playerId" /><strong>{{ total.points }}</strong>
+            <mv-player mini [playerId]="total.playerId" />
+            @for (points of [total.points]; track points) {
+              <strong>{{ points }}</strong>
+            }
           }
         </span>
       </footer>
     </main>
+  } @else if (room.phase === 'guide' && room.selectedGame) {
+    <main class="stage" [attr.data-stage]="'guide'">
+      <header class="stage-header">
+        <span>{{ t.howToPlay }}</span>
+        <mv-countdown class="clock" [remainingMs]="room.guideMs ?? 0" />
+      </header>
+      <section class="stage-center">
+        <h1 class="headline">{{ t.games[room.selectedGame].name }}</h1>
+        <mv-guide-steps class="guide" [gameId]="room.selectedGame" />
+        <p class="lead">{{ t.guideHint }}</p>
+        <ul class="people">
+          @for (player of room.players; track player.id) {
+            <li [class.pending]="!player.ready"><mv-player [playerId]="player.id" /></li>
+          }
+        </ul>
+      </section>
+    </main>
   } @else if (room.results; as results) {
+    <mv-confetti />
     <main class="stage" data-stage="results">
       <header class="stage-header">
         <span>{{ t.games[results.gameId].name }}</span>

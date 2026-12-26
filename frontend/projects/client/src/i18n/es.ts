@@ -243,6 +243,7 @@ export const es: Messages = {
     rounds: 'Rondas',
   },
   options: {
+    guide: 'Guía antes de cada juego',
     speedBonus: 'Bono para quien responde antes',
     resetScores: 'Marcador nuevo cuando alguien entra o sale',
   },
@@ -250,4 +251,70 @@ export const es: Messages = {
   more: 'Más',
   defaults: 'Restaurar todo',
   clearScores: 'Borrar el marcador',
+  howToPlay: 'Cómo jugar',
+  gotIt: '¡Entendido!',
+  guideHint: '¿Leyeron todo? Toquen ¡Entendido! en el celular.',
+  roundCount: (count) => plural(count, 'ronda', 'rondas'),
+  guides: {
+    guess: [
+      'La TV muestra una pregunta cuya respuesta es un número.',
+      'Envía tu respuesta desde el celular. Nadie la ve.',
+      'Cuanto más cerca, más puntos. En un empate, gana quien envió antes.',
+    ],
+    quiz: [
+      'Lee la pregunta y las cuatro opciones.',
+      'Solo una es correcta. Tócala en el celular: no se puede cambiar.',
+      'Quien acierta antes gana más puntos.',
+    ],
+    lastcard: [
+      'En tu turno, juega una carta del mismo color o valor. ¿No tienes? Roba una.',
+      'Especiales: saltar, invertir, robar 2 y comodín, que cambia el color.',
+      'Gana quien se quede sin cartas primero.',
+    ],
+    blackjack: [
+      'Suma tus cartas y acércate a 21. Las figuras valen 10; el as, 1 u 11.',
+      'Pide otra carta o plántate. Si pasas de 21, pierdes.',
+      'La banca juega al final. Supérala para ganar.',
+    ],
+    higher: [
+      'Aparece una carta boca arriba.',
+      '¿La próxima es mayor o menor? El as es la más alta.',
+      'Quien acierta antes gana más puntos.',
+    ],
+    word: [
+      'Todos buscan la misma palabra de 5 letras, cada uno en su celular.',
+      'Verde: lugar correcto. Amarillo: la letra está en otro lugar.',
+      'Tienes 6 intentos. Cuantos menos uses, más puntos.',
+    ],
+    reflex: [
+      'Mira el celular y espera. Tocar ahora es salida en falso.',
+      '¿Se puso verde lima? ¡Toca ya!',
+      'Quien reacciona más rápido gana más puntos.',
+    ],
+    sequence: [
+      'Los colores se encienden de uno en uno. Memoriza el orden.',
+      'Repite el orden en el celular.',
+      'Si fallas, quedas fuera. La secuencia crece cada ronda.',
+    ],
+    math: [
+      'Aparece una cuenta. Resuélvela mentalmente.',
+      'Toca el resultado correcto.',
+      'Cada ronda es más difícil, y quien acierta antes gana más.',
+    ],
+    colors: [
+      'Aparece el nombre de un color pintado con otro.',
+      'Elige el color de la tinta, no lo que está escrito.',
+      'Quien acierta antes gana más puntos.',
+    ],
+    impostor: [
+      'Todos reciben la misma palabra en el celular, menos el impostor.',
+      'Cada uno da una pista corta. Si el impostor dice la palabra, gana al instante.',
+      'Conversen y voten. Descubierto, el impostor aún puede adivinar la palabra.',
+    ],
+    likely: [
+      'La TV muestra una frase.',
+      'Vota por quien mejor encaje. Puedes votar por ti.',
+      'Suma puntos quien votó con la mayoría.',
+    ],
+  },
 };

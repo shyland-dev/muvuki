@@ -178,7 +178,8 @@ try {
   /** Espera a etapa na TV e confere se tudo cabe nas duas telas. */
   const stage = async (name, timeout) => {
     await tv.waitFor(`!!document.querySelector('[data-stage="${name}"]')`, timeout);
-    await sleep(150);
+    // Nas capturas, espera as animações de entrada.
+    await sleep(shots ? 900 : 150);
     const label = `${String(seen.length + 1).padStart(2, '0')}-${name}`;
     seen.push(name);
     // A fonte da LG não tem emojis: na TV, todo ícone precisa ser imagem.
@@ -232,6 +233,9 @@ try {
     await tap(t.games[id].name);
     for (const bot of bots) bot.send({ type: 'vote', gameId: id });
     await tap(t.ready);
+    for (const bot of bots) bot.send({ type: 'ready', ready: true });
+    await stage('guide');
+    await tap(t.gotIt);
     for (const bot of bots) bot.send({ type: 'ready', ready: true });
   };
 

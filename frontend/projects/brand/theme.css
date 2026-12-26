@@ -76,3 +76,45 @@
   object-fit: fill;
   pointer-events: none;
 }
+
+/*
+ * Animações comuns. Só `transform` e `opacity`, e a entrada vem de cima: nada passa da borda e cria rolagem.
+ */
+@keyframes muvuki-rise {
+  from {
+    opacity: 0;
+    transform: translateY(-12%);
+  }
+}
+
+@keyframes muvuki-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  70% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes muvuki-flip {
+  from {
+    transform: rotateY(90deg);
+  }
+}
+
+@keyframes muvuki-pulse {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}

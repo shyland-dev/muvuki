@@ -27,6 +27,8 @@ export const TIMES = {
   /** Sala sem ninguém conectado no celular. */
   empty: 600_000,
   results: 60_000,
+  /** Tempo de leitura do guia; todos prontos adianta. */
+  guide: 90_000,
 } as const;
 
 /** Partidas e placares guardados por sala. */
@@ -57,7 +59,7 @@ type Board = Map<string, ScoreRecord>;
 const nameKey = (name: string) => name.toLocaleLowerCase('pt-BR');
 
 const defaultSettings = (): RoomSettings => ({
-  options: { speedBonus: true, resetScores: true },
+  options: { guide: true, speedBonus: true, resetScores: true },
   rules: {},
 });
 
@@ -77,6 +79,7 @@ export class Room {
   private gameId: GameId | null = null;
   private results: RoomView['results'] = null;
   private resultsUntil = 0;
+  private guideUntil = 0;
   private settings = defaultSettings();
   private startedAt = 0;
   private gameStartedAt = 0;
@@ -194,7 +197,9 @@ export class Room {
         this.startWhenReady();
         break;
       case 'host.start':
-        if (isHost && this.phase === 'lobby') this.start();
+        if (!isHost) break;
+        if (this.phase === 'lobby') this.prepare();
+        else if (this.phase === 'guide') this.start();
         break;
       case 'host.lobby':
         if (isHost && this.phase !== 'lobby') this.backToLobby();
@@ -204,7 +209,7 @@ export class Room {
         if (isHost && this.phase !== 'playing') this.language = message.language;
         break;
       case 'host.replay':
-        if (isHost && this.phase === 'results') this.start(this.gameId);
+        if (isHost && this.phase === 'results') this.start();
         break;
       case 'host.option':
         if (isHost && this.phase === 'lobby')
@@ -268,13 +273,26 @@ export class Room {
     const online = this.online;
     if (!online.length || !online.every((player) => player.ready)) return;
     if (this.phase === 'results') this.backToLobby();
-    else if (this.phase === 'lobby') this.start();
+    else if (this.phase === 'lobby') this.prepare();
+    else if (this.phase === 'guide') this.start();
   }
 
-  private start(gameId = this.selectedGame): void {
+  /** Escolhe o jogo mais votado e mostra o guia dele, se o dono não desligou. */
+  private prepare(): void {
+    this.gameId = this.selectedGame;
+    if (!this.gameId) return;
+    if (!this.settings.options.guide) return this.start();
+    this.phase = 'guide';
+    this.guideUntil = Date.now() + TIMES.guide;
+    for (const player of this.players) player.ready = false;
+  }
+
+  private start(): void {
+    const { gameId } = this;
     const info = GAMES.find((game) => game.id === gameId);
     const ids = this.online.map((player) => player.id);
-    if (!gameId || !info || ids.length < info.minPlayers) return;
+    // Alguém pode ter saído durante o guia ou o placar.
+    if (!gameId || !info || ids.length < info.minPlayers) return this.backToLobby();
     this.gameBoardKey = this.rosterKey;
     this.gameStartedAt = Date.now();
     this.gameId = gameId;
@@ -358,7 +376,8 @@ export class Room {
   }
 
   private get boardKey(): string {
-    return this.phase === 'lobby' ? this.rosterKey : this.gameBoardKey;
+    const isOpen = this.phase === 'lobby' || this.phase === 'guide';
+    return isOpen ? this.rosterKey : this.gameBoardKey;
   }
 
   /** Placar em uso. Só passa a ser guardado quando recebe pontos. */
@@ -420,6 +439,7 @@ export class Room {
     const deadlines: number[] = [];
     if (this.game) deadlines.push(this.game.deadline);
     if (this.phase === 'results') deadlines.push(this.resultsUntil);
+    if (this.phase === 'guide') deadlines.push(this.guideUntil);
     if (this.emptySince) deadlines.push(this.emptySince + TIMES.empty);
     for (const player of this.players) {
       if (player.peer) continue;
@@ -446,6 +466,7 @@ export class Room {
     }
     if (this.game && now >= this.game.deadline) this.game.advance(now);
     if (this.phase === 'results' && now >= this.resultsUntil) this.backToLobby();
+    if (this.phase === 'guide' && now >= this.guideUntil) this.start();
     this.update();
   }
 
@@ -474,6 +495,7 @@ export class Room {
       code: this.code,
       language: this.language,
       phase: this.phase,
+      guideMs: this.phase === 'guide' ? Math.max(0, this.guideUntil - now) : null,
       you: viewer,
       players: this.players.map((player) => ({
         id: player.id,
