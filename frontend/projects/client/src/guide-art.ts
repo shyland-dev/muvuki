@@ -47,7 +47,6 @@ const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { suits: [suit(9, 2), suit(5, 3), suit(6, 0)] },
     { suits: [suit(10, 0), null] },
   ],
-  higher: [{ suits: [suit(7, 1), null] }, { suits: [suit(7, 1), suit(12, 0)] }, RACE],
   word: [
     { letters: 'PIANO', marks: [null, null, null, null, null] },
     { letters: 'PIANO', marks: [2, 1, 0, 0, 1] },

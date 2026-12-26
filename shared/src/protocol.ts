@@ -54,7 +54,6 @@ export const GAME_IDS = [
   'reflex',
   'lastcard',
   'blackjack',
-  'higher',
   'quiz',
   'word',
   'sequence',
@@ -92,7 +91,6 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'memory', minPlayers: 1, rules: { seconds: [20, 8, 60, 2] } },
   { id: 'lastcard', minPlayers: 1, rules: { seconds: [30, 10, 90, 5] } },
   { id: 'blackjack', minPlayers: 1, rules: { seconds: [30, 10, 90, 5], rounds: [5, 1, 15, 1] } },
-  { id: 'higher', minPlayers: 1, rules: { seconds: [12, 4, 60, 2], rounds: [10, 3, 20, 1] } },
   { id: 'word', minPlayers: 1, rules: { seconds: [180, 60, 600, 30], rounds: [2, 1, 6, 1] } },
   { id: 'odd', minPlayers: 1, rules: { seconds: [12, 4, 60, 2], rounds: [10, 3, 20, 1] } },
   { id: 'reflex', minPlayers: 1, rules: { rounds: [5, 3, 15, 1] } },
@@ -130,8 +128,8 @@ export const TOURNAMENT = {
   firstPlace: 1_000,
 } as const;
 
-/** Ajustes da sala. `guide`: explica cada jogo antes de começar. `resetScores`: placar novo quando alguém entra ou sai. */
-export const OPTION_KEYS = ['guide', 'speedBonus', 'resetScores'] as const;
+/** Ajustes da sala. `guide`: explica cada jogo antes de começar. `music` e `sounds`: música e efeitos na TV. `resetScores`: placar novo quando alguém entra ou sai. */
+export const OPTION_KEYS = ['guide', 'music', 'sounds', 'speedBonus', 'resetScores'] as const;
 export type OptionKey = (typeof OPTION_KEYS)[number];
 
 /** Tintas do Cor Trocada, da Sequência e da Última Carta: o índice é o de `--muvuki-ink-N`. */
@@ -298,6 +296,7 @@ export interface RoomView {
     readonly scores: readonly ScoreEntry[];
     readonly durationMs: number;
     readonly rounds: MatchRounds;
+    readonly highlights: readonly PlayerHighlights[];
   } | null;
   /** Partidas anteriores, da mais recente para a mais antiga. Vazio durante o jogo. */
   readonly history: readonly MatchRecord[];
@@ -311,6 +310,56 @@ export interface TournamentView {
   readonly index: number;
   /** Soma dos jogos encerrados. */
   readonly scores: readonly ScoreEntry[];
+  /** Pontos de cada jogador em cada jogo encerrado. */
+  readonly rounds: MatchRounds;
+  /** O que cada um fez no torneio inteiro. */
+  readonly highlights: readonly PlayerHighlights[];
+}
+
+/** O que explica os pontos de um jogador, na ordem em que aparece. O texto fica no `i18n`. */
+export const HIGHLIGHT_KINDS = [
+  'place',
+  'gamesWon',
+  'right',
+  'majority',
+  'survived',
+  'handsWon',
+  'accuracy',
+  'reaction',
+  'longest',
+  'pairs',
+  'taps',
+  'escaped',
+  'caught',
+  'guessedWord',
+  'foundImpostor',
+  'crewWin',
+  'emptyHand',
+  'cardsLeft',
+  'fooled',
+  'tries',
+  'closest',
+  'averageTime',
+  'naturals',
+  'ties',
+  'passed',
+  'firsts',
+  'falseStarts',
+] as const;
+export type HighlightKind = (typeof HIGHLIGHT_KINDS)[number];
+
+export interface Highlight {
+  readonly kind: HighlightKind;
+  readonly value: number;
+  /** Total possível, como em "8 de 10". */
+  readonly of: number | null;
+  /** Ninguém foi melhor nisto. */
+  readonly best: boolean;
+}
+
+export interface PlayerHighlights {
+  readonly playerId: string;
+  readonly items: readonly Highlight[];
 }
 
 /** Pontos de cada jogador em cada rodada encerrada. */
@@ -404,8 +453,7 @@ export interface ReflexView extends GameViewBase {
     | null;
 }
 
-export type ChoiceGameId =
-  'quiz' | 'math' | 'colors' | 'higher' | 'likely' | 'truth' | 'odd' | 'rather';
+export type ChoiceGameId = 'quiz' | 'math' | 'colors' | 'likely' | 'truth' | 'odd' | 'rather';
 
 /** Todos os jogos de escolher uma opção. */
 export interface ChoiceView extends GameViewBase {
@@ -420,8 +468,6 @@ export interface ChoiceView extends GameViewBase {
   readonly optionsArePlayers: boolean;
   /** Tinta em que `prompt` é escrito. */
   readonly ink: number | null;
-  readonly card: SuitCard | null;
-  readonly nextCard: SuitCard | null;
   readonly answered: readonly string[];
   readonly yourChoice: number | null;
   readonly result: {

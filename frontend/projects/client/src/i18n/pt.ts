@@ -1,4 +1,12 @@
-import type { Avatar, CloseReason, GameId, OptionKey, RuleKey, Vote } from '@muvuki/shared';
+import type {
+  Avatar,
+  CloseReason,
+  GameId,
+  HighlightKind,
+  OptionKey,
+  RuleKey,
+  Vote,
+} from '@muvuki/shared';
 import type { ClientError } from '../room-socket';
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
@@ -97,7 +105,6 @@ export const pt = {
       description: 'Combine cor ou valor e fique sem cartas primeiro.',
     },
     blackjack: { name: 'Vinte e Um', description: 'Chegue perto de 21 e vença a banca.' },
-    higher: { name: 'Maior ou Menor', description: 'Adivinhe se a próxima carta sobe ou desce.' },
     word: {
       name: 'Palavra Secreta',
       description: 'Descubra a palavra de 5 letras em 6 tentativas.',
@@ -137,6 +144,40 @@ export const pt = {
   // Partida
   gameRunning: 'Jogo em andamento',
   watchTv: 'Acompanhe pela TV. Você entra na próxima partida.',
+  // Destaques do placar: `text` é o número já formatado
+  highlights: {
+    place: (text) => `${text}º no jogo`,
+    gamesWon: (_, count) => `venceu ${plural(count, 'jogo', 'jogos')}`,
+    right: (text, _, of) => `acertou ${text} de ${of}`,
+    majority: (text, _, of) => `com a maioria em ${text} de ${of}`,
+    survived: (text, _, of) => `escapou da bomba em ${text} de ${of}`,
+    handsWon: (text, _, of) => `venceu a banca em ${text} de ${of}`,
+    accuracy: (text) => `${text}% de precisão`,
+    reaction: (text) => `melhor reação: ${text} ms`,
+    longest: (_, count) => `decorou ${plural(count, 'cor', 'cores')}`,
+    pairs: (_, count) => plural(count, 'par', 'pares'),
+    taps: (_, count) => plural(count, 'toque', 'toques'),
+    escaped: () => 'impostor que escapou',
+    caught: () => 'impostor descoberto',
+    guessedWord: () => 'impostor que descobriu a palavra',
+    foundImpostor: () => 'votou no impostor',
+    crewWin: () => 'o grupo pegou o impostor',
+    emptyHand: () => 'ficou sem cartas primeiro',
+    cardsLeft: (_, count) => `terminou com ${plural(count, 'carta', 'cartas')}`,
+    fooled: (_, count) => `enganou ${plural(count, 'vez', 'vezes')}`,
+    tries: (text, count) => `${text} ${count === 1 ? 'tentativa' : 'tentativas'} por palavra`,
+    closest: (_, count) => `mais perto ${plural(count, 'vez', 'vezes')}`,
+    averageTime: (text) => `${text} por acerto`,
+    naturals: (_, count) => plural(count, 'vinte e um de saída', 'vinte e um de saída'),
+    ties: (_, count) => plural(count, 'empate', 'empates'),
+    passed: (_, count) => `passou a bomba ${plural(count, 'vez', 'vezes')}`,
+    firsts: (_, count) => `mais rápido ${plural(count, 'vez', 'vezes')}`,
+    falseStarts: (_, count) => plural(count, 'toque antes da hora', 'toques antes da hora'),
+  } as Record<HighlightKind, (text: string, count: number, of: number) => string>,
+  gamePoints: 'Pontos por jogo',
+  /** Ligar e desligar durante o jogo. */
+  turnOn: { music: 'Ligar a música', sounds: 'Ligar os efeitos' },
+  turnOff: { music: 'Desligar a música', sounds: 'Desligar os efeitos' },
   endGame: 'Encerrar jogo',
   endGameConfirm: 'Encerrar para todos?',
   scoreboard: 'Placar da festa',
@@ -312,6 +353,8 @@ export const pt = {
   } as Record<RuleKey, string>,
   options: {
     guide: 'Guia antes de cada jogo',
+    music: 'Música na TV',
+    sounds: 'Efeitos sonoros na TV',
     speedBonus: 'Bônus para quem responde antes',
     resetScores: 'Placar novo quando alguém entra ou sai',
   } as Record<OptionKey, string>,
@@ -344,11 +387,6 @@ export const pt = {
       'Some suas cartas e chegue perto de 21. Figuras valem 10; o ás vale 1 ou 11.',
       'Peça mais uma carta ou pare. Passou de 21, estourou.',
       'A banca joga por último. Quem fizer mais que ela ganha.',
-    ],
-    higher: [
-      'Uma carta aparece aberta.',
-      'A próxima é maior ou menor? O ás é a mais alta.',
-      'Quem acerta antes ganha mais pontos.',
     ],
     word: [
       'Todos procuram a mesma palavra de 5 letras, cada um no seu celular.',

@@ -87,6 +87,8 @@ export class TapsGame extends Game {
         const points =
           Math.min(MAX_POINTS, Math.round(rate * POINTS_PER_RATE)) + (winner ? WINNER_BONUS : 0);
         this.award(playerId, points);
+        this.tally.add(playerId, 'taps', count);
+        if (winner) this.tally.add(playerId, 'firsts', 1);
         return [playerId, points];
       }),
     );

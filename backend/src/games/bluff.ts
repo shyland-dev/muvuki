@@ -135,6 +135,7 @@ export class BluffGame extends Game {
   private grade(): BluffView['result'] {
     const correct = this.options.findIndex((option) => option.text === upper(this.truth));
     const bonuses = this.speedBonus((id) => this.choices.get(id) === correct);
+    this.noteAnswers((id) => this.choices.get(id) === correct);
     const entries = this.context.players.map((playerId) => {
       const choice = this.choices.get(playerId) ?? null;
       const fooled = [...this.choices.values()].filter((option) =>
@@ -143,6 +144,7 @@ export class BluffGame extends Game {
       const found = choice === correct ? FOUND_TRUTH + (bonuses.get(playerId) ?? 0) : 0;
       const points = found + fooled * FOOLED;
       this.award(playerId, points);
+      this.tally.add(playerId, 'fooled', fooled);
       return { playerId, choice, fooled, points };
     });
     return {

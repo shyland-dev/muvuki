@@ -22,6 +22,7 @@ import {
   type Vote,
 } from '@muvuki/shared';
 import { ActionError, shuffle, type Game } from './games/game.ts';
+import { Tally } from './games/tally.ts';
 import { GAME_FACTORIES } from './games/index.ts';
 
 export const TIMES = {
@@ -69,6 +70,9 @@ interface Tournament {
   index: number;
   /** Por apelido, como nos placares da sala. */
   readonly scores: Map<string, number>;
+  /** Pontos de cada jogo encerrado, também por apelido. */
+  readonly rounds: Map<string, number>[];
+  readonly tally: Tally;
 }
 
 /** Placar de uma formação da sala, por apelido: quem sai e volta reencontra os pontos. */
@@ -77,7 +81,7 @@ type Board = Map<string, ScoreRecord>;
 const nameKey = (name: string) => name.toLocaleLowerCase('pt-BR');
 
 const defaultSettings = (): RoomSettings => ({
-  options: { guide: true, speedBonus: true, resetScores: true },
+  options: { guide: true, music: true, sounds: true, speedBonus: true, resetScores: true },
   rules: {},
 });
 
@@ -242,7 +246,11 @@ export class Room {
         if (isHost && this.phase === 'results' && !this.tournament) this.start();
         break;
       case 'host.option':
-        if (isHost && this.phase === 'lobby')
+        // O som pode incomodar no meio de um jogo: só ele muda fora do salão.
+        if (
+          isHost &&
+          (this.phase === 'lobby' || message.key === 'music' || message.key === 'sounds')
+        )
           this.settings = {
             ...this.settings,
             options: { ...this.settings.options, [message.key]: message.value },
@@ -337,7 +345,13 @@ export class Room {
     const group = games.filter((game) => game.minPlayers > 1).slice(0, Math.ceil(size / 3));
     const others = games.filter((game) => !group.includes(game));
     const lineup = shuffle([...group, ...others].slice(0, size), this.random);
-    this.tournament = { games: lineup.map((game) => game.id), index: 0, scores: new Map() };
+    this.tournament = {
+      games: lineup.map((game) => game.id),
+      index: 0,
+      scores: new Map(),
+      rounds: [],
+      tally: new Tally(),
+    };
     this.phase = 'lineup';
     this.guideUntil = Date.now() + TIMES.guide;
     for (const player of this.players) player.ready = false;
@@ -398,9 +412,11 @@ export class Room {
   private finishGame(): void {
     const { tournament } = this;
     const isLast = tournament?.index === (tournament?.games.length ?? 0) - 1;
+    const { tally } = this.game!;
     const scores = tournament
       ? placePoints(this.game!.scores(), TOURNAMENT.firstPlace * (isLast ? 2 : 1))
       : this.game!.scores();
+    if (tournament) this.noteTournament(tournament, scores);
     const records: ScoreRecord[] = [];
     for (const { playerId, points } of scores) {
       const player = this.players.find((item) => item.id === playerId);
@@ -414,10 +430,36 @@ export class Room {
     const durationMs = Date.now() - this.gameStartedAt;
     this.history.unshift({ gameId: this.gameId!, durationMs, scores: records });
     this.history.splice(HISTORY);
-    this.results = { gameId: this.gameId!, scores, durationMs, rounds: this.game!.history };
+    this.results = {
+      gameId: this.gameId!,
+      scores,
+      durationMs,
+      rounds: this.game!.history,
+      highlights: tally.highlights(scores.map((entry) => entry.playerId)),
+    };
     this.game = null;
     this.phase = 'results';
     this.resultsUntil = Date.now() + (tournament && !isLast ? TIMES.between : TIMES.results);
+  }
+
+  /** Guarda o jogo no torneio e anota a posição de cada um, que é o que dá os pontos dele. */
+  private noteTournament(tournament: Tournament, scores: readonly ScoreEntry[]): void {
+    const { tally } = this.game!;
+    const keyOf = (id: string) => {
+      const player = this.players.find((item) => item.id === id);
+      return player ? nameKey(player.name) : null;
+    };
+    tournament.tally.merge(tally, keyOf);
+    const round = new Map<string, number>();
+    for (const { playerId, points } of scores) {
+      const place = scores.filter((other) => other.points > points).length + 1;
+      if (points > 0) tally.add(playerId, 'place', place);
+      const key = keyOf(playerId);
+      if (key === null) continue;
+      round.set(key, points);
+      if (points > 0 && place === 1) tournament.tally.add(key, 'gamesWon', 1);
+    }
+    tournament.rounds.push(round);
   }
 
   private rulesOf({ id, rules }: GameInfo): Record<RuleKey, number> {
@@ -623,6 +665,16 @@ export class Room {
           playerId: player.id,
           points: this.tournament!.scores.get(nameKey(player.name)) ?? 0,
         })),
+        rounds: this.tournament.rounds.map((round) =>
+          this.players.map((player) => ({
+            playerId: player.id,
+            points: round.get(nameKey(player.name)) ?? 0,
+          })),
+        ),
+        highlights: this.tournament.tally.highlights(
+          this.players.map((player) => player.id),
+          (id) => nameKey(this.players.find((player) => player.id === id)!.name),
+        ),
       },
       game: this.game?.view(viewer, now) ?? null,
       elapsedMs: this.startedAt ? now - this.startedAt : null,

@@ -134,6 +134,10 @@
               <span>{{ t.place(player.position) }} <mv-player [playerId]="player.id" /></span>
               <span>+{{ points(player.id) }}</span>
               <span class="points">{{ player.score }}</span>
+              <mv-highlights
+                [playerId]="player.id"
+                [from]="isOver ? room.tournament!.highlights : results.highlights"
+              />
             </li>
           }
         </ol>

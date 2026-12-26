@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Countdown, I18n, PlayerChip, RoomSocket, SuitCardFace } from '@muvuki/client';
+import { Countdown, I18n, PlayerChip, RoomSocket } from '@muvuki/client';
 import { type ChoiceView } from '@muvuki/shared';
 
 @Component({
   selector: 'app-choice-pad',
-  imports: [Countdown, PlayerChip, SuitCardFace],
+  imports: [Countdown, PlayerChip],
   templateUrl: './choice-pad.html',
   styleUrl: './choice-pad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

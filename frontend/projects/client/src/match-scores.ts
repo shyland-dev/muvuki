@@ -21,7 +21,7 @@ const COLUMNS = 5;
   selector: 'mv-match-scores',
   imports: [PlayerChip],
   template: `
-    <table>
+    <table [class.compact]="isCompact()">
       <thead>
         <tr>
           <td></td>
@@ -34,7 +34,7 @@ const COLUMNS = 5;
       <tbody>
         @for (row of rows(); track row.playerId) {
           <tr>
-            <th scope="row"><mv-player [playerId]="row.playerId" /></th>
+            <th scope="row"><mv-player [mini]="isCompact()" [playerId]="row.playerId" /></th>
             @for (points of row.rounds; track $index) {
               <td [class.best]="points > 0 && points === best()[$index]">{{ points }}</td>
             }
@@ -63,6 +63,10 @@ const COLUMNS = 5;
       text-align: right;
     }
 
+    .compact {
+      font-size: calc(var(--shy-responsive-unit) * 6.5);
+    }
+
     th[scope='row'] {
       max-width: calc(var(--shy-responsive-unit) * 70);
       padding-left: 0;
@@ -82,12 +86,15 @@ const COLUMNS = 5;
 })
 export class MatchScores {
   readonly rounds = input.required<MatchRounds>();
+  readonly limit = input(COLUMNS);
   protected readonly i18n = inject(I18n);
   protected readonly columns = computed(() =>
     this.rounds()
       .map((_, index) => index)
-      .slice(-COLUMNS),
+      .slice(-this.limit()),
   );
+  /** Colunas demais para o nome: fica só o avatar. */
+  protected readonly isCompact = computed(() => this.columns().length > COLUMNS);
   protected readonly best = computed(() =>
     this.columns().map((column) =>
       Math.max(...this.rounds()[column]!.map((entry) => entry.points)),
