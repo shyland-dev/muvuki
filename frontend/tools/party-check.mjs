@@ -138,7 +138,7 @@ class Bot {
       game.yourTries?.length,
       game.step,
       game.cards?.map((card) => card.face),
-      game.boards?.find((board) => board.players.includes(this.room.you))?.moves,
+      game.boards?.find((board) => board.players?.includes(this.room.you))?.moves,
       this.hand(game)?.cards?.length,
     ];
     const step = [this.room.selectedGame, game.phase, game.round, game.turn, ...moves].join('-');
