@@ -65,7 +65,7 @@
   --muvuki-ink-3: #ffd23f;
 }
 
-/* Vídeo mudo que impede o descanso da tela (`KeepAwake`). Ocupa a tela toda porque alguns navegadores ignoram vídeos pequenos. */
+/* Vídeo que impede o descanso da tela (`KeepAwake`). Ocupa a tela toda porque a LG só considera vídeo em tela cheia. */
 .awake-video {
   position: fixed;
   top: 0;

@@ -1,7 +1,7 @@
 @let t = i18n.text();
 <main class="lobby" data-stage="lobby">
   <section class="invite">
-    <h1 class="logo">Muvuki</h1>
+    <h1 class="logo"><mv-logo /></h1>
     <svg class="qr" [attr.viewBox]="qr().viewBox" role="img" [attr.aria-label]="t.qrCode">
       <path [attr.d]="qr().path" />
     </svg>
@@ -37,7 +37,7 @@
     </ul>
 
     <h2 class="title">{{ t.nextGame }}</h2>
-    <div class="games">
+    <div class="games" [class.compact]="compact()">
       @for (game of showcase(); track game.id) {
         <shy-card
           class="game"
@@ -45,21 +45,21 @@
           [class.unavailable]="!game.available"
         >
           <h3 class="game-name">{{ t.games[game.id].name }}</h3>
-          <p class="game-text">{{ t.games[game.id].description }}</p>
+          @if (!compact()) {
+            <p class="game-text">{{ t.games[game.id].description }}</p>
+          }
           <p class="game-votes">
-            {{
-              game.votes
-                ? t.votes(game.votes)
-                : game.minPlayers === 1
-                  ? t.solo
-                  : t.minPlayers(game.minPlayers)
-            }}
+            @for (voter of game.voters; track voter.id) {
+              <mv-player mini [playerId]="voter.id" />
+            } @empty {
+              {{ game.minPlayers === 1 ? t.solo : t.minPlayers(game.minPlayers) }}
+            }
           </p>
         </shy-card>
       }
     </div>
     <div class="pages" aria-hidden="true">
-      @for (page of pages; track page) {
+      @for (page of pages(); track page) {
         <span [class.current]="page === current()"></span>
       }
     </div>

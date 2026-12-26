@@ -1,10 +1,13 @@
 import { Injectable, effect, inject } from '@angular/core';
 import { RoomSocket } from './room-socket';
 
+const WATCH_MS = 5_000;
+
 /**
  * Impede a TV e o celular de apagar ou bloquear a tela enquanto houver sala aberta.
- * Usa o Wake Lock; onde ele não existe (TVs antigas) ou é negado, toca um vídeo mudo atrás da página,
- * da mesma cor do fundo. `data-awake` no <html> mostra qual dos dois está valendo.
+ * No celular usa o Wake Lock e, sem ele, um vídeo mudo atrás da página.
+ * Na TV o vídeo toca sempre: a LG só segura o protetor de tela com vídeo em tela cheia, e em algumas o pedido
+ * de Wake Lock nunca responde. `data-awake` no <html> mostra o que está valendo.
  */
 @Injectable({ providedIn: 'root' })
 export class KeepAwake {
@@ -12,23 +15,33 @@ export class KeepAwake {
   private lock: WakeLockSentinel | null = null;
   private video: HTMLVideoElement | null = null;
   private requesting = false;
+  private lastTime = 0;
+  private watch: ReturnType<typeof setInterval> | undefined;
 
   constructor() {
     effect(() => {
-      if (this.socket.room()) void this.hold();
+      if (this.socket.room()) this.hold();
       else this.release();
     });
-    // O sistema solta o bloqueio quando a página some, e alguns só liberam o vídeo depois de um toque.
-    const retry = () => {
-      if (this.socket.room()) void this.hold();
-    };
-    for (const event of ['visibilitychange', 'click', 'keydown'])
-      document.addEventListener(event, retry);
+    // O sistema solta o bloqueio quando a página some, e alguns só liberam vídeo e som depois de um toque.
+    document.addEventListener('visibilitychange', () => this.hold());
+    for (const event of ['click', 'keydown'])
+      document.addEventListener(event, () => this.hold(true));
   }
 
-  private async hold(): Promise<void> {
-    if (this.requesting || document.visibilityState !== 'visible') return;
-    if (this.lock && !this.lock.released) return;
+  private get isTv(): boolean {
+    return this.socket.room()?.you === null;
+  }
+
+  private hold(touched = false): void {
+    if (!this.socket.room() || document.visibilityState !== 'visible') return;
+    this.watch ??= setInterval(() => this.check(), WATCH_MS);
+    if (this.isTv) void this.playVideo(touched);
+    void this.requestLock();
+  }
+
+  private async requestLock(): Promise<void> {
+    if (this.requesting || (this.lock && !this.lock.released)) return;
     this.requesting = true;
     try {
       this.lock = 'wakeLock' in navigator ? await navigator.wakeLock.request('screen') : null;
@@ -39,31 +52,52 @@ export class KeepAwake {
     this.requesting = false;
     // A sala pode ter fechado durante o pedido.
     if (!this.socket.room()) return this.release();
+    if (this.isTv) return;
     if (this.lock) {
       this.stopVideo();
       document.documentElement.dataset['awake'] = 'lock';
     } else await this.playVideo();
   }
 
+  /** A TV pode parar o vídeo sozinha, por exemplo ao trocar de entrada: parado, ele é criado de novo. */
+  private check(): void {
+    if (!this.video || document.visibilityState !== 'visible') return;
+    const { currentTime } = this.video;
+    if (currentTime !== this.lastTime) {
+      this.lastTime = currentTime;
+      return;
+    }
+    this.stopVideo();
+    void this.playVideo();
+  }
+
   private release(): void {
     void this.lock?.release();
     this.lock = null;
+    clearInterval(this.watch);
+    this.watch = undefined;
     this.stopVideo();
     delete document.documentElement.dataset['awake'];
   }
 
-  private async playVideo(): Promise<void> {
-    this.video ??= this.createVideo();
-    if (!this.video.paused) return;
+  /** Na TV, com som: a trilha é silenciosa, mas vídeo mudo pode não contar como vídeo tocando. */
+  private async playVideo(touched = false): Promise<void> {
+    const video = (this.video ??= this.createVideo());
+    if (touched && this.isTv) video.muted = false;
+    if (!video.paused) return;
     try {
-      await this.video.play();
-      document.documentElement.dataset['awake'] = 'video';
+      await video.play();
     } catch {
-      // Sem permissão para tocar sozinho: o próximo toque tenta de novo.
+      // Som só depois de um toque: até lá, mudo.
+      if (video !== this.video || video.muted) return;
+      video.muted = true;
+      return this.playVideo();
     }
+    document.documentElement.dataset['awake'] = 'video';
   }
 
   private stopVideo(): void {
+    this.video?.pause();
     this.video?.remove();
     this.video = null;
   }
@@ -71,8 +105,9 @@ export class KeepAwake {
   private createVideo(): HTMLVideoElement {
     const video = document.createElement('video');
     video.className = 'awake-video';
-    video.muted = true;
-    video.loop = true;
+    video.muted = !this.isTv;
+    // Em vez de `loop`: cada volta conta como um vídeo novo começando.
+    video.addEventListener('ended', () => void this.playVideo());
     video.setAttribute('playsinline', '');
     video.setAttribute('aria-hidden', 'true');
     video.tabIndex = -1;

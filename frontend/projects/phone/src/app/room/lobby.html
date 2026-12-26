@@ -2,28 +2,29 @@
 @if (socket.you(); as you) {
   <main class="sheet">
     <header class="header">
+      <mv-logo />
+      @if (you.host) {
+        <div class="languages" role="group" [attr.aria-label]="t.language">
+          @for (language of languages; track language) {
+            <button
+              type="button"
+              class="language"
+              [lang]="language"
+              [attr.aria-label]="languageNames[language]"
+              [attr.aria-pressed]="language === room().language"
+              (click)="changeLanguage(language)"
+            >
+              <img alt="" [src]="'flags/' + language + '.svg'" />
+            </button>
+          }
+        </div>
+      }
       <mv-player [playerId]="you.id" />
       <span class="lead">{{ t.room(room().code) }}{{ you.host ? ' · ' + t.youAreHost : '' }}</span>
       @if (room().elapsedMs; as elapsed) {
         <span class="lead">{{ t.party }} <mv-elapsed [ms]="elapsed" /></span>
       }
     </header>
-
-    @if (you.host) {
-      <div class="languages" role="group" [attr.aria-label]="t.language">
-        @for (language of languages; track language) {
-          <button
-            type="button"
-            class="option"
-            [lang]="language"
-            [attr.aria-pressed]="language === room().language"
-            (click)="changeLanguage(language)"
-          >
-            {{ languageNames[language] }}
-          </button>
-        }
-      </div>
-    }
 
     <h1 class="headline">{{ t.voteTitle }}</h1>
     <div class="stack">

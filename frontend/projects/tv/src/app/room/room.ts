@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import {
+  Logo,
   Confetti,
   Countdown,
   Elapsed,
@@ -27,9 +28,17 @@ import { TapsStage } from './games/taps-stage';
 import { BombStage } from './games/bomb-stage';
 import { Lobby } from './lobby';
 
+/** O Chromium 68 só tem o nome com prefixo. */
+function enterFullscreen(): void {
+  const page = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
+  if (page.requestFullscreen) page.requestFullscreen().catch(() => undefined);
+  else page.webkitRequestFullscreen?.();
+}
+
 @Component({
   selector: 'app-room',
   imports: [
+    Logo,
     ButtonComponent,
     BlackjackStage,
     BluffStage,
@@ -68,6 +77,9 @@ export class RoomPage {
 
   constructor() {
     inject(KeepAwake);
+    // O primeiro toque ou tecla põe a página em tela cheia: some a barra do navegador e o vídeo do `KeepAwake` cobre a TV.
+    for (const event of ['click', 'keydown'])
+      document.addEventListener(event, enterFullscreen, { once: true });
     if (this.socket.session()) this.socket.connect();
   }
 
