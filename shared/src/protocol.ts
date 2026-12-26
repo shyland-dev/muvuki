@@ -81,6 +81,7 @@ export const GAME_IDS = [
   'tune',
   'tug',
   'escape',
+  'house',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -116,6 +117,7 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'math', minPlayers: 1, rules: { seconds: [12, 4, 60, 2], rounds: [10, 3, 20, 1] } },
   { id: 'colors', minPlayers: 1, rules: { seconds: [7, 3, 30, 1], rounds: [10, 3, 20, 1] } },
   { id: 'bomb', minPlayers: 2, rules: { rounds: [5, 2, 15, 1] } },
+  { id: 'house', minPlayers: 2, rules: { seconds: [20, 10, 60, 5], rounds: [5, 3, 15, 1] } },
   /** `seconds`: o tempo para abrir todos os cadeados. */
   {
     id: 'escape',
@@ -341,6 +343,7 @@ export type ClientMessage =
       readonly type: 'screen.create';
       readonly language?: Language | undefined;
       readonly seen?: SeenQuestions | undefined;
+      readonly house?: readonly HouseQuestion[] | undefined;
     }
   | { readonly type: 'screen.join'; readonly code: string; readonly token?: string | undefined }
   | {
@@ -363,6 +366,8 @@ export type ClientMessage =
   | { readonly type: 'host.lobby' }
   /** Mostra os prêmios da festa. */
   | { readonly type: 'host.awards' }
+  | { readonly type: 'host.addQuestion'; readonly question: HouseQuestion }
+  | { readonly type: 'host.removeQuestion'; readonly index: number }
   /** Aposta da plateia em quem vai ganhar a partida. */
   | { readonly type: 'audience.pick'; readonly playerId: string }
   /** Alguém da plateia pega uma vaga livre, no salão. */
@@ -420,6 +425,8 @@ export type ServerMessage =
   | { readonly type: 'reaction'; readonly playerId: string; readonly reaction: Reaction }
   /** Só para as telas e fora da partida, para não entregar o que ela sorteou. */
   | { readonly type: 'seen'; readonly seen: SeenQuestions }
+  /** Só para as telas, que guardam as perguntas da casa. */
+  | { readonly type: 'house'; readonly questions: readonly HouseQuestion[] }
   | { readonly type: 'error'; readonly code: ErrorCode }
   | { readonly type: 'closed'; readonly reason: CloseReason };
 
@@ -489,6 +496,9 @@ export interface RoomView {
   /** `awards`: os prêmios da festa, quando o dono pede. */
   readonly phase: 'lobby' | 'lineup' | 'guide' | 'playing' | 'results' | 'awards';
   readonly audience: readonly AudienceView[];
+  readonly houseCount: number;
+  /** Com as respostas: só o dono recebe. */
+  readonly house: readonly HouseQuestion[] | null;
   /** Tempo para a plateia apostar. Nulo com as apostas fechadas. */
   readonly betsMs: number | null;
   /** Em quem você apostou. Só a plateia recebe. */
@@ -682,8 +692,18 @@ export interface ReflexView extends GameViewBase {
     | null;
 }
 
+/** Pergunta escrita pelo dono. Fica guardada só na TV dele. */
+export interface HouseQuestion {
+  readonly question: string;
+  readonly right: string;
+  readonly wrong: readonly [string, string, string];
+}
+
+/** Perguntas da casa: quantas liberam o jogo e quantas cabem. */
+export const HOUSE = { min: 3, max: 50 } as const;
+
 export type ChoiceGameId =
-  'quiz' | 'math' | 'colors' | 'likely' | 'truth' | 'odd' | 'rather' | 'friends';
+  'quiz' | 'math' | 'colors' | 'likely' | 'truth' | 'odd' | 'rather' | 'friends' | 'house';
 
 /** Todos os jogos de escolher uma opção. */
 export interface ChoiceView extends GameViewBase {

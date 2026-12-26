@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { AVATARS, AWARD_KINDS, CHOICES, LANGUAGES, LIMITS, REACTIONS } from '@muvuki/shared';
 import { WebSocket } from 'ws';
+import { LIKELY_PROMPTS } from '../../backend/src/games/likely-prompts.ts';
 import { en } from '../projects/client/src/i18n/en.ts';
 import { es } from '../projects/client/src/i18n/es.ts';
 import { pt } from '../projects/client/src/i18n/pt.ts';
@@ -89,6 +90,8 @@ function assert(condition, message) {
 class Bot {
   room = null;
   answered = '';
+  /** Segura a resposta, para a tela não passar antes da captura. */
+  waits = false;
   sequence = [];
 
   constructor(code, index) {
@@ -183,7 +186,7 @@ class Bot {
       case 'impostor-lastChance':
         return game.options && { type: 'word', word: game.options[0] };
       case 'choice-answering':
-        if (game.authorId === you) return null;
+        if (game.authorId === you || this.waits) return null;
         return {
           type: 'choose',
           round: game.round,
@@ -582,7 +585,9 @@ try {
   for (const page of pages)
     await page.waitFor(`document.body.innerText.includes(${JSON.stringify(t.startsIn)})`);
   await stage('lobby');
-  bots[0].send({ type: 'ready', ready: false });
+  // Com três quartos ou menos prontos, a contagem para.
+  for (const bot of bots.slice(0, Math.ceil(PLAYERS / 4)))
+    bot.send({ type: 'ready', ready: false });
   await tv.waitFor(`!document.body.innerText.includes(${JSON.stringify(t.startsIn)})`);
   for (const bot of bots) bot.send({ type: 'ready', ready: false });
 
@@ -817,9 +822,54 @@ try {
     if (id === 'truth')
       await phone.evaluate(`document.querySelectorAll('.bets .option')[2].click()`);
     await phone.evaluate(`document.querySelector('.stack .option').click()`);
+    if (id === 'likely') {
+      // A frase é sorteada: a tela tem de caber com a mais comprida.
+      await tv.waitFor(`!!document.querySelector('[data-stage="likely-reveal"]')`);
+      const [prompt] = LIKELY_PROMPTS.map((item) => item[language]).sort(
+        (a, b) => b.length - a.length,
+      );
+      const { room } = bots[0];
+      const state = { type: 'state', room: { ...room, you: null, game: { ...room.game, prompt } } };
+      await tv.evaluate(
+        `window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(JSON.stringify(state))} }))`,
+      );
+      await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(prompt)})`);
+    }
     await stage(`${id}-reveal`);
     await endGame();
   }
+
+  // Perguntas da casa: o dono escreve, a TV guarda e nunca mostra as respostas antes da hora
+  await phone.evaluate(
+    `document.querySelectorAll('details').forEach((item) => (item.open = true))`,
+  );
+  for (const index of [1, 2, 3]) {
+    await type(
+      'house-question',
+      `Qual foi a viagem mais comprida que a turma já fez, número ${index}?`,
+    );
+    await type('house-right', `Para a praia, em ${2010 + index}`);
+    await type('house-wrong1', 'Para a serra gaúcha');
+    await type('house-wrong2', 'Para a chapada');
+    await type('house-wrong3', 'Para o sítio do avô');
+    await tap(t.houseAdd);
+    await phone.waitFor(`document.body.innerText.includes(${JSON.stringify(t.houseTitle(index))})`);
+  }
+  assert(
+    JSON.parse(await tv.evaluate(`localStorage.getItem('muvuki.house')`)).length === 3,
+    'the TV must keep the house questions',
+  );
+  assert(bots[0].room.house === null, 'the answers leaked to a player');
+  await phone.evaluate(`document.querySelector('app-house-panel').scrollIntoView()`);
+  await stage('lobby', undefined, 'lobby-house');
+  bots[0].waits = true;
+  await play('house');
+  await stage('house-answering');
+  await phone.waitFor(`document.body.innerText.includes(${JSON.stringify(t.housePresenter)})`);
+  bots[0].waits = false;
+  bots[0].play(bots[0].room.game);
+  await stage('house-reveal');
+  await endGame();
 
   // Vinte e Um: com 21 de saída não há botão e a rodada vira sozinha, por isso o clique se repete
   await play('blackjack');

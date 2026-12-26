@@ -1,8 +1,8 @@
 @let t = i18n.text();
 <p class="lead">
-  {{ t.games.escape.name }} ·
+  {{ t.games.escape.name }}
   @if (game().phase === 'searching') {
-    {{ t.escapeProgress(game().opened + 1, game().locks) }} ·
+    · {{ t.escapeProgress(game().opened + 1, game().locks) }} ·
     <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
   }
 </p>

@@ -12,7 +12,7 @@
   @if (game().gameId === 'truth' && !game().result) {
     <p class="lead">{{ t.betHint }}</p>
   }
-  @if (game().optionsArePlayers) {
+  @if (game().optionsArePlayers && !game().result) {
     <p class="lead">{{ t.likelyLead }}</p>
   }
   <h1

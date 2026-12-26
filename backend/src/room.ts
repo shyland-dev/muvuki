@@ -8,6 +8,8 @@ import {
   SEAT_MS,
   TOURNAMENT,
   type Avatar,
+  HOUSE,
+  type HouseQuestion,
   type Reaction,
   type ClientMessage,
   type CloseReason,
@@ -29,7 +31,7 @@ import {
 } from '@muvuki/shared';
 import { loadSeen, saveSeen } from './games/banks.ts';
 import { giveAwards } from './awards.ts';
-import { ActionError, shuffle, type Game, type RobotMove } from './games/game.ts';
+import { plain, ActionError, shuffle, type Game, type RobotMove } from './games/game.ts';
 import { Tally, type SavedTally } from './games/tally.ts';
 import { GAME_FACTORIES } from './games/index.ts';
 
@@ -157,6 +159,7 @@ export interface RoomSnapshot {
   /** Ausentes nas salas guardadas antes da plateia e dos prêmios. */
   readonly audience?: readonly Omit<Watcher, 'peer' | 'offlineSince' | 'pick' | 'reactedAt'>[];
   readonly partyTally?: SavedTally;
+  readonly house?: readonly HouseQuestion[];
   /** Ausente nas salas guardadas pela v0.15. */
   readonly seen?: SeenQuestions;
 }
@@ -196,6 +199,8 @@ export class Room {
   private readonly random: () => number;
   private players: Player[] = [];
   private audience: Watcher[] = [];
+  /** Sempre a mesma lista: o sorteio lembra por ela o que já saiu. */
+  private readonly house: HouseQuestion[] = [];
   private audienceResult: RoomView['audienceResult'] = null;
   private betsUntil = 0;
   /** O que cada um fez na festa inteira, para os prêmios. */
@@ -371,6 +376,10 @@ export class Room {
   }
 
   /** Começa sabendo o que a tela já viu em outras festas. */
+  loadHouse(questions: readonly HouseQuestion[]): void {
+    this.house.splice(0, this.house.length, ...questions);
+  }
+
   remember(seen: SeenQuestions): void {
     this.seen = loadSeen(seen);
   }
@@ -432,6 +441,7 @@ export class Room {
         score,
       })),
       partyTally: this.partyTally.save(),
+      house: this.house,
     };
   }
 
@@ -457,6 +467,7 @@ export class Room {
       pick: null,
     }));
     this.partyTally = Tally.from(saved.partyTally ?? []);
+    this.loadHouse(saved.house ?? []);
     this.hostId = saved.hostId;
     this.nextId = saved.nextId;
     this.settings = {
@@ -538,6 +549,20 @@ export class Room {
         break;
       case 'host.lobby':
         if (isHost && this.phase !== 'lobby') this.backToLobby();
+        break;
+      case 'host.addQuestion': {
+        if (!isHost || this.house.length >= HOUSE.max) break;
+        const { right, wrong } = message.question;
+        if (new Set([right, ...wrong].map((answer) => plain(answer) || answer)).size < 4)
+          return 'answers_repeat';
+        this.house.push(message.question);
+        this.shareHouse();
+        break;
+      }
+      case 'host.removeQuestion':
+        if (!isHost || !this.house[message.index]) break;
+        this.house.splice(message.index, 1);
+        this.shareHouse();
         break;
       case 'host.awards':
         if (isHost && !this.nextGame && (this.phase === 'lobby' || this.phase === 'results'))
@@ -621,6 +646,12 @@ export class Room {
     }
     this.update();
     return null;
+  }
+
+  /** As telas guardam as perguntas para as próximas festas. */
+  private shareHouse(): void {
+    for (const screen of this.screens.values())
+      screen.send({ type: 'house', questions: this.house });
   }
 
   private react(person: Player | Watcher, reaction: Reaction): void {
@@ -710,6 +741,15 @@ export class Room {
     return humansOnly ? this.humans : this.online;
   }
 
+  private canPlay(choice: {
+    readonly id: Vote;
+    readonly minPlayers: number;
+    readonly humansOnly?: true;
+  }): boolean {
+    if (choice.id === 'house' && this.house.length < HOUSE.min) return false;
+    return this.playersFor(choice).length >= choice.minPlayers;
+  }
+
   /** Mais votado entre os que cabem no número de jogadores. No empate vale o voto do dono e, depois, a ordem do catálogo. */
   private get leadingVote(): Vote | null {
     const online = this.online;
@@ -717,7 +757,7 @@ export class Room {
     let best: { id: Vote; weight: number } | null = null;
     for (const choice of CHOICES) {
       const { id } = choice;
-      if (this.playersFor(choice).length < choice.minPlayers) continue;
+      if (!this.canPlay(choice)) continue;
       const votes = online.filter((player) => player.vote === id).length;
       const weight = votes + (votes > 0 && hostVote === id ? 0.5 : 0);
       if (weight > (best?.weight ?? 0)) best = { id, weight };
@@ -760,12 +800,16 @@ export class Room {
 
   /** Jogos que cabem no número de jogadores. */
   private get availableGames(): GameInfo[] {
-    return GAMES.filter((game) => this.playersFor(game).length >= game.minPlayers);
+    return GAMES.filter((game) => this.canPlay(game));
   }
 
   /** Sorteia os jogos do torneio. Com gente bastante, pelo menos um terço é dos que só funcionam em grupo. */
   private openLineup(size: number): void {
-    const games = shuffle(this.availableGames, this.random);
+    // Nas perguntas da casa o dono só apresenta: no torneio, ele perderia pontos.
+    const games = shuffle(
+      this.availableGames.filter((game) => game.id !== 'house'),
+      this.random,
+    );
     const group = games.filter((game) => game.minPlayers > 1).slice(0, Math.ceil(size / 3));
     const others = games.filter((game) => !group.includes(game));
     const lineup = shuffle([...group, ...others].slice(0, size), this.random);
@@ -808,7 +852,10 @@ export class Room {
   private start(): void {
     const { gameId } = this;
     const info = GAMES.find((game) => game.id === gameId);
-    const ids = info ? this.playersFor(info).map((player) => player.id) : [];
+    const everyone = info ? this.playersFor(info).map((player) => player.id) : [];
+    // Quem escreveu as perguntas sabe as respostas: só joga se faltar gente.
+    const guests = everyone.filter((id) => id !== this.hostId);
+    const ids = gameId === 'house' && guests.length > 1 ? guests : everyone;
     // Alguém pode ter saído durante o guia ou o placar.
     if (!gameId || !info || ids.length < info.minPlayers) {
       if (this.tournament && ids.length) return this.openTournamentGame(this.tournament.index);
@@ -826,6 +873,7 @@ export class Room {
         speedBonus: this.settings.options.speedBonus,
         draw: (bank, count) => this.draw(bank, count),
         isActive: (id) => this.online.some((player) => player.id === id),
+        house: this.house,
         teamOf: (id) =>
           this.settings.options.teams
             ? (this.players.find((player) => player.id === id)?.team ?? null)
@@ -1174,6 +1222,8 @@ export class Room {
         score,
         hasPicked: pick !== null,
       })),
+      houseCount: this.house.length,
+      house: viewer !== null && viewer === this.hostId ? this.house : null,
       betsMs: this.betsMs,
       yourPick: this.audience.find((watcher) => watcher.id === viewer)?.pick ?? null,
       audienceResult: this.audienceResult,

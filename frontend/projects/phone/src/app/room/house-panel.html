@@ -1,0 +1,48 @@
+@let t = i18n.text();
+<details>
+  <summary>{{ t.houseTitle(questions().length) }}</summary>
+  <div class="stack">
+    <p class="lead">{{ t.houseHint }}</p>
+    @for (item of questions(); track $index) {
+      <div class="question">
+        <span>
+          <strong>{{ item.question }}</strong>
+          <span class="lead"> {{ item.right }}</span>
+        </span>
+        <button
+          shyButton
+          type="button"
+          variant="ghost"
+          intent="danger"
+          size="sm"
+          (click)="remove($index)"
+        >
+          {{ t.remove }}
+        </button>
+      </div>
+    }
+    @if (!isFull()) {
+      <form class="stack" (ngSubmit)="add()">
+        @for (field of fields(); track field.key) {
+          <shy-form-field [label]="field.label">
+            <input
+              shyInput
+              autocomplete="off"
+              [name]="'house-' + field.key"
+              [attr.name]="'house-' + field.key"
+              [maxlength]="field.max"
+              [ngModel]="draft()[field.key]"
+              (ngModelChange)="change(field.key, $event)"
+            />
+          </shy-form-field>
+        }
+        @if (error(); as error) {
+          <p class="error" role="alert">{{ error }}</p>
+        }
+        <button shyButton type="submit" variant="soft" block [disabled]="!isComplete()">
+          {{ t.houseAdd }}
+        </button>
+      </form>
+    }
+  </div>
+</details>

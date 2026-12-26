@@ -203,6 +203,15 @@
   font-size: calc(var(--shy-responsive-unit) * 11);
 }
 
+/* Até doze jogos votados são três linhas de cartões. */
+:host-context(.crowd) .content {
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+}
+
+:host-context(.crowd) .compact {
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+}
+
 /* De nove a doze jogadores: três colunas, na mesma altura das duas. */
 :host-context(.crowd) .players {
   --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 11);

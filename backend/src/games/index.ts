@@ -9,6 +9,7 @@ import { TugGame } from './tug.ts';
 import { TuneGame } from './tune.ts';
 import {
   colorsGame,
+  houseGame,
   likelyGame,
   mathGame,
   oddGame,
@@ -36,6 +37,7 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   lastcard: (context, now) => new LastCardGame(context, now),
   blackjack: (context, now) => new BlackjackGame(context, now),
   quiz: quizGame,
+  house: houseGame,
   word: (context, now) => new WordGame(context, now),
   sequence: (context, now) => new SequenceGame(context, now),
   math: mathGame,

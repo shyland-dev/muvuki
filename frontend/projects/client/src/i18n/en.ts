@@ -120,6 +120,7 @@ export const en: Messages = {
       description: 'The manual is spread across the phones. Talk!',
     },
     tune: { name: 'In Tune', description: 'One clue, one scale and a secret spot.' },
+    house: { name: 'House Questions', description: 'The questions the host wrote.' },
     escape: {
       name: 'Escape',
       description: 'Four locks, one clock and scattered clues.',
@@ -376,6 +377,13 @@ export const en: Messages = {
   tugYours: 'Your team:',
   tugWonYou: 'Your team won the round!',
   tugLostYou: 'The other team won the round.',
+  // Perguntas da casa
+  houseTitle: (count) => `House questions (${count})`,
+  houseHint: 'They are stored only on this TV. With three or more, the game can be voted.',
+  housePresenter: 'You wrote the questions: now just present!',
+  houseAdd: 'Add question',
+  houseWrong: 'Wrong answer',
+  houseNeeds: (count) => `The host still has to write ${plural(count, 'question', 'questions')}.`,
   // Fuga
   escapeLocks: {
     code: 'Find the 4 numbers',
@@ -618,6 +626,11 @@ export const en: Messages = {
       'One person sees a secret spot on a scale, such as cold and hot.',
       'They give a clue. The others talk and mark where they think it is.',
       'The group average counts: the closer it is, the more everyone scores.',
+    ],
+    house: [
+      'The host wrote the questions on their phone before the party.',
+      'Four options, one is right. The host only presents.',
+      'Right answers score, and faster ones score more.',
     ],
     escape: [
       'You are locked in! The TV shows one lock at a time.',

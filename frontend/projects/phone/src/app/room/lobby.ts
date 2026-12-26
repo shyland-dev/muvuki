@@ -14,6 +14,7 @@ import {
   ROBOT_LEVELS,
   countPlayers,
   GAMES,
+  HOUSE,
   LANGUAGES,
   SPECIAL_VOTES,
   TEAMS,
@@ -25,6 +26,7 @@ import {
 } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { HistoryPanel } from './history-panel';
+import { HousePanel } from './house-panel';
 import { ReactionBar } from './reaction-bar';
 import { SettingsPanel } from './settings-panel';
 
@@ -35,6 +37,7 @@ import { SettingsPanel } from './settings-panel';
     ButtonComponent,
     Elapsed,
     HistoryPanel,
+    HousePanel,
     PlayerChip,
     ReactionBar,
     SettingsPanel,
@@ -70,6 +73,8 @@ export class Lobby {
     return choices.map((choice) => ({
       ...choice,
       missing: Math.max(0, choice.minPlayers - countPlayers(choice, online)),
+      /** Perguntas da casa que ainda faltam. */
+      questions: choice.id === 'house' ? Math.max(0, HOUSE.min - this.room().houseCount) : 0,
       votes: online.filter((player) => player.vote === choice.id).length,
     }));
   }

@@ -140,6 +140,7 @@ export const pt = {
       description: 'O manual está espalhado pelos celulares. Conversem!',
     },
     tune: { name: 'Sintonia', description: 'Uma dica, uma escala e um ponto secreto.' },
+    house: { name: 'Perguntas da Casa', description: 'As perguntas que o dono escreveu.' },
     escape: {
       name: 'Fuga',
       description: 'Quatro cadeados, um relógio e pistas espalhadas.',
@@ -409,6 +410,14 @@ export const pt = {
   tugYours: 'Seu time:',
   tugWonYou: 'Seu time venceu a rodada!',
   tugLostYou: 'O outro time venceu a rodada.',
+  // Perguntas da casa
+  houseTitle: (count: number) => `Perguntas da casa (${count})`,
+  houseHint: 'Só ficam guardadas nesta TV. Com três ou mais, o jogo aparece na votação.',
+  housePresenter: 'Você escreveu as perguntas: agora é só apresentar!',
+  houseAdd: 'Adicionar pergunta',
+  houseWrong: 'Resposta errada',
+  houseNeeds: (count: number) =>
+    `${count === 1 ? 'Falta' : 'Faltam'} ${plural(count, 'pergunta', 'perguntas')} do dono, nos ajustes dele.`,
   // Fuga
   escapeLocks: {
     code: 'Descubram os 4 números',
@@ -658,6 +667,11 @@ export const pt = {
       'Uma pessoa vê um ponto secreto em uma escala, como frio e quente.',
       'Ela dá uma dica. Os outros conversam e marcam onde acham que ele está.',
       'Vale a média do grupo: quanto mais perto, mais todos ganham.',
+    ],
+    house: [
+      'O dono escreveu as perguntas no celular dele, antes da festa.',
+      'Quatro opções, uma certa. O dono só apresenta e não responde.',
+      'Quem acerta ganha pontos, e quem responde antes ganha mais.',
     ],
     escape: [
       'Vocês estão presos! A TV mostra um cadeado de cada vez.',

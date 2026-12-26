@@ -23,6 +23,7 @@ Com uma sala aberta, a TV e o celular não apagam a tela, e a TV também não ap
 - **Guia:** antes do jogo, a TV e os celulares mostram três passos ilustrados (`client/src/guide-art.ts`). Começa quando todos tocam em "Entendi!", quando o dono começa ou em 90 s. O dono pode desligar.
 - **Votação:** os jogos com voto ficam fixos no painel, com o avatar de quem votou. Os outros passam nos lugares que sobram.
 - **Robôs:** o dono completa a sala com robôs fáceis, médios ou difíceis. Cada jogo diz o que eles fazem em `robotMove`, e `humansOnly` (`GAMES`) marca os jogos de conversa, que eles não jogam.
+- **Perguntas da Casa:** o dono escreve as próprias perguntas no celular. Elas ficam guardadas só na TV dele, e com três ou mais o jogo entra na votação.
 - **Plateia:** com as 12 vagas ocupadas, até 20 pessoas entram pelo mesmo QR Code para reagir e apostar em quem vai ganhar. Quando abre uma vaga no salão, qualquer uma delas pode pegar.
 - **Prêmios da festa:** o dono pede no salão ou no placar, e cada jogador recebe um pelo que fez na festa.
 - **Aleatório e Torneio:** não são jogos, mas também recebem votos. O Aleatório sorteia um jogo. O Torneio sorteia 3, 5 ou 7 que cabem no número de jogadores e joga todos em sequência: cada um vale até 1000 pontos, pela posição, e o último vale o dobro.

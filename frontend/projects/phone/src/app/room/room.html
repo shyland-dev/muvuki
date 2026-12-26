@@ -19,7 +19,9 @@
       <main class="sheet">
         @if (!game.participating) {
           <h1 class="headline">{{ t.gameRunning }}</h1>
-          <p class="lead">{{ t.watchTv }}</p>
+          <p class="lead">
+            {{ room.selectedGame === 'house' && socket.you()?.host ? t.housePresenter : t.watchTv }}
+          </p>
         } @else if (game.id === 'guess') {
           <app-guess-pad [game]="game" />
         } @else if (game.id === 'impostor') {

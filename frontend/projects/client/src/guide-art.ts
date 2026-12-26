@@ -59,6 +59,11 @@ const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { bubbles: ['?', '...', '?'], best: 1 },
     { bubbles: ['+100', '+100', '+125'], best: 2 },
   ],
+  house: [
+    { bubbles: ['?', '...', '...'], best: 0 },
+    { options: ['A', 'B', 'C', 'D'], right: 2 },
+    RACE,
+  ],
   escape: [
     { symbols: [0, 3, 6] },
     { bubbles: ['4', '+3', '−2'] },

@@ -135,6 +135,7 @@ export class RoomPage {
       type: 'screen.create',
       language: this.i18n.language(),
       seen: this.socket.seenQuestions(),
+      house: this.socket.houseQuestions(),
     });
   }
 
