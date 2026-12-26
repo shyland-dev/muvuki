@@ -35,6 +35,7 @@ import { MemoryStage } from './games/memory-stage';
 import { TapsStage } from './games/taps-stage';
 import { BombStage } from './games/bomb-stage';
 import { BossStage } from './games/boss-stage';
+import { TugStage } from './games/tug-stage';
 import { DefuseStage } from './games/defuse-stage';
 import { TuneStage } from './games/tune-stage';
 import { DrawStage } from './games/draw-stage';
@@ -61,6 +62,7 @@ function enterFullscreen(): void {
     TapsStage,
     BombStage,
     BossStage,
+    TugStage,
     DefuseStage,
     TuneStage,
     DrawStage,
@@ -102,6 +104,10 @@ export class RoomPage {
   protected readonly totals = computed(() => matchTotals(this.socket.room()?.match?.rounds ?? []));
   protected readonly standings = computed(() => standings(this.socket.room()));
   protected readonly hasTeams = computed(() => teamStandings(this.standings()).length > 0);
+  /** Quantos da plateia já apostaram. */
+  protected readonly bets = computed(
+    () => this.socket.room()?.audience.filter((person) => person.hasPicked).length ?? 0,
+  );
   protected readonly firstPlace = computed(() => this.i18n.number(TOURNAMENT.firstPlace));
   protected readonly nextTournamentGame = nextTournamentGame;
   /** Quem está em primeiro no torneio. */

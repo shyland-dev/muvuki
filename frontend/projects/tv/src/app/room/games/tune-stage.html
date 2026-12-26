@@ -1,11 +1,15 @@
 @let t = i18n.text();
 <header class="stage-header">
-  <span>{{ t.games.tune.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <span>
+    {{ t.games.tune.name }} {{ game().round }}/{{ game().rounds }}
+    @if (game().clue) {
+      · <mv-player [playerId]="game().guideId" />
+    }
+  </span>
   <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
 </header>
 <section class="stage-center">
   @if (game().clue) {
-    <p class="lead"><mv-player [playerId]="game().guideId" /></p>
     <h1 class="huge">{{ game().clue }}</h1>
   } @else if (game().phase === 'clue') {
     <h1 class="headline"><mv-player [playerId]="game().guideId" /> {{ t.tuneThinking }}</h1>
@@ -14,15 +18,14 @@
   }
   <mv-tune-scale [game]="game()" />
   @if (game().result; as result) {
-    <ol class="board">
+    <ul class="people">
       @for (entry of result.entries; track entry.playerId) {
         <li>
-          <span><mv-player [playerId]="entry.playerId" /></span>
-          <span></span>
-          <span class="points">+{{ entry.points }}</span>
+          <mv-player [playerId]="entry.playerId" />
+          <strong class="points">+{{ entry.points }}</strong>
         </li>
       }
-    </ol>
+    </ul>
   } @else if (game().phase === 'guessing') {
     <p class="lead">{{ t.tuneDiscuss }}</p>
     <ul class="people">

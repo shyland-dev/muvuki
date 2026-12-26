@@ -1,6 +1,6 @@
 import { INKS, type BossView, type GameAction } from '@muvuki/shared';
 import type { ChoiceRound } from './choice.ts';
-import { colorRound, mathRound, oddRound } from './choice-games.ts';
+import { challengeOf, quickRound } from './choice-games.ts';
 import { Game, type GameContext, type RobotMove } from './game.ts';
 
 const DEFENSE_MS = 7_000;
@@ -117,14 +117,7 @@ export class BossGame extends Game {
       attackColor: viewer === null && this.phase === 'defending' ? this.attackColor : null,
       defended: [...this.defenses.keys()],
       step: fighter ? this.stepOf(viewer!) : 0,
-      challenge:
-        fighter && isFighting
-          ? {
-              prompt: fighter.question.prompt,
-              options: fighter.question.options,
-              ink: fighter.question.ink ?? null,
-            }
-          : null,
+      challenge: fighter && isFighting ? challengeOf(fighter.question) : null,
       lockedMs: fighter ? Math.max(0, fighter.lockedUntil - now) : 0,
       fighters: this.context.players.map((playerId) => {
         const { hits, blocks } = this.fighters.get(playerId)!;
@@ -148,12 +141,7 @@ export class BossGame extends Game {
   }
 
   private ask(): ChoiceRound {
-    const kinds = [
-      () => mathRound(this.context, this.round * 2),
-      () => colorRound(this.context),
-      () => oddRound(this.context),
-    ];
-    return kinds[Math.floor(this.context.random() * kinds.length)]!();
+    return quickRound(this.context, this.round * 2);
   }
 
   private meet(now: number): void {

@@ -9,7 +9,7 @@ import { existsSync, globSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { AVATARS, CHOICES, LANGUAGES, REACTIONS } from '@muvuki/shared';
+import { AVATARS, AWARD_KINDS, CHOICES, LANGUAGES, REACTIONS } from '@muvuki/shared';
 import { WebSocket } from 'ws';
 import { en } from '../projects/client/src/i18n/en.ts';
 import { es } from '../projects/client/src/i18n/es.ts';
@@ -50,6 +50,8 @@ const CONTROLS = [
   [PHONE.width, PHONE.height],
 ];
 const ORIGIN = `http://localhost:${PORT}`;
+/** Chega com a sala cheia. */
+const GUEST = 'Helena';
 const BOTS = ['Bia', 'Caio', 'Duda', 'Enzo', 'Fernandinha', 'Gui', 'Maria Eduarda'];
 const chromium68 = process.env.CHROMIUM_68 ?? join(homedir(), '.cache/muvuki/chromium-68');
 const libraries = { LD_LIBRARY_PATH: join(chromium68, 'libs/usr/lib/x86_64-linux-gnu') };
@@ -80,7 +82,7 @@ class Bot {
     this.connect({
       type: 'player.join',
       code,
-      name: BOTS[index],
+      name: BOTS[index] ?? GUEST,
       avatar: AVATARS[(index * 2 + 1) % AVATARS.length],
     });
   }
@@ -126,7 +128,7 @@ class Bot {
     if (!action) return;
     this.answered = step;
     // Na bomba, responde no ritmo de uma pessoa: o servidor derruba quem manda mensagens demais.
-    const delay = ['bomb', 'boss'].includes(game.id) ? game.lockedMs + 300 : 0;
+    const delay = ['bomb', 'boss', 'tug'].includes(game.id) ? game.lockedMs + 300 : 0;
     setTimeout(() => this.send({ type: 'game.action', action }), delay);
   }
 
@@ -152,6 +154,8 @@ class Bot {
       case 'boss-defending':
         this.hasDefended = true;
         return { type: 'choose', round: game.step, option: 0 };
+      case 'tug-pulling':
+        return { type: 'choose', round: game.step, option: this.index % 4 };
       case 'reflex-go':
         return { type: 'tap', round: game.round, reactionMs: 200 + this.index * 40 };
       case 'impostor-secret':
@@ -221,6 +225,11 @@ class Bot {
   }
 }
 
+/** Alguém da plateia: não joga. */
+class Guest extends Bot {
+  play() {}
+}
+
 const problems = [];
 let bots = [];
 const secrets = () => bots.map((bot) => ({ id: bot.room.you, ...bot.room.game?.secret }));
@@ -276,7 +285,7 @@ try {
   const checkedPanels = new Set();
   const checkedControls = new Set();
   /** Espera a etapa na TV e confere se tudo cabe nas duas telas. */
-  const stage = async (name, timeout) => {
+  const stage = async (name, timeout, phoneName = name) => {
     await tv.waitFor(`!!document.querySelector('[data-stage="${name}"]')`, timeout);
     // Nas capturas, espera as animações de entrada.
     await sleep(shots ? 900 : 150);
@@ -335,13 +344,14 @@ try {
         await tv.screenshot(join(shots, `device-${name}-tv-${size.join('x')}.png`));
     }
     // Antes de entrar na sala, o celular está em branco.
-    if (!bots.length || checkedControls.has(name)) return;
-    checkedControls.add(name);
+    if (!bots.length || checkedControls.has(phoneName)) return;
+    checkedControls.add(phoneName);
     for (const size of CONTROLS) {
       const [, width] = await resize(phone, PHONE, size);
-      if (width > 1) problems.push(`control ${size.join('x')} overflows on ${name}: ${width}px`);
+      if (width > 1)
+        problems.push(`control ${size.join('x')} overflows on ${phoneName}: ${width}px`);
       if (saves && size[0] !== PHONE.width)
-        await phone.screenshot(join(shots, `device-${name}-phone-${size.join('x')}.png`));
+        await phone.screenshot(join(shots, `device-${phoneName}-phone-${size.join('x')}.png`));
     }
   };
   const button = (text) =>
@@ -586,6 +596,48 @@ try {
   await phone.evaluate(`document.querySelector('mv-color-pads .pad')?.click()`);
   await stage('boss-reveal', 60_000);
   await endGame();
+
+  // Plateia: quem chega com a sala cheia assiste e aposta. O celular mostra a tela dela com o estado recebido.
+  const showOnPhone = (room) =>
+    phone.evaluate(
+      `window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(JSON.stringify({ type: 'state', room }))} }))`,
+    );
+  const guest = new Guest(code, 7);
+  await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(`${t.audience} 1`)})`);
+  await showOnPhone(guest.room);
+  await phone.waitFor(`!!document.querySelector('app-audience')`);
+  await stage('lobby', undefined, 'audience');
+  // Qualquer mudança na sala devolve ao celular a tela dele.
+  const restorePhone = async () => {
+    bots[0].send({ type: 'vote', choice: 'tug' });
+    guest.send({ type: 'ready', ready: false });
+    await phone.waitFor(`!document.querySelector('app-audience')`);
+  };
+  await restorePhone();
+
+  // Cabo de Guerra, com a aposta da plateia no guia
+  await tap(t.games.tug.name);
+  for (const bot of bots) bot.send({ type: 'vote', choice: 'tug' });
+  await tap(t.ready);
+  for (const bot of bots) bot.send({ type: 'ready', ready: true });
+  await stage('guide');
+  guest.send({ type: 'audience.pick', playerId: 'p1' });
+  await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(t.audienceBets(1, 1))})`);
+  await showOnPhone(guest.room);
+  await phone.waitFor(`document.querySelectorAll('app-audience .option').length === 8`);
+  await stage('guide', undefined, 'audience-bets');
+  await restorePhone();
+  await tap(t.gotIt);
+  for (const bot of bots) bot.send({ type: 'ready', ready: true });
+  await stage('tug-pulling');
+  await phone.evaluate(
+    `window.autoplay = setInterval(() => document.querySelector('.options .option:not(:disabled)')?.click(), 400)`,
+  );
+  await stage('tug-reveal', 60_000);
+  await phone.evaluate('clearInterval(window.autoplay)');
+  await endGame();
+  guest.send({ type: 'player.leave' });
+  await tv.waitFor(`!document.body.innerText.includes(${JSON.stringify(`${t.audience} 1`)})`);
 
   // Desarme a Bomba: a TV não recebe o manual, e o grupo junta os pedaços para acertar
   await play('defuse');
@@ -950,6 +1002,7 @@ try {
         team: hasTeams ? place % 2 : null,
       })),
       results: { ...room.results, highlights },
+      audienceResult: { right: 13, total: 20 },
       tournament: { games, index, scores, rounds, highlights },
     };
     for (const [page, you] of [
@@ -981,6 +1034,28 @@ try {
   await tap(t.playAgain);
   await stage('impostor-secret');
   await endGame();
+  // Prêmios da festa: um para cada jogador
+  await tap(t.awards);
+  await tv.waitFor(`document.querySelectorAll('.awards li').length === 8`);
+  await phone.waitFor(`document.body.innerText.includes(${JSON.stringify(t.yourAward)})`);
+  // Os cartões entram um de cada vez.
+  await sleep(4_500);
+  await stage('awards');
+  // E os oito mais longos, para conferir se cabem.
+  const kinds = AWARD_KINDS.map((kind) => [kind, Object.values(t.awardKinds[kind]).join('').length])
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8);
+  const { room: awardsRoom } = bots[0];
+  const awards = awardsRoom.players.map(({ id }, index) => ({
+    playerId: id,
+    kind: kinds[index][0],
+  }));
+  await tv.evaluate(
+    `window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(JSON.stringify({ type: 'state', room: { ...awardsRoom, you: null, awards } }))} }))`,
+  );
+  await stage('awards');
+  await tap(t.nextGame);
+  await stage('lobby');
   // O dono muda as regras do jogo em que votou
   await tap(t.games.impostor.name);
   await phone.evaluate(

@@ -2,6 +2,8 @@
 
 export const LIMITS = {
   playersPerRoom: 8,
+  /** Quem chega com a sala cheia. */
+  audiencePerRoom: 20,
   screensPerRoom: 4,
   rooms: 25,
   roomsPerIp: 3,
@@ -75,6 +77,7 @@ export const GAME_IDS = [
   'boss',
   'defuse',
   'tune',
+  'tug',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -110,6 +113,7 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'math', minPlayers: 1, rules: { seconds: [12, 4, 60, 2], rounds: [10, 3, 20, 1] } },
   { id: 'colors', minPlayers: 1, rules: { seconds: [7, 3, 30, 1], rounds: [10, 3, 20, 1] } },
   { id: 'bomb', minPlayers: 2, rules: { rounds: [5, 2, 15, 1] } },
+  { id: 'tug', minPlayers: 2, rules: { seconds: [45, 20, 120, 5], rounds: [3, 1, 7, 2] } },
   /** `rounds`: quantas vezes cada um desenha. */
   {
     id: 'draw',
@@ -345,6 +349,12 @@ export type ClientMessage =
   | { readonly type: 'host.lineup'; readonly size: number }
   | { readonly type: 'host.kick'; readonly playerId: string }
   | { readonly type: 'host.lobby' }
+  /** Mostra os prêmios da festa. */
+  | { readonly type: 'host.awards' }
+  /** Aposta da plateia em quem vai ganhar a partida. */
+  | { readonly type: 'audience.pick'; readonly playerId: string }
+  /** Alguém da plateia pega uma vaga livre, no salão. */
+  | { readonly type: 'audience.seat' }
   /** Põe um robô em uma vaga livre, no salão. Sai como qualquer jogador, com `host.kick`. */
   | { readonly type: 'host.robot'; readonly level: RobotLevel }
   | { readonly type: 'host.language'; readonly language: Language }
@@ -420,13 +430,57 @@ export interface PlayerView {
   readonly robot: RobotLevel | null;
 }
 
+/** Quem assiste pelo celular: reage e aposta em quem ganha. */
+export interface AudienceView {
+  readonly id: string;
+  readonly name: string;
+  readonly avatar: Avatar;
+  readonly connected: boolean;
+  /** Apostas certas na festa. */
+  readonly score: number;
+  readonly hasPicked: boolean;
+}
+
+/** Cada jogador leva um. `spirit`: para quem não se destacou em nada. */
+export const AWARD_KINDS = [
+  'champion',
+  'fastest',
+  'genius',
+  'liar',
+  'artist',
+  'nerves',
+  'shield',
+  'cat',
+  'elephant',
+  'fingers',
+  'strength',
+  'hasty',
+  'unlucky',
+  'spirit',
+] as const;
+export type AwardKind = (typeof AWARD_KINDS)[number];
+
+export interface Award {
+  readonly kind: AwardKind;
+  readonly playerId: string;
+}
+
 export interface RoomView {
   readonly code: string;
   readonly language: Language;
   /** Há versão nova: a partida termina, nenhuma outra começa e a sala volta sozinha depois da troca. */
   readonly updating: boolean;
   /** `lineup`: os jogos sorteados do torneio. `guide`: como jogar, antes da partida. */
-  readonly phase: 'lobby' | 'lineup' | 'guide' | 'playing' | 'results';
+  /** `awards`: os prêmios da festa, quando o dono pede. */
+  readonly phase: 'lobby' | 'lineup' | 'guide' | 'playing' | 'results' | 'awards';
+  readonly audience: readonly AudienceView[];
+  /** Tempo para a plateia apostar. Nulo com as apostas fechadas. */
+  readonly betsMs: number | null;
+  /** Em quem você apostou. Só a plateia recebe. */
+  readonly yourPick: string | null;
+  /** Quantos da plateia acertaram a última partida. */
+  readonly audienceResult: { readonly right: number; readonly total: number } | null;
+  readonly awards: readonly Award[] | null;
   /** Tempo até a partida começar sozinha. Nulo fora do guia e da lista do torneio. */
   readonly guideMs: number | null;
   readonly players: readonly PlayerView[];
@@ -495,6 +549,7 @@ export const HIGHLIGHT_KINDS = [
   'known',
   'blocks',
   'defused',
+  'pulls',
   'tries',
   'closest',
   'averageTime',
@@ -834,11 +889,7 @@ export interface BossView extends GameViewBase {
   /** Número a mandar de volta em `choose`. */
   readonly step: number;
   /** Só o próprio jogador recebe. */
-  readonly challenge: {
-    readonly prompt: string;
-    readonly options: readonly string[];
-    readonly ink: number | null;
-  } | null;
+  readonly challenge: QuickChallenge | null;
   readonly lockedMs: number;
   readonly fighters: readonly (ScoreEntry & {
     readonly hits: number;
@@ -854,6 +905,32 @@ export interface DefuseRow {
   readonly page: 'symbols' | 'codes' | 'wires';
   readonly key: number;
   readonly value: number;
+}
+
+/** Uma pergunta rápida, só de quem a recebe. */
+export interface QuickChallenge {
+  readonly prompt: string;
+  readonly options: readonly string[];
+  readonly ink: number | null;
+}
+
+/** Cabo de Guerra: dois times, e cada acerto puxa a corda. */
+export interface TugView extends GameViewBase {
+  readonly id: 'tug';
+  readonly phase: 'pulling' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly sides: readonly [readonly string[], readonly string[]];
+  /** De -100, vitória do primeiro time, a 100, vitória do segundo. */
+  readonly rope: number;
+  /** Rodadas ganhas por cada time. */
+  readonly wins: readonly [number, number];
+  /** Nulo durante a disputa e no empate. */
+  readonly winner: Team | null;
+  /** Número a mandar de volta em `choose`. */
+  readonly step: number;
+  readonly challenge: QuickChallenge | null;
+  readonly lockedMs: number;
 }
 
 /** `color`: a cor do símbolo. `code`: o número da cor do símbolo. `wires`: qual fio cortar. */
@@ -902,6 +979,7 @@ export interface TuneView extends GameViewBase {
 }
 
 export type GameView =
+  | TugView
   | DefuseView
   | TuneView
   | BossView

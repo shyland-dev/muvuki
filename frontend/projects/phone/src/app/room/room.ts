@@ -42,10 +42,12 @@ import { MemoryPad } from './games/memory-pad';
 import { TapsPad } from './games/taps-pad';
 import { BombPad } from './games/bomb-pad';
 import { BossPad } from './games/boss-pad';
+import { TugPad } from './games/tug-pad';
 import { DefusePad } from './games/defuse-pad';
 import { TunePad } from './games/tune-pad';
 import { DrawPad } from './games/draw-pad';
 import { FriendsPad } from './games/friends-pad';
+import { Audience } from './audience';
 import { Lobby } from './lobby';
 import { ReactionBar } from './reaction-bar';
 
@@ -59,6 +61,8 @@ import { ReactionBar } from './reaction-bar';
     TapsPad,
     BombPad,
     BossPad,
+    TugPad,
+    Audience,
     DefusePad,
     TunePad,
     DrawPad,
@@ -98,6 +102,10 @@ export class RoomPage {
   });
   protected readonly formatDuration = formatDuration;
   protected readonly standings = computed(() => standings(this.socket.room()));
+  protected readonly yourAward = computed(() => {
+    const room = this.socket.room();
+    return room?.awards?.find((award) => award.playerId === room.you);
+  });
   protected readonly firstPlace = computed(() => this.i18n.number(TOURNAMENT.firstPlace));
   protected readonly nextTournamentGame = nextTournamentGame;
   protected readonly seatMs = SEAT_MS;
@@ -135,6 +143,10 @@ export class RoomPage {
 
   protected toLobby(): void {
     this.socket.send({ type: 'host.lobby' });
+  }
+
+  protected openAwards(): void {
+    this.socket.send({ type: 'host.awards' });
   }
 
   protected drawLineup(size: number): void {

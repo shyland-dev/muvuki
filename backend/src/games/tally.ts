@@ -34,7 +34,7 @@ const MAIN = new Set<HighlightKind>(['place', 'gamesWon', 'right', 'majority']);
 /** Mais que isso não cabe na linha do placar da TV. */
 const SHOWN = 3;
 
-interface Mark {
+export interface Mark {
   readonly value: number;
   readonly count: number;
   readonly of: number;
@@ -92,6 +92,14 @@ export class Tally {
     }));
   }
 
+  markOf(key: string, kind: HighlightKind): Mark | undefined {
+    return this.marks.get(key)?.get(kind);
+  }
+
+  valueOf(kind: HighlightKind, mark: Mark): number {
+    return MERGE[kind] === 'average' ? mark.value / mark.count : mark.value;
+  }
+
   private join(key: string, kind: HighlightKind, mark: Mark): void {
     let marks = this.marks.get(key);
     if (!marks) this.marks.set(key, (marks = new Map()));
@@ -114,8 +122,7 @@ export class Tally {
     return HIGHLIGHT_KINDS.flatMap((kind) => {
       const mark = marks?.get(kind);
       if (!mark || (!mark.value && !mark.of)) return [];
-      const value = MERGE[kind] === 'average' ? mark.value / mark.count : mark.value;
-      return [{ kind, value: Math.round(value * 10) / 10, of: mark.of || null }];
+      return [{ kind, value: Math.round(this.valueOf(kind, mark) * 10) / 10, of: mark.of || null }];
     });
   }
 

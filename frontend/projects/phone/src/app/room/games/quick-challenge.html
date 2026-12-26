@@ -1,0 +1,16 @@
+@let t = i18n.text();
+@if (game().challenge; as challenge) {
+  <h1
+    class="challenge"
+    [style.color]="challenge.ink === null ? null : 'var(--muvuki-ink-' + challenge.ink + ')'"
+  >
+    {{ locked() ? t.bombWait : challenge.prompt }}
+  </h1>
+  <div class="options">
+    @for (option of challenge.options; track game().step + option; let index = $index) {
+      <button type="button" class="option" [disabled]="locked()" (click)="choose(index)">
+        {{ option }}
+      </button>
+    }
+  </div>
+}

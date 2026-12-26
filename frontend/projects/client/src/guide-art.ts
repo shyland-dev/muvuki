@@ -5,6 +5,7 @@ import { BossFace } from './boss-face';
 import { ColorCardFace, Ink, SuitCardFace } from './cards';
 import { Drawing } from './drawing';
 import { Glyph } from './glyph';
+import { Rope } from './rope';
 import { I18n } from './i18n/i18n';
 
 /** Um desenho do guia, montado com as peças dos próprios jogos e sem texto a traduzir. */
@@ -25,6 +26,8 @@ type Art =
   | { readonly faces: readonly (Avatar | null)[] }
   | { readonly bomb: true }
   | { readonly boss: true }
+  /** Posição do nó, de -100 a 100. */
+  | { readonly rope: number }
   | { readonly symbols: readonly number[] }
   /** Ponto do Sintonia, de 0 a 100. */
   | { readonly point: number }
@@ -56,6 +59,7 @@ const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { bubbles: ['?', '...', '?'], best: 1 },
     { bubbles: ['+100', '+100', '+125'], best: 2 },
   ],
+  tug: [{ rope: 0 }, { options: ['54', '56', '63', '58'], right: 1 }, { rope: -80 }],
   boss: [{ boss: true }, { options: ['54', '56', '63', '58'], right: 1 }, { inkOptions: 0 }],
   guess: [
     { text: '?' },
@@ -142,7 +146,7 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
 
 @Component({
   selector: 'mv-guide-art',
-  imports: [BombIcon, BossFace, ColorCardFace, Drawing, Glyph, Ink, SuitCardFace],
+  imports: [BombIcon, BossFace, ColorCardFace, Drawing, Glyph, Ink, Rope, SuitCardFace],
   template: `
     @let art = this.art();
     @if ('drawing' in art) {
@@ -202,6 +206,8 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
       }
     } @else if ('point' in art) {
       <span class="scale"><span class="point" [style.left.%]="art.point"></span></span>
+    } @else if ('rope' in art) {
+      <mv-rope [value]="art.rope" />
     } @else if ('boss' in art) {
       <mv-boss />
     } @else {
@@ -213,6 +219,10 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
     }
   `,
   styles: `
+    mv-rope {
+      width: calc(var(--muvuki-art-unit) * 90);
+    }
+
     .drawing {
       width: calc(var(--shy-responsive-unit) * 60);
       height: calc(var(--shy-responsive-unit) * 42);

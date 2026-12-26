@@ -13,6 +13,10 @@ import type { TuneView } from '@muvuki/shared';
 
       display: contents;
     }
+
+    .points {
+      color: var(--muvuki-accent-400);
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

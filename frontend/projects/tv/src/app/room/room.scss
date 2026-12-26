@@ -118,3 +118,51 @@
   border-left-color: var(--muvuki-accent-400);
   color: var(--muvuki-accent-400);
 }
+
+/* Oito prêmios em duas linhas. Aparecem um de cada vez. */
+.awards {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 20);
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, calc(var(--shy-responsive-unit) * 138));
+  justify-content: center;
+  row-gap: calc(var(--shy-responsive-unit) * 8);
+  column-gap: calc(var(--shy-responsive-unit) * 8);
+  width: 100%;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  font-size: calc(var(--shy-responsive-unit) * 10);
+  list-style-type: none;
+}
+
+.awards li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  min-width: 0;
+  animation-name: muvuki-pop;
+  animation-duration: 500ms;
+  animation-fill-mode: backwards;
+  padding-top: calc(var(--shy-responsive-unit) * 8);
+  padding-right: calc(var(--shy-responsive-unit) * 4);
+  padding-bottom: calc(var(--shy-responsive-unit) * 8);
+  padding-left: calc(var(--shy-responsive-unit) * 4);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 8);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 8);
+  background-color: var(--shy-color-surface);
+  color: var(--shy-color-text-muted);
+}
+
+.awards mv-player {
+  max-width: 100%;
+  font-size: calc(var(--shy-responsive-unit) * 12);
+}
+
+.awards strong {
+  color: var(--muvuki-accent-400);
+  font-size: calc(var(--shy-responsive-unit) * 13);
+}

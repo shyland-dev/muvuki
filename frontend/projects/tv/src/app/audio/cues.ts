@@ -29,6 +29,7 @@ const isLastGame = ({ tournament }: RoomView) =>
 export function sceneOf(room: RoomView): Scene {
   if (room.phase === 'playing') return 'game';
   if (room.phase === 'guide') return 'guide';
+  if (room.phase === 'awards') return 'party';
   return room.phase === 'results' && isLastGame(room) ? 'party' : 'lobby';
 }
 
@@ -43,6 +44,7 @@ const TIMED = new Set([
   'voting',
   'lastChance',
   'fighting',
+  'pulling',
   'clue',
   'guessing',
   'defending',
@@ -80,6 +82,7 @@ export function cuesBetween(before: RoomView, after: RoomView, expired: boolean)
 function phaseCues(room: RoomView): Cue[] {
   if (room.phase === 'playing') return ['start'];
   if (room.phase === 'guide' || room.phase === 'lineup') return ['guide'];
+  if (room.phase === 'awards') return ['champion'];
   if (room.phase !== 'results') return [];
   if (isLastGame(room)) return ['champion'];
   return [room.results?.scores.some((entry) => entry.points > 0) ? 'fanfare' : 'wrong'];
@@ -152,6 +155,8 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
         JSON.stringify(after.markers) !== JSON.stringify(before.markers)
         ? ['flip']
         : [];
+    case 'tug':
+      return before.id === 'tug' && after.rope !== before.rope ? ['flip'] : [];
     case 'boss':
       if (before.id !== 'boss') return [];
       if (after.phase === 'defending' && before.phase !== 'defending') return ['hurry'];
@@ -214,6 +219,8 @@ function outcome(game: GameView): Cue {
       return game.won ? 'right' : 'boom';
     case 'tune':
       return game.result?.entries.some((entry) => entry.points > 0) ? 'right' : 'wrong';
+    case 'tug':
+      return game.winner === null ? 'wrong' : 'right';
     case 'boss':
       return game.won ? 'right' : 'boom';
     case 'sequence':
