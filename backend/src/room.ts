@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import {
   GAMES,
   LIMITS,
+  type Avatar,
   type ClientMessage,
   type CloseReason,
   type ErrorCode,
@@ -32,7 +33,7 @@ interface Player {
   readonly id: string;
   readonly token: string;
   readonly name: string;
-  readonly avatar: string;
+  readonly avatar: Avatar;
   readonly color: number;
   peer: Peer | null;
   offlineSince: number;
@@ -80,7 +81,7 @@ export class Room {
     return null;
   }
 
-  addPlayer(peer: Peer, name: string, avatar: string): ErrorCode | null {
+  addPlayer(peer: Peer, name: string, avatar: Avatar): ErrorCode | null {
     if (this.players.length >= LIMITS.playersPerRoom) return 'room_full';
     const key = name.toLocaleLowerCase('pt-BR');
     if (this.players.some((player) => player.name.toLocaleLowerCase('pt-BR') === key))

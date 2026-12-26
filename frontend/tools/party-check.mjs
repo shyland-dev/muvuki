@@ -7,6 +7,7 @@ import { existsSync, globSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { AVATARS } from '@muvuki/shared';
 import { WebSocket } from 'ws';
 import { openBrowser, waitForOutput } from './browser.mjs';
 
@@ -37,7 +38,12 @@ class Bot {
     this.index = index;
     this.socket = new WebSocket(`ws://localhost:${PORT}/ws`, { origin: ORIGIN });
     this.socket.on('open', () =>
-      this.send({ type: 'player.join', code, name: BOTS[index], avatar: '🐸' }),
+      this.send({
+        type: 'player.join',
+        code,
+        name: BOTS[index],
+        avatar: AVATARS[(index * 2 + 1) % AVATARS.length],
+      }),
     );
     this.socket.on('message', (data) => {
       const message = JSON.parse(data);
@@ -133,6 +139,16 @@ try {
     await sleep(150);
     const label = `${String(seen.length + 1).padStart(2, '0')}-${name}`;
     seen.push(name);
+    // A fonte da LG não tem emojis: na TV, todo ícone precisa ser imagem.
+    const emoji = /\p{Emoji_Presentation}/u.exec(await tv.evaluate('document.body.innerText'));
+    if (emoji) problems.push(`emoji as text on the tv, ${name}: ${emoji[0]}`);
+    for (const page of pages) {
+      await page.waitFor('[...document.images].every((image) => image.complete)');
+      const broken = await page.evaluate(
+        '[...document.images].filter((image) => !image.naturalWidth).map((image) => image.src)',
+      );
+      problems.push(...broken.map((src) => `image not loaded on ${name}: ${src}`));
+    }
     if (shots) {
       await tv.screenshot(join(shots, `${label}-tv.png`));
       await phone.screenshot(join(shots, `${label}-phone.png`));
@@ -185,6 +201,9 @@ try {
   const code = await tv.evaluate(`${text('code')}.trim()`);
   await phone.goto(`${ORIGIN}/play/${code}`);
   await type('name', 'Ana');
+  await phone.waitFor(
+    `document.images.length === ${AVATARS.length} && [...document.images].every((image) => image.naturalWidth)`,
+  );
   if (shots) await phone.screenshot(join(shots, '00-join-phone.png'));
   await tap('Entrar');
   await phone.waitFor(`!!document.querySelector('app-lobby')`);

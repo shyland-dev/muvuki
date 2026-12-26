@@ -40,6 +40,8 @@
 }
 
 .lead {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 16);
+
   color: var(--shy-color-text-muted);
   font-size: calc(var(--shy-responsive-unit) * 13);
 }
@@ -52,6 +54,8 @@
 }
 
 .people {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 14);
+
   display: grid;
   grid-template-columns: repeat(4, auto);
   justify-content: center;
@@ -71,6 +75,8 @@
 
 /* Quatro linhas e, depois, a segunda coluna: assim oito jogadores cabem na altura da TV. */
 .board {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 16);
+
   display: grid;
   grid-template-rows: repeat(4, auto);
   grid-auto-flow: column;
