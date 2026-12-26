@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AVATAR_LABELS, CLOSE_LABELS, ERROR_LABELS, RoomSocket } from '@muvuki/client';
+import { I18n, RoomSocket } from '@muvuki/client';
 import { AVATARS, CODE_LENGTH, LIMITS, type Avatar } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 
@@ -23,9 +23,9 @@ const PROFILE_KEY = 'muvuki.profile';
 })
 export class JoinForm {
   readonly code = input<string>();
+  protected readonly i18n = inject(I18n);
   protected readonly socket = inject(RoomSocket);
   protected readonly avatars = AVATARS;
-  protected readonly avatarLabels = AVATAR_LABELS;
   protected readonly codeLength = CODE_LENGTH;
   protected readonly nameLength = LIMITS.nameLength;
   protected readonly roomCode = signal('');
@@ -37,7 +37,7 @@ export class JoinForm {
   protected readonly notice = computed(() => {
     const error = this.socket.error();
     const closed = this.socket.closed();
-    return error ? ERROR_LABELS[error] : closed ? CLOSE_LABELS[closed] : null;
+    return error ? this.i18n.text().errors[error] : closed ? this.i18n.text().closed[closed] : null;
   });
 
   constructor() {

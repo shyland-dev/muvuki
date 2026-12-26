@@ -1,12 +1,13 @@
+@let t = i18n.text();
 <header class="stage-header">
-  <span>Impostor · {{ game().category }}</span>
+  <span>{{ t.games.impostor.name }} · {{ game().category }}</span>
   <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
 </header>
 <section class="stage-center">
   @switch (game().phase) {
     @case ('secret') {
-      <h1 class="headline">Vejam a palavra secreta no celular</h1>
-      <p class="lead">Um de vocês é o impostor e só conhece a categoria.</p>
+      <h1 class="headline">{{ t.seeSecret }}</h1>
+      <p class="lead">{{ t.oneImpostor }}</p>
       <ul class="people">
         @for (id of game().players; track id) {
           <li [class.pending]="!game().done.includes(id)"><mv-player [playerId]="id" /></li>
@@ -14,17 +15,17 @@
       </ul>
     }
     @case ('clues') {
-      <h1 class="headline">Uma dica curta, sem entregar a palavra</h1>
+      <h1 class="headline">{{ t.clueTitle }}</h1>
       @if (game().turn; as turn) {
-        <p class="lead">Vez de <mv-player [playerId]="turn" /></p>
+        <p class="lead">{{ t.turnOf }} <mv-player [playerId]="turn" /></p>
       }
     }
     @case ('discussion') {
-      <h1 class="headline">Quem parece não saber a palavra?</h1>
-      <p class="lead">Conversem. Quem já decidiu, avisa no celular.</p>
+      <h1 class="headline">{{ t.discussTitle }}</h1>
+      <p class="lead">{{ t.discussHint }}</p>
     }
     @case ('voting') {
-      <h1 class="headline">Votem em quem é o impostor</h1>
+      <h1 class="headline">{{ t.accuseTitle }}</h1>
       <ul class="people">
         @for (id of game().players; track id) {
           <li [class.pending]="!game().done.includes(id)"><mv-player [playerId]="id" /></li>
@@ -32,22 +33,18 @@
       </ul>
     }
     @case ('lastChance') {
-      <h1 class="headline">Impostor descoberto!</h1>
-      <p class="lead"><mv-player [playerId]="game().suspect!" /> ainda pode acertar a palavra.</p>
+      <h1 class="headline">{{ t.impostorFound }}</h1>
+      <p class="lead"><mv-player [playerId]="game().suspect!" /> {{ t.canStillGuess }}</p>
     }
     @case ('reveal') {
       @if (game().result; as result) {
         <h1 class="headline">
           {{
-            !result.caught
-              ? 'O impostor escapou!'
-              : result.guessedWord
-                ? 'Descoberto, mas acertou a palavra!'
-                : 'O grupo venceu!'
+            !result.caught ? t.impostorEscaped : result.guessedWord ? t.foundButGuessed : t.groupWon
           }}
         </h1>
         <p class="huge">{{ result.word }}</p>
-        <p class="lead">O impostor era <mv-player [playerId]="result.impostorId" /></p>
+        <p class="lead">{{ t.impostorWas }} <mv-player [playerId]="result.impostorId" /></p>
         <ol class="board">
           @for (entry of result.entries; track entry.playerId) {
             <li>
@@ -64,7 +61,7 @@
       @for (clue of game().clues; track clue.playerId) {
         <li>
           <span><mv-player [playerId]="clue.playerId" /></span>
-          <span>{{ clue.text ?? 'sem dica' }}</span>
+          <span>{{ clue.text ?? t.noClue }}</span>
         </li>
       }
     </ol>

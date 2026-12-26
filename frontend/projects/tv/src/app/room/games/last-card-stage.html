@@ -1,27 +1,30 @@
+@let t = i18n.text();
 <header class="stage-header">
-  <span>Última Carta</span>
+  <span>{{ t.games.lastcard.name }}</span>
   <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
 </header>
 <section class="stage-center">
   @if (game().winnerId; as winner) {
-    <h1 class="headline"><mv-player [playerId]="winner" /> venceu!</h1>
+    <h1 class="headline"><mv-player [playerId]="winner" /> {{ t.won }}</h1>
   } @else if (game().turn; as turn) {
-    <h1 class="headline">Vez de <mv-player [playerId]="turn" /></h1>
+    <h1 class="headline">{{ t.turnOf }} <mv-player [playerId]="turn" /></h1>
   }
   <mv-color-card [card]="game().top" />
-  <p class="lead">Cor em jogo: <mv-ink [ink]="game().color" /> {{ inks[game().color].name }}</p>
+  <p class="lead">
+    {{ t.colorInPlay }} <mv-ink [ink]="game().color" /> {{ i18n.inks()[game().color] }}
+  </p>
   @if (!game().winnerId) {
     @if (game().lastMove; as move) {
       <p class="lead">
         <mv-player [playerId]="move.playerId" />
         @if (move.type === 'draw') {
-          comprou uma carta
+          {{ t.drewCard }}
         } @else if (move.victimId; as victim) {
-          jogou:
+          {{ t.playedOn }}
           <mv-player [playerId]="victim" />
-          {{ move.cards ? 'compra ' + move.cards + ' e perde a vez' : 'perde a vez' }}
+          {{ move.cards ? t.drawsAndSkips(move.cards) : t.skips }}
         } @else {
-          jogou
+          {{ t.played }}
         }
       </p>
     }
@@ -31,7 +34,7 @@
       <li [class.pending]="game().turn !== null && seat.playerId !== game().turn">
         <mv-player [playerId]="seat.playerId" />
         <strong [class.last]="seat.cards === 1">
-          {{ seat.cards === 1 ? 'última carta!' : seat.cards }}
+          {{ seat.cards === 1 ? t.lastCard : seat.cards }}
         </strong>
       </li>
     }

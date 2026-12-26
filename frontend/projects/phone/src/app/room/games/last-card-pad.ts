@@ -6,8 +6,8 @@ import {
   linkedSignal,
   input,
 } from '@angular/core';
-import { ColorCardFace, Countdown, Ink, PlayerChip, RoomSocket } from '@muvuki/client';
-import { INKS, type ColorCard, type LastCardView } from '@muvuki/shared';
+import { ColorCardFace, Countdown, I18n, Ink, PlayerChip, RoomSocket } from '@muvuki/client';
+import type { ColorCard, LastCardView } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 
 @Component({
@@ -19,9 +19,9 @@ import { ButtonComponent } from '@shyland-dev/ui';
 })
 export class LastCardPad {
   readonly game = input.required<LastCardView>();
+  protected readonly i18n = inject(I18n);
   private readonly socket = inject(RoomSocket);
   protected readonly you = computed(() => this.socket.room()?.you ?? '');
-  protected readonly inks = INKS;
   /** Curinga esperando a escolha da cor. Some quando a vez passa. */
   protected readonly wildId = linkedSignal<string | null, number | null>({
     source: () => this.game().turn,

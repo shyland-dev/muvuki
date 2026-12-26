@@ -1,31 +1,30 @@
+@let t = i18n.text();
 <p class="lead">
-  Palpite {{ game().round }}/{{ game().rounds }} ·
+  {{ t.games.guess.name }} {{ game().round }}/{{ game().rounds }} ·
   <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
 </p>
 <h1 class="headline">{{ game().question }}</h1>
 @if (game().result; as result) {
-  <p class="secret">{{ formatNumber(result.answer) }} {{ game().unit }}</p>
+  <p class="secret">{{ i18n.number(result.answer) }} {{ game().unit }}</p>
   @if (entry(); as entry) {
     <p class="lead">
       {{
         entry.guess === null
-          ? 'Você não respondeu.'
-          : 'Você chutou ' +
-            formatNumber(entry.guess) +
-            ' em ' +
-            formatTime(entry.timeMs!) +
-            ': +' +
-            entry.points +
-            ' pontos'
+          ? t.youDidNotAnswer
+          : t.guessResult(
+              i18n.number(entry.guess),
+              i18n.time(entry.timeMs!),
+              t.points(entry.points)
+            )
       }}
     </p>
   }
 } @else if (game().yourGuess !== null) {
-  <p class="secret">{{ formatNumber(game().yourGuess!) }}</p>
-  <p class="lead">Palpite enviado. Esperando os outros.</p>
+  <p class="secret">{{ i18n.number(game().yourGuess!) }}</p>
+  <p class="lead">{{ t.guessSent }}</p>
 } @else {
   <form class="stack" (ngSubmit)="send()">
-    <shy-form-field label="Seu palpite">
+    <shy-form-field [label]="t.guessField">
       <input
         shyInput
         name="guess"
@@ -36,6 +35,8 @@
         (ngModelChange)="text.set($event)"
       />
     </shy-form-field>
-    <button shyButton type="submit" size="lg" block [disabled]="value() === null">Enviar</button>
+    <button shyButton type="submit" size="lg" block [disabled]="value() === null">
+      {{ t.send }}
+    </button>
   </form>
 }

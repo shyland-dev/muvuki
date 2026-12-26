@@ -1,12 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import {
-  Countdown,
-  PlayerChip,
-  RoomSocket,
-  SuitCardFace,
-  formatTime,
-  gameInfo,
-} from '@muvuki/client';
+import { Countdown, I18n, PlayerChip, RoomSocket, SuitCardFace } from '@muvuki/client';
 import { type ChoiceView } from '@muvuki/shared';
 
 @Component({
@@ -18,10 +11,9 @@ import { type ChoiceView } from '@muvuki/shared';
 })
 export class ChoicePad {
   readonly game = input.required<ChoiceView>();
+  protected readonly i18n = inject(I18n);
   private readonly socket = inject(RoomSocket);
   protected readonly you = computed(() => this.socket.room()?.you ?? '');
-  protected readonly gameInfo = gameInfo;
-  protected readonly formatTime = formatTime;
   protected readonly entry = computed(
     () => this.game().result?.entries.find((entry) => entry.playerId === this.you()) ?? null,
   );

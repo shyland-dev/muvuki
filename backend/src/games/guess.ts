@@ -50,6 +50,7 @@ export class GuessGame extends Game {
 
   override view(viewer: string | null, now: number): GuessView {
     const participating = this.isPlaying(viewer);
+    const [question, unit] = this.question.text[this.context.language];
     return {
       id: 'guess',
       phase: this.phase,
@@ -58,8 +59,8 @@ export class GuessGame extends Game {
       remainingMs: this.remaining(now),
       round: this.round + 1,
       rounds: ROUNDS,
-      question: this.question.text,
-      unit: this.question.unit,
+      question,
+      unit,
       answered: [...this.guesses.keys()],
       yourGuess: participating ? (this.guesses.get(viewer) ?? null) : null,
       result: this.result,

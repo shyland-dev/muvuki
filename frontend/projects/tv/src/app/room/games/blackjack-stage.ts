@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { Countdown, PlayerChip, SuitCardFace } from '@muvuki/client';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { Countdown, I18n, PlayerChip, SuitCardFace } from '@muvuki/client';
 import { type BlackjackView } from '@muvuki/shared';
 
 @Component({
@@ -11,4 +11,5 @@ import { type BlackjackView } from '@muvuki/shared';
 })
 export class BlackjackStage {
   readonly game = input.required<BlackjackView>();
+  protected readonly i18n = inject(I18n);
 }

@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { ColorPads, Countdown, Ink, PlayerChip } from '@muvuki/client';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ColorPads, Countdown, I18n, Ink, PlayerChip } from '@muvuki/client';
 import { type SequenceView } from '@muvuki/shared';
 
 @Component({
@@ -11,4 +11,5 @@ import { type SequenceView } from '@muvuki/shared';
 })
 export class SequenceStage {
   readonly game = input.required<SequenceView>();
+  protected readonly i18n = inject(I18n);
 }

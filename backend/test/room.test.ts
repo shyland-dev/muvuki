@@ -11,7 +11,7 @@ import type {
   RoomView,
   ServerMessage,
 } from '@muvuki/shared';
-import { GAMES, LIMITS } from '@muvuki/shared';
+import { GAMES, LANGUAGES, LIMITS } from '@muvuki/shared';
 import { handTotal } from '../src/games/blackjack.ts';
 import { QUESTIONS } from '../src/games/guess-questions.ts';
 import { QUIZ_QUESTIONS } from '../src/games/quiz-questions.ts';
@@ -138,6 +138,22 @@ test('only the host kicks, and the host vote breaks ties', () => {
   ana.say({ type: 'host.kick', playerId: bia.room.you! });
   assert.equal(bia.closed, 'kicked');
   assert.equal(screen.room.players.length, 1);
+});
+
+test('only the host changes the language, never during a game', () => {
+  const [ana, bia] = [join('Ana'), join('Bia')];
+  assert.equal(screen.room.language, 'pt');
+  bia.say({ type: 'host.language', language: 'es' });
+  assert.equal(screen.room.language, 'pt');
+  ana.say({ type: 'host.language', language: 'en' });
+  assert.deepEqual([screen.room.language, bia.room.language], ['en', 'en']);
+  play('higher', [ana, bia]);
+  assert.deepEqual(gameOf(screen, 'choice').options, ['Higher', 'Lower']);
+  ana.say({ type: 'host.language', language: 'pt' });
+  assert.equal(screen.room.language, 'en');
+  const spanish = new FakePeer(hub);
+  spanish.say({ type: 'screen.create', language: 'es' });
+  assert.equal(spanish.room.language, 'es');
 });
 
 test('a game that needs more players cannot start', () => {
@@ -395,8 +411,14 @@ test('word: marks repeated letters once and keeps the tries private', () => {
 });
 
 test('question banks have no duplicates and secret words have the right length', () => {
-  const texts = [...QUESTIONS.map((item) => item.text), ...QUIZ_QUESTIONS.map(([text]) => text)];
-  assert.equal(new Set(texts).size, texts.length);
-  for (const [text, ...options] of QUIZ_QUESTIONS) assert.equal(new Set(options).size, 4, text);
-  for (const word of SECRET_WORDS) assert.match(word, /^[A-Z]{5}$/);
+  for (const language of LANGUAGES) {
+    const quiz = QUIZ_QUESTIONS.map((question) => question[language]);
+    const texts = [
+      ...QUESTIONS.map(({ text }) => text[language][0]),
+      ...quiz.map(([text]) => text),
+    ];
+    assert.equal(new Set(texts).size, texts.length);
+    for (const [text, ...options] of quiz) assert.equal(new Set(options).size, 4, text);
+    for (const word of SECRET_WORDS[language]) assert.match(word, /^[A-Z]{5}$/);
+  }
 });

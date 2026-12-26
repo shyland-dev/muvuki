@@ -6,7 +6,7 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { RoomSocket } from '@muvuki/client';
+import { I18n, RoomSocket } from '@muvuki/client';
 import type { ReflexView } from '@muvuki/shared';
 
 @Component({
@@ -17,6 +17,7 @@ import type { ReflexView } from '@muvuki/shared';
 })
 export class ReflexPad {
   readonly game = input.required<ReflexView>();
+  protected readonly i18n = inject(I18n);
   private readonly socket = inject(RoomSocket);
   private readonly you = computed(() => this.socket.room()?.you ?? '');
   protected readonly phase = computed(() => this.game().phase);

@@ -3,26 +3,20 @@ import {
   Component,
   booleanAttribute,
   computed,
+  inject,
   input,
 } from '@angular/core';
-import { INKS, type ColorCard, type SuitCard } from '@muvuki/shared';
+import type { ColorCard, SuitCard } from '@muvuki/shared';
+import { I18n } from './i18n/i18n';
 
 // Tudo em SVG: a fonte das TVs pode não ter os naipes nem as setas.
+/** Espadas, copas, paus e ouros. */
 const SUITS = [
-  {
-    name: 'espadas',
-    path: 'M12 2C12 2 3 9 3 14A4.5 4.5 0 0 0 11 16.5L9 22H15L13 16.5A4.5 4.5 0 0 0 21 14C21 9 12 2 12 2Z',
-  },
-  {
-    name: 'copas',
-    path: 'M12 21C5 15 2 11 2 7.5A5 5 0 0 1 12 6A5 5 0 0 1 22 7.5C22 11 19 15 12 21Z',
-  },
-  {
-    name: 'paus',
-    path: 'M12 2A4.7 4.7 0 0 0 8 9.2A4.7 4.7 0 1 0 11 16.5L9 22H15L13 16.5A4.7 4.7 0 1 0 16 9.2A4.7 4.7 0 0 0 12 2Z',
-  },
-  { name: 'ouros', path: 'M12 2L20 12L12 22L4 12Z' },
-] as const;
+  'M12 2C12 2 3 9 3 14A4.5 4.5 0 0 0 11 16.5L9 22H15L13 16.5A4.5 4.5 0 0 0 21 14C21 9 12 2 12 2Z',
+  'M12 21C5 15 2 11 2 7.5A5 5 0 0 1 12 6A5 5 0 0 1 22 7.5C22 11 19 15 12 21Z',
+  'M12 2A4.7 4.7 0 0 0 8 9.2A4.7 4.7 0 1 0 11 16.5L9 22H15L13 16.5A4.7 4.7 0 1 0 16 9.2A4.7 4.7 0 0 0 12 2Z',
+  'M12 2L20 12L12 22L4 12Z',
+];
 
 const RANKS: Record<number, string> = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
 
@@ -37,14 +31,6 @@ const SHAPES = [
 const SYMBOLS: Partial<Record<ColorCard['value'], string>> = {
   skip: 'M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2ZM12 5A7 7 0 0 1 16.2 6.4L6.4 16.2A7 7 0 0 1 12 5ZM12 19A7 7 0 0 1 7.8 17.6L17.6 7.8A7 7 0 0 1 12 19Z',
   reverse: 'M8 2L2 9H6V17H10V9H14ZM16 22L22 15H18V7H14V15H10Z',
-};
-
-const VALUE_NAMES: Partial<Record<ColorCard['value'], string>> = {
-  skip: 'pular',
-  reverse: 'inverter',
-  draw2: 'mais 2',
-  wild: 'curinga',
-  wild4: 'curinga mais 4',
 };
 
 const CARD = `
@@ -82,10 +68,10 @@ const CARD = `
     @if (card(); as card) {
       <span class="card" role="img" [class.red]="card.suit % 2 === 1" [attr.aria-label]="label()">
         <span>{{ rank() }}</span>
-        <svg viewBox="0 0 24 24"><path [attr.d]="suit().path" /></svg>
+        <svg viewBox="0 0 24 24"><path [attr.d]="suit()" /></svg>
       </span>
     } @else {
-      <span class="card back" role="img" aria-label="carta virada"></span>
+      <span class="card back" role="img" [attr.aria-label]="i18n.text().hiddenCard"></span>
     }
   `,
   styles: `
@@ -102,12 +88,16 @@ const CARD = `
 })
 export class SuitCardFace {
   readonly card = input.required<SuitCard | null>();
+  protected readonly i18n = inject(I18n);
   protected readonly rank = computed(() => {
     const rank = this.card()?.rank ?? 0;
     return RANKS[rank] ?? String(rank);
   });
   protected readonly suit = computed(() => SUITS[this.card()?.suit ?? 0]!);
-  protected readonly label = computed(() => `${this.rank()} de ${this.suit().name}`);
+  protected readonly label = computed(() => {
+    const { suitCard, suits } = this.i18n.text();
+    return suitCard(this.rank(), suits[this.card()?.suit ?? 0]!);
+  });
 }
 
 /** Forma e cor de uma das quatro tintas. O tamanho vem de `--muvuki-ink-size`. */
@@ -132,7 +122,8 @@ export class Ink {
   readonly ink = input.required<number>();
   /** Escura, para aparecer por cima da própria cor. */
   readonly dark = input(false, { transform: booleanAttribute });
-  protected readonly name = computed(() => INKS[this.ink()]!.name);
+  private readonly i18n = inject(I18n);
+  protected readonly name = computed(() => this.i18n.inks()[this.ink()]!);
   protected readonly shape = computed(() => SHAPES[this.ink()]!);
   protected readonly fill = computed(() =>
     this.dark() ? 'var(--muvuki-on-player)' : `var(--muvuki-ink-${this.ink()})`,
@@ -187,6 +178,7 @@ export class Ink {
 })
 export class ColorCardFace {
   readonly card = input.required<ColorCard>();
+  private readonly i18n = inject(I18n);
   protected readonly symbol = computed(() => SYMBOLS[this.card().value]);
   protected readonly text = computed(() => {
     const { value } = this.card();
@@ -198,6 +190,7 @@ export class ColorCardFace {
   });
   protected readonly label = computed(() => {
     const { color, value } = this.card();
-    return [VALUE_NAMES[value] ?? value, color === null ? '' : INKS[color]!.name].join(' ').trim();
+    const name = this.i18n.text().cardValues[value] ?? value;
+    return color === null ? name : `${name} ${this.i18n.inks()[color]!}`;
   });
 }

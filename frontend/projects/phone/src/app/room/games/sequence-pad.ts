@@ -6,7 +6,7 @@ import {
   linkedSignal,
   input,
 } from '@angular/core';
-import { ColorPads, Countdown, Ink, RoomSocket } from '@muvuki/client';
+import { ColorPads, Countdown, I18n, Ink, RoomSocket } from '@muvuki/client';
 import { type SequenceView } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 
@@ -19,6 +19,7 @@ import { ButtonComponent } from '@shyland-dev/ui';
 })
 export class SequencePad {
   readonly game = input.required<SequenceView>();
+  protected readonly i18n = inject(I18n);
   private readonly socket = inject(RoomSocket);
   protected readonly you = computed(() => this.socket.room()?.you ?? '');
   protected readonly alive = computed(() => this.game().alive.includes(this.you()));

@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { PlayerChip } from '@muvuki/client';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { I18n, PlayerChip } from '@muvuki/client';
 import type { ReflexView } from '@muvuki/shared';
 
 @Component({
@@ -15,4 +15,5 @@ import type { ReflexView } from '@muvuki/shared';
 })
 export class ReflexStage {
   readonly game = input.required<ReflexView>();
+  protected readonly i18n = inject(I18n);
 }

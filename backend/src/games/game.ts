@@ -1,8 +1,9 @@
-import type { GameAction, GameView, ScoreEntry } from '@muvuki/shared';
+import type { GameAction, GameView, Language, ScoreEntry } from '@muvuki/shared';
 
 export interface GameContext {
   /** Participantes, na ordem de entrada na sala. */
   readonly players: readonly string[];
+  readonly language: Language;
   /** Quem caiu não trava a etapa: o jogo segue sem esperar por ele. */
   readonly isActive: (playerId: string) => boolean;
   /** De 0 (inclusive) a 1 (exclusive). */

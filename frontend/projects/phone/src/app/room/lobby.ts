@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { PlayerChip, RoomSocket } from '@muvuki/client';
-import { GAMES, type GameId, type RoomView } from '@muvuki/shared';
+import { I18n, LANGUAGE_NAMES, PlayerChip, RoomSocket } from '@muvuki/client';
+import { GAMES, LANGUAGES, type GameId, type Language, type RoomView } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 
 @Component({
@@ -12,7 +12,10 @@ import { ButtonComponent } from '@shyland-dev/ui';
 })
 export class Lobby {
   readonly room = input.required<RoomView>();
+  protected readonly i18n = inject(I18n);
   protected readonly socket = inject(RoomSocket);
+  protected readonly languages = LANGUAGES;
+  protected readonly languageNames = LANGUAGE_NAMES;
   protected readonly games = computed(() => {
     const online = this.room().players.filter((player) => player.connected);
     return GAMES.map((game) => ({
@@ -21,6 +24,10 @@ export class Lobby {
       votes: online.filter((player) => player.vote === game.id).length,
     }));
   });
+
+  protected changeLanguage(language: Language): void {
+    this.socket.send({ type: 'host.language', language });
+  }
 
   protected vote(gameId: GameId): void {
     this.socket.send({ type: 'vote', gameId });

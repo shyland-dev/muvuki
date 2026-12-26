@@ -4,6 +4,20 @@
   row-gap: calc(var(--shy-responsive-unit) * 3);
 }
 
+/* Três colunas iguais: a troca de idioma não muda o tamanho dos botões. */
+.languages {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  column-gap: calc(var(--shy-responsive-unit) * 3);
+  width: 100%;
+}
+
+.languages .option {
+  padding-right: calc(var(--shy-responsive-unit) * 2);
+  padding-left: calc(var(--shy-responsive-unit) * 2);
+  text-align: center;
+}
+
 .game {
   display: grid;
   grid-template-columns: 1fr auto;
