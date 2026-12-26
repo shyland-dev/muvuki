@@ -84,6 +84,12 @@
   list-style-type: none;
 }
 
+.players li {
+  animation-name: muvuki-pop;
+  animation-duration: 450ms;
+  animation-fill-mode: backwards;
+}
+
 .status {
   margin-left: calc(var(--shy-responsive-unit) * 4);
   color: var(--muvuki-accent-400);

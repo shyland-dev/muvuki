@@ -19,6 +19,7 @@ Com uma sala aberta, a TV e o celular não apagam a tela (`KeepAwake`): Wake Loc
 
 ## Sala
 
+- **Guia:** antes do jogo, a TV e os celulares mostram três passos ilustrados (`client/src/guide-art.ts`). Começa quando todos tocam em "Entendi!", quando o dono começa ou em 90 s. O dono pode desligar.
 - **Ajustes:** o dono muda tempos e rodadas de cada jogo, com os limites em `GAMES` (shared), e as opções da sala (`OPTION_KEYS`).
 - **Placar:** é do grupo. Quando alguém entra ou sai, começa outro; o mesmo grupo de volta reencontra os pontos.
 - **Perguntas:** os jogos sorteiam com `context.draw`, que não repete o que a sala já viu até o banco acabar.

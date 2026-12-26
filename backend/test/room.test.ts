@@ -60,6 +60,9 @@ const join = (name: string) => {
 const play = (gameId: GameId, players: FakePeer[]) => {
   for (const player of players) player.say({ type: 'vote', gameId });
   for (const player of players) player.say({ type: 'ready', ready: true });
+  // O guia aparece antes de cada jogo e espera todos de novo.
+  assert.equal(screen.room.phase, 'guide');
+  for (const player of players) player.say({ type: 'ready', ready: true });
   assert.equal(screen.room.phase, 'playing');
 };
 
@@ -328,6 +331,21 @@ test('scores restart when the group changes and come back with the same group', 
   assert.equal(screen.room.history.length, 2);
   ana.say({ type: 'host.clearScores' });
   assert.deepEqual(scores(), [0, 0]);
+});
+
+test('the guide starts the game by itself and can be turned off', () => {
+  const ana = join('Ana');
+  ana.say({ type: 'vote', gameId: 'reflex' });
+  ana.say({ type: 'host.start' });
+  assert.equal(screen.room.phase, 'guide');
+  assert.equal(screen.room.guideMs, TIMES.guide);
+  mock.timers.tick(TIMES.guide);
+  assert.equal(screen.room.phase, 'playing');
+  ana.say({ type: 'host.lobby' });
+  ana.say({ type: 'host.option', key: 'guide', value: false });
+  ana.say({ type: 'vote', gameId: 'reflex' });
+  ana.say({ type: 'host.start' });
+  assert.equal(screen.room.phase, 'playing');
 });
 
 test('questions do not repeat in a room until the bank runs out', () => {

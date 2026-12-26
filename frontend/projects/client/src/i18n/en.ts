@@ -232,6 +232,7 @@ export const en: Messages = {
   rulesHint: 'Vote for a game to change its times and rounds.',
   rules: { seconds: 'Time per move', discussion: 'Discussion time', rounds: 'Rounds' },
   options: {
+    guide: 'Guide before each game',
     speedBonus: 'Bonus for answering first',
     resetScores: 'New scoreboard when someone joins or leaves',
   },
@@ -239,4 +240,70 @@ export const en: Messages = {
   more: 'More',
   defaults: 'Restore all defaults',
   clearScores: 'Clear the scoreboard',
+  howToPlay: 'How to play',
+  gotIt: 'Got it!',
+  guideHint: 'All read? Tap Got it! on your phone.',
+  roundCount: (count) => plural(count, 'round', 'rounds'),
+  guides: {
+    guess: [
+      'The TV shows a question whose answer is a number.',
+      'Send your guess on your phone. Nobody sees it.',
+      'The closer, the more points. On a tie, the first one sent wins.',
+    ],
+    quiz: [
+      'Read the question and the four options.',
+      'Only one is right. Tap it on your phone: you cannot change it.',
+      'The first right answers earn more points.',
+    ],
+    lastcard: [
+      'On your turn, play a card of the same color or value. No match? Draw one.',
+      'Special cards: skip, reverse, draw 2 and wild, which changes the color.',
+      'The first player to run out of cards wins.',
+    ],
+    blackjack: [
+      'Add up your cards and get close to 21. Faces are worth 10; an ace, 1 or 11.',
+      'Take one more card or stand. Over 21, you bust.',
+      'The dealer plays last. Beat the dealer to win.',
+    ],
+    higher: [
+      'A card is shown face up.',
+      'Is the next one higher or lower? The ace is the highest.',
+      'The first right answers earn more points.',
+    ],
+    word: [
+      'Everyone looks for the same 5-letter word, each on their own phone.',
+      'Green: right place. Yellow: the letter is somewhere else.',
+      'You have 6 tries. The fewer you use, the more points.',
+    ],
+    reflex: [
+      'Watch your phone and wait. Tapping now is a false start.',
+      'Did it turn lime green? Tap right away!',
+      'The fastest reactions earn more points.',
+    ],
+    sequence: [
+      'The colors light up one at a time. Memorize the order.',
+      'Repeat the order on your phone.',
+      'One mistake and you are out. The sequence grows every round.',
+    ],
+    math: [
+      'A sum shows up. Solve it in your head.',
+      'Tap the right result.',
+      'It gets harder every round, and the first right answers earn more.',
+    ],
+    colors: [
+      'The name of a color shows up painted in another one.',
+      'Pick the ink color, not what is written.',
+      'The first right answers earn more points.',
+    ],
+    impostor: [
+      'Everyone gets the same word on their phone, except the impostor.',
+      'Each player gives a short clue. If the impostor says the word, they win on the spot.',
+      'Talk and vote. Once found, the impostor can still guess the word.',
+    ],
+    likely: [
+      'The TV shows a sentence.',
+      'Vote for whoever fits it best. You can vote for yourself.',
+      'Whoever voted with the majority scores.',
+    ],
+  },
 };

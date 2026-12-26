@@ -58,16 +58,6 @@
   opacity: 0.55;
 }
 
-/* Com muitos jogos na lista, o botão acompanha a rolagem. */
-.ready {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  padding-top: calc(var(--shy-responsive-unit) * 5);
-  padding-bottom: calc(var(--shy-responsive-unit) * 5 + var(--shy-safe-area-bottom));
-  background-color: var(--shy-color-bg);
-}
-
 .votes {
   color: var(--muvuki-accent-400);
   font-weight: 700;

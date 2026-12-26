@@ -55,6 +55,40 @@
         }
       </main>
     }
+  } @else if (room.phase === 'guide' && room.selectedGame) {
+    @let isReady = socket.you()?.ready ?? false;
+    <main class="sheet">
+      <p class="lead">{{ t.howToPlay }} · <mv-countdown [remainingMs]="room.guideMs ?? 0" /> s</p>
+      <h1 class="headline">{{ t.games[room.selectedGame].name }}</h1>
+      <mv-guide-steps class="guide" [gameId]="room.selectedGame" />
+      <div class="sticky">
+        <button
+          shyButton
+          type="button"
+          size="lg"
+          block
+          [variant]="isReady ? 'outline' : 'solid'"
+          (click)="toggleReady(!isReady)"
+        >
+          {{ isReady ? t.waitingOthers : t.gotIt }}
+        </button>
+      </div>
+      @if (socket.you()?.host) {
+        <button shyButton type="button" variant="soft" block (click)="startNow()">
+          {{ t.startNow }}
+        </button>
+        <button
+          shyButton
+          type="button"
+          variant="ghost"
+          intent="neutral"
+          size="sm"
+          (click)="toLobby()"
+        >
+          {{ t.back }}
+        </button>
+      }
+    </main>
   } @else if (room.results; as results) {
     <main class="sheet">
       <h1 class="headline">{{ t.scoreboard }}</h1>

@@ -9,7 +9,9 @@ import {
   untracked,
 } from '@angular/core';
 import {
+  Countdown,
   Elapsed,
+  GuideSteps,
   I18n,
   KeepAwake,
   MatchScores,
@@ -36,7 +38,9 @@ import { Lobby } from './lobby';
     ButtonComponent,
     BlackjackPad,
     ChoicePad,
+    Countdown,
     Elapsed,
+    GuideSteps,
     MatchScores,
     LastCardPad,
     SequencePad,
@@ -80,6 +84,14 @@ export class RoomPage {
 
   protected toggleReady(ready: boolean): void {
     this.socket.send({ type: 'ready', ready });
+  }
+
+  protected startNow(): void {
+    this.socket.send({ type: 'host.start' });
+  }
+
+  protected toLobby(): void {
+    this.socket.send({ type: 'host.lobby' });
   }
 
   protected replay(): void {

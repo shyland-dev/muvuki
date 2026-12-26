@@ -133,3 +133,66 @@
     font-weight: 700;
   }
 }
+
+.headline,
+.lead,
+.people li {
+  animation-name: muvuki-rise;
+  animation-duration: 350ms;
+  animation-fill-mode: backwards;
+}
+
+.huge {
+  animation-name: muvuki-pop;
+  animation-duration: 500ms;
+  animation-fill-mode: backwards;
+}
+
+.board li {
+  animation-name: muvuki-rise;
+  animation-duration: 400ms;
+  animation-fill-mode: backwards;
+}
+
+.board li:nth-child(2) {
+  animation-delay: 140ms;
+}
+
+.board li:nth-child(3) {
+  animation-delay: 210ms;
+}
+
+.board li:nth-child(4) {
+  animation-delay: 280ms;
+}
+
+.board li:nth-child(5) {
+  animation-delay: 350ms;
+}
+
+.board li:nth-child(6) {
+  animation-delay: 420ms;
+}
+
+.board li:nth-child(7) {
+  animation-delay: 490ms;
+}
+
+.board li:nth-child(8) {
+  animation-delay: 560ms;
+}
+
+.stage-footer strong {
+  display: inline-block;
+  animation-name: muvuki-pop;
+  animation-duration: 400ms;
+  animation-fill-mode: backwards;
+}
+
+.guide {
+  --muvuki-guide-columns: 1fr 1fr 1fr;
+  --muvuki-art-unit: calc(var(--shy-responsive-unit) * 1.1);
+
+  width: 100%;
+  font-size: calc(var(--shy-responsive-unit) * 12);
+}

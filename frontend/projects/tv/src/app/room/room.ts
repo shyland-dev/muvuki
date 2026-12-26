@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import {
+  Confetti,
+  Countdown,
   Elapsed,
+  GuideSteps,
   I18n,
   KeepAwake,
   PlayerChip,
@@ -26,7 +29,10 @@ import { Lobby } from './lobby';
     ButtonComponent,
     BlackjackStage,
     ChoiceStage,
+    Confetti,
+    Countdown,
     Elapsed,
+    GuideSteps,
     LastCardStage,
     SequenceStage,
     WordStage,

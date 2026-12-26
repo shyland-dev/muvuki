@@ -257,6 +257,7 @@ export const pt = {
     rounds: 'Rodadas',
   } as Record<RuleKey, string>,
   options: {
+    guide: 'Guia antes de cada jogo',
     speedBonus: 'Bônus para quem responde antes',
     resetScores: 'Placar novo quando alguém entra ou sai',
   } as Record<OptionKey, string>,
@@ -264,6 +265,73 @@ export const pt = {
   more: 'Aumentar',
   defaults: 'Voltar tudo ao padrão',
   clearScores: 'Zerar o placar',
+  // Guia
+  howToPlay: 'Como jogar',
+  gotIt: 'Entendi!',
+  guideHint: 'Leu tudo? Toque em Entendi! no celular.',
+  roundCount: (count: number) => plural(count, 'rodada', 'rodadas'),
+  guides: {
+    guess: [
+      'A TV mostra uma pergunta cuja resposta é um número.',
+      'Mande seu palpite pelo celular. Ninguém vê o seu.',
+      'Quanto mais perto, mais pontos. No empate, vence quem mandou antes.',
+    ],
+    quiz: [
+      'Leia a pergunta e as quatro opções.',
+      'Só uma está certa. Toque nela no celular: não dá para trocar.',
+      'Quem acerta antes ganha mais pontos.',
+    ],
+    lastcard: [
+      'Na sua vez, jogue uma carta da mesma cor ou do mesmo valor. Sem carta? Compre uma.',
+      'Especiais: pular, inverter, comprar 2 e curinga, que muda a cor.',
+      'Vence quem ficar sem cartas primeiro.',
+    ],
+    blackjack: [
+      'Some suas cartas e chegue perto de 21. Figuras valem 10; o ás vale 1 ou 11.',
+      'Peça mais uma carta ou pare. Passou de 21, estourou.',
+      'A banca joga por último. Quem fizer mais que ela ganha.',
+    ],
+    higher: [
+      'Uma carta aparece aberta.',
+      'A próxima é maior ou menor? O ás é a mais alta.',
+      'Quem acerta antes ganha mais pontos.',
+    ],
+    word: [
+      'Todos procuram a mesma palavra de 5 letras, cada um no seu celular.',
+      'Verde: letra no lugar certo. Amarelo: a letra existe em outro lugar.',
+      'Você tem 6 tentativas. Quanto menos usar, mais pontos.',
+    ],
+    reflex: [
+      'Olhe para o celular e espere. Tocar agora queima a largada.',
+      'Ficou verde-limão? Toque na hora!',
+      'Quem reage mais rápido ganha mais pontos.',
+    ],
+    sequence: [
+      'As cores acendem uma de cada vez. Decore a ordem.',
+      'Repita a ordem no celular.',
+      'Errou, está fora. A sequência cresce a cada rodada.',
+    ],
+    math: [
+      'Aparece uma conta. Faça de cabeça.',
+      'Toque no resultado certo.',
+      'Fica mais difícil a cada rodada, e quem acerta antes ganha mais.',
+    ],
+    colors: [
+      'Aparece o nome de uma cor pintado com outra.',
+      'Escolha a cor da tinta, não o que está escrito.',
+      'Quem acerta antes ganha mais pontos.',
+    ],
+    impostor: [
+      'Todos recebem a mesma palavra no celular, menos o impostor.',
+      'Cada um dá uma dica curta. Se o impostor disser a palavra, vence na hora.',
+      'Conversem e votem. Descoberto, o impostor ainda pode adivinhar a palavra.',
+    ],
+    likely: [
+      'A TV mostra uma frase.',
+      'Vote em quem mais combina com ela. Vale votar em você.',
+      'Ganha pontos quem votou com a maioria.',
+    ],
+  } as Record<GameId, readonly [string, string, string]>,
 };
 
 export type Messages = typeof pt;

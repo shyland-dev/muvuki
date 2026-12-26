@@ -1,0 +1,245 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import type { Avatar, ColorCard, GameId, SuitCard, WordMark } from '@muvuki/shared';
+import { ColorCardFace, Ink, SuitCardFace } from './cards';
+import { I18n } from './i18n/i18n';
+
+/** Um desenho do guia, montado com as peças dos próprios jogos e sem texto a traduzir. */
+type Art =
+  | { readonly text: string }
+  /** Jogadores com um balão cada. `best`: quem se deu bem. */
+  | { readonly bubbles: readonly string[]; readonly best?: number }
+  | { readonly options: readonly string[]; readonly right?: number }
+  | { readonly suits: readonly (SuitCard | null)[] }
+  | { readonly cards: readonly ColorCard[] }
+  | { readonly inks: readonly number[] }
+  | { readonly letters: string; readonly marks: readonly (WordMark | null)[] }
+  | { readonly screen: 'wait' | 'go' }
+  /** Nome de uma cor pintado com outra. */
+  | { readonly word: number; readonly ink: number }
+  | { readonly inkOptions: number };
+
+const suit = (rank: number, suit: number): SuitCard => ({ rank, suit });
+const card = (value: ColorCard['value'], color: number | null, id = 0): ColorCard => ({
+  id,
+  value,
+  color,
+});
+const RACE: Art = { bubbles: ['+100', '+150', '+125'], best: 1 };
+
+const ART: Record<GameId, readonly [Art, Art, Art]> = {
+  guess: [
+    { text: '?' },
+    { bubbles: ['120', '200', '350'] },
+    { bubbles: ['+30', '+145', '0'], best: 1 },
+  ],
+  quiz: [{ options: ['A', 'B', 'C', 'D'] }, { options: ['A', 'B', 'C', 'D'], right: 2 }, RACE],
+  lastcard: [
+    { cards: [card('5', 0), card('5', 1), card('8', 1)] },
+    { cards: [card('skip', 2), card('reverse', 3), card('draw2', 0), card('wild4', null)] },
+    { bubbles: ['3', '0', '5'], best: 1 },
+  ],
+  blackjack: [
+    { suits: [suit(14, 1), suit(13, 0)] },
+    { suits: [suit(9, 2), suit(5, 3), suit(6, 0)] },
+    { suits: [suit(10, 0), null] },
+  ],
+  higher: [{ suits: [suit(7, 1), null] }, { suits: [suit(7, 1), suit(12, 0)] }, RACE],
+  word: [
+    { letters: 'PIANO', marks: [null, null, null, null, null] },
+    { letters: 'PIANO', marks: [2, 1, 0, 0, 1] },
+    { bubbles: ['5', '3', '6'], best: 1 },
+  ],
+  reflex: [
+    { screen: 'wait' },
+    { screen: 'go' },
+    { bubbles: ['310 ms', '190 ms', '260 ms'], best: 1 },
+  ],
+  sequence: [
+    { inks: [0, 3, 1] },
+    { inks: [0, 3, 1, 2] },
+    { bubbles: ['+30', 'X', '+55'], best: 2 },
+  ],
+  math: [{ text: '7 × 8' }, { options: ['54', '56', '63', '58'], right: 1 }, RACE],
+  colors: [{ word: 1, ink: 0 }, { inkOptions: 0 }, RACE],
+  impostor: [
+    { bubbles: ['PIZZA', '?', 'PIZZA'] },
+    { bubbles: ['...', '...', '...'] },
+    { bubbles: ['+100', '!', '+100'], best: 1 },
+  ],
+  likely: [
+    { text: '“...”' },
+    { bubbles: ['?', '?', '?'] },
+    { bubbles: ['+100', '0', '+100'], best: 0 },
+  ],
+};
+const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
+
+@Component({
+  selector: 'mv-guide-art',
+  imports: [ColorCardFace, Ink, SuitCardFace],
+  template: `
+    @let art = this.art();
+    @if ('text' in art) {
+      <strong class="text">{{ art.text }}</strong>
+    } @else if ('bubbles' in art) {
+      @for (bubble of art.bubbles; track $index) {
+        <span class="person" [class.best]="art.best === $index">
+          <span class="bubble">{{ bubble }}</span>
+          <img alt="" [src]="'avatars/' + avatars[$index] + '.svg'" />
+        </span>
+      }
+    } @else if ('options' in art) {
+      <span class="options">
+        @for (option of art.options; track option) {
+          <span class="choice" [class.best]="art.right === $index">{{ option }}</span>
+        }
+      </span>
+    } @else if ('suits' in art) {
+      @for (card of art.suits; track $index) {
+        <mv-suit-card [card]="card" />
+      }
+    } @else if ('cards' in art) {
+      @for (card of art.cards; track $index) {
+        <mv-color-card [card]="card" />
+      }
+    } @else if ('inks' in art) {
+      @for (ink of art.inks; track $index) {
+        <mv-ink [ink]="ink" />
+      }
+    } @else if ('letters' in art) {
+      @for (mark of art.marks; track $index) {
+        <span class="tile" [class.near]="mark === 1" [class.right]="mark === 2">
+          {{ art.letters[$index] }}
+        </span>
+      }
+    } @else if ('screen' in art) {
+      <span class="phone" [class.go]="art.screen === 'go'"></span>
+    } @else if ('word' in art) {
+      <strong class="text" [style.color]="'var(--muvuki-ink-' + art.ink + ')'">
+        {{ i18n.inks()[art.word] }}
+      </strong>
+    } @else {
+      <span class="options">
+        @for (ink of i18n.inks(); track $index) {
+          <span class="choice" [class.best]="art.inkOptions === $index">{{ ink }}</span>
+        }
+      </span>
+    }
+  `,
+  styles: `
+    /* Tudo em função de --muvuki-art-unit: a TV e o celular só mudam o tamanho dela. */
+    :host {
+      --muvuki-card-width: calc(var(--muvuki-art-unit) * 24);
+      --muvuki-ink-size: calc(var(--muvuki-art-unit) * 20);
+
+      display: grid;
+      grid-auto-flow: column;
+      align-content: center;
+      align-items: center;
+      justify-content: center;
+      column-gap: calc(var(--muvuki-art-unit) * 4);
+      box-sizing: border-box;
+      height: calc(var(--muvuki-art-unit) * 56);
+      font-size: calc(var(--muvuki-art-unit) * 9);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .text {
+      color: var(--muvuki-accent-400);
+      font-size: calc(var(--muvuki-art-unit) * 26);
+      line-height: 1;
+    }
+
+    .person {
+      display: grid;
+      justify-items: center;
+      row-gap: calc(var(--muvuki-art-unit) * 3);
+
+      img {
+        width: calc(var(--muvuki-art-unit) * 22);
+        height: calc(var(--muvuki-art-unit) * 22);
+      }
+    }
+
+    .bubble,
+    .choice {
+      min-width: calc(var(--muvuki-art-unit) * 26);
+      box-sizing: border-box;
+      padding-top: calc(var(--muvuki-art-unit) * 3);
+      padding-right: calc(var(--muvuki-art-unit) * 3);
+      padding-bottom: calc(var(--muvuki-art-unit) * 3);
+      padding-left: calc(var(--muvuki-art-unit) * 3);
+      border-top-left-radius: calc(var(--muvuki-art-unit) * 4);
+      border-top-right-radius: calc(var(--muvuki-art-unit) * 4);
+      border-bottom-right-radius: calc(var(--muvuki-art-unit) * 4);
+      border-bottom-left-radius: calc(var(--muvuki-art-unit) * 4);
+      background-color: var(--shy-neutral-700);
+      white-space: nowrap;
+    }
+
+    .best .bubble,
+    .choice.best,
+    .go {
+      background-color: var(--muvuki-accent-400);
+      color: var(--muvuki-on-accent);
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      row-gap: calc(var(--muvuki-art-unit) * 4);
+      column-gap: calc(var(--muvuki-art-unit) * 4);
+    }
+
+    .choice {
+      min-width: calc(var(--muvuki-art-unit) * 40);
+    }
+
+    .tile {
+      display: grid;
+      align-content: center;
+      width: calc(var(--muvuki-art-unit) * 18);
+      height: calc(var(--muvuki-art-unit) * 18);
+      border-top-left-radius: calc(var(--muvuki-art-unit) * 3);
+      border-top-right-radius: calc(var(--muvuki-art-unit) * 3);
+      border-bottom-right-radius: calc(var(--muvuki-art-unit) * 3);
+      border-bottom-left-radius: calc(var(--muvuki-art-unit) * 3);
+      background-color: var(--shy-neutral-600);
+      font-size: calc(var(--muvuki-art-unit) * 11);
+    }
+
+    .near {
+      background-color: var(--muvuki-ink-3);
+      color: var(--muvuki-on-player);
+    }
+
+    .right {
+      background-color: var(--muvuki-ink-2);
+      color: var(--muvuki-on-player);
+    }
+
+    .phone {
+      width: calc(var(--muvuki-art-unit) * 28);
+      height: calc(var(--muvuki-art-unit) * 50);
+      border-top-left-radius: calc(var(--muvuki-art-unit) * 5);
+      border-top-right-radius: calc(var(--muvuki-art-unit) * 5);
+      border-bottom-right-radius: calc(var(--muvuki-art-unit) * 5);
+      border-bottom-left-radius: calc(var(--muvuki-art-unit) * 5);
+      background-color: var(--shy-primary-900);
+      box-shadow: inset 0 0 0 calc(var(--muvuki-art-unit) * 2) var(--shy-neutral-400);
+    }
+
+    .phone.go {
+      background-color: var(--muvuki-accent-400);
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class GuideArt {
+  readonly gameId = input.required<GameId>();
+  readonly step = input.required<number>();
+  protected readonly i18n = inject(I18n);
+  protected readonly avatars = AVATARS;
+  protected readonly art = computed(() => ART[this.gameId()][this.step()]!);
+}
