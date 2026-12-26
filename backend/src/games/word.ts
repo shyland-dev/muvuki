@@ -8,8 +8,6 @@ import {
 import { Game, type GameContext } from './game.ts';
 import { SECRET_WORDS } from './secret-words.ts';
 
-const ROUNDS = 2;
-const ANSWER_MS = 180_000;
 const REVEAL_MS = 10_000;
 const FIRST_TRY = 150;
 const PER_TRY = 20;
@@ -36,7 +34,7 @@ export class WordGame extends Game {
 
   constructor(context: GameContext, now: number) {
     super(context);
-    this.words = this.shuffle(SECRET_WORDS[context.language]).slice(0, ROUNDS);
+    this.words = context.draw(SECRET_WORDS[context.language], this.rounds);
     this.start(now);
   }
 
@@ -58,9 +56,10 @@ export class WordGame extends Game {
   override advance(now: number): void {
     if (this.phase === 'answering') {
       this.grade();
+      this.endRound();
       this.phase = 'reveal';
       this.deadline = now + REVEAL_MS;
-    } else if (this.round + 1 === ROUNDS) this.finished = true;
+    } else if (this.round + 1 === this.rounds) this.finished = true;
     else {
       this.round++;
       this.start(now);
@@ -76,11 +75,12 @@ export class WordGame extends Game {
       players: this.context.players,
       remainingMs: this.remaining(now),
       round: this.round + 1,
-      rounds: ROUNDS,
+      rounds: this.rounds,
       // Só as cores são públicas: as letras entregariam a palavra aos outros.
       boards: this.context.players.map((playerId) => ({
         playerId,
         marks: this.tries.get(playerId)!.map((word) => markWord(word, this.word)),
+        tries: this.phase === 'reveal' ? this.tries.get(playerId)! : null,
         solved: this.isSolved(playerId),
         timeMs: this.timeOf(playerId),
         points: this.phase === 'reveal' ? this.roundPoints.get(playerId)! : null,
@@ -117,6 +117,6 @@ export class WordGame extends Game {
     for (const id of this.context.players) this.tries.set(id, []);
     this.phase = 'answering';
     this.openAnswers(now);
-    this.deadline = now + ANSWER_MS;
+    this.deadline = now + this.answerMs;
   }
 }

@@ -1,7 +1,6 @@
 import type { GameAction, ReflexView } from '@muvuki/shared';
 import { Game, type GameContext } from './game.ts';
 
-const ROUNDS = 5;
 const WAIT_MIN_MS = 2_000;
 const WAIT_SPREAD_MS = 4_000;
 const GO_MS = 3_000;
@@ -49,7 +48,7 @@ export class ReflexGame extends Game {
       this.deadline = now + GO_MS;
     } else if (this.phase === 'go') {
       this.reveal(now);
-    } else if (this.round + 1 === ROUNDS) {
+    } else if (this.round + 1 === this.rounds) {
       this.finished = true;
     } else {
       this.round++;
@@ -66,7 +65,7 @@ export class ReflexGame extends Game {
       // Mostrar o tempo da espera entregaria a hora de tocar.
       remainingMs: this.phase === 'waiting' ? null : this.remaining(now),
       round: this.round + 1,
-      rounds: ROUNDS,
+      rounds: this.rounds,
       tapped: [...this.taps.keys()],
       result: this.result,
     };
@@ -96,6 +95,7 @@ export class ReflexGame extends Game {
         return { playerId, reactionMs, falseStart, points: speed + bonus };
       })
       .sort((a, b) => b.points - a.points);
+    this.endRound();
     this.phase = 'reveal';
     this.deadline = now + REVEAL_MS;
   }

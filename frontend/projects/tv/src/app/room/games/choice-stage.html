@@ -30,6 +30,13 @@
         } @else {
           {{ option }}
         }
+        <span class="voters">
+          @for (entry of game().result?.entries; track entry.playerId) {
+            @if (entry.choice === index) {
+              <mv-player mini [playerId]="entry.playerId" />
+            }
+          }
+        </span>
       </li>
     }
   </ul>

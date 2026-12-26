@@ -74,3 +74,13 @@
     }
   }
 }
+@if (game().moves.length) {
+  <details>
+    <summary>{{ t.lastMoves }}</summary>
+    <ol class="stack">
+      @for (move of game().moves; track $index) {
+        <li class="lead"><mv-card-move [move]="move" /></li>
+      }
+    </ol>
+  </details>
+}

@@ -29,6 +29,18 @@
         @if (error(); as error) {
           <p class="error" role="alert">{{ error }}</p>
         }
+        @if (room.match; as match) {
+          @if (match.rounds.length) {
+            <details [open]="game.phase === 'reveal'">
+              <summary>{{ t.matchScores }}</summary>
+              <mv-match-scores [rounds]="match.rounds" />
+            </details>
+          }
+          <p class="lead times">
+            {{ t.match }} <mv-elapsed [ms]="match.elapsedMs" /> · {{ t.party }}
+            <mv-elapsed [ms]="room.elapsedMs ?? 0" />
+          </p>
+        }
         @if (socket.you()?.host) {
           <button
             shyButton
@@ -43,7 +55,7 @@
         }
       </main>
     }
-  } @else if (room.results) {
+  } @else if (room.results; as results) {
     <main class="sheet">
       <h1 class="headline">{{ t.scoreboard }}</h1>
       <ol class="stack">
@@ -54,13 +66,22 @@
           </li>
         }
       </ol>
+      <h2 class="headline">
+        {{ t.games[results.gameId].name }} · {{ formatDuration(results.durationMs) }}
+      </h2>
+      <mv-match-scores [rounds]="results.rounds" />
+      @if (socket.you()?.host) {
+        <button shyButton type="button" size="lg" block (click)="replay()">
+          {{ t.playAgain }}
+        </button>
+      }
       @let ready = socket.you()?.ready ?? false;
       <button
         shyButton
         type="button"
         size="lg"
         block
-        [variant]="ready ? 'outline' : 'solid'"
+        [variant]="ready || socket.you()?.host ? 'outline' : 'solid'"
         (click)="toggleReady(!ready)"
       >
         {{ ready ? t.waitingOthers : t.nextGame }}

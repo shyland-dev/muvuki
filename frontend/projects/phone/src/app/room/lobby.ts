@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { I18n, LANGUAGE_NAMES, PlayerChip, RoomSocket } from '@muvuki/client';
+import { Elapsed, I18n, LANGUAGE_NAMES, PlayerChip, RoomSocket } from '@muvuki/client';
 import { GAMES, LANGUAGES, type GameId, type Language, type RoomView } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
+import { HistoryPanel } from './history-panel';
+import { SettingsPanel } from './settings-panel';
 
 @Component({
   selector: 'app-lobby',
-  imports: [ButtonComponent, PlayerChip],
+  imports: [ButtonComponent, Elapsed, HistoryPanel, PlayerChip, SettingsPanel],
   templateUrl: './lobby.html',
   styleUrl: './lobby.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

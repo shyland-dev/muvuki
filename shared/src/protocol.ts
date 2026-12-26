@@ -60,21 +60,41 @@ export const GAME_IDS = [
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
+/** Ajustes de cada jogo que o dono pode mudar. `seconds` é o tempo por jogada; `discussion`, o da conversa. */
+export const RULE_KEYS = ['seconds', 'discussion', 'rounds'] as const;
+export type RuleKey = (typeof RULE_KEYS)[number];
+/** Padrão, mínimo, máximo e passo. */
+export type RuleRange = readonly [number, number, number, number];
+
+export interface GameInfo {
+  readonly id: GameId;
+  readonly minPlayers: number;
+  readonly rules: { readonly [Key in RuleKey]?: RuleRange };
+}
+
 /** Na ordem do catálogo. Nome e descrição ficam nos textos do cliente (`i18n`). */
-export const GAMES: readonly { readonly id: GameId; readonly minPlayers: number }[] = [
-  { id: 'guess', minPlayers: 1 },
-  { id: 'quiz', minPlayers: 1 },
-  { id: 'lastcard', minPlayers: 1 },
-  { id: 'blackjack', minPlayers: 1 },
-  { id: 'higher', minPlayers: 1 },
-  { id: 'word', minPlayers: 1 },
-  { id: 'reflex', minPlayers: 1 },
-  { id: 'sequence', minPlayers: 1 },
-  { id: 'math', minPlayers: 1 },
-  { id: 'colors', minPlayers: 1 },
-  { id: 'impostor', minPlayers: 3 },
-  { id: 'likely', minPlayers: 3 },
+export const GAMES: readonly GameInfo[] = [
+  { id: 'guess', minPlayers: 1, rules: { seconds: [30, 10, 90, 5], rounds: [5, 3, 15, 1] } },
+  { id: 'quiz', minPlayers: 1, rules: { seconds: [20, 5, 60, 5], rounds: [8, 3, 20, 1] } },
+  { id: 'lastcard', minPlayers: 1, rules: { seconds: [30, 10, 90, 5] } },
+  { id: 'blackjack', minPlayers: 1, rules: { seconds: [30, 10, 90, 5], rounds: [5, 1, 15, 1] } },
+  { id: 'higher', minPlayers: 1, rules: { seconds: [12, 4, 60, 2], rounds: [10, 3, 20, 1] } },
+  { id: 'word', minPlayers: 1, rules: { seconds: [180, 60, 600, 30], rounds: [2, 1, 6, 1] } },
+  { id: 'reflex', minPlayers: 1, rules: { rounds: [5, 3, 15, 1] } },
+  { id: 'sequence', minPlayers: 1, rules: { rounds: [12, 5, 20, 1] } },
+  { id: 'math', minPlayers: 1, rules: { seconds: [12, 4, 60, 2], rounds: [10, 3, 20, 1] } },
+  { id: 'colors', minPlayers: 1, rules: { seconds: [7, 3, 30, 1], rounds: [10, 3, 20, 1] } },
+  {
+    id: 'impostor',
+    minPlayers: 3,
+    rules: { seconds: [35, 10, 120, 5], discussion: [60, 20, 300, 20], rounds: [1, 1, 2, 1] },
+  },
+  { id: 'likely', minPlayers: 3, rules: { seconds: [25, 10, 90, 5], rounds: [6, 3, 15, 1] } },
 ];
+
+/** Ajustes da sala. `resetScores`: placar novo quando alguém entra ou sai. */
+export const OPTION_KEYS = ['speedBonus', 'resetScores'] as const;
+export type OptionKey = (typeof OPTION_KEYS)[number];
 
 /** Tintas do Cor Trocada, da Sequência e da Última Carta: o índice é o de `--muvuki-ink-N`. */
 export const INKS: Localized<readonly [string, string, string, string]> = {
@@ -154,6 +174,17 @@ export type ClientMessage =
   | { readonly type: 'host.kick'; readonly playerId: string }
   | { readonly type: 'host.lobby' }
   | { readonly type: 'host.language'; readonly language: Language }
+  /** Repete o jogo que acabou. */
+  | { readonly type: 'host.replay' }
+  | { readonly type: 'host.option'; readonly key: OptionKey; readonly value: boolean }
+  | {
+      readonly type: 'host.rule';
+      readonly gameId: GameId;
+      readonly key: RuleKey;
+      readonly value: number;
+    }
+  | { readonly type: 'host.defaults' }
+  | { readonly type: 'host.clearScores' }
   | { readonly type: 'game.action'; readonly action: GameAction };
 
 // ---------- Servidor para cliente ----------
@@ -199,7 +230,44 @@ export interface RoomView {
   readonly you: string | null;
   readonly selectedGame: GameId | null;
   readonly game: GameView | null;
-  readonly results: { readonly gameId: GameId; readonly scores: readonly ScoreEntry[] } | null;
+  /** Desde a entrada do primeiro jogador. Nulo com a sala vazia. */
+  readonly elapsedMs: number | null;
+  readonly settings: RoomSettings;
+  /** Partida em andamento. */
+  readonly match: { readonly elapsedMs: number; readonly rounds: MatchRounds } | null;
+  readonly results: {
+    readonly gameId: GameId;
+    readonly scores: readonly ScoreEntry[];
+    readonly durationMs: number;
+    readonly rounds: MatchRounds;
+  } | null;
+  /** Partidas anteriores, da mais recente para a mais antiga. Vazio durante o jogo. */
+  readonly history: readonly MatchRecord[];
+  /** Placares de outras formações da sala. Vazio durante o jogo. */
+  readonly savedBoards: readonly (readonly ScoreRecord[])[];
+}
+
+/** Pontos de cada jogador em cada rodada encerrada. */
+export type MatchRounds = readonly (readonly ScoreEntry[])[];
+
+export interface RoomSettings {
+  readonly options: Readonly<Record<OptionKey, boolean>>;
+  /** Só o que o dono mudou; o resto vale o padrão de `GAMES`. */
+  readonly rules: { readonly [Id in GameId]?: { readonly [Key in RuleKey]?: number } };
+}
+
+/** Guarda nome e avatar porque o jogador pode já ter saído. */
+export interface ScoreRecord {
+  readonly name: string;
+  readonly avatar: Avatar;
+  readonly color: number;
+  readonly points: number;
+}
+
+export interface MatchRecord {
+  readonly gameId: GameId;
+  readonly durationMs: number;
+  readonly scores: readonly ScoreRecord[];
 }
 
 export interface ScoreEntry {
@@ -252,6 +320,7 @@ export interface ImpostorView extends GameViewBase {
     readonly impostorId: string;
     readonly word: string;
     readonly caught: boolean;
+    /** Sem ter sido descoberto, acertou a palavra na própria dica. */
     readonly guessedWord: boolean;
     readonly votes: readonly { readonly from: string; readonly to: string }[];
     readonly entries: readonly ScoreEntry[];
@@ -294,6 +363,16 @@ export interface ChoiceView extends GameViewBase {
   } | null;
 }
 
+export interface CardMove {
+  readonly playerId: string;
+  /** Nula na compra: a carta comprada é segredo. */
+  readonly card: ColorCard | null;
+  /** Compradas por `victimId` ou, na compra, por quem jogou. */
+  readonly cards: number;
+  /** Quem perdeu a vez. */
+  readonly victimId: string | null;
+}
+
 export interface LastCardView extends GameViewBase {
   readonly id: 'lastcard';
   readonly phase: 'playing' | 'reveal';
@@ -304,14 +383,8 @@ export interface LastCardView extends GameViewBase {
   readonly top: ColorCard;
   /** Cor em jogo: difere da carta quando ela é um curinga. */
   readonly color: number;
-  readonly lastMove: {
-    readonly playerId: string;
-    readonly type: 'play' | 'draw';
-    /** Compradas por `victimId` ou, na compra, por quem jogou. */
-    readonly cards: number;
-    /** Quem perdeu a vez. */
-    readonly victimId: string | null;
-  } | null;
+  /** As últimas jogadas, da mais recente para a mais antiga. */
+  readonly moves: readonly CardMove[];
   /** Só o próprio jogador recebe. Na TV é sempre vazia. */
   readonly hand: readonly (ColorCard & { readonly playable: boolean })[];
   readonly canDraw: boolean;
@@ -360,6 +433,8 @@ export interface WordView extends GameViewBase {
   readonly boards: readonly {
     readonly playerId: string;
     readonly marks: readonly (readonly WordMark[])[];
+    /** As palavras tentadas, só no fim da rodada. */
+    readonly tries: readonly string[] | null;
     readonly solved: boolean;
     readonly timeMs: number | null;
     readonly points: number | null;

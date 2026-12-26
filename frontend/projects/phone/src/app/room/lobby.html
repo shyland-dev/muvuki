@@ -4,6 +4,9 @@
     <header class="header">
       <mv-player [playerId]="you.id" />
       <span class="lead">{{ t.room(room().code) }}{{ you.host ? ' · ' + t.youAreHost : '' }}</span>
+      @if (room().elapsedMs; as elapsed) {
+        <span class="lead">{{ t.party }} <mv-elapsed [ms]="elapsed" /></span>
+      }
     </header>
 
     @if (you.host) {
@@ -89,6 +92,10 @@
         </ul>
       }
     }
+    @if (you.host) {
+      <app-settings-panel [room]="room()" />
+    }
+    <app-history-panel [room]="room()" />
     <button shyButton type="button" variant="ghost" intent="neutral" size="sm" (click)="leave()">
       {{ t.leaveRoom }}
     </button>

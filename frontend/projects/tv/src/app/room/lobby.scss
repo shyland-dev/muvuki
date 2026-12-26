@@ -57,6 +57,17 @@
   font-size: calc(var(--shy-responsive-unit) * 15);
 }
 
+.elapsed {
+  margin-left: calc(var(--shy-responsive-unit) * 8);
+  color: var(--shy-color-text-muted);
+  font-size: calc(var(--shy-responsive-unit) * 11);
+  font-weight: 400;
+}
+
+.score {
+  margin-left: calc(var(--shy-responsive-unit) * 4);
+}
+
 .players {
   --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 14);
 

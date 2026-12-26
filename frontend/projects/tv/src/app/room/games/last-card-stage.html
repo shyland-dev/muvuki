@@ -9,26 +9,19 @@
   } @else if (game().turn; as turn) {
     <h1 class="headline">{{ t.turnOf }} <mv-player [playerId]="turn" /></h1>
   }
-  <mv-color-card [card]="game().top" />
-  <p class="lead">
-    {{ t.colorInPlay }} <mv-ink [ink]="game().color" /> {{ i18n.inks()[game().color] }}
-  </p>
-  @if (!game().winnerId) {
-    @if (game().lastMove; as move) {
+  <div class="table">
+    <div>
+      <mv-color-card [card]="game().top" />
       <p class="lead">
-        <mv-player [playerId]="move.playerId" />
-        @if (move.type === 'draw') {
-          {{ t.drewCard }}
-        } @else if (move.victimId; as victim) {
-          {{ t.playedOn }}
-          <mv-player [playerId]="victim" />
-          {{ move.cards ? t.drawsAndSkips(move.cards) : t.skips }}
-        } @else {
-          {{ t.played }}
-        }
+        {{ t.colorInPlay }} <mv-ink [ink]="game().color" /> {{ i18n.inks()[game().color] }}
       </p>
-    }
-  }
+    </div>
+    <ol class="moves" [attr.aria-label]="t.lastMoves">
+      @for (move of game().moves.slice(0, 4); track $index) {
+        <li><mv-card-move [move]="move" /></li>
+      }
+    </ol>
+  </div>
   <ol class="people">
     @for (seat of game().seats; track seat.playerId) {
       <li [class.pending]="game().turn !== null && seat.playerId !== game().turn">

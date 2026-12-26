@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
 import { I18n } from './i18n/i18n';
 import { RoomSocket } from './room-socket';
 
@@ -9,11 +16,18 @@ import { RoomSocket } from './room-socket';
     @if (player(); as player) {
       <span
         class="chip"
+        [class.mini]="mini()"
         [class.offline]="!player.connected"
         [style.background-color]="'var(--muvuki-player-' + player.color + ')'"
       >
-        <img class="avatar" alt="" [src]="'avatars/' + player.avatar + '.svg'" />
-        <span class="name">{{ player.name }}</span>
+        <img
+          class="avatar"
+          [alt]="mini() ? player.name : ''"
+          [src]="'avatars/' + player.avatar + '.svg'"
+        />
+        @if (!mini()) {
+          <span class="name">{{ player.name }}</span>
+        }
       </span>
     } @else {
       <span class="chip gone">{{ i18n.text().gone }}</span>
@@ -54,6 +68,13 @@ import { RoomSocket } from './room-socket';
       height: var(--muvuki-avatar-size, calc(var(--shy-responsive-unit) * 10));
     }
 
+    .mini {
+      padding-top: calc(var(--shy-responsive-unit) * 1);
+      padding-right: calc(var(--shy-responsive-unit) * 1);
+      padding-bottom: calc(var(--shy-responsive-unit) * 1);
+      padding-left: calc(var(--shy-responsive-unit) * 1);
+    }
+
     .offline {
       opacity: 0.5;
     }
@@ -67,6 +88,8 @@ import { RoomSocket } from './room-socket';
 })
 export class PlayerChip {
   readonly playerId = input.required<string>();
+  /** Só o avatar, onde o nome não cabe. */
+  readonly mini = input(false, { transform: booleanAttribute });
   protected readonly i18n = inject(I18n);
   private readonly socket = inject(RoomSocket);
   protected readonly player = computed(() => {

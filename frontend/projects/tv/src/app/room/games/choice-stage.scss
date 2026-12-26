@@ -55,6 +55,13 @@
     font-weight: 700;
   }
 
+  .voters {
+    --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 9);
+
+    margin-left: calc(var(--shy-responsive-unit) * 3);
+    white-space: nowrap;
+  }
+
   .wrong {
     opacity: 0.4;
   }

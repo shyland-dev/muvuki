@@ -25,19 +25,17 @@ function withOptions(
 }
 
 export function quizGame(context: GameContext, now: number): ChoiceGame {
-  const rounds = shuffle(QUIZ_QUESTIONS, context.random)
-    .slice(0, 8)
-    .map((question) => {
-      const [prompt, answer, ...wrong] = question[context.language];
-      return withOptions(prompt, answer, wrong, context.random);
-    });
-  return new ChoiceGame(context, now, { id: 'quiz', answerMs: 20_000, revealMs: 6_000, rounds });
+  const rounds = context.draw(QUIZ_QUESTIONS, context.rules.rounds).map((question) => {
+    const [prompt, answer, ...wrong] = question[context.language];
+    return withOptions(prompt, answer, wrong, context.random);
+  });
+  return new ChoiceGame(context, now, { id: 'quiz', revealMs: 6_000, rounds });
 }
 
 /** A dificuldade sobe a cada rodada. */
 export function mathGame(context: GameContext, now: number): ChoiceGame {
   const { random } = context;
-  const rounds = Array.from({ length: 10 }, (_, index) => {
+  const rounds = Array.from({ length: context.rules.rounds }, (_, index) => {
     const kind = index < 3 ? 0 : between(random, 0, 2);
     let a = between(random, 5, 20 + index * 8);
     let b = between(random, 3, 15 + index * 6);
@@ -56,14 +54,14 @@ export function mathGame(context: GameContext, now: number): ChoiceGame {
       random,
     );
   });
-  return new ChoiceGame(context, now, { id: 'math', answerMs: 12_000, revealMs: 4_000, rounds });
+  return new ChoiceGame(context, now, { id: 'math', revealMs: 4_000, rounds });
 }
 
 /** O nome de uma cor pintado com outra: vale a tinta. */
 export function colorsGame(context: GameContext, now: number): ChoiceGame {
   const { random } = context;
   const names = INKS[context.language];
-  const rounds = Array.from({ length: 10 }, (): ChoiceRound => {
+  const rounds = Array.from({ length: context.rules.rounds }, (): ChoiceRound => {
     const ink = between(random, 0, names.length - 1);
     const word = (ink + between(random, 1, names.length - 1)) % names.length;
     return {
@@ -76,13 +74,13 @@ export function colorsGame(context: GameContext, now: number): ChoiceGame {
       ink,
     };
   });
-  return new ChoiceGame(context, now, { id: 'colors', answerMs: 7_000, revealMs: 3_500, rounds });
+  return new ChoiceGame(context, now, { id: 'colors', revealMs: 3_500, rounds });
 }
 
 export function higherGame(context: GameContext, now: number): ChoiceGame {
   const deck = shuffle(suitDeck(), context.random);
   let card: SuitCard = deck.pop()!;
-  const rounds = Array.from({ length: 10 }, (): ChoiceRound => {
+  const rounds = Array.from({ length: context.rules.rounds }, (): ChoiceRound => {
     // Carta de mesmo valor não tem resposta certa: vai para o fundo.
     while (deck.at(-1)!.rank === card.rank) deck.unshift(deck.pop()!);
     const nextCard = deck.pop()!;
@@ -95,20 +93,18 @@ export function higherGame(context: GameContext, now: number): ChoiceGame {
     card = nextCard;
     return round;
   });
-  return new ChoiceGame(context, now, { id: 'higher', answerMs: 12_000, revealMs: 4_000, rounds });
+  return new ChoiceGame(context, now, { id: 'higher', revealMs: 4_000, rounds });
 }
 
 export function likelyGame(context: GameContext, now: number): ChoiceGame {
-  const rounds = shuffle(LIKELY_PROMPTS, context.random)
-    .slice(0, 6)
-    .map((prompt): ChoiceRound => ({
-      prompt: prompt[context.language],
-      options: context.players,
-      correct: null,
-    }));
+  const rounds = context.draw(LIKELY_PROMPTS, context.rules.rounds).map((prompt): ChoiceRound => ({
+    prompt: prompt[context.language],
+    options: context.players,
+    correct: null,
+  }));
   return new ChoiceGame(context, now, {
     id: 'likely',
-    answerMs: 25_000,
+
     revealMs: 8_000,
     optionsArePlayers: true,
     rounds,

@@ -257,6 +257,95 @@ test('impostor: the word never reaches the TV or the impostor before the end', (
   );
 });
 
+test('impostor: saying the word as a clue wins on the spot', () => {
+  const players = [join('Ana'), join('Bia'), join('Caio')];
+  play('impostor', players);
+  const impostor = players.find((player) => impostorGame(player).secret?.impostor)!;
+  const word = players.map((player) => impostorGame(player).secret!.word).find(Boolean)!;
+  for (const player of players) act(player, { type: 'seen' });
+  while (impostorGame(screen).phase === 'clues') {
+    const current = players.find((player) => player.room.you === impostorGame(screen).turn)!;
+    act(current, { type: 'clue', text: current === impostor ? `é ${word.toUpperCase()}!` : 'oi' });
+  }
+  const result = impostorGame(screen).result!;
+  assert.deepEqual([result.caught, result.guessedWord], [false, true]);
+  assert.deepEqual(result.entries[0], { playerId: impostor.room.you, points: 200 });
+});
+
+test('the host plays the same game again and tunes its rules', () => {
+  const [ana, bia] = [join('Ana'), join('Bia')];
+  bia.say({ type: 'host.rule', gameId: 'math', key: 'rounds', value: 3 });
+  assert.deepEqual(screen.room.settings.rules, {});
+  ana.say({ type: 'host.rule', gameId: 'math', key: 'rounds', value: 3 });
+  ana.say({ type: 'host.rule', gameId: 'math', key: 'seconds', value: 20 });
+  ana.say({ type: 'host.rule', gameId: 'math', key: 'seconds', value: 9_999 });
+  ana.say({ type: 'host.option', key: 'speedBonus', value: false });
+  play('math', [ana, bia]);
+  assert.equal(gameOf(screen, 'choice').remainingMs, 20_000);
+  for (let round = 1; round <= 3; round++) {
+    assert.equal(screen.room.match?.rounds.length, round - 1);
+    for (const player of [ana, bia]) act(player, { type: 'choose', round, option: 0 });
+    const { entries } = gameOf(screen, 'choice').result!;
+    assert.equal(entries[0]!.points, entries[1]!.points);
+    mock.timers.tick(4_000);
+  }
+  assert.equal(screen.room.results?.durationMs, 12_000);
+  assert.equal(screen.room.results?.rounds.length, 3);
+  bia.say({ type: 'host.replay' });
+  assert.equal(screen.room.phase, 'results');
+  ana.say({ type: 'host.replay' });
+  assert.equal(gameOf(screen, 'choice').gameId, 'math');
+  assert.equal(screen.room.match?.elapsedMs, 0);
+  assert.equal(screen.room.elapsedMs, 12_000);
+});
+
+test('scores restart when the group changes and come back with the same group', () => {
+  const ana = join('Ana');
+  const finish = (players: FakePeer[]) => {
+    play('reflex', players);
+    for (let round = 1; round <= 5; round++) {
+      mock.timers.tick(6_000);
+      for (const player of players) act(player, { type: 'tap', round, reactionMs: 200 });
+      mock.timers.tick(5_000);
+    }
+    ana.say({ type: 'host.lobby' });
+  };
+  const scores = () => screen.room.players.map((player) => player.score);
+  finish([ana]);
+  assert.deepEqual(scores(), [450]);
+  const bia = join('Bia');
+  assert.deepEqual(scores(), [0, 0]);
+  assert.deepEqual(
+    screen.room.savedBoards.map((board) => board.map(({ name, points }) => [name, points])),
+    [[['Ana', 450]]],
+  );
+  finish([ana, bia]);
+  assert.deepEqual(scores(), [575, 575]);
+  bia.say({ type: 'player.leave' });
+  assert.deepEqual(scores(), [450]);
+  join('bia');
+  assert.deepEqual(scores(), [575, 575]);
+  assert.equal(screen.room.history.length, 2);
+  ana.say({ type: 'host.clearScores' });
+  assert.deepEqual(scores(), [0, 0]);
+});
+
+test('questions do not repeat in a room until the bank runs out', () => {
+  const ana = join('Ana');
+  const seen = new Set<string>();
+  const matches = Math.floor(QUESTIONS.length / 5);
+  for (let match = 0; match < matches; match++) {
+    play('guess', [ana]);
+    for (let round = 0; round < 5; round++) {
+      seen.add(gameOf(ana, 'guess').question);
+      act(ana, { type: 'guess', value: 1 });
+      mock.timers.tick(9_000);
+    }
+    ana.say({ type: 'host.lobby' });
+  }
+  assert.equal(seen.size, matches * 5);
+});
+
 test('impostor: a dropped player does not stall the game', () => {
   const players = [join('Ana'), join('Bia'), join('Caio')];
   play('impostor', players);

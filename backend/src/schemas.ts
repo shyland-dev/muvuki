@@ -5,6 +5,8 @@ import {
   GAME_IDS,
   LANGUAGES,
   LIMITS,
+  OPTION_KEYS,
+  RULE_KEYS,
   type ClientMessage,
 } from '@muvuki/shared';
 import { z } from 'zod';
@@ -78,6 +80,16 @@ const message = z.discriminatedUnion('type', [
   z.object({ type: z.literal('host.kick'), playerId }),
   z.object({ type: z.literal('host.lobby') }),
   z.object({ type: z.literal('host.language'), language: z.enum(LANGUAGES) }),
+  z.object({ type: z.literal('host.replay') }),
+  z.object({ type: z.literal('host.option'), key: z.enum(OPTION_KEYS), value: z.boolean() }),
+  z.object({
+    type: z.literal('host.rule'),
+    gameId: z.enum(GAME_IDS),
+    key: z.enum(RULE_KEYS),
+    value: z.number().int(),
+  }),
+  z.object({ type: z.literal('host.defaults') }),
+  z.object({ type: z.literal('host.clearScores') }),
   z.object({ type: z.literal('game.action'), action }),
 ]);
 
