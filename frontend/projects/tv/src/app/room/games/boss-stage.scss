@@ -34,6 +34,9 @@
 .attack {
   --muvuki-ink-size: calc(var(--shy-responsive-unit) * 26);
 
+  /* O nome da cor pulsa só na largura dele: em linha inteira, passaria da tela. */
+  display: grid;
+  justify-items: center;
   box-sizing: border-box;
   width: 100%;
   margin-top: 0;
@@ -50,7 +53,6 @@
   font-size: calc(var(--shy-responsive-unit) * 16);
 
   strong {
-    display: block;
     animation-name: muvuki-pulse;
     animation-duration: 700ms;
     animation-iteration-count: infinite;
