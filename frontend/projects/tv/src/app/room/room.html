@@ -137,7 +137,7 @@
           @for (player of standings(); track player.id) {
             <li>
               <span>{{ t.place(player.position) }} <mv-player [playerId]="player.id" /></span>
-              <span>+{{ points(player.id) }}</span>
+              <span>{{ i18n.signed(points(player.id)) }}</span>
               <span class="points">{{ player.score }}</span>
               <mv-highlights
                 [playerId]="player.id"

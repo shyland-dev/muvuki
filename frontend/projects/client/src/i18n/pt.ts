@@ -118,7 +118,7 @@ export const pt = {
     colors: { name: 'Cor Trocada', description: 'Escolha a cor da tinta, não a palavra escrita.' },
     impostor: { name: 'Impostor', description: 'Todos sabem a palavra, menos um. Descubra quem.' },
     likely: { name: 'Quem é mais...', description: 'Votem em quem combina com a frase.' },
-    truth: { name: 'Verdade ou Mentira', description: 'Um fato aparece. Você acredita?' },
+    truth: { name: 'Verdade ou Mentira', description: 'Um fato aparece. Aposte na sua certeza.' },
     odd: { name: 'O Intruso', description: 'Quatro palavras, uma não combina.' },
     rather: {
       name: 'O Que Você Prefere?',
@@ -187,7 +187,8 @@ export const pt = {
   place: (position: number) => `${position}º`,
   scoreboardHint: 'Toque em Próximo jogo no celular para escolher outro.',
   waitingOthers: 'Esperando os outros...',
-  points: (count: number) => `+${plural(count, 'ponto', 'pontos')}`,
+  points: (count: number) =>
+    `${count < 0 ? '−' : '+'}${plural(Math.abs(count), 'ponto', 'pontos')}`,
   round: (round: number, rounds: number) => `Rodada ${round}/${rounds}`,
   send: 'Enviar',
   noAnswer: 'sem resposta',
@@ -207,6 +208,10 @@ export const pt = {
   // Escolhas
   likelyLead: 'Quem é mais provável de...',
   votedCount: (count: number, total: number) => `${count} de ${total} já votaram`,
+  betTitle: 'Quanta certeza você tem?',
+  betHint:
+    'Escolham no celular a certeza e a resposta. Mais certeza vale mais, mas errar tira pontos.',
+  bets: ['Chute', 'Acho', 'Certeza'],
   // Cartas
   suits: ['espadas', 'copas', 'paus', 'ouros'],
   suitCard: (rank: string, suit: string) => `${rank} de ${suit}`,
@@ -428,8 +433,8 @@ export const pt = {
     ],
     truth: [
       'A TV mostra uma afirmação.',
-      'Toque em Verdade ou Mentira no celular.',
-      'Quem acerta antes ganha mais pontos.',
+      'Escolha sua certeza e toque em Verdade ou Mentira.',
+      'Mais certeza vale mais pontos, mas errar tira pontos.',
     ],
     odd: [
       'Aparecem quatro palavras. Três são do mesmo grupo.',

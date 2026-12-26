@@ -169,7 +169,7 @@ export const es: Messages = {
   place: (position) => `${position}º`,
   scoreboardHint: 'Marca listo en el celular para elegir el próximo juego.',
   waitingOthers: 'Esperando a los demás...',
-  points: (count) => `+${plural(count, 'punto', 'puntos')}`,
+  points: (count) => `${count < 0 ? '−' : '+'}${plural(Math.abs(count), 'punto', 'puntos')}`,
   round: (round, rounds) => `Ronda ${round}/${rounds}`,
   send: 'Enviar',
   noAnswer: 'sin respuesta',
@@ -186,6 +186,10 @@ export const es: Messages = {
   guessResult: (guess, time, points) => `Dijiste ${guess} en ${time}: ${points}`,
   likelyLead: '¿Quién es más probable que...',
   votedCount: (count, total) => `${count} de ${total} ya votaron`,
+  betTitle: '¿Qué tan seguro estás?',
+  betHint:
+    'Elijan en el celular la seguridad y la respuesta. Más seguridad vale más, pero fallar quita puntos.',
+  bets: ['A ciegas', 'Creo que sí', 'Seguro'],
   suits: ['picas', 'corazones', 'tréboles', 'diamantes'],
   suitCard: (rank, suit) => `${rank} de ${suit}`,
   hiddenCard: 'carta boca abajo',
@@ -400,8 +404,8 @@ export const es: Messages = {
     ],
     truth: [
       'La TV muestra una afirmación.',
-      'Toca Verdadero o Falso en tu celular.',
-      'Quien acierta antes gana más puntos.',
+      'Elige tu seguridad y toca Verdadero o Falso.',
+      'Más seguridad vale más puntos, pero fallar quita puntos.',
     ],
     odd: [
       'Aparecen cuatro palabras. Tres son del mismo grupo.',

@@ -75,7 +75,9 @@ export class Hub {
     switch (message.type) {
       case 'screen.create': {
         const room = this.create(ip, message.language ?? 'pt');
-        return typeof room === 'string' ? room : this.enter(peer, room, () => room.addScreen(peer));
+        if (typeof room === 'string') return room;
+        if (message.seen) room.remember(message.seen);
+        return this.enter(peer, room, () => room.addScreen(peer));
       }
       case 'screen.join':
         return this.enter(peer, this.rooms.get(message.code), (room) =>

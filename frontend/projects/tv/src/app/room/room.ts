@@ -102,7 +102,11 @@ export class RoomPage {
   }
 
   protected create(): void {
-    this.socket.connect({ type: 'screen.create', language: this.i18n.language() });
+    this.socket.connect({
+      type: 'screen.create',
+      language: this.i18n.language(),
+      seen: this.socket.seenQuestions(),
+    });
   }
 
   protected points(playerId: string): number {

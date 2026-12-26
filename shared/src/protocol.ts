@@ -173,6 +173,15 @@ export const SEQUENCE_STEP_MS = 700;
 export const WORD_LENGTH = 5;
 export const WORD_TRIES = 6;
 export const MEMORY_PAIRS = 12;
+/** Certezas do Verdade ou Mentira, da menor para a maior. Chutar só compensa na primeira. */
+export const TRUTH_BETS = [
+  { right: 50, wrong: 0 },
+  { right: 100, wrong: -50 },
+  { right: 200, wrong: -200 },
+] as const;
+
+/** O que já saiu de cada banco de perguntas, em um formato que só o servidor lê. */
+export type SeenQuestions = Readonly<Record<string, string>>;
 
 // ---------- Cliente para servidor ----------
 
@@ -184,7 +193,13 @@ export type GameAction =
   | { readonly type: 'word'; readonly word: string }
   /** `reactionMs` nulo: tocou antes da hora. O tempo é medido no celular, para a internet não decidir. */
   | { readonly type: 'tap'; readonly round: number; readonly reactionMs: number | null }
-  | { readonly type: 'choose'; readonly round: number; readonly option: number }
+  /** `bet`: índice em `TRUTH_BETS`, só no Verdade ou Mentira. */
+  | {
+      readonly type: 'choose';
+      readonly round: number;
+      readonly option: number;
+      readonly bet?: number | undefined;
+    }
   /** `color`: a cor escolhida, só nos curingas. */
   | { readonly type: 'card.play'; readonly cardId: number; readonly color: number | null }
   | { readonly type: 'card.draw' }
@@ -199,8 +214,12 @@ export type GameAction =
   | { readonly type: 'taps'; readonly round: number; readonly count: number };
 
 export type ClientMessage =
-  /** `language`: o último usado na tela. */
-  | { readonly type: 'screen.create'; readonly language?: Language | undefined }
+  /** `language`: o último usado na tela. `seen`: o que ela guardou das festas anteriores. */
+  | {
+      readonly type: 'screen.create';
+      readonly language?: Language | undefined;
+      readonly seen?: SeenQuestions | undefined;
+    }
   | { readonly type: 'screen.join'; readonly code: string; readonly token?: string | undefined }
   | {
       readonly type: 'player.join';
@@ -256,6 +275,8 @@ export type ServerMessage =
       readonly version?: string;
     }
   | { readonly type: 'state'; readonly room: RoomView }
+  /** Só para as telas e fora da partida, para não entregar o que ela sorteou. */
+  | { readonly type: 'seen'; readonly seen: SeenQuestions }
   | { readonly type: 'error'; readonly code: ErrorCode }
   | { readonly type: 'closed'; readonly reason: CloseReason };
 
@@ -480,7 +501,11 @@ export interface ChoiceView extends GameViewBase {
   readonly yourChoice: number | null;
   readonly result: {
     readonly correct: readonly number[];
-    readonly entries: readonly (TimedEntry & { readonly choice: number | null })[];
+    /** `bet`: índice em `TRUTH_BETS`. Nulo nos outros jogos e para quem não respondeu. */
+    readonly entries: readonly (TimedEntry & {
+      readonly choice: number | null;
+      readonly bet: number | null;
+    })[];
   } | null;
 }
 

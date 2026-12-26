@@ -12,6 +12,22 @@
 >
   {{ game().prompt }}
 </h1>
+@if (game().gameId === 'truth' && !game().result) {
+  <div class="bets" role="group" [attr.aria-label]="t.betTitle">
+    @for (bet of bets; track $index) {
+      <button
+        type="button"
+        class="option"
+        [disabled]="game().yourChoice !== null"
+        [attr.aria-pressed]="chosenBet() === $index"
+        (click)="chosenBet.set($index)"
+      >
+        {{ t.bets[$index] }}
+        <small>{{ i18n.signed(bet.right) }} / {{ bet.wrong ? i18n.signed(bet.wrong) : 0 }}</small>
+      </button>
+    }
+  </div>
+}
 <div class="stack">
   @for (option of game().options; track option; let index = $index) {
     <button
