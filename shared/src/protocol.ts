@@ -447,7 +447,8 @@ export type ErrorCode =
   | 'session_expired'
   | 'clue_reveals_word'
   | 'lie_is_truth'
-  | 'answers_repeat';
+  | 'answers_repeat'
+  | 'unknown_word';
 
 export type CloseReason = 'kicked' | 'left' | 'room_expired' | 'replaced' | 'server_restart';
 

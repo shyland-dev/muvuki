@@ -29,7 +29,7 @@ export interface GameContext {
   readonly toScreens: (message: ServerMessage) => void;
 }
 
-type ActionErrorCode = 'clue_reveals_word' | 'lie_is_truth' | 'answers_repeat';
+type ActionErrorCode = 'clue_reveals_word' | 'lie_is_truth' | 'answers_repeat' | 'unknown_word';
 
 /** Erro previsto de uma ação, mostrado a quem a enviou. */
 export class ActionError extends Error {

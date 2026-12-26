@@ -82,6 +82,13 @@ const shots = process.env.SCREENSHOTS;
 const devices = shots && process.env.DEVICES;
 if (shots) await mkdir(shots, { recursive: true });
 
+/** Palavras que existem no idioma da partida. */
+const WORDS = {
+  pt: ['CARTA', 'LIVRO', 'PEDRA', 'NOITE'],
+  en: ['HOUSE', 'RIVER', 'BREAD', 'NIGHT'],
+  es: ['CARTA', 'LIBRO', 'PERRO', 'NOCHE'],
+}[language];
+
 function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
@@ -262,7 +269,7 @@ class Bot {
         return { type: 'choose', round: game.step, option: 0 };
       case 'word-answering':
         if (this.waits) return null;
-        return { type: 'word', word: ['CARTA', 'LIVRO', 'PEDRA', 'NOITE'][this.index % 4] };
+        return { type: 'word', word: WORDS[this.index % WORDS.length] };
     }
     return null;
   }
@@ -1171,15 +1178,26 @@ try {
     (await phone.evaluate(`document.querySelector('input[name="word"]').value`)) === 'zebra',
     'typing must survive the moves of the others and stop at five letters',
   );
+  // Palavra que não existe: avisa, não gasta a tentativa e deixa o texto para corrigir.
+  await type('word', 'xzxzx');
+  await tap(t.tryWord);
+  await phone.waitFor(`document.body.innerText.includes(${JSON.stringify(t.errors.unknown_word)})`);
+  assert(
+    await phone.evaluate(
+      `!document.querySelector('.tile') && document.querySelector('input[name="word"]').value === 'xzxzx'`,
+    ),
+    'an unknown word must not spend a try',
+  );
+  await stage('word-answering', undefined, 'word-unknown');
   for (let index = 1; index <= 6; index++) {
-    await type('word', 'zebra');
+    await type('word', WORDS[0]);
     await tap(t.tryWord);
     await phone.waitFor(
       `document.querySelectorAll('.tile').length === ${index * 5} || !document.querySelector('input')`,
     );
     if (index === 1)
       assert(
-        !(await tv.evaluate('document.body.innerText')).includes('ZEBRA'),
+        !(await tv.evaluate('document.body.innerText')).includes(WORDS[0]),
         'a try leaked to the TV',
       );
     if (!(await phone.evaluate(`!!document.querySelector('input')`))) break;
