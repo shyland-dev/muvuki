@@ -1,12 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  linkedSignal,
-} from '@angular/core';
-import { ComboValue, Countdown, Glyph, I18n, Ink, RoomSocket } from '@muvuki/client';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ComboValue, Countdown, Glyph, I18n, Ink, RoomSocket, resetOn } from '@muvuki/client';
 import { ESCAPE_SIZES, type EscapeView } from '@muvuki/shared';
 
 @Component({
@@ -22,10 +15,10 @@ export class EscapePad {
   private readonly socket = inject(RoomSocket);
   private readonly size = computed(() => ESCAPE_SIZES[this.game().lock.kind]);
   /** O que já foi montado. Recomeça a cada cadeado. */
-  protected readonly values = linkedSignal<number, readonly number[]>({
-    source: () => this.game().step,
-    computation: () => [],
-  });
+  protected readonly values = resetOn<readonly number[]>(
+    () => this.game().step,
+    () => [],
+  );
   protected readonly slots = computed(() =>
     Array.from({ length: this.size() }, (_, index) => this.values()[index]),
   );

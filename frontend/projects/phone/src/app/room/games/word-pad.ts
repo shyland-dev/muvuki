@@ -1,13 +1,6 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  linkedSignal,
-  input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Countdown, I18n, PlayerChip, RoomSocket } from '@muvuki/client';
+import { Countdown, I18n, PlayerChip, RoomSocket, resetOn } from '@muvuki/client';
 import { WORD_LENGTH, WORD_TRIES, type WordView } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 
@@ -35,10 +28,10 @@ export class WordPad {
   protected readonly board = computed(() =>
     this.game().boards.find((board) => board.playerId === this.you())!,
   );
-  protected readonly text = linkedSignal({
-    source: () => `${this.game().round}-${this.game().yourTries.length}`,
-    computation: () => '',
-  });
+  protected readonly text = resetOn(
+    () => `${this.game().round}-${this.game().yourTries.length}`,
+    () => '',
+  );
   protected readonly valid = computed(() => /^\p{L}{5}$/u.test(this.text().trim()));
 
   protected send(): void {
