@@ -7,7 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { Elapsed, I18n, PlayerChip, buildQr } from '@muvuki/client';
+import { Logo, Elapsed, I18n, PlayerChip, buildQr } from '@muvuki/client';
 import { GAMES, LIMITS, type RoomView } from '@muvuki/shared';
 import { CardComponent } from '@shyland-dev/ui';
 
@@ -17,7 +17,7 @@ const PAGE_MS = 5_000;
 
 @Component({
   selector: 'app-lobby',
-  imports: [CardComponent, Elapsed, PlayerChip],
+  imports: [Logo, CardComponent, Elapsed, PlayerChip],
   templateUrl: './lobby.html',
   styleUrl: './lobby.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,22 +32,36 @@ export class Lobby {
   protected readonly online = computed(
     () => this.room().players.filter((player) => player.connected).length,
   );
-  protected readonly games = computed(() =>
+  private readonly games = computed(() =>
     GAMES.map((game) => ({
       ...game,
       available: this.online() >= game.minPlayers,
-      votes: this.room().players.filter((player) => player.connected && player.vote === game.id)
-        .length,
+      voters: this.room().players.filter((player) => player.connected && player.vote === game.id),
     })),
   );
-  protected readonly pages = Array.from(
-    { length: Math.ceil(GAMES.length / PAGE_SIZE) },
-    (_, index) => index,
-  );
-  protected readonly current = signal(0);
+  /** Jogos com voto ficam fixos, do mais votado para o menos. O escolhido vem primeiro. */
+  private readonly voted = computed(() => {
+    const { selectedGame } = this.room();
+    const weight = ({ id, voters }: { id: string; voters: readonly unknown[] }) =>
+      voters.length + (id === selectedGame ? 0.5 : 0);
+    return this.games()
+      .filter((game) => game.voters.length)
+      .sort((a, b) => weight(b) - weight(a));
+  });
+  /** Com mais votados do que lugares, todos aparecem em cartões menores. */
+  protected readonly compact = computed(() => this.voted().length > PAGE_SIZE);
+  /** Os outros jogos passam nos lugares que sobram. */
+  private readonly free = computed(() => Math.max(0, PAGE_SIZE - this.voted().length));
+  protected readonly pages = computed(() => {
+    const others = GAMES.length - this.voted().length;
+    return Array.from({ length: this.free() && Math.ceil(others / this.free()) }, (_, i) => i);
+  });
+  private readonly turn = signal(0);
+  protected readonly current = computed(() => this.turn() % (this.pages().length || 1));
   protected readonly showcase = computed(() => {
-    const start = this.current() * PAGE_SIZE;
-    return this.games().slice(start, start + PAGE_SIZE);
+    const start = this.current() * this.free();
+    const others = this.games().filter((game) => !game.voters.length);
+    return [...this.voted(), ...others.slice(start, start + this.free())];
   });
   protected readonly hint = computed(() => {
     const { players, selectedGame } = this.room();
@@ -59,8 +73,7 @@ export class Lobby {
   });
 
   constructor() {
-    const next = () => this.current.update((page) => (page + 1) % this.pages.length);
-    const timer = setInterval(next, PAGE_MS);
+    const timer = setInterval(() => this.turn.update((turn) => turn + 1), PAGE_MS);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 }

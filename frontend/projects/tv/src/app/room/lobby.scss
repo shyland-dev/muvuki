@@ -16,9 +16,9 @@
 }
 
 .logo {
-  color: var(--shy-color-primary-text);
-  font-size: calc(var(--shy-responsive-unit) * 32);
-  font-weight: 700;
+  --muvuki-logo-size: calc(var(--shy-responsive-unit) * 28);
+
+  line-height: 1;
 }
 
 .qr {
@@ -103,6 +103,15 @@
   min-height: calc(var(--shy-responsive-unit) * 88);
 }
 
+.compact {
+  row-gap: calc(var(--shy-responsive-unit) * 6);
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+}
+
+.compact .game-name {
+  font-size: calc(var(--shy-responsive-unit) * 9);
+}
+
 .game {
   animation-name: appear;
   animation-duration: 400ms;
@@ -134,6 +143,7 @@
 }
 
 .pages {
+  min-height: calc(var(--shy-responsive-unit) * 4);
   display: grid;
   grid-auto-flow: column;
   justify-content: center;
@@ -161,6 +171,8 @@
 }
 
 .game-votes {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 10);
+
   color: var(--muvuki-accent-400);
   font-weight: 600;
 }

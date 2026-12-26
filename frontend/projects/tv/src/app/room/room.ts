@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import {
+  Logo,
   Confetti,
   Countdown,
   Elapsed,
@@ -30,6 +31,7 @@ import { Lobby } from './lobby';
 @Component({
   selector: 'app-room',
   imports: [
+    Logo,
     ButtonComponent,
     BlackjackStage,
     BluffStage,

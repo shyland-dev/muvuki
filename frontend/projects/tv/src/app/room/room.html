@@ -45,6 +45,7 @@
       }
       <footer class="stage-footer">
         <span>
+          <mv-logo />
           @if (room.match; as match) {
             {{ t.match }} <mv-elapsed [ms]="match.elapsedMs" /> ·
           }
@@ -99,6 +100,7 @@
       </section>
       <footer class="stage-footer">
         <span>
+          <mv-logo />
           {{ t.match }} {{ formatDuration(results.durationMs) }} · {{ t.party }}
           <mv-elapsed [ms]="room.elapsedMs ?? 0" />
         </span>
@@ -109,7 +111,7 @@
   }
 } @else {
   <main class="welcome" [attr.data-stage]="'home'">
-    <h1 class="logo">Muvuki</h1>
+    <h1 class="logo"><mv-logo /></h1>
     <p class="headline">{{ t.slogan }}</p>
     @if (notice(); as notice) {
       <p class="notice" role="status">{{ notice }}</p>

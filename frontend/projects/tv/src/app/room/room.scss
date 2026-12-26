@@ -11,10 +11,7 @@
 }
 
 .logo {
-  color: var(--shy-color-primary-text);
-  font-size: calc(var(--shy-responsive-unit) * 50);
-  font-weight: 700;
-  line-height: 1.1;
+  --muvuki-logo-size: calc(var(--shy-responsive-unit) * 50);
 }
 
 .create {

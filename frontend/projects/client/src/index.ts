@@ -8,6 +8,7 @@ export * from './elapsed';
 export * from './guide-steps';
 export * from './i18n/i18n';
 export * from './keep-awake';
+export * from './logo';
 export * from './match-scores';
 export * from './memory-board';
 export * from './player-chip';

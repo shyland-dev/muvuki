@@ -298,13 +298,13 @@ try {
   }
   await type('name', 'Ana');
   await phone.waitFor(
-    `document.images.length === ${AVATARS.length} && [...document.images].every((image) => image.naturalWidth)`,
+    `document.querySelectorAll('.avatar img').length === ${AVATARS.length} && [...document.images].every((image) => image.naturalWidth)`,
   );
   if (shots) await phone.screenshot(join(shots, '00-join-phone.png'));
   await tap(MESSAGES[other].join);
   await phone.waitFor(`!!document.querySelector('app-lobby')`);
   bots = BOTS.map((_, index) => new Bot(code, index));
-  await tv.waitFor(`document.querySelectorAll('app-lobby mv-player').length === 8`);
+  await tv.waitFor(`document.querySelectorAll('app-lobby mv-player:not([mini])').length === 8`);
   await stage('lobby');
 
   // O dono troca o idioma e as duas telas mudam juntas. Termina no idioma da partida.
@@ -330,6 +330,21 @@ try {
   await tv.waitFor(`document.documentElement.dataset.awake === 'video'`);
   await tv.waitFor(`document.querySelector('.awake-video').currentTime > 0.5`);
   await phone.waitFor(`!!document.documentElement.dataset.awake`);
+
+  // Jogos votados ficam fixos na TV: primeiro dois, depois um para cada jogador
+  const pinned = async (ids) => {
+    await tap(t.games[ids[0]].name);
+    bots.forEach((bot, index) => bot.send({ type: 'vote', gameId: ids[(index + 1) % ids.length] }));
+    const names = JSON.stringify(ids.map((id) => t.games[id].name));
+    const shown = `${names}.every((name) => [...document.querySelectorAll('.game-name')].slice(0, ${ids.length}).some((item) => item.innerText === name))`;
+    await tv.waitFor(shown);
+    await stage('lobby');
+    // Passa uma troca de página do mostruário.
+    await sleep(5_200);
+    assert(await tv.evaluate(shown), 'the voted games must stay on the TV');
+  };
+  await pinned(['quiz', 'rather']);
+  await pinned(['quiz', 'truth', 'rather', 'word', 'bomb', 'higher', 'lastcard', 'taps']);
 
   // Palpite
   await play('guess');
@@ -524,7 +539,7 @@ try {
   // Celular recarregado volta para a mesma vaga
   await phone.goto(`${ORIGIN}/play/${code}`);
   await phone.waitFor(`!!document.querySelector('app-lobby')`);
-  await tv.waitFor(`document.querySelectorAll('app-lobby mv-player').length === 8`);
+  await tv.waitFor(`document.querySelectorAll('app-lobby mv-player:not([mini])').length === 8`);
 
   // Reflexo
   await play('reflex');
