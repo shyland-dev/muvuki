@@ -12,6 +12,7 @@ import { WebSocket } from 'ws';
 import { openBrowser, waitForOutput } from './browser.mjs';
 
 const PORT = 4390;
+const PHONE = { width: 360, height: 740, deviceScaleFactor: 2, mobile: true };
 const ORIGIN = `http://localhost:${PORT}`;
 const BOTS = ['Bia', 'Caio', 'Duda', 'Enzo', 'Fernandinha', 'Gui', 'Maria Eduarda'];
 const chromium68 = process.env.CHROMIUM_68 ?? join(homedir(), '.cache/muvuki/chromium-68');
@@ -124,12 +125,7 @@ try {
     env: phoneBinary.startsWith('/usr/') ? {} : libraries,
   });
   pages.push(phone);
-  await phone.send('Emulation.setDeviceMetricsOverride', {
-    width: 360,
-    height: 740,
-    deviceScaleFactor: 2,
-    mobile: true,
-  });
+  await phone.send('Emulation.setDeviceMetricsOverride', PHONE);
   await phone.send('Emulation.setTouchEmulationEnabled', { enabled: true });
 
   const seen = [];
@@ -200,6 +196,15 @@ try {
   await stage('lobby');
   const code = await tv.evaluate(`${text('code')}.trim()`);
   await phone.goto(`${ORIGIN}/play/${code}`);
+  // Abaixo de 16 px, o Safari do iPhone dá zoom ao focar o campo.
+  for (const width of [320, 375, 390, 430, 360]) {
+    await phone.send('Emulation.setDeviceMetricsOverride', { ...PHONE, width });
+    await phone.waitFor(`innerWidth === ${width} && !!document.querySelector('input')`);
+    const size = await phone.evaluate(
+      `Math.min(...[...document.querySelectorAll('input')].map((input) => parseFloat(getComputedStyle(input).fontSize)))`,
+    );
+    assert(size >= 16, `input font is ${size}px at width ${width}: iPhone would zoom in`);
+  }
   await type('name', 'Ana');
   await phone.waitFor(
     `document.images.length === ${AVATARS.length} && [...document.images].every((image) => image.naturalWidth)`,
