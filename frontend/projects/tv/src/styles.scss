@@ -13,6 +13,15 @@
   }
 }
 
+/* O fundo fica no <html>: no <body>, cobriria o vídeo do `KeepAwake`, e a TV só conta vídeo que aparece. */
+html {
+  background-color: var(--shy-color-bg);
+}
+
+body {
+  background-color: transparent;
+}
+
 .stage {
   display: grid;
   grid-template-rows: auto 1fr auto;

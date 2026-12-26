@@ -171,6 +171,11 @@
                 "output": "avatars"
               },
               {
+                "glob": "*.svg",
+                "input": "projects/client/flags",
+                "output": "flags"
+              },
+              {
                 "glob": "awake.*",
                 "input": "projects/client/media",
                 "output": "media"
