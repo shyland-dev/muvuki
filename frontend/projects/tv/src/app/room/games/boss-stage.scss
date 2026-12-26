@@ -48,12 +48,12 @@
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 10);
   color: var(--muvuki-on-player);
   font-size: calc(var(--shy-responsive-unit) * 16);
-  animation-name: muvuki-pulse;
-  animation-duration: 700ms;
-  animation-iteration-count: infinite;
 
   strong {
     display: block;
+    animation-name: muvuki-pulse;
+    animation-duration: 700ms;
+    animation-iteration-count: infinite;
     font-size: calc(var(--shy-responsive-unit) * 30);
   }
 }

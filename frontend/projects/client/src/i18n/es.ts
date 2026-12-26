@@ -517,8 +517,8 @@ export const es: Messages = {
     ],
     boss: [
       'Todos juegan en el mismo equipo, contra un robot gigante.',
-      'Responde los desafíos en el celular: cada acierto le quita vida y cada error le quita energía al grupo.',
-      'Cuando ataca, la TV muestra un color. Todos lo tocan en el celular para defenderse.',
+      'Cada acierto en el celular le quita vida. Cada error le quita energía al grupo.',
+      'Cuando ataca, la TV muestra un color. Todos lo tocan para defenderse.',
     ],
     bomb: [
       'Alguien empieza con la bomba. Nadie sabe cuándo explota.',

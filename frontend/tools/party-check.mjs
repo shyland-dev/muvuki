@@ -267,6 +267,8 @@ try {
   await phone.send('Emulation.setTouchEmulationEnabled', { enabled: true });
 
   const seen = [];
+  const checkedPanels = new Set();
+  const checkedControls = new Set();
   /** Espera a etapa na TV e confere se tudo cabe nas duas telas. */
   const stage = async (name, timeout) => {
     await tv.waitFor(`!!document.querySelector('[data-stage="${name}"]')`, timeout);
@@ -304,7 +306,6 @@ try {
         );
     }
     // Os outros aparelhos, uma vez por etapa.
-    if (seen.indexOf(name) < seen.length - 1) return;
     const resize = async (page, base, [width, height]) => {
       await page.send('Emulation.setDeviceMetricsOverride', { ...base, width, height });
       // No celular, `innerWidth` cresce junto com o que passa da tela: vale o tamanho do aparelho.
@@ -315,20 +316,25 @@ try {
         `[document.documentElement.scrollHeight - ${height}, document.documentElement.scrollWidth - ${width}]`,
       );
     };
-    for (const size of [...PANELS, [TV.width, TV.height]]) {
+    const panels = checkedPanels.has(name) ? [] : [...PANELS, [TV.width, TV.height]];
+    checkedPanels.add(name);
+    // Gravar demora: nas etapas curtas, só mede.
+    const saves = devices && !/^(sequence|reflex|taps|memory|bomb)/.test(name);
+    for (const size of panels) {
       const [height, width] = await resize(tv, TV, size);
       const isPortrait = size[1] > size[0];
       if (width > 1 || (height > 1 && !isPortrait))
         problems.push(`panel ${size.join('x')} overflows on ${name}: ${height}px, ${width}px`);
-      if (devices && size[0] !== TV.width)
+      if (saves && size[0] !== TV.width)
         await tv.screenshot(join(shots, `device-${name}-tv-${size.join('x')}.png`));
     }
     // Antes de entrar na sala, o celular está em branco.
-    if (!bots.length) return;
+    if (!bots.length || checkedControls.has(name)) return;
+    checkedControls.add(name);
     for (const size of CONTROLS) {
       const [, width] = await resize(phone, PHONE, size);
       if (width > 1) problems.push(`control ${size.join('x')} overflows on ${name}: ${width}px`);
-      if (devices && size[0] !== PHONE.width)
+      if (saves && size[0] !== PHONE.width)
         await phone.screenshot(join(shots, `device-${name}-phone-${size.join('x')}.png`));
     }
   };
@@ -424,9 +430,7 @@ try {
   for (const level of [0, 2]) {
     await phone.waitFor(`document.querySelectorAll('.robots .option:not(:disabled)').length === 3`);
     await phone.evaluate(`document.querySelectorAll('.robots .option')[${level}].click()`);
-    await tv.waitFor(
-      `document.body.innerText.includes(${JSON.stringify(MESSAGES[other].robotLevels[level])})`,
-    );
+    await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(t.robotLevels[level])})`);
   }
   await stage('lobby');
   bots = BOTS.map((_, index) => new Bot(code, index));
@@ -994,11 +998,13 @@ try {
   await stage('quiz-answering');
 
   for (const page of pages) problems.push(...page.errors);
-  assert(!problems.length, problems.join('\n'));
+  assert(!problems.length, `${problems.length} problems`);
   console.log(
     `Party ok in ${language} on Chromium 68 and phone (${seen.length} stages, reaction ${reaction})`,
   );
 } finally {
+  // Aparecem mesmo que a festa pare no meio.
+  if (problems.length) console.error(problems.join('\n'));
   for (const bot of bots) bot.socket.terminate();
   await Promise.all(pages.map((page) => page.close()));
   if (server?.exitCode === null) {

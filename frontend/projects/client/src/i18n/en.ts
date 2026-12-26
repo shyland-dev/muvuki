@@ -509,8 +509,8 @@ export const en: Messages = {
     ],
     boss: [
       'You all play on the same team, against a giant robot.',
-      'Answer the challenges on your phone: right ones hurt the robot, wrong ones cost the team energy.',
-      'When it attacks, the TV shows a color. Everyone taps it on the phone to block.',
+      'Right answers on the phone hurt it. Wrong ones cost the team energy.',
+      'When it attacks, the TV shows a color. Everyone taps it to block.',
     ],
     bomb: [
       'Someone starts with the bomb. Nobody knows when it goes off.',

@@ -546,9 +546,9 @@ export const pt = {
       'Ganha quem acerta, e também quem é bem conhecido.',
     ],
     boss: [
-      'Vocês jogam no mesmo time, contra um robô gigante.',
-      'Responda os desafios no celular: cada acerto tira vida dele, e cada erro tira energia do grupo.',
-      'No ataque, a TV mostra uma cor. Todos tocam nela no celular para se defender.',
+      'Todos jogam no mesmo time, contra um robô gigante.',
+      'Cada acerto no celular tira vida dele. Cada erro tira energia do grupo.',
+      'No ataque, a TV mostra uma cor. Todos tocam nela para se defender.',
     ],
     bomb: [
       'Alguém começa com a bomba. Ninguém sabe quando ela explode.',

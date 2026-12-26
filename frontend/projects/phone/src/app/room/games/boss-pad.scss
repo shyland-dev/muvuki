@@ -35,3 +35,13 @@ mv-color-pads {
     text-align: center;
   }
 }
+
+@media (min-aspect-ratio: 18/10) {
+  .challenge {
+    min-height: calc(var(--shy-responsive-unit) * 24);
+  }
+
+  .options {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
+}
