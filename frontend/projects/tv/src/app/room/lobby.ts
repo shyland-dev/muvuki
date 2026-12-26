@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { PlayerChip, buildQr } from '@muvuki/client';
+import { PlayerChip, buildQr, gameInfo } from '@muvuki/client';
 import { GAMES, LIMITS, type RoomView } from '@muvuki/shared';
 import { CardComponent } from '@shyland-dev/ui';
 
@@ -31,6 +31,7 @@ export class Lobby {
     const { players, selectedGame } = this.room();
     if (!players.length) return 'Esperando o primeiro jogador. Quem entrar primeiro vira o dono.';
     if (!selectedGame) return 'Votem no próximo jogo pelo celular.';
-    return 'Quando todos derem ready, o jogo começa.';
+    const { name, description } = gameInfo(selectedGame);
+    return `${name}: ${description} Quando todos derem ready, começa.`;
   });
 }

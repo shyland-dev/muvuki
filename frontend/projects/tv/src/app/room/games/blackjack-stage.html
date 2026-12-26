@@ -1,0 +1,35 @@
+<header class="stage-header">
+  <span>Vinte e Um {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">Banca: {{ game().dealerTotal }}</h1>
+  <div class="dealer">
+    @for (card of game().dealer; track $index) {
+      <mv-suit-card [card]="card" />
+    }
+    @if (game().phase === 'playing') {
+      <mv-suit-card [card]="null" />
+    }
+  </div>
+  <ol class="board">
+    @for (hand of game().hands; track hand.playerId) {
+      <li>
+        <span><mv-player [playerId]="hand.playerId" /></span>
+        <span class="hand">
+          @for (card of hand.cards; track $index) {
+            <mv-suit-card [card]="card" />
+          }
+        </span>
+        <span class="points">
+          @if (hand.points !== null) {
+            {{ hand.status === 'bust' ? 'estourou' : hand.total }} · +{{ hand.points }}
+          } @else {
+            {{ hand.status === 'bust' ? 'estourou' : hand.total }}
+            {{ hand.status === 'stand' ? 'parou' : '' }}
+          }
+        </span>
+      </li>
+    }
+  </ol>
+</section>

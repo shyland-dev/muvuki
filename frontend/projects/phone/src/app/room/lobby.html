@@ -28,17 +28,19 @@
       }
     </div>
 
-    <button
-      shyButton
-      type="button"
-      size="lg"
-      block
-      [variant]="you.ready ? 'outline' : 'solid'"
-      [disabled]="!room().selectedGame"
-      (click)="ready(!you.ready)"
-    >
-      {{ you.ready ? 'Ready! Toque para cancelar' : 'Ready' }}
-    </button>
+    <div class="ready">
+      <button
+        shyButton
+        type="button"
+        size="lg"
+        block
+        [variant]="you.ready ? 'outline' : 'solid'"
+        [disabled]="!room().selectedGame"
+        (click)="ready(!you.ready)"
+      >
+        {{ you.ready ? 'Ready! Toque para cancelar' : 'Ready' }}
+      </button>
+    </div>
 
     @if (you.host) {
       <button

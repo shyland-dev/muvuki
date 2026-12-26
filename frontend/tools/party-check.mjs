@@ -34,6 +34,7 @@ function assert(condition, message) {
 class Bot {
   room = null;
   answered = '';
+  sequence = [];
 
   constructor(code, index) {
     this.index = index;
@@ -62,12 +63,19 @@ class Bot {
 
   play(game) {
     if (!game) return;
-    const step = `${game.id}-${game.phase}-${game.round ?? ''}-${game.turn ?? ''}`;
+    if (game.sequence) this.sequence = game.sequence;
+    // Nos jogos com várias jogadas por etapa, cada jogada muda a mão ou as tentativas.
+    const moves = [game.hand?.length, game.canPass, game.yourTries?.length, this.total(game)];
+    const step = [this.room.selectedGame, game.phase, game.round, game.turn, ...moves].join('-');
     if (this.answered === step) return;
     const action = this.actionFor(game);
     if (!action) return;
     this.answered = step;
     this.send({ type: 'game.action', action });
+  }
+
+  total(game) {
+    return game.hands?.find((hand) => hand.playerId === this.room.you)?.total;
   }
 
   actionFor(game) {
@@ -86,6 +94,24 @@ class Bot {
         return { type: 'accuse', playerId: impostorId() === you ? game.players[0] : impostorId() };
       case 'impostor-lastChance':
         return game.options && { type: 'word', word: game.options[0] };
+      case 'choice-answering':
+        return {
+          type: 'choose',
+          round: game.round,
+          option: this.index % game.options.length,
+        };
+      case 'lastcard-playing': {
+        if (game.turn !== you) return null;
+        const card = game.hand.find((item) => item.playable);
+        if (card) return { type: 'card.play', cardId: card.id, color: this.index % 4 };
+        return { type: game.canDraw ? 'card.draw' : 'card.pass' };
+      }
+      case 'blackjack-playing':
+        return { type: this.total(game) < 17 ? 'hit' : 'stand' };
+      case 'sequence-input':
+        return { type: 'sequence', values: this.index % 2 ? this.sequence : [] };
+      case 'word-answering':
+        return { type: 'word', word: ['CARTA', 'LIVRO', 'PEDRA', 'NOITE'][this.index % 4] };
     }
     return null;
   }
@@ -216,15 +242,95 @@ try {
   await tv.waitFor(`document.querySelectorAll('app-lobby mv-player').length === 8`);
   await stage('lobby');
 
+  const endGame = async () => {
+    await tap('Encerrar jogo');
+    await tap('Encerrar para todos?');
+    await stage('lobby');
+  };
+
+  // Tela acesa: Wake Lock no celular e vídeo na TV, cujo navegador não tem o recurso
+  await tv.waitFor(`document.documentElement.dataset.awake === 'video'`);
+  await tv.waitFor(`document.querySelector('.awake-video').currentTime > 0.5`);
+  await phone.waitFor(`!!document.documentElement.dataset.awake`);
+
   // Palpite
   await play('guess', 'Palpite');
   await stage('guess-answering');
   await type('guess', '42,5');
   await tap('Enviar');
   await stage('guess-reveal');
-  await tap('Encerrar jogo');
-  await tap('Encerrar para todos?');
-  await stage('lobby');
+  await endGame();
+
+  // Jogos de escolher uma opção
+  for (const [id, name] of [
+    ['quiz', 'Sabichão'],
+    ['math', 'Conta Rápida'],
+    ['colors', 'Cor Trocada'],
+    ['higher', 'Maior ou Menor'],
+    ['likely', 'Quem é mais'],
+  ]) {
+    await play(id, name);
+    await stage(`${id}-answering`);
+    await phone.waitFor(`!!document.querySelector('.option:not(:disabled)')`);
+    await phone.evaluate(`document.querySelector('.option').click()`);
+    await stage(`${id}-reveal`);
+    await endGame();
+  }
+
+  // Vinte e Um: com 21 de saída, o celular não tem o que apertar
+  await play('blackjack', 'Vinte e Um');
+  await stage('blackjack-playing');
+  await phone.evaluate(`${button('Parar')}?.click()`);
+  await stage('blackjack-reveal');
+  await endGame();
+
+  // Sequência
+  await play('sequence', 'Sequência');
+  await stage('sequence-show');
+  await tv.waitFor(`document.querySelectorAll('mv-color-pads .pad:not(.dim)').length === 1`);
+  await stage('sequence-input');
+  for (const value of bots[0].sequence)
+    await phone.evaluate(`document.querySelectorAll('mv-color-pads .pad')[${value}].click()`);
+  await stage('sequence-reveal');
+  assert(
+    (await phone.evaluate('document.body.innerText')).includes('Você continua'),
+    'the right sequence must keep the phone in the game',
+  );
+  await endGame();
+
+  // Palavra Secreta: as letras dos outros não aparecem na TV
+  await play('word', 'Palavra Secreta');
+  await stage('word-answering');
+  for (let index = 1; index <= 6; index++) {
+    await type('word', 'zebra');
+    await tap('Tentar');
+    await phone.waitFor(
+      `document.querySelectorAll('.tile').length === ${index * 5} || !document.querySelector('input')`,
+    );
+    if (index === 1)
+      assert(
+        !(await tv.evaluate('document.body.innerText')).includes('ZEBRA'),
+        'a try leaked to the TV',
+      );
+    if (!(await phone.evaluate(`!!document.querySelector('input')`))) break;
+  }
+  await stage('word-reveal');
+  await endGame();
+
+  // Última Carta, até alguém ganhar
+  await play('lastcard', 'Última Carta');
+  await stage('lastcard-playing');
+  await phone.evaluate(`window.autoplay = setInterval(() => {
+    const next =
+      document.querySelector('.colors .option') ??
+      document.querySelector('.hand-card:not(:disabled)') ??
+      ${button('Comprar')} ??
+      ${button('Passar')};
+    if (next) next.click();
+  }, 150)`);
+  await stage('lastcard-reveal', 90_000);
+  await phone.evaluate('clearInterval(window.autoplay)');
+  await endGame();
 
   // Impostor: o segredo não pode aparecer na TV antes do fim
   await play('impostor', 'Impostor');

@@ -1,0 +1,37 @@
+<header class="stage-header">
+  <span>Palavra Secreta {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  @if (game().word; as word) {
+    <h1 class="huge">{{ word }}</h1>
+  } @else {
+    <h1 class="headline">Descubram a palavra de 5 letras</h1>
+    <p class="lead">
+      <span class="tile right"></span> lugar certo <span class="tile near"></span> outro lugar
+    </p>
+  }
+  <ul class="boards">
+    @for (board of game().boards; track board.playerId) {
+      <li>
+        <mv-player [playerId]="board.playerId" />
+        <div class="grid">
+          @for (row of rows; track row) {
+            @for (column of columns; track column) {
+              <span
+                class="tile"
+                [class.right]="board.marks[row]?.[column] === 2"
+                [class.near]="board.marks[row]?.[column] === 1"
+                [class.miss]="board.marks[row]?.[column] === 0"
+              ></span>
+            }
+          }
+        </div>
+        <span class="result">
+          {{ board.solved ? 'em ' + formatTime(board.timeMs!) : '' }}
+          {{ board.points === null ? '' : '+' + board.points }}
+        </span>
+      </li>
+    }
+  </ul>
+</section>

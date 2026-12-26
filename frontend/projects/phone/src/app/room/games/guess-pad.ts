@@ -7,7 +7,7 @@ import {
   linkedSignal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Countdown, RoomSocket, formatNumber } from '@muvuki/client';
+import { Countdown, RoomSocket, formatNumber, formatTime } from '@muvuki/client';
 import type { GuessView } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 
@@ -25,6 +25,7 @@ import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-de
 export class GuessPad {
   readonly game = input.required<GuessView>();
   protected readonly formatNumber = formatNumber;
+  protected readonly formatTime = formatTime;
   private readonly socket = inject(RoomSocket);
   private readonly round = computed(() => this.game().round);
   /** Esvazia a cada rodada. */

@@ -18,12 +18,26 @@ export class ActionError extends Error {
   }
 }
 
+const FIRST_BONUS = 50;
+
+export function shuffle<T>(items: readonly T[], random: () => number): T[] {
+  const result = [...items];
+  for (let index = result.length - 1; index > 0; index--) {
+    const other = Math.floor(random() * (index + 1));
+    [result[index], result[other]] = [result[other]!, result[index]!];
+  }
+  return result;
+}
+
 export abstract class Game {
   /** Momento da próxima troca automática de etapa. */
   deadline = 0;
   finished = false;
   protected readonly context: GameContext;
   protected readonly points: Map<string, number>;
+  /** Quanto cada resposta demorou, na ordem de chegada. Medido no servidor, para ninguém forjar. */
+  private readonly arrivals = new Map<string, number>();
+  private openedAt = 0;
 
   constructor(context: GameContext) {
     this.context = context;
@@ -48,6 +62,33 @@ export abstract class Game {
     this.points.set(playerId, (this.points.get(playerId) ?? 0) + points);
   }
 
+  /** Abre uma etapa de respostas e zera o registro de chegada. */
+  protected openAnswers(now: number): void {
+    this.arrivals.clear();
+    this.openedAt = now;
+  }
+
+  /** Registra a chegada de uma resposta. Quem muda de resposta vai para o fim da fila. */
+  protected register(playerId: string, now: number): void {
+    this.arrivals.delete(playerId);
+    this.arrivals.set(playerId, now - this.openedAt);
+  }
+
+  protected timeOf(playerId: string): number | null {
+    return this.arrivals.get(playerId) ?? null;
+  }
+
+  /** Regra de todos os jogos com resposta certa: entre quem acertou, quem enviou antes ganha mais. */
+  protected speedBonus(isRight: (playerId: string) => boolean): Map<string, number> {
+    const count = this.context.players.length;
+    if (count === 1) return new Map();
+    return new Map(
+      [...this.arrivals.keys()]
+        .filter(isRight)
+        .map((id, place) => [id, Math.round(FIRST_BONUS * (1 - place / count))]),
+    );
+  }
+
   protected isPlaying(viewer: string | null): viewer is string {
     return viewer !== null && this.points.has(viewer);
   }
@@ -63,11 +104,6 @@ export abstract class Game {
   }
 
   protected shuffle<T>(items: readonly T[]): T[] {
-    const result = [...items];
-    for (let index = result.length - 1; index > 0; index--) {
-      const other = Math.floor(this.context.random() * (index + 1));
-      [result[index], result[other]] = [result[other]!, result[index]!];
-    }
-    return result;
+    return shuffle(items, this.context.random);
   }
 }

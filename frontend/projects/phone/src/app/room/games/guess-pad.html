@@ -10,7 +10,13 @@
       {{
         entry.guess === null
           ? 'Você não respondeu.'
-          : 'Você chutou ' + formatNumber(entry.guess) + ': +' + entry.points + ' pontos'
+          : 'Você chutou ' +
+            formatNumber(entry.guess) +
+            ' em ' +
+            formatTime(entry.timeMs!) +
+            ': +' +
+            entry.points +
+            ' pontos'
       }}
     </p>
   }

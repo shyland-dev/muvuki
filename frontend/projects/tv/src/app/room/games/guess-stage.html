@@ -10,7 +10,11 @@
       @for (entry of result.entries; track entry.playerId) {
         <li>
           <span><mv-player [playerId]="entry.playerId" /></span>
-          <span>{{ entry.guess === null ? 'sem palpite' : formatNumber(entry.guess) }}</span>
+          <span>{{
+            entry.guess === null
+              ? 'sem palpite'
+              : formatNumber(entry.guess) + ' · ' + formatTime(entry.timeMs!)
+          }}</span>
           <span class="points">+{{ entry.points }}</span>
         </li>
       }

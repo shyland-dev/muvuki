@@ -1,0 +1,29 @@
+<p class="lead">
+  Vinte e Um {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+<h2 class="lead">Banca: {{ game().dealerTotal }}</h2>
+<div class="cards small">
+  @for (card of game().dealer; track $index) {
+    <mv-suit-card [card]="card" />
+  }
+  @if (game().phase === 'playing') {
+    <mv-suit-card [card]="null" />
+  }
+</div>
+<h1 class="headline">Você: {{ hand().total }}</h1>
+<div class="cards">
+  @for (card of hand().cards; track $index) {
+    <mv-suit-card [card]="card" />
+  }
+</div>
+@if (hand().points !== null) {
+  <p class="secret">+{{ hand().points }} pontos</p>
+} @else if (hand().status === 'playing') {
+  <button shyButton type="button" size="lg" block (click)="hit()">Mais uma carta</button>
+  <button shyButton type="button" variant="outline" size="lg" block (click)="stand()">Parar</button>
+} @else {
+  <p class="lead">
+    {{ hand().status === 'bust' ? 'Passou de 21!' : 'Você parou.' }} Esperando os outros.
+  </p>
+}

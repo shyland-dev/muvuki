@@ -1,0 +1,94 @@
+import { SEQUENCE_STEP_MS, type GameAction, type SequenceView } from '@muvuki/shared';
+import { Game, type GameContext } from './game.ts';
+
+const FIRST_LENGTH = 3;
+const MAX_ROUNDS = 12;
+const PADS = 4;
+const REVEAL_MS = 3_500;
+const PER_ROUND = 30;
+
+/** A sequência cresce a cada rodada; errou, está fora. */
+export class SequenceGame extends Game {
+  private round = 0;
+  private phase: SequenceView['phase'] = 'show';
+  private readonly sequence: number[] = [];
+  private alive: Set<string>;
+  private readonly done = new Map<string, boolean>();
+
+  constructor(context: GameContext, now: number) {
+    super(context);
+    this.alive = new Set(context.players);
+    for (let index = 0; index < FIRST_LENGTH; index++) this.grow();
+    this.show(now);
+  }
+
+  override act(playerId: string, action: GameAction, now: number): void {
+    if (action.type !== 'sequence' || this.phase !== 'input') return;
+    if (!this.alive.has(playerId) || this.done.has(playerId)) return;
+    const right =
+      action.values.length === this.sequence.length &&
+      action.values.every((value, index) => value === this.sequence[index]);
+    this.done.set(playerId, right);
+    this.register(playerId, now);
+    this.settle(now);
+  }
+
+  override settle(now: number): void {
+    if (this.phase !== 'input') return;
+    const waiting = [...this.alive].filter((id) => this.context.isActive(id));
+    if (waiting.length && waiting.every((id) => this.done.has(id))) this.advance(now);
+  }
+
+  override advance(now: number): void {
+    switch (this.phase) {
+      case 'show':
+        this.phase = 'input';
+        this.openAnswers(now);
+        this.deadline = now + 6_000 + this.sequence.length * 1_200;
+        break;
+      case 'input': {
+        const bonuses = this.speedBonus((id) => this.done.get(id) === true);
+        for (const id of [...this.alive]) {
+          if (this.done.get(id)) this.award(id, PER_ROUND + (bonuses.get(id) ?? 0));
+          else this.alive.delete(id);
+        }
+        this.phase = 'reveal';
+        this.deadline = now + REVEAL_MS;
+        break;
+      }
+      case 'reveal':
+        if (!this.alive.size || this.round + 1 === MAX_ROUNDS) this.finished = true;
+        else {
+          this.round++;
+          this.grow();
+          this.show(now);
+        }
+    }
+  }
+
+  override view(viewer: string | null, now: number): SequenceView {
+    return {
+      id: 'sequence',
+      phase: this.phase,
+      participating: this.isPlaying(viewer),
+      players: this.context.players,
+      remainingMs: this.remaining(now),
+      round: this.round + 1,
+      length: this.sequence.length,
+      // Na hora de repetir, ninguém recebe a resposta.
+      sequence: this.phase === 'input' ? null : this.sequence,
+      alive: [...this.alive],
+      done: [...this.done.keys()],
+    };
+  }
+
+  private grow(): void {
+    this.sequence.push(Math.floor(this.context.random() * PADS));
+  }
+
+  private show(now: number): void {
+    this.phase = 'show';
+    this.done.clear();
+    this.deadline = now + 1_000 + this.sequence.length * SEQUENCE_STEP_MS;
+  }
+}

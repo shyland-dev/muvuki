@@ -26,6 +26,10 @@ export const gameInfo = (id: GameId) => GAMES.find((game) => game.id === id)!;
 
 export const formatNumber = (value: number) => value.toLocaleString('pt-BR');
 
+/** Tempo de resposta. Duas casas, para o desempate por velocidade ficar visível. */
+export const formatTime = (ms: number) =>
+  `${(ms / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} s`;
+
 /** Posição no placar: quem empata divide a mesma. */
 export function rank(players: readonly PlayerView[]): (PlayerView & { position: number })[] {
   return [...players]
