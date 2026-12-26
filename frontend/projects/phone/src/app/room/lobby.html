@@ -25,6 +25,32 @@
         <span class="lead">{{ t.party }} <mv-elapsed [ms]="elapsed" /></span>
       }
     </header>
+    <app-reaction-bar />
+
+    @if (you.team !== null) {
+      <h2 class="headline">{{ t.yourTeam }}</h2>
+      <div class="specials" role="group" [attr.aria-label]="t.yourTeam">
+        @for (team of teams; track team) {
+          <button
+            type="button"
+            class="game team"
+            [attr.aria-pressed]="you.team === team"
+            (click)="joinTeam(team)"
+          >
+            <strong class="text" [style.color]="'var(--muvuki-team-' + team + ')'">
+              {{ t.teams[team] }}
+            </strong>
+            <span class="text">
+              @for (player of room().players; track player.id) {
+                @if (player.team === team) {
+                  <mv-player mini [playerId]="player.id" />
+                }
+              }
+            </span>
+          </button>
+        }
+      </div>
+    }
 
     <h1 class="headline">{{ t.voteTitle }}</h1>
     <div class="specials">

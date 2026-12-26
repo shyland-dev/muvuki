@@ -64,3 +64,10 @@
   width: 100%;
   font-size: calc(var(--shy-responsive-unit) * 11);
 }
+
+/* Quem Me Conhece: as três respostas em uma linha, para sobrar altura para a pergunta. */
+.three {
+  grid-template-columns: 1fr 1fr 1fr;
+  width: 100%;
+  font-size: calc(var(--shy-responsive-unit) * 13);
+}

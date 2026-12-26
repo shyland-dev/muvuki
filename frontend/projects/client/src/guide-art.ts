@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import type { Avatar, ColorCard, GameId, SuitCard, WordMark } from '@muvuki/shared';
+import type { Avatar, ColorCard, GameId, Stroke, SuitCard, WordMark } from '@muvuki/shared';
 import { BombIcon } from './bomb-icon';
 import { ColorCardFace, Ink, SuitCardFace } from './cards';
+import { Drawing } from './drawing';
 import { I18n } from './i18n/i18n';
 
 /** Um desenho do guia, montado com as peças dos próprios jogos e sem texto a traduzir. */
@@ -20,7 +21,8 @@ type Art =
   | { readonly inkOptions: number }
   /** Cartas da Memória. Nula: virada para baixo. */
   | { readonly faces: readonly (Avatar | null)[] }
-  | { readonly bomb: true };
+  | { readonly bomb: true }
+  | { readonly drawing: readonly Stroke[] };
 
 const suit = (rank: number, suit: number): SuitCard => ({ rank, suit });
 const card = (value: ColorCard['value'], color: number | null, id = 0): ColorCard => ({
@@ -28,6 +30,17 @@ const card = (value: ColorCard['value'], color: number | null, id = 0): ColorCar
   value,
   color,
 });
+const FISH: readonly Stroke[] = [
+  {
+    color: 2,
+    wide: true,
+    points: [
+      250, 350, 330, 240, 460, 200, 590, 240, 680, 350, 590, 460, 460, 500, 330, 460, 250, 350,
+    ],
+  },
+  { color: 2, wide: true, points: [680, 350, 830, 230, 830, 470, 680, 350] },
+  { color: 0, wide: true, points: [380, 310] },
+];
 const RACE: Art = { bubbles: ['+100', '+150', '+125'], best: 1 };
 
 const ART: Record<GameId, readonly [Art, Art, Art]> = {
@@ -96,6 +109,16 @@ const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { bubbles: ['3', '5', '4'], best: 1 },
   ],
   taps: [{ screen: 'wait' }, { screen: 'go' }, { bubbles: ['61', '84', '72'], best: 1 }],
+  draw: [
+    { drawing: FISH },
+    { bubbles: ['?', '!', '?'], best: 1 },
+    { bubbles: ['+100', '+150', '+125'], best: 1 },
+  ],
+  friends: [
+    { bubbles: ['?', '?', '?'] },
+    { options: ['A', 'B', 'C'], right: 1 },
+    { bubbles: ['+67', '+150', '0'], best: 1 },
+  ],
   bomb: [
     { bomb: true },
     { options: ['54', '56', '63', '58'], right: 1 },
@@ -106,10 +129,12 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
 
 @Component({
   selector: 'mv-guide-art',
-  imports: [BombIcon, ColorCardFace, Ink, SuitCardFace],
+  imports: [BombIcon, ColorCardFace, Drawing, Ink, SuitCardFace],
   template: `
     @let art = this.art();
-    @if ('text' in art) {
+    @if ('drawing' in art) {
+      <mv-drawing class="drawing" [strokes]="art.drawing" />
+    } @else if ('text' in art) {
       <strong class="text">{{ art.text }}</strong>
     } @else if ('bubbles' in art) {
       @for (bubble of art.bubbles; track $index) {
@@ -167,6 +192,11 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
     }
   `,
   styles: `
+    .drawing {
+      width: calc(var(--shy-responsive-unit) * 60);
+      height: calc(var(--shy-responsive-unit) * 42);
+    }
+
     /* Tudo em função de --muvuki-art-unit: a TV e o celular só mudam o tamanho dela. */
     :host {
       --muvuki-card-width: calc(var(--muvuki-art-unit) * 24);

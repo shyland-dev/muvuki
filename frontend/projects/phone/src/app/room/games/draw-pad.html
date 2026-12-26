@@ -1,0 +1,65 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.draw.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (entry(); as entry) {
+  <p class="lead">{{ t.wordWas }}</p>
+  <h1 class="headline word">{{ game().word }}</h1>
+  <p class="secret">{{ t.points(entry.points) }}</p>
+} @else if (isArtist()) {
+  <h1 class="headline word">{{ game().word }}</h1>
+  <!-- Os eventos ficam no papel, sem rolar nem dar zoom na página. -->
+  <mv-drawing
+    class="paper"
+    [strokes]="strokes()"
+    (pointerdown)="down($event)"
+    (pointermove)="move($event)"
+    (pointerup)="up($event)"
+    (pointercancel)="up($event)"
+  />
+  <div class="colors" role="group" [attr.aria-label]="t.colorsLabel">
+    @for (value of colors; track value) {
+      <button
+        type="button"
+        class="color"
+        [attr.aria-label]="$last ? t.eraser : t.colorNumber($index + 1)"
+        [attr.aria-pressed]="color() === $index"
+        (click)="color.set($index)"
+      >
+        <span [class.eraser]="$last" [style.background-color]="value"></span>
+      </button>
+    }
+  </div>
+  <div class="tools">
+    <button type="button" class="option" [attr.aria-pressed]="wide()" (click)="wide.set(!wide())">
+      {{ t.wideStroke }}
+    </button>
+    <button type="button" class="option" (click)="undo()">{{ t.undo }}</button>
+    <button type="button" class="option" (click)="clear()">{{ t.clearAll }}</button>
+  </div>
+  <p class="lead">{{ t.drawRule }}</p>
+} @else {
+  <p class="lead">{{ t.drawingNow }} <mv-player [playerId]="game().artistId" /></p>
+  <h1 class="headline word blanks">{{ game().blanks }}</h1>
+  @if (isSolved()) {
+    <p class="secret">{{ t.gotItRight }}</p>
+    <p class="lead">{{ t.waitingOthers }}</p>
+  } @else {
+    <form class="stack" (ngSubmit)="send()">
+      <shy-form-field [label]="t.drawGuess" [hint]="t.drawGuessHint">
+        <input
+          shyInput
+          name="word"
+          autocomplete="off"
+          [maxlength]="wordLength"
+          [ngModel]="guess()"
+          (ngModelChange)="guess.set($event)"
+        />
+      </shy-form-field>
+      <button shyButton type="submit" size="lg" block [disabled]="!guess().trim()">
+        {{ t.send }}
+      </button>
+    </form>
+  }
+}

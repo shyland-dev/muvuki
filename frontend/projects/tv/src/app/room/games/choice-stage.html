@@ -1,6 +1,11 @@
 @let t = i18n.text();
 <header class="stage-header">
-  <span>{{ t.games[game().gameId].name }} {{ game().round }}/{{ game().rounds }}</span>
+  <span>
+    {{ t.games[game().gameId].name }} {{ game().round }}/{{ game().rounds }}
+    @if (game().authorId; as id) {
+      · {{ t.questionFrom }} <mv-player [playerId]="id" />
+    }
+  </span>
   <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
 </header>
 <section class="stage-center">
@@ -16,7 +21,7 @@
   >
     {{ game().prompt }}
   </h1>
-  <ul class="options" [class.many]="game().optionsArePlayers">
+  <ul class="options" [class.many]="game().optionsArePlayers" [class.three]="game().authorId">
     @for (option of game().options; track option; let index = $index) {
       <li
         [class.right]="game().result?.correct?.includes(index)"
@@ -46,7 +51,11 @@
             @if (entry.bet !== null) {
               {{ t.bets[entry.bet] }} ·
             }
-            {{ entry.timeMs === null ? t.noAnswer : i18n.time(entry.timeMs) }}
+            @if (entry.playerId === game().authorId) {
+              {{ t.author }}
+            } @else {
+              {{ entry.timeMs === null ? t.noAnswer : i18n.time(entry.timeMs) }}
+            }
           </span>
           <span class="points">{{ i18n.signed(entry.points) }}</span>
         </li>
@@ -55,7 +64,9 @@
   } @else if (!game().optionsArePlayers) {
     <ul class="people">
       @for (id of game().players; track id) {
-        <li [class.pending]="!game().answered.includes(id)"><mv-player [playerId]="id" /></li>
+        @if (id !== game().authorId) {
+          <li [class.pending]="!game().answered.includes(id)"><mv-player [playerId]="id" /></li>
+        }
       }
     </ul>
   } @else {

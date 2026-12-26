@@ -13,17 +13,29 @@ import {
   GAMES,
   LANGUAGES,
   SPECIAL_VOTES,
+  TEAMS,
   type Language,
   type RoomView,
+  type Team,
   type Vote,
 } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { HistoryPanel } from './history-panel';
+import { ReactionBar } from './reaction-bar';
 import { SettingsPanel } from './settings-panel';
 
 @Component({
   selector: 'app-lobby',
-  imports: [Logo, ButtonComponent, Elapsed, HistoryPanel, PlayerChip, SettingsPanel, SpecialIcon],
+  imports: [
+    Logo,
+    ButtonComponent,
+    Elapsed,
+    HistoryPanel,
+    PlayerChip,
+    ReactionBar,
+    SettingsPanel,
+    SpecialIcon,
+  ],
   templateUrl: './lobby.html',
   styleUrl: './lobby.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,12 +45,17 @@ export class Lobby {
   protected readonly i18n = inject(I18n);
   protected readonly socket = inject(RoomSocket);
   protected readonly languages = LANGUAGES;
+  protected readonly teams = TEAMS;
   protected readonly languageNames = LANGUAGE_NAMES;
   protected readonly games = computed(() => this.tally(GAMES));
   /** Aleatório e Torneio, separados dos jogos. */
   protected readonly specials = computed(() =>
     this.tally(SPECIAL_VOTES.map((id) => ({ ...CHOICES.find((choice) => choice.id === id)!, id }))),
   );
+
+  protected joinTeam(team: Team): void {
+    this.socket.send({ type: 'team', team });
+  }
 
   private tally<T extends { readonly id: Vote; readonly minPlayers: number }>(
     choices: readonly T[],

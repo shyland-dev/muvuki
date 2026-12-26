@@ -14,9 +14,11 @@ import {
   matchTotals,
   OfflinePlayers,
   StartingBar,
+  TeamScores,
   UpdateNotice,
   nextTournamentGame,
   standings,
+  teamStandings,
 } from '@muvuki/client';
 import { TOURNAMENT } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
@@ -32,7 +34,10 @@ import { BluffStage } from './games/bluff-stage';
 import { MemoryStage } from './games/memory-stage';
 import { TapsStage } from './games/taps-stage';
 import { BombStage } from './games/bomb-stage';
+import { DrawStage } from './games/draw-stage';
+import { FriendsStage } from './games/friends-stage';
 import { Lobby } from './lobby';
+import { Reactions } from './reactions';
 import { Sound } from '../audio/sound';
 
 /** O Chromium 68 só tem o nome com prefixo. */
@@ -52,6 +57,8 @@ function enterFullscreen(): void {
     MemoryStage,
     TapsStage,
     BombStage,
+    DrawStage,
+    FriendsStage,
     ChoiceStage,
     Confetti,
     Countdown,
@@ -65,9 +72,11 @@ function enterFullscreen(): void {
     ImpostorStage,
     Lobby,
     PlayerChip,
+    Reactions,
     ReflexStage,
     OfflinePlayers,
     StartingBar,
+    TeamScores,
     UpdateNotice,
   ],
   templateUrl: './room.html',
@@ -86,6 +95,7 @@ export class RoomPage {
   protected readonly formatDuration = formatDuration;
   protected readonly totals = computed(() => matchTotals(this.socket.room()?.match?.rounds ?? []));
   protected readonly standings = computed(() => standings(this.socket.room()));
+  protected readonly hasTeams = computed(() => teamStandings(this.standings()).length > 0);
   protected readonly firstPlace = computed(() => this.i18n.number(TOURNAMENT.firstPlace));
   protected readonly nextTournamentGame = nextTournamentGame;
   /** Quem está em primeiro no torneio. */

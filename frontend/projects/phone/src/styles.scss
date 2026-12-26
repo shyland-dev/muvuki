@@ -165,3 +165,9 @@ button:active:not(:disabled) {
   padding-bottom: calc(var(--shy-responsive-unit) * 5 + var(--shy-safe-area-bottom));
   background-color: var(--shy-color-bg);
 }
+
+/* Rosa e limão, as cores da marca. */
+:root {
+  --muvuki-team-0: var(--shy-color-primary-text);
+  --muvuki-team-1: var(--muvuki-accent-400);
+}

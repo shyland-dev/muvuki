@@ -12,6 +12,7 @@
   @if (room.phase !== 'lobby') {
     <mv-offline-players />
   }
+  <app-reactions />
   @if (room.game; as game) {
     <main class="stage" [attr.data-stage]="room.selectedGame + '-' + game.phase">
       @switch (game.id) {
@@ -47,6 +48,12 @@
         }
         @case ('taps') {
           <app-taps-stage [game]="game" />
+        }
+        @case ('draw') {
+          <app-draw-stage [game]="game" />
+        }
+        @case ('friends') {
+          <app-friends-stage [game]="game" />
         }
         @case ('bomb') {
           <app-bomb-stage [game]="game" />
@@ -146,8 +153,11 @@
             </li>
           }
         </ol>
+        <mv-team-scores [players]="standings()" />
         @if (next) {
           <p class="lead">{{ t.upNext(t.games[next].name) }}</p>
+        } @else if (hasTeams()) {
+          <!-- O placar dos times já diz quem venceu. -->
         } @else if (isOver && winners().length) {
           <p class="lead">
             {{ t.winner }}

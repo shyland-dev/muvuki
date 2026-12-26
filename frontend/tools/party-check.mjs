@@ -9,7 +9,7 @@ import { existsSync, globSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { AVATARS, CHOICES, LANGUAGES } from '@muvuki/shared';
+import { AVATARS, CHOICES, LANGUAGES, REACTIONS } from '@muvuki/shared';
 import { WebSocket } from 'ws';
 import { en } from '../projects/client/src/i18n/en.ts';
 import { es } from '../projects/client/src/i18n/es.ts';
@@ -133,6 +133,7 @@ class Bot {
       case 'impostor-lastChance':
         return game.options && { type: 'word', word: game.options[0] };
       case 'choice-answering':
+        if (game.authorId === you) return null;
         return {
           type: 'choose',
           round: game.round,
@@ -149,6 +150,21 @@ class Bot {
         return { type: this.hand(game).total < 17 ? 'hit' : 'stand' };
       case 'sequence-input':
         return { type: 'sequence', values: this.index % 2 ? this.sequence : [] };
+      case 'draw-drawing':
+        if (game.artistId !== you) return { type: 'word', word: `palpite comprido ${this.index}` };
+        return {
+          type: 'stroke',
+          round: game.round,
+          isNew: true,
+          stroke: { color: 1, wide: true, points: [200, 200, 800, 500, 200, 500] },
+        };
+      case 'friends-writing':
+        return {
+          type: 'about',
+          question: `Qual destas coisas ${BOTS[this.index]} levaria para uma ilha bem deserta?`,
+          right: 'Um violão velho e cordas',
+          wrong: ['Uma caixa de chocolates', 'Um livro de mil páginas'],
+        };
       case 'bluff-writing':
         return { type: 'lie', text: `mentira bem comprida demais ${this.index}` };
       case 'bluff-voting':
@@ -402,6 +418,28 @@ try {
   await phone.evaluate(`${option}.click()`);
   await tv.waitFor(`${music} === 'lobby'`, 15_000);
 
+  // Times: o dono liga, cada um escolhe o seu, e as cores aparecem nas duas telas
+  const teams = `[...document.querySelectorAll('.switch')].find((item) => item.textContent.includes(${JSON.stringify(t.options.teams)}))`;
+  await phone.evaluate(`${teams}.click()`);
+  await phone.waitFor(`document.querySelectorAll('.team mv-player').length === 8`);
+  await phone.evaluate(
+    `[...document.querySelectorAll('.game.team')].find((item) => item.getAttribute('aria-pressed') === 'false').click()`,
+  );
+  await phone.waitFor(
+    `document.querySelectorAll('.game.team')[1].querySelectorAll('mv-player').length === 5`,
+  );
+  await tv.waitFor(`document.querySelectorAll('.chip.team').length >= 8`);
+  await stage('lobby');
+  await phone.evaluate(`${teams}.click()`);
+  await tv.waitFor(`!document.querySelector('.chip.team')`);
+
+  // Reações: aparecem só na TV e somem sozinhas
+  await phone.evaluate(`document.querySelector('app-reaction-bar button').click()`);
+  for (const bot of bots) bot.send({ type: 'react', reaction: REACTIONS[bot.index % 6] });
+  await tv.waitFor(`document.querySelectorAll('app-reactions img').length === 8 * 2`);
+  await stage('lobby');
+  await tv.waitFor(`!document.querySelector('app-reactions div')`);
+
   // Jogos votados ficam fixos na TV: primeiro dois, depois um para cada jogador
   const pinned = async (ids) => {
     await tap(t.games[ids[0]].name);
@@ -556,6 +594,113 @@ try {
   await stage('bluff-reveal');
   await endGame();
 
+  // Rabisco: a TV mostra o desenho e nunca a palavra. O celular é conferido nos dois papéis:
+  // o que o sorteio não der é posto no estado.
+  await play('draw');
+  await stage('draw-drawing');
+  const { game: drawGame } = bots[0].room;
+  const isArtist = drawGame.artistId === 'p1';
+  const drawnWord = isArtist
+    ? await phone.evaluate(`document.querySelector('.word').textContent`)
+    : bots.find((bot) => bot.room.you === drawGame.artistId).room.game.word;
+  assert(drawnWord, 'the artist did not receive the word');
+  const drawLine = async () => {
+    const [x, y] = await phone.evaluate(`(() => {
+      document.querySelector('.paper').scrollIntoView({ block: 'center' });
+      const box = document.querySelector('.paper').getBoundingClientRect();
+      return [box.left, box.top];
+    })()`);
+    const touch = (type, step) =>
+      phone.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: step ? [{ x: x + 30 * step, y: y + 20 * step }] : [],
+      });
+    const before = await phone.evaluate(`document.querySelectorAll('.paper polyline').length`);
+    await touch('touchStart', 1);
+    for (let step = 2; step <= 6; step++) await touch('touchMove', step);
+    await touch('touchEnd');
+    await phone.waitFor(`document.querySelectorAll('.paper polyline').length === ${before + 1}`);
+    const points = await phone.evaluate(
+      `[...document.querySelectorAll('.paper polyline')].pop().getAttribute('points').split(' ').length`,
+    );
+    assert(points >= 8, `the finger line lost points: ${points}`);
+  };
+  const guessOnPhone = async () => {
+    await type('word', 'um palpite errado');
+    await tap(t.send);
+  };
+  if (isArtist) await drawLine();
+  else {
+    await guessOnPhone();
+    await tv.waitFor(`document.body.innerText.includes('um palpite errado')`);
+  }
+  await tv.waitFor(`document.querySelectorAll('.paper polyline').length === 1`);
+  assert(
+    !(await tv.evaluate('document.documentElement.outerHTML')).includes(`>${drawnWord}<`),
+    'the word leaked to the TV',
+  );
+  await stage('draw-drawing');
+  await phone.evaluate(
+    `window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(
+      JSON.stringify({
+        type: 'state',
+        room: {
+          ...bots[0].room,
+          you: 'p1',
+          game: isArtist
+            ? { ...drawGame, artistId: 'p2', word: null, strokes: [] }
+            : { ...drawGame, artistId: 'p1', word: 'guarda-chuva', strokes: [] },
+        },
+      }),
+    )} }))`,
+  );
+  // O servidor não conhece este papel: o que o celular mandar agora não sai daqui.
+  await phone.evaluate('window.lastSocket.send = () => {}');
+  await phone.waitFor(`!!document.querySelector('${isArtist ? 'input' : '.paper'}')`);
+  if (!isArtist) await drawLine();
+  await stage('draw-drawing');
+  await phone.evaluate('delete window.lastSocket.send');
+  // Todos acertam menos o celular, e a rodada termina pelo tempo ou pelo palpite dele.
+  for (const bot of bots)
+    if (bot.room.you !== drawGame.artistId)
+      bot.send({ type: 'game.action', action: { type: 'word', word: drawnWord } });
+  if (!isArtist) {
+    await tv.waitFor(`document.querySelectorAll('.side .list mv-player').length === 6`);
+    await type('word', drawnWord);
+    await tap(t.send);
+  }
+  await stage('draw-reveal');
+  assert(
+    (await tv.evaluate(`document.querySelector('.word').textContent`)) === drawnWord,
+    'the TV must show the word at the end',
+  );
+  await endGame();
+
+  // Quem Me Conhece: cada um escreve sobre si e não responde a própria pergunta
+  await play('friends');
+  await stage('friends-writing');
+  await tap(t.friendsIdea);
+  await type('right', 'Cuscuz');
+  await type('wrong1', 'cuscuz!');
+  await type('wrong2', 'Pizza');
+  await tap(t.send);
+  await phone.waitFor(
+    `document.body.innerText.includes(${JSON.stringify(t.errors.answers_repeat)})`,
+  );
+  await type('wrong1', 'Feijoada');
+  await tap(t.send);
+  await stage('friends-answering');
+  const authorId = bots[0].room.game.authorId;
+  assert(authorId, 'the question must have an author');
+  if (authorId === 'p1')
+    assert(
+      await phone.evaluate(`!document.querySelector('.stack .option:not(:disabled)')`),
+      'the author must not answer',
+    );
+  else await phone.evaluate(`document.querySelector('.stack .option').click()`);
+  await stage('friends-reveal');
+  await endGame();
+
   // Memória: o celular vira duas cartas na vez dele
   await play('memory');
   await stage('memory-playing');
@@ -637,9 +782,11 @@ try {
   await stage('results');
   // Um torneio inteiro demora demais: o placar dele é este mesmo, com um torneio posto no estado.
   const games = ['quiz', 'rather', 'bluff', 'word', 'bomb', 'math', 'impostor'];
-  for (const [index, name] of [
-    [1, 'results'],
-    [6, 'champion'],
+  for (const [index, name, hasTeams] of [
+    [1, 'results', false],
+    [6, 'champion', false],
+    [1, 'results', true],
+    [6, 'champion', true],
   ]) {
     const { room } = bots[0];
     const scores = room.players.map(({ id }, place) => ({
@@ -661,6 +808,10 @@ try {
     const rounds = games.slice(0, index + 1).map(() => scores);
     const state = {
       ...room,
+      players: room.players.map((player, place) => ({
+        ...player,
+        team: hasTeams ? place % 2 : null,
+      })),
       results: { ...room.results, highlights },
       tournament: { games, index, scores, rounds, highlights },
     };
@@ -678,6 +829,8 @@ try {
         (await page.evaluate(`document.querySelectorAll('mv-highlights .item').length`)) === 24,
         'every player must have the reasons for the score',
       );
+    for (const page of pages)
+      await page.waitFor(`!!document.querySelector('mv-team-scores p') === ${hasTeams}`);
     await stage(name);
     assert(
       await phone.evaluate('document.documentElement.scrollWidth <= innerWidth'),
