@@ -15,7 +15,7 @@ import { RoomSocket } from './room-socket';
   template: `<span role="timer" [class.urgent]="seconds() <= 5">{{ seconds() }}</span>`,
   styles: `
     span {
-      color: var(--muvuki-accent-400);
+      color: var(--muvuki-countdown-color, var(--muvuki-accent-400));
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
@@ -25,7 +25,7 @@ import { RoomSocket } from './room-socket';
       animation-name: muvuki-pulse;
       animation-duration: 1000ms;
       animation-iteration-count: infinite;
-      color: var(--shy-color-primary-text);
+      color: var(--muvuki-countdown-color, var(--shy-color-primary-text));
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,0 +1,51 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.bluff.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline prompt">{{ game().prompt }}</h1>
+  @if (game().phase === 'writing') {
+    <p class="lead">{{ t.bluffWrite }}</p>
+  } @else {
+    <ul class="options">
+      @for (option of game().options; track option; let index = $index) {
+        <li
+          [class.right]="game().result?.correct === index"
+          [class.wrong]="game().result && game().result!.correct !== index"
+        >
+          @for (id of game().result?.authors?.[index]; track id) {
+            <mv-player mini [playerId]="id" />
+          }
+          {{ option }}
+          @for (entry of game().result?.entries; track entry.playerId) {
+            @if (entry.choice === index) {
+              <mv-player mini class="voter" [playerId]="entry.playerId" />
+            }
+          }
+        </li>
+      }
+    </ul>
+  }
+  @if (game().result; as result) {
+    <p class="lead legend">{{ t.bluffLegend }}</p>
+    <ol class="board">
+      @for (entry of result.entries; track entry.playerId) {
+        <li>
+          <span><mv-player [playerId]="entry.playerId" /></span>
+          <span>{{ entry.fooled ? t.fooled(entry.fooled) : '' }}</span>
+          <span class="points">+{{ entry.points }}</span>
+        </li>
+      }
+    </ol>
+  } @else {
+    @if (game().phase === 'voting') {
+      <p class="lead">{{ t.bluffVote }}</p>
+    }
+    <ul class="people">
+      @for (id of game().players; track id) {
+        <li [class.pending]="!game().done.includes(id)"><mv-player [playerId]="id" /></li>
+      }
+    </ul>
+  }
+</section>

@@ -11,6 +11,7 @@ export const LIMITS = {
   messageBytes: 4096,
   nameLength: 14,
   clueLength: 24,
+  lieLength: 30,
 } as const;
 
 /** Idiomas da sala. */
@@ -57,6 +58,13 @@ export const GAME_IDS = [
   'math',
   'colors',
   'likely',
+  'truth',
+  'odd',
+  'rather',
+  'bluff',
+  'memory',
+  'taps',
+  'bomb',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -76,20 +84,27 @@ export interface GameInfo {
 export const GAMES: readonly GameInfo[] = [
   { id: 'guess', minPlayers: 1, rules: { seconds: [30, 10, 90, 5], rounds: [5, 3, 15, 1] } },
   { id: 'quiz', minPlayers: 1, rules: { seconds: [20, 5, 60, 5], rounds: [8, 3, 20, 1] } },
+  { id: 'truth', minPlayers: 1, rules: { seconds: [12, 4, 60, 2], rounds: [10, 3, 20, 1] } },
+  { id: 'taps', minPlayers: 1, rules: { seconds: [10, 5, 30, 5], rounds: [3, 1, 10, 1] } },
+  { id: 'memory', minPlayers: 1, rules: { seconds: [20, 8, 60, 2] } },
   { id: 'lastcard', minPlayers: 1, rules: { seconds: [30, 10, 90, 5] } },
   { id: 'blackjack', minPlayers: 1, rules: { seconds: [30, 10, 90, 5], rounds: [5, 1, 15, 1] } },
   { id: 'higher', minPlayers: 1, rules: { seconds: [12, 4, 60, 2], rounds: [10, 3, 20, 1] } },
   { id: 'word', minPlayers: 1, rules: { seconds: [180, 60, 600, 30], rounds: [2, 1, 6, 1] } },
+  { id: 'odd', minPlayers: 1, rules: { seconds: [12, 4, 60, 2], rounds: [10, 3, 20, 1] } },
   { id: 'reflex', minPlayers: 1, rules: { rounds: [5, 3, 15, 1] } },
   { id: 'sequence', minPlayers: 1, rules: { rounds: [12, 5, 20, 1] } },
   { id: 'math', minPlayers: 1, rules: { seconds: [12, 4, 60, 2], rounds: [10, 3, 20, 1] } },
   { id: 'colors', minPlayers: 1, rules: { seconds: [7, 3, 30, 1], rounds: [10, 3, 20, 1] } },
+  { id: 'bomb', minPlayers: 2, rules: { rounds: [5, 2, 15, 1] } },
+  { id: 'bluff', minPlayers: 3, rules: { seconds: [60, 20, 180, 10], rounds: [4, 2, 10, 1] } },
   {
     id: 'impostor',
     minPlayers: 3,
     rules: { seconds: [35, 10, 120, 5], discussion: [60, 20, 300, 20], rounds: [1, 1, 2, 1] },
   },
   { id: 'likely', minPlayers: 3, rules: { seconds: [25, 10, 90, 5], rounds: [6, 3, 15, 1] } },
+  { id: 'rather', minPlayers: 3, rules: { seconds: [20, 8, 60, 2], rounds: [6, 3, 15, 1] } },
 ];
 
 /** Ajustes da sala. `guide`: explica cada jogo antes de começar. `resetScores`: placar novo quando alguém entra ou sai. */
@@ -136,6 +151,7 @@ export interface ColorCard {
 export const SEQUENCE_STEP_MS = 700;
 export const WORD_LENGTH = 5;
 export const WORD_TRIES = 6;
+export const MEMORY_PAIRS = 12;
 
 // ---------- Cliente para servidor ----------
 
@@ -154,7 +170,12 @@ export type GameAction =
   | { readonly type: 'card.pass' }
   | { readonly type: 'hit' }
   | { readonly type: 'stand' }
-  | { readonly type: 'sequence'; readonly values: readonly number[] };
+  | { readonly type: 'sequence'; readonly values: readonly number[] }
+  /** Resposta falsa do Blefe. */
+  | { readonly type: 'lie'; readonly text: string }
+  | { readonly type: 'flip'; readonly card: number }
+  /** Total de toques na rodada até agora. */
+  | { readonly type: 'taps'; readonly round: number; readonly count: number };
 
 export type ClientMessage =
   /** `language`: o último usado na tela. */
@@ -198,7 +219,8 @@ export type ErrorCode =
   | 'server_full'
   | 'too_many_rooms'
   | 'session_expired'
-  | 'clue_reveals_word';
+  | 'clue_reveals_word'
+  | 'lie_is_truth';
 
 export type CloseReason = 'kicked' | 'left' | 'room_expired' | 'replaced' | 'server_restart';
 
@@ -341,7 +363,8 @@ export interface ReflexView extends GameViewBase {
     | null;
 }
 
-export type ChoiceGameId = 'quiz' | 'math' | 'colors' | 'higher' | 'likely';
+export type ChoiceGameId =
+  'quiz' | 'math' | 'colors' | 'higher' | 'likely' | 'truth' | 'odd' | 'rather';
 
 /** Todos os jogos de escolher uma opção. */
 export interface ChoiceView extends GameViewBase {
@@ -447,6 +470,74 @@ export interface WordView extends GameViewBase {
   readonly word: string | null;
 }
 
+export interface BluffView extends GameViewBase {
+  readonly id: 'bluff';
+  readonly phase: 'writing' | 'voting' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly prompt: string;
+  /** Quem já escreveu ou, na votação, quem já votou. */
+  readonly done: readonly string[];
+  /** Vazia enquanto escrevem. */
+  readonly options: readonly string[];
+  readonly yourLie: string | null;
+  /** A própria mentira, em que não se pode votar. */
+  readonly yourOption: number | null;
+  readonly yourChoice: number | null;
+  readonly result: {
+    readonly correct: number;
+    /** Quem escreveu cada opção. Vazio na verdade e nas mentiras do banco. */
+    readonly authors: readonly (readonly string[])[];
+    /** `fooled`: quantos caíram na mentira do jogador. */
+    readonly entries: readonly (ScoreEntry & {
+      readonly choice: number | null;
+      readonly fooled: number;
+    })[];
+  } | null;
+}
+
+export interface MemoryView extends GameViewBase {
+  readonly id: 'memory';
+  /** `showing`: o par errado fica à vista antes de desvirar. */
+  readonly phase: 'playing' | 'showing' | 'reveal';
+  readonly turn: string | null;
+  readonly cards: readonly {
+    /** Nula com a carta virada para baixo. */
+    readonly face: Avatar | null;
+    readonly ownerId: string | null;
+  }[];
+  readonly pairs: readonly (ScoreEntry & { readonly pairs: number })[];
+}
+
+export interface TapsView extends GameViewBase {
+  readonly id: 'taps';
+  readonly phase: 'waiting' | 'go' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly racers: readonly {
+    readonly playerId: string;
+    readonly count: number;
+    readonly points: number | null;
+  }[];
+}
+
+export interface BombView extends GameViewBase {
+  readonly id: 'bomb';
+  readonly phase: 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Quem está com a bomba e, no fim da rodada, com quem ela explodiu. */
+  readonly holder: string;
+  /** Número da pergunta, enviado de volta na resposta. */
+  readonly step: number;
+  /** Depois de um erro, quanto falta para poder responder de novo. */
+  readonly lockedMs: number;
+  readonly prompt: string;
+  readonly options: readonly string[];
+  readonly last: { readonly playerId: string; readonly right: boolean } | null;
+  readonly entries: readonly ScoreEntry[] | null;
+}
+
 export type GameView =
   | GuessView
   | ImpostorView
@@ -455,4 +546,8 @@ export type GameView =
   | LastCardView
   | BlackjackView
   | SequenceView
-  | WordView;
+  | WordView
+  | BluffView
+  | MemoryView
+  | TapsView
+  | BombView;

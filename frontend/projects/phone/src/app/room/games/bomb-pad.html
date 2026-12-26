@@ -1,0 +1,23 @@
+@let t = i18n.text();
+<p class="lead">{{ t.games.bomb.name }} {{ game().round }}/{{ game().rounds }}</p>
+@if (entry(); as entry) {
+  <p class="secret">{{ t.boom }}</p>
+  <h1 class="headline">{{ t.explodedWith }} <mv-player [playerId]="game().holder" /></h1>
+  <p class="secret">{{ t.points(entry.points) }}</p>
+} @else {
+  <div class="icon"><mv-bomb /></div>
+  @if (holding()) {
+    <p class="secret">{{ locked() ? t.bombWait : t.bombYours }}</p>
+    <h1 class="headline">{{ game().prompt }}</h1>
+    <div class="stack">
+      @for (option of game().options; track game().step + option; let index = $index) {
+        <button type="button" class="option" [disabled]="locked()" (click)="choose(index)">
+          {{ option }}
+        </button>
+      }
+    </div>
+  } @else {
+    <h1 class="headline">{{ t.bombWith }} <mv-player [playerId]="game().holder" /></h1>
+    <p class="lead">{{ t.bombHint }}</p>
+  }
+}

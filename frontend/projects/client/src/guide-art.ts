@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { Avatar, ColorCard, GameId, SuitCard, WordMark } from '@muvuki/shared';
+import { BombIcon } from './bomb-icon';
 import { ColorCardFace, Ink, SuitCardFace } from './cards';
 import { I18n } from './i18n/i18n';
 
@@ -16,7 +17,10 @@ type Art =
   | { readonly screen: 'wait' | 'go' }
   /** Nome de uma cor pintado com outra. */
   | { readonly word: number; readonly ink: number }
-  | { readonly inkOptions: number };
+  | { readonly inkOptions: number }
+  /** Cartas da Memória. Nula: virada para baixo. */
+  | { readonly faces: readonly (Avatar | null)[] }
+  | { readonly bomb: true };
 
 const suit = (rank: number, suit: number): SuitCard => ({ rank, suit });
 const card = (value: ColorCard['value'], color: number | null, id = 0): ColorCard => ({
@@ -71,12 +75,35 @@ const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { bubbles: ['?', '?', '?'] },
     { bubbles: ['+100', '0', '+100'], best: 0 },
   ],
+  truth: [{ text: '“...”' }, { options: ['A', 'B'], right: 0 }, RACE],
+  odd: [{ inks: [1, 1, 3, 1] }, { options: ['A', 'B', 'C', 'D'], right: 2 }, RACE],
+  rather: [
+    { options: ['A', 'B'] },
+    { bubbles: ['A', 'B', 'A'] },
+    { bubbles: ['+100', '0', '+100'], best: 0 },
+  ],
+  bluff: [
+    { bubbles: ['...', '...', '...'] },
+    { options: ['A', 'B', 'C', 'D'], right: 1 },
+    { bubbles: ['+50', '+150', '0'], best: 1 },
+  ],
+  memory: [
+    { faces: [null, 'lion', null] },
+    { faces: ['lion', 'lion'] },
+    { bubbles: ['3', '5', '4'], best: 1 },
+  ],
+  taps: [{ screen: 'wait' }, { screen: 'go' }, { bubbles: ['61', '84', '72'], best: 1 }],
+  bomb: [
+    { bomb: true },
+    { options: ['54', '56', '63', '58'], right: 1 },
+    { bubbles: ['0', '+70', '+60'], best: 1 },
+  ],
 };
 const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
 
 @Component({
   selector: 'mv-guide-art',
-  imports: [ColorCardFace, Ink, SuitCardFace],
+  imports: [BombIcon, ColorCardFace, Ink, SuitCardFace],
   template: `
     @let art = this.art();
     @if ('text' in art) {
@@ -118,6 +145,16 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
       <strong class="text" [style.color]="'var(--muvuki-ink-' + art.ink + ')'">
         {{ i18n.inks()[art.word] }}
       </strong>
+    } @else if ('faces' in art) {
+      @for (face of art.faces; track $index) {
+        <span class="tile face" [class.up]="face">
+          @if (face) {
+            <img alt="" [src]="'avatars/' + face + '.svg'" />
+          }
+        </span>
+      }
+    } @else if ('bomb' in art) {
+      <mv-bomb />
     } @else {
       <span class="options">
         @for (ink of i18n.inks(); track $index) {
@@ -130,6 +167,7 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
     /* Tudo em função de --muvuki-art-unit: a TV e o celular só mudam o tamanho dela. */
     :host {
       --muvuki-card-width: calc(var(--muvuki-art-unit) * 24);
+      --muvuki-bomb-size: calc(var(--muvuki-art-unit) * 46);
       --muvuki-ink-size: calc(var(--muvuki-art-unit) * 20);
 
       display: grid;
@@ -207,6 +245,22 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
       border-bottom-left-radius: calc(var(--muvuki-art-unit) * 3);
       background-color: var(--shy-neutral-600);
       font-size: calc(var(--muvuki-art-unit) * 11);
+    }
+
+    .face {
+      justify-content: center;
+      width: calc(var(--muvuki-art-unit) * 30);
+      height: calc(var(--muvuki-art-unit) * 30);
+      background-color: var(--shy-primary-700);
+
+      img {
+        width: calc(var(--muvuki-art-unit) * 22);
+        height: calc(var(--muvuki-art-unit) * 22);
+      }
+    }
+
+    .up {
+      background-color: white;
     }
 
     .near {

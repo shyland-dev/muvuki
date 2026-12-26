@@ -1,0 +1,49 @@
+:host {
+  display: contents;
+}
+
+.prompt {
+  font-size: calc(var(--shy-responsive-unit) * 18);
+}
+
+.legend {
+  font-size: calc(var(--shy-responsive-unit) * 9);
+}
+
+.options {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 9);
+
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+  width: 100%;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  font-size: calc(var(--shy-responsive-unit) * 9);
+  font-weight: 600;
+  list-style-type: none;
+
+  li {
+    display: block;
+    padding-top: calc(var(--shy-responsive-unit) * 4);
+    padding-right: calc(var(--shy-responsive-unit) * 4);
+    padding-bottom: calc(var(--shy-responsive-unit) * 4);
+    padding-left: calc(var(--shy-responsive-unit) * 4);
+    border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
+    border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
+    border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
+    border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
+    background-color: var(--shy-neutral-800);
+  }
+
+  .right {
+    background-color: var(--muvuki-accent-400);
+    color: var(--muvuki-on-accent);
+  }
+
+  .wrong {
+    color: var(--shy-color-text-muted);
+  }
+}

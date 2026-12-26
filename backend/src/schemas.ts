@@ -5,6 +5,7 @@ import {
   GAME_IDS,
   LANGUAGES,
   LIMITS,
+  MEMORY_PAIRS,
   OPTION_KEYS,
   RULE_KEYS,
   type ClientMessage,
@@ -60,6 +61,20 @@ const action = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('sequence'),
     values: z.array(z.number().int().min(0).max(3)).max(20),
+  }),
+  z.object({ type: z.literal('lie'), text: text(LIMITS.lieLength) }),
+  z.object({
+    type: z.literal('flip'),
+    card: z
+      .number()
+      .int()
+      .min(0)
+      .max(MEMORY_PAIRS * 2 - 1),
+  }),
+  z.object({
+    type: z.literal('taps'),
+    round: z.number().int(),
+    count: z.number().int().min(0).max(1_000),
   }),
 ]);
 

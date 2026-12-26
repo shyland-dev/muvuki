@@ -1,12 +1,25 @@
 import type { GameId } from '@muvuki/shared';
 import { BlackjackGame } from './blackjack.ts';
-import { colorsGame, higherGame, likelyGame, mathGame, quizGame } from './choice-games.ts';
+import { BluffGame } from './bluff.ts';
+import { BombGame } from './bomb.ts';
+import {
+  colorsGame,
+  higherGame,
+  likelyGame,
+  mathGame,
+  oddGame,
+  quizGame,
+  ratherGame,
+  truthGame,
+} from './choice-games.ts';
 import type { Game, GameContext } from './game.ts';
 import { GuessGame } from './guess.ts';
 import { ImpostorGame } from './impostor.ts';
 import { LastCardGame } from './last-card.ts';
+import { MemoryGame } from './memory.ts';
 import { ReflexGame } from './reflex.ts';
 import { SequenceGame } from './sequence.ts';
+import { TapsGame } from './taps.ts';
 import { WordGame } from './word.ts';
 
 /** Para criar um minigame: uma classe `Game`, uma entrada aqui, uma em `GAMES` (shared) e as duas telas. */
@@ -23,4 +36,11 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   math: mathGame,
   colors: colorsGame,
   likely: likelyGame,
+  truth: truthGame,
+  odd: oddGame,
+  rather: ratherGame,
+  bluff: (context, now) => new BluffGame(context, now),
+  memory: (context, now) => new MemoryGame(context, now),
+  taps: (context, now) => new TapsGame(context, now),
+  bomb: (context, now) => new BombGame(context, now),
 };
