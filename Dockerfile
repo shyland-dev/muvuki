@@ -9,7 +9,7 @@ COPY backend/package.json backend/
 COPY frontend/package.json frontend/
 RUN npm ci
 COPY . .
-RUN npm run build
+RUN npm run build && mkdir /state
 
 # Só o que o servidor usa. São pacotes sem código nativo, então servem em qualquer arquitetura.
 FROM --platform=$BUILDPLATFORM node:26-slim AS dependencies
@@ -30,7 +30,8 @@ COPY backend/package.json backend/
 COPY backend/src backend/src
 COPY --from=build /app/dist dist
 # Com um volume aqui e STATE_FILE=/state/rooms.json, as salas sobrevivem à troca de versão.
-RUN mkdir /state && chown node:node /state
+# Copiada, e não criada aqui: quem compila não roda comandos da imagem arm64.
+COPY --from=build --chown=node:node /state /state
 # Versão que aparece ao lado do nome. Fica no fim para não refazer as camadas de cima.
 ARG RELEASE=dev
 ENV RELEASE=$RELEASE
