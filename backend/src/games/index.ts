@@ -3,6 +3,9 @@ import { BlackjackGame } from './blackjack.ts';
 import { BluffGame } from './bluff.ts';
 import { BombGame } from './bomb.ts';
 import { BossGame } from './boss.ts';
+import { DefuseGame } from './defuse.ts';
+import { TugGame } from './tug.ts';
+import { TuneGame } from './tune.ts';
 import {
   colorsGame,
   likelyGame,
@@ -44,6 +47,9 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   memory: (context, now) => new MemoryGame(context, now),
   taps: (context, now) => new TapsGame(context, now),
   bomb: (context, now) => new BombGame(context, now),
+  defuse: (context, now) => new DefuseGame(context, now),
+  tune: (context, now) => new TuneGame(context, now),
+  tug: (context, now) => new TugGame(context, now),
   boss: (context, now) => new BossGame(context, now),
   draw: (context, now) => new DrawGame(context, now),
   friends: (context, now) => new FriendsGame(context, now),

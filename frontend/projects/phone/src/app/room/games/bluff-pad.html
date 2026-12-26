@@ -35,7 +35,7 @@
   } @else {
     <p class="lead">{{ game().yourChoice === null ? t.bluffVote : t.answerSent }}</p>
   }
-  <div class="stack">
+  <div class="stack choices">
     @for (option of game().options; track option; let index = $index) {
       <button
         type="button"

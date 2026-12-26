@@ -1,0 +1,41 @@
+:host {
+  --muvuki-glyph-size: calc(var(--shy-responsive-unit) * 18);
+
+  display: contents;
+}
+
+mv-color-pads {
+  --muvuki-pad-size: calc(var(--shy-responsive-unit) * 60);
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: calc(var(--shy-responsive-unit) * 6);
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+
+  .option {
+    font-size: calc(var(--shy-responsive-unit) * 20);
+    font-weight: 700;
+    text-align: center;
+  }
+}
+
+.manual {
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 8);
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: calc(var(--shy-responsive-unit) * 4);
+  padding-bottom: calc(var(--shy-responsive-unit) * 4);
+  border-bottom-width: calc(var(--shy-responsive-unit) * 0.5);
+  border-bottom-style: solid;
+  border-bottom-color: var(--shy-color-border);
+}

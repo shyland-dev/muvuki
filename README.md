@@ -11,8 +11,8 @@ Grátis, sem contas e sem instalar nada. Em desenvolvimento.
 ## Jogos
 
 - **Solo ou em grupo:** Chefão (todos contra um robô gigante), Palpite, Sabichão, Última Carta (sozinho, contra dois robôs), Vinte e Um, Palavra Secreta, Reflexo, Sequência, Conta Rápida, Cor Trocada, Verdade ou Mentira, O Intruso, Memória e Dedo Nervoso.
-- **A partir de 2 jogadores:** Bomba-Relógio.
-- **A partir de 3 jogadores:** Rabisco, Quem Me Conhece?, Impostor, Blefe, Quem é mais... e O Que Você Prefere?
+- **A partir de 2 jogadores:** Bomba-Relógio, Cabo de Guerra (dois times) e Desarme a Bomba (cooperativo).
+- **A partir de 3 jogadores:** Sintonia, Rabisco, Quem Me Conhece?, Impostor, Blefe, Quem é mais... e O Que Você Prefere?
 
 O servidor registra a hora de chegada de cada resposta: entre quem acerta, quem envia antes ganha mais pontos. A regra fica em `Game` (`register` e `speedBonus`) e vale para todo jogo com resposta certa.
 
@@ -23,6 +23,8 @@ Com uma sala aberta, a TV e o celular não apagam a tela, e a TV também não ap
 - **Guia:** antes do jogo, a TV e os celulares mostram três passos ilustrados (`client/src/guide-art.ts`). Começa quando todos tocam em "Entendi!", quando o dono começa ou em 90 s. O dono pode desligar.
 - **Votação:** os jogos com voto ficam fixos no painel, com o avatar de quem votou. Os outros passam nos lugares que sobram.
 - **Robôs:** o dono completa a sala com robôs fáceis, médios ou difíceis. Cada jogo diz o que eles fazem em `robotMove`, e `humansOnly` (`GAMES`) marca os jogos de conversa, que eles não jogam.
+- **Plateia:** com as 8 vagas ocupadas, até 20 pessoas entram pelo mesmo QR Code para reagir e apostar em quem vai ganhar. Quando abre uma vaga no salão, qualquer uma delas pode pegar.
+- **Prêmios da festa:** o dono pede no salão ou no placar, e cada jogador recebe um pelo que fez na festa.
 - **Aleatório e Torneio:** não são jogos, mas também recebem votos. O Aleatório sorteia um jogo. O Torneio sorteia 3, 5 ou 7 que cabem no número de jogadores e joga todos em sequência: cada um vale até 1000 pontos, pela posição, e o último vale o dobro.
 - **Início automático:** com mais de 75% prontos, a sala segue em 5 segundos sem esperar os outros. Com todos prontos, segue na hora.
 - **Queda de conexão:** a vaga fica guardada por 2 minutos, e a TV e o celular mostram quanto falta.

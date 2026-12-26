@@ -1,0 +1,47 @@
+@let t = i18n.text();
+<main class="sheet" data-testid="audience">
+  <p class="lead"><mv-logo /> {{ t.room(room().code) }} <mv-player [playerId]="you().id" /></p>
+  <h1 class="headline">{{ t.audienceYou }}</h1>
+  @if (hasSeat()) {
+    <button shyButton type="button" size="lg" block (click)="takeSeat()">
+      {{ t.audienceSeat }}
+    </button>
+  } @else {
+    <p class="lead">{{ t.audienceHint }}</p>
+  }
+  <app-reaction-bar />
+  @if (room().selectedGame; as gameId) {
+    <h2 class="headline">{{ t.games[gameId].name }}</h2>
+  }
+  @if (room().betsMs; as betsMs) {
+    <p class="lead">
+      <strong>{{ t.audienceBet }}</strong> · <mv-countdown [remainingMs]="betsMs" /> s
+    </p>
+    <div class="bets" role="group" [attr.aria-label]="t.audienceBet">
+      @for (player of players(); track player.id) {
+        <button
+          type="button"
+          class="option"
+          [attr.aria-pressed]="room().yourPick === player.id"
+          (click)="pick(player.id)"
+        >
+          <mv-player [playerId]="player.id" />
+        </button>
+      }
+    </div>
+    @if (room().yourPick) {
+      <p class="lead">{{ t.audiencePicked }}</p>
+    }
+  } @else if (room().yourPick; as playerId) {
+    <p class="lead">{{ t.audienceClosed }} <mv-player [playerId]="playerId" /></p>
+  } @else {
+    <p class="lead">{{ t.audienceNoBet }}</p>
+  }
+  @if (room().audienceResult; as result) {
+    <p class="lead">{{ t.audienceRight(result.right, result.total) }}</p>
+  }
+  <p class="lead">{{ t.audienceScore(you().score) }}</p>
+  <button shyButton type="button" variant="ghost" intent="neutral" size="sm" (click)="leave()">
+    {{ t.leaveRoom }}
+  </button>
+</main>

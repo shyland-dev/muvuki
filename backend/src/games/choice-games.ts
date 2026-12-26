@@ -1,4 +1,4 @@
-import { INKS, type Localized } from '@muvuki/shared';
+import { INKS, type Localized, type QuickChallenge } from '@muvuki/shared';
 import { ChoiceGame, type ChoiceRound } from './choice.ts';
 import { shuffle, type GameContext } from './game.ts';
 import { WORD_SETS } from './impostor-words.ts';
@@ -128,4 +128,19 @@ export function likelyGame(context: GameContext, now: number): ChoiceGame {
     optionsArePlayers: true,
     rounds,
   });
+}
+
+/** Pergunta curta de um tipo sorteado: conta, cor da tinta ou intruso. */
+export function quickRound(context: GameContext, level: number): ChoiceRound {
+  const kinds = [
+    () => mathRound(context, level),
+    () => colorRound(context),
+    () => oddRound(context),
+  ];
+  return kinds[Math.floor(context.random() * kinds.length)]!();
+}
+
+/** O que o jogador vê dela. */
+export function challengeOf({ prompt, options, ink }: ChoiceRound): QuickChallenge {
+  return { prompt, options, ink: ink ?? null };
 }

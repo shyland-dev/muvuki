@@ -4,6 +4,8 @@ import { BombIcon } from './bomb-icon';
 import { BossFace } from './boss-face';
 import { ColorCardFace, Ink, SuitCardFace } from './cards';
 import { Drawing } from './drawing';
+import { Glyph } from './glyph';
+import { Rope } from './rope';
 import { I18n } from './i18n/i18n';
 
 /** Um desenho do guia, montado com as peças dos próprios jogos e sem texto a traduzir. */
@@ -24,6 +26,11 @@ type Art =
   | { readonly faces: readonly (Avatar | null)[] }
   | { readonly bomb: true }
   | { readonly boss: true }
+  /** Posição do nó, de -100 a 100. */
+  | { readonly rope: number }
+  | { readonly symbols: readonly number[] }
+  /** Ponto do Sintonia, de 0 a 100. */
+  | { readonly point: number }
   | { readonly drawing: readonly Stroke[] };
 
 const suit = (rank: number, suit: number): SuitCard => ({ rank, suit });
@@ -46,6 +53,13 @@ const FISH: readonly Stroke[] = [
 const RACE: Art = { bubbles: ['+100', '+150', '+125'], best: 1 };
 
 const ART: Record<GameId, readonly [Art, Art, Art]> = {
+  defuse: [{ bomb: true }, { symbols: [3, 5, 7] }, { bubbles: ['?', '!', '...'], best: 1 }],
+  tune: [
+    { point: 70 },
+    { bubbles: ['?', '...', '?'], best: 1 },
+    { bubbles: ['+100', '+100', '+125'], best: 2 },
+  ],
+  tug: [{ rope: 0 }, { options: ['54', '56', '63', '58'], right: 1 }, { rope: -80 }],
   boss: [{ boss: true }, { options: ['54', '56', '63', '58'], right: 1 }, { inkOptions: 0 }],
   guess: [
     { text: '?' },
@@ -132,7 +146,7 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
 
 @Component({
   selector: 'mv-guide-art',
-  imports: [BombIcon, BossFace, ColorCardFace, Drawing, Ink, SuitCardFace],
+  imports: [BombIcon, BossFace, ColorCardFace, Drawing, Glyph, Ink, Rope, SuitCardFace],
   template: `
     @let art = this.art();
     @if ('drawing' in art) {
@@ -186,6 +200,14 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
       }
     } @else if ('bomb' in art) {
       <mv-bomb />
+    } @else if ('symbols' in art) {
+      @for (symbol of art.symbols; track symbol) {
+        <mv-glyph [symbol]="symbol" />
+      }
+    } @else if ('point' in art) {
+      <span class="scale"><span class="point" [style.left.%]="art.point"></span></span>
+    } @else if ('rope' in art) {
+      <mv-rope [value]="art.rope" />
     } @else if ('boss' in art) {
       <mv-boss />
     } @else {
@@ -197,6 +219,10 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
     }
   `,
   styles: `
+    mv-rope {
+      width: calc(var(--muvuki-art-unit) * 90);
+    }
+
     .drawing {
       width: calc(var(--shy-responsive-unit) * 60);
       height: calc(var(--shy-responsive-unit) * 42);
@@ -207,6 +233,7 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
       --muvuki-card-width: calc(var(--muvuki-art-unit) * 24);
       --muvuki-bomb-size: calc(var(--muvuki-art-unit) * 46);
       --muvuki-boss-size: calc(var(--muvuki-art-unit) * 54);
+      --muvuki-glyph-size: calc(var(--muvuki-art-unit) * 32);
       --muvuki-ink-size: calc(var(--muvuki-art-unit) * 20);
 
       display: grid;
@@ -284,6 +311,25 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
       border-bottom-left-radius: calc(var(--muvuki-art-unit) * 3);
       background-color: var(--shy-neutral-600);
       font-size: calc(var(--muvuki-art-unit) * 11);
+    }
+
+    .scale {
+      position: relative;
+      width: calc(var(--muvuki-art-unit) * 120);
+      height: calc(var(--muvuki-art-unit) * 16);
+      border-top-left-radius: calc(var(--muvuki-art-unit) * 5);
+      border-top-right-radius: calc(var(--muvuki-art-unit) * 5);
+      border-bottom-right-radius: calc(var(--muvuki-art-unit) * 5);
+      border-bottom-left-radius: calc(var(--muvuki-art-unit) * 5);
+      background-image: linear-gradient(to right, var(--muvuki-ink-1), var(--muvuki-ink-0));
+    }
+
+    .point {
+      position: absolute;
+      top: calc(var(--muvuki-art-unit) * -6);
+      width: calc(var(--muvuki-art-unit) * 8);
+      height: calc(var(--muvuki-art-unit) * 28);
+      background-color: var(--muvuki-accent-400);
     }
 
     .face {

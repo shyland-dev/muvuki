@@ -1,0 +1,47 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>
+    {{ t.games.defuse.name }} {{ game().round }}/{{ game().rounds }}
+    @if (game().mistakes) {
+      · {{ t.defuseMistakes(game().mistakes) }}
+    }
+  </span>
+</header>
+<section class="stage-center">
+  @if (game().won !== null) {
+    <h1 class="huge">{{ game().won ? t.defuseWon : t.boom }}</h1>
+    <p class="lead">
+      {{ t.defuseStep }} {{ game().solved }}/{{ game().steps }} ·
+      {{ t.defuseMistakes(game().mistakes) }}
+    </p>
+  } @else {
+    <div class="bomb">
+      <mv-bomb />
+      <mv-countdown class="time" [remainingMs]="game().remainingMs ?? 0" />
+      @if (game().current; as current) {
+        <div class="panel">
+          @if (current.kind === 'wires') {
+            @for (wire of current.wires; track $index) {
+              <span class="wire">
+                <span
+                  class="line"
+                  [style.background-color]="'var(--muvuki-ink-' + wire + ')'"
+                ></span>
+                {{ $index + 1 }}
+              </span>
+            }
+          } @else {
+            <mv-glyph [symbol]="current.symbol" />
+          }
+        </div>
+      }
+    </div>
+    <h1 class="headline">{{ t.defuseTasks[game().current.kind] }}</h1>
+    <p class="lead operator">{{ t.defuseOperator }} <mv-player [playerId]="game().operatorId" /></p>
+  }
+  <p class="lights">
+    @for (light of lights(); track $index) {
+      <span class="light" [class.on]="light"></span>
+    }
+  </p>
+</section>

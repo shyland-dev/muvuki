@@ -1,0 +1,36 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.tug.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    @if (game().phase === 'pulling') {
+      {{ t.games.tug.description }}
+    } @else {
+      {{ game().winner === null ? t.tugDraw : t.tugWon(t.teams[game().winner!]) }}
+    }
+  </h1>
+  <div class="field">
+    <div class="pullers" [style.transform]="'translateX(' + game().rope * 0.18 + '%)'">
+      @for (team of teams; track team) {
+        <span class="side" [class.cheer]="game().winner === team">
+          @for (playerId of game().sides[team]; track playerId) {
+            <mv-player mini [playerId]="playerId" />
+          }
+        </span>
+        @if ($first) {
+          <span class="cord"></span>
+        }
+      }
+    </div>
+  </div>
+  <mv-rope [value]="game().rope" />
+  <div class="names">
+    @for (team of teams; track team) {
+      <div [style.color]="'var(--muvuki-team-' + team + ')'">
+        <strong>{{ t.teams[team] }}</strong> {{ game().wins[team] }}
+      </div>
+    }
+  </div>
+</section>

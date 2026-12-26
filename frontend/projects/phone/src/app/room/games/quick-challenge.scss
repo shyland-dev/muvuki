@@ -1,0 +1,39 @@
+:host {
+  display: contents;
+}
+
+/* Altura fixa: os botões não podem sair do lugar entre um desafio e outro. */
+.challenge {
+  display: grid;
+  align-content: center;
+  min-height: calc(var(--shy-responsive-unit) * 40);
+  font-size: calc(var(--shy-responsive-unit) * 15);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: calc(var(--shy-responsive-unit) * 6);
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+
+  .option {
+    min-height: calc(var(--shy-responsive-unit) * 34);
+    padding-right: calc(var(--shy-responsive-unit) * 4);
+    padding-left: calc(var(--shy-responsive-unit) * 4);
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+}
+
+@media (min-aspect-ratio: 18/10) {
+  .challenge {
+    min-height: calc(var(--shy-responsive-unit) * 24);
+  }
+
+  .options {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
+}

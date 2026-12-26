@@ -112,6 +112,10 @@ export class PlayerChip {
         connected: true,
         team: null,
       };
-    return this.socket.room()?.players.find((player) => player.id === id);
+    const room = this.socket.room();
+    const guest = room?.audience.find((person) => person.id === id);
+    return guest
+      ? { ...guest, color: 8, team: null }
+      : room?.players.find((player) => player.id === id);
   });
 }

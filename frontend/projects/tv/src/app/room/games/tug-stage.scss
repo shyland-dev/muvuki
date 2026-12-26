@@ -1,0 +1,75 @@
+:host {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 30);
+
+  display: contents;
+}
+
+.headline {
+  font-size: calc(var(--shy-responsive-unit) * 20);
+}
+
+/* Os times andam junto com a corda. */
+.field {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.pullers {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  width: 78%;
+  margin-right: auto;
+  margin-left: auto;
+  padding-top: calc(var(--shy-responsive-unit) * 14);
+  padding-bottom: calc(var(--shy-responsive-unit) * 4);
+  transition-property: transform;
+  transition-duration: 300ms;
+}
+
+.side {
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: calc(var(--shy-responsive-unit) * 3);
+}
+
+.cheer mv-player {
+  animation-name: muvuki-jump;
+  animation-duration: 500ms;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+.cheer mv-player:nth-child(even) {
+  animation-delay: 250ms;
+}
+
+.cord {
+  height: calc(var(--shy-responsive-unit) * 4);
+  background-color: var(--muvuki-ink-3);
+}
+
+mv-rope {
+  height: calc(var(--shy-responsive-unit) * 16);
+}
+
+.names {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  font-size: calc(var(--shy-responsive-unit) * 18);
+
+  > :first-child {
+    text-align: left;
+  }
+
+  > :last-child {
+    text-align: right;
+  }
+}
+
+@keyframes muvuki-jump {
+  to {
+    transform: translateY(calc(var(--shy-responsive-unit) * -10));
+  }
+}

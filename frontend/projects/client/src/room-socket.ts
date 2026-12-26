@@ -59,6 +59,11 @@ export class RoomSocket {
     () => this.room()?.players.find((player) => player.id === this.room()?.you) ?? null,
   );
 
+  /** Preenchido em vez de `you` para quem está na plateia. */
+  readonly watcher = computed(
+    () => this.room()?.audience.find((person) => person.id === this.room()?.you) ?? null,
+  );
+
   constructor() {
     // Celular desbloqueado ou rede de volta: tenta na hora, sem esperar o intervalo.
     const wake = () => {
@@ -218,8 +223,8 @@ export class RoomSocket {
     const socket = this.socket;
     const before = this.receivedAt();
     const you = this.you();
-    if (!socket || !you) return;
-    this.send({ type: 'ready', ready: you.ready });
+    if (!socket || !(you || this.watcher())) return;
+    this.send({ type: 'ready', ready: you?.ready ?? false });
     setTimeout(() => {
       if (this.socket === socket && this.receivedAt() === before) this.open();
     }, RESUME_CHECK_MS);
