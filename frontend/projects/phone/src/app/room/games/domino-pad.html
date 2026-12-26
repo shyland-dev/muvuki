@@ -1,0 +1,49 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.domino.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (game().winner; as winner) {
+  <p class="secret">{{ winner === you() ? t.fourYouWon : t.fourYouLost }}</p>
+  @if (winner !== you()) {
+    <p class="lead"><mv-player [playerId]="winner" /> {{ t.dominoWon }}</p>
+  }
+} @else {
+  <h1 class="headline">
+    @if (!isYourTurn()) {
+      <mv-player [playerId]="game().turn" /> {{ t.dominoTurn }}
+    } @else {
+      {{ choosing() !== null ? t.dominoSide : ends() ? t.dominoYours : t.dominoFirst }}
+    }
+  </h1>
+  @if (ends(); as ends) {
+    @if (choosing() !== null) {
+      <div class="sides">
+        @for (end of ends; track $index) {
+          <button type="button" class="option" (click)="play(choosing()!, $index)">
+            {{ t.dominoEnd[$index] }} <strong>{{ end }}</strong>
+          </button>
+        }
+      </div>
+    } @else {
+      <p class="lead ends">
+        {{ t.dominoEnds }} <strong>{{ ends[0] }}</strong> <strong>{{ ends[1] }}</strong>
+      </p>
+    }
+  }
+}
+<div class="hand">
+  @for (tile of game().yourHand; track tile.a * 10 + tile.b) {
+    <button
+      type="button"
+      class="tile"
+      [class.fits]="choosing() === null ? tile.left || tile.right : choosing() === $index"
+      [disabled]="!tile.left && !tile.right"
+      [attr.aria-pressed]="choosing() === $index"
+      [attr.aria-label]="t.dominoTile(tile.a, tile.b)"
+      (click)="pick($index)"
+    >
+      <mv-domino vertical [tile]="tile" />
+    </button>
+  }
+</div>

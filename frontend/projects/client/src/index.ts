@@ -33,3 +33,6 @@ export * from './update-notice';
 export * from './reset-on';
 export * from './four-board';
 export * from './territory';
+export * from './domino-tile';
+export * from './race-mark';
+export * from './sea-map';

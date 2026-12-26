@@ -1,0 +1,70 @@
+:host {
+  display: contents;
+}
+.headline {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 20);
+}
+.ring {
+  --cell: calc(var(--shy-responsive-unit) * 37);
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 29);
+  display: grid;
+  position: relative;
+  justify-content: center;
+}
+.small {
+  --cell: calc(var(--shy-responsive-unit) * 27);
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 20);
+}
+.cell {
+  box-sizing: border-box;
+  width: var(--cell);
+  height: var(--cell);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 4);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 4);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 4);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 4);
+  background-color: #e3b778;
+  box-shadow: inset 0 0 0 calc(var(--shy-responsive-unit) * 1) #a8763a;
+  transition-property: transform, opacity;
+  transition-duration: 600ms;
+}
+.shaking {
+  background-color: var(--muvuki-ink-0);
+  animation-name: sumo-shake;
+  animation-duration: 300ms;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+.gone {
+  opacity: 0;
+  transform: scale(0.4);
+  animation-name: none;
+}
+.token {
+  display: grid;
+  position: absolute;
+  top: 0;
+  left: 0;
+  align-items: center;
+  justify-items: center;
+  width: var(--cell);
+  height: var(--cell);
+  line-height: 1;
+  transition-property: transform, opacity;
+  transition-duration: 450ms;
+  transition-timing-function: ease-in-out;
+}
+.out {
+  opacity: 0;
+}
+.lead mv-player {
+  margin-right: calc(var(--shy-responsive-unit) * 4);
+}
+.lead {
+  min-height: calc(var(--shy-responsive-unit) * 20);
+}
+@keyframes sumo-shake {
+  to {
+    opacity: 0.6;
+  }
+}

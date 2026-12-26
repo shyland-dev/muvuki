@@ -1,0 +1,26 @@
+:host {
+  display: contents;
+}
+.seas {
+  --muvuki-cell-size: calc(var(--shy-responsive-unit) * 28);
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 16);
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: calc(var(--shy-responsive-unit) * 40);
+}
+.side {
+  display: grid;
+  justify-items: center;
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+}
+.name,
+.crew {
+  margin-top: 0;
+  margin-bottom: 0;
+  font-size: calc(var(--shy-responsive-unit) * 13);
+}
+.crew {
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+}
