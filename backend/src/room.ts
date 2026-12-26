@@ -59,7 +59,20 @@ const READY_SHARE = 0.75;
 
 /** Chance de acerto dos robôs, do fácil ao difícil. */
 const ROBOT_SKILL = [0.45, 0.7, 0.92] as const;
-const ROBOT_NAMES = ['Bip', 'Chip', 'Pixel', 'Turbo', 'Zap', 'Tilt', 'Byte', 'Zuca', 'Robô', 'Bug'];
+const ROBOT_NAMES = [
+  'Bip',
+  'Chip',
+  'Pixel',
+  'Turbo',
+  'Zap',
+  'Tilt',
+  'Byte',
+  'Zuca',
+  'Robô',
+  'Bug',
+  'Mega',
+  'Laser',
+];
 
 /** Partidas e placares guardados por sala. */
 const HISTORY = 12;

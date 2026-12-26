@@ -108,14 +108,14 @@ export class PlayerChip {
       return {
         name: this.i18n.text().bot(id.slice(3)),
         avatar: 'robot',
-        color: 8,
+        color: 0,
         connected: true,
         team: null,
       };
     const room = this.socket.room();
     const guest = room?.audience.find((person) => person.id === id);
     return guest
-      ? { ...guest, color: 8, team: null }
+      ? { ...guest, color: 0, team: null }
       : room?.players.find((player) => player.id === id);
   });
 }

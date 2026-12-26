@@ -59,3 +59,19 @@
     color: var(--shy-color-text-muted);
   }
 }
+
+:host-context(.crowd) .options {
+  row-gap: calc(var(--shy-responsive-unit) * 3);
+  font-size: calc(var(--shy-responsive-unit) * 8);
+
+  li {
+    padding-top: calc(var(--shy-responsive-unit) * 2.5);
+    padding-bottom: calc(var(--shy-responsive-unit) * 2.5);
+  }
+}
+
+:host-context(.crowd) .board {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 10);
+
+  font-size: calc(var(--shy-responsive-unit) * 8.5);
+}

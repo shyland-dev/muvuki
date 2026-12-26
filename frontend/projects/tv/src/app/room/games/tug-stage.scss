@@ -73,3 +73,7 @@ mv-rope {
     transform: translateY(calc(var(--shy-responsive-unit) * -10));
   }
 }
+
+:host-context(.crowd) {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 20);
+}

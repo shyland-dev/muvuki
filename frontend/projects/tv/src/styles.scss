@@ -224,6 +224,47 @@ body {
   font-size: calc(var(--shy-responsive-unit) * 12);
 }
 
+/* De nove a doze jogadores: seis por linha nas listas e três colunas no placar. */
+.crowd {
+  .people {
+    --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 11);
+
+    grid-template-columns: repeat(6, auto);
+    row-gap: calc(var(--shy-responsive-unit) * 5);
+    column-gap: calc(var(--shy-responsive-unit) * 5);
+    font-size: calc(var(--shy-responsive-unit) * 8.5);
+  }
+
+  .board {
+    --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 12);
+
+    row-gap: calc(var(--shy-responsive-unit) * 4);
+    column-gap: calc(var(--shy-responsive-unit) * 14);
+    font-size: calc(var(--shy-responsive-unit) * 9);
+
+    li {
+      column-gap: calc(var(--shy-responsive-unit) * 5);
+    }
+
+    mv-highlights {
+      --muvuki-highlight-size: calc(var(--shy-responsive-unit) * 6.8);
+
+      max-width: calc(var(--shy-responsive-unit) * 185);
+      margin-top: calc(var(--shy-responsive-unit) * 1);
+    }
+  }
+
+  .stage-footer {
+    --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 9);
+
+    font-size: calc(var(--shy-responsive-unit) * 8.5);
+
+    strong {
+      margin-right: calc(var(--shy-responsive-unit) * 4);
+    }
+  }
+}
+
 /* Rosa e limão, as cores da marca. */
 :root {
   --muvuki-team-0: var(--shy-color-primary-text);

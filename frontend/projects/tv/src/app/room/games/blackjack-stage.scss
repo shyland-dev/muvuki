@@ -24,3 +24,9 @@
 .hand mv-suit-card + mv-suit-card {
   margin-left: calc(var(--shy-responsive-unit) * -5);
 }
+
+:host-context(.crowd) .board {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 14);
+
+  font-size: calc(var(--shy-responsive-unit) * 9);
+}

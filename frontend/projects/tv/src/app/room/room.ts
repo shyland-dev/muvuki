@@ -20,7 +20,7 @@ import {
   standings,
   teamStandings,
 } from '@muvuki/client';
-import { TOURNAMENT } from '@muvuki/shared';
+import { LIMITS, TOURNAMENT } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { GuessStage } from './games/guess-stage';
 import { BlackjackStage } from './games/blackjack-stage';
@@ -91,6 +91,7 @@ function enterFullscreen(): void {
   ],
   templateUrl: './room.html',
   styleUrl: './room.scss',
+  host: { '[class.crowd]': 'isCrowd()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RoomPage {
@@ -106,6 +107,10 @@ export class RoomPage {
   protected readonly totals = computed(() => matchTotals(this.socket.room()?.match?.rounds ?? []));
   protected readonly standings = computed(() => standings(this.socket.room()));
   protected readonly hasTeams = computed(() => teamStandings(this.standings()).length > 0);
+  /** Muita gente: as listas ficam mais compactas. */
+  protected readonly isCrowd = computed(
+    () => (this.socket.room()?.players.length ?? 0) > LIMITS.crowd,
+  );
   /** Quantos da plateia já apostaram. */
   protected readonly bets = computed(
     () => this.socket.room()?.audience.filter((person) => person.hasPicked).length ?? 0,

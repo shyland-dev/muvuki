@@ -1397,7 +1397,7 @@ test('the audience bets, reacts, keeps its place and takes a free seat', () => {
   players[0]!.say({ type: 'host.lobby' });
   back.say({ type: 'audience.seat' });
   assert.equal(back.room.audience.length, 1);
-  players[7]!.say({ type: 'player.leave' });
+  players.at(-1)!.say({ type: 'player.leave' });
   back.say({ type: 'audience.seat' });
   assert.equal(back.room.audience.length, 0);
   assert.equal(back.room.players.at(-1)?.name, 'Gabi');

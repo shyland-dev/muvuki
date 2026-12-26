@@ -1,7 +1,9 @@
 // Contrato entre servidor, TV e celular. Só tipos e constantes: os clientes não carregam o validador.
 
 export const LIMITS = {
-  playersPerRoom: 8,
+  playersPerRoom: 12,
+  /** Acima disso, a TV usa listas mais compactas. */
+  crowd: 8,
   /** Quem chega com a sala cheia. */
   audiencePerRoom: 20,
   screensPerRoom: 4,
