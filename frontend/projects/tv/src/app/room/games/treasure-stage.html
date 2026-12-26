@@ -1,0 +1,30 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.treasure.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    {{ game().won === null ? t.treasureHint : game().won ? t.treasureWon : t.treasureLost }}
+  </h1>
+  <div class="field">
+    <ul class="legend">
+      @for (kind of kinds; track kind) {
+        <li><mv-terrain [terrain]="kind" /> {{ t.treasureTerrains[kind] }}</li>
+      }
+    </ul>
+    <mv-island [game]="game()" />
+    <div class="group">
+      <span
+        >{{ t.treasureShovels }} <strong>{{ game().shovels }}</strong></span
+      >
+      <ul>
+        @for (id of game().players; track id) {
+          <li [class.pending]="game().won === null && !hasVoted(id)">
+            <mv-player mini [playerId]="id" />
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>

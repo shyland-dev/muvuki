@@ -17,7 +17,9 @@ import { BossFace } from './boss-face';
 import { ColorCardFace, Ink, SuitCardFace } from './cards';
 import { Drawing } from './drawing';
 import { Domino } from './domino-tile';
+import { Chest } from './chest';
 import { Glyph } from './glyph';
+import { TerrainIcon } from './terrain-icon';
 import { RaceMark } from './race-mark';
 import { SeaMap } from './sea-map';
 import { HandIcon } from './hand-icon';
@@ -46,6 +48,8 @@ type Art =
   | { readonly rope: number }
   | { readonly symbols: readonly number[] }
   | { readonly arrows: readonly number[] }
+  | { readonly chest: 'open' | 'closed' }
+  | { readonly terrains: readonly number[] }
   | { readonly dominoes: readonly DominoTile[] }
   | { readonly marks: readonly RaceCell[]; readonly race: true }
   | { readonly sea: Sea }
@@ -154,6 +158,18 @@ const ART: Record<GameId, readonly [Art, Art, Art]> = {
       },
     },
   ],
+  tycoon: [
+    { options: ['2', '5'], right: 1 },
+    { bubbles: ['80', '-32', '+32'] },
+    { bubbles: ['410', '375', '520'], best: 2 },
+  ],
+  auction: [{ chest: 'closed' }, { bubbles: ['40', '40', '25'], best: 2 }, { chest: 'open' }],
+  detective: [
+    { faces: ['fox', null, 'frog'] },
+    { bubbles: ['?', '!', '?'], best: 1 },
+    { options: ['?', '?', '?'], right: 1 },
+  ],
+  treasure: [{ terrains: [0, 1, 2, 3] }, { symbols: [3, 5, 4] }, { chest: 'open' }],
   maze: [{ arrows: [3, 0, 2, 1] }, { symbols: [3, 3, 3] }, { arrows: [1, 2] }],
   silent: [
     { bubbles: ['12', '47', '30'] },
@@ -254,6 +270,8 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
 @Component({
   selector: 'mv-guide-art',
   imports: [
+    Chest,
+    TerrainIcon,
     Domino,
     RaceMark,
     SeaMap,
@@ -343,6 +361,12 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
       }
     } @else if ('sea' in art) {
       <mv-sea [sea]="art.sea" />
+    } @else if ('chest' in art) {
+      <mv-chest [open]="art.chest === 'open'" />
+    } @else if ('terrains' in art) {
+      @for (terrain of art.terrains; track terrain) {
+        <mv-terrain class="terrain" [terrain]="terrain" />
+      }
     } @else if ('point' in art) {
       <span class="scale"><span class="point" [style.left.%]="art.point"></span></span>
     } @else if ('rope' in art) {
@@ -376,6 +400,7 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
       --muvuki-domino-size: calc(var(--muvuki-art-unit) * 28);
       --muvuki-mark-size: calc(var(--muvuki-art-unit) * 24);
       --muvuki-cell-size: calc(var(--muvuki-art-unit) * 7.5);
+      --muvuki-chest-size: calc(var(--muvuki-art-unit) * 50);
       --muvuki-arrow-size: calc(var(--muvuki-art-unit) * 26);
       --muvuki-glyph-size: calc(var(--muvuki-art-unit) * 32);
       --muvuki-ink-size: calc(var(--muvuki-art-unit) * 20);
@@ -455,6 +480,10 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
       border-bottom-left-radius: calc(var(--muvuki-art-unit) * 3);
       background-color: var(--shy-neutral-600);
       font-size: calc(var(--muvuki-art-unit) * 11);
+    }
+
+    .terrain {
+      --muvuki-cell-size: calc(var(--muvuki-art-unit) * 26);
     }
 
     .scale {

@@ -36,3 +36,6 @@ export * from './territory';
 export * from './domino-tile';
 export * from './race-mark';
 export * from './sea-map';
+export * from './chest';
+export * from './island-map';
+export * from './terrain-icon';

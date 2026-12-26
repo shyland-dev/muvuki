@@ -1,0 +1,43 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.auction.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (game().result; as result) {
+  <p class="secret">
+    @if (result.winner === you()) {
+      {{ result.value ? t.auctionYours(result.value) : t.auctionFake }}
+    } @else {
+      {{ result.winner ? t.auctionLost : t.auctionNobody }}
+    }
+  </p>
+  <p class="lead">{{ t.auctionMoney(money()) }}</p>
+} @else {
+  <p class="lead">{{ t.auctionClue }}</p>
+  @if (game().yourClue; as clue) {
+    <p class="secret">
+      @if (clue.kind === 'between') {
+        {{ t.auctionBetween(clue.low, clue.high) }}
+      } @else {
+        {{ clue.kind === 'over' ? t.auctionOver(clue.value) : t.auctionUnder(clue.value) }}
+      }
+    </p>
+  }
+  @if (game().yourBid !== null) {
+    <h1 class="headline">{{ t.auctionSent(game().yourBid!) }}</h1>
+  } @else {
+    <h1 class="headline">{{ t.auctionMoney(money()) }}</h1>
+    <p class="bid">{{ bid() }}</p>
+    <div class="changes">
+      @for (amount of changes; track amount) {
+        <button type="button" class="option" (click)="change(amount)">
+          {{ amount > 0 ? '+' : '' }}{{ amount }}
+        </button>
+      }
+    </div>
+    <button shyButton type="button" size="lg" block (click)="send()">
+      {{ bid() ? t.auctionBid(bid()) : t.auctionPass }}
+    </button>
+  }
+  <p class="lead">{{ t.auctionRule }}</p>
+}

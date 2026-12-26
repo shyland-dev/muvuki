@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { Countdown, I18n, PlayerChip, RaceMark } from '@muvuki/client';
 import { RACE, type RaceView } from '@muvuki/shared';
-import { move, playFrames } from './frames';
+import { move, playFrames, sideBySide } from './frames';
 
 @Component({
   selector: 'app-race-stage',
@@ -22,20 +22,12 @@ export class RaceStage {
     const column = cell % RACE.columns;
     return { row, column: row % 2 ? RACE.columns - 1 - column : column };
   });
-  /** Quem divide a casa fica lado a lado. */
-  protected readonly tokens = computed(() => {
-    const frame = this.game().frames[this.frame()]!;
-    const perRow = this.isCrowded() ? 6 : 3;
-    return frame.map(({ playerId, cell }, index) => {
-      const { row, column } = this.places[cell!]!;
-      const slot = frame.slice(0, index).filter((other) => other.cell === cell).length;
-      return {
-        playerId,
-        place: move(column, row),
-        slot: move(slot % perRow, Math.floor(slot / perRow)),
-      };
-    });
-  });
+  protected readonly tokens = computed(() =>
+    sideBySide(this.game().frames[this.frame()]!, this.isCrowded() ? 6 : 3).map((token) => {
+      const { row, column } = this.places[token.cell]!;
+      return { ...token, place: move(column, row) };
+    }),
+  );
   protected readonly rows = computed(() => {
     const { phase, players, picks, chosen } = this.game();
     return players.map((playerId) => ({

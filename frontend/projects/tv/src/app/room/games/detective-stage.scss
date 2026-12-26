@@ -1,0 +1,89 @@
+:host {
+  display: contents;
+}
+.house {
+  display: grid;
+  grid-template-columns: repeat(3, calc(var(--shy-responsive-unit) * 186));
+  grid-auto-rows: calc(var(--shy-responsive-unit) * 82);
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+}
+.room {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 19);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  justify-items: center;
+  box-sizing: border-box;
+  padding-top: calc(var(--shy-responsive-unit) * 5);
+  padding-right: calc(var(--shy-responsive-unit) * 5);
+  padding-bottom: calc(var(--shy-responsive-unit) * 5);
+  padding-left: calc(var(--shy-responsive-unit) * 5);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 6);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0));
+  font-size: calc(var(--shy-responsive-unit) * 13);
+}
+.visitors {
+  display: grid;
+  grid-template-columns: repeat(6, auto);
+  row-gap: calc(var(--shy-responsive-unit) * 3);
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+}
+.room-0 {
+  background-color: #7a3b2e;
+}
+.room-1 {
+  background-color: #3d4f8f;
+}
+.room-2 {
+  background-color: #2f6b46;
+}
+.room-3 {
+  background-color: #6a3f86;
+}
+.room-4 {
+  background-color: #55606e;
+}
+.room-5 {
+  background-color: #8a6a1f;
+}
+.lead {
+  min-height: calc(var(--shy-responsive-unit) * 20);
+  mv-player {
+    margin-right: calc(var(--shy-responsive-unit) * 3);
+  }
+}
+.solution {
+  display: grid;
+  grid-template-columns: repeat(3, calc(var(--shy-responsive-unit) * 170));
+  column-gap: calc(var(--shy-responsive-unit) * 10);
+}
+.card {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  row-gap: calc(var(--shy-responsive-unit) * 6);
+  min-height: calc(var(--shy-responsive-unit) * 90);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 8);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 8);
+  background-color: #fff6e3;
+  color: var(--muvuki-on-player);
+  font-size: calc(var(--shy-responsive-unit) * 22);
+  animation-name: muvuki-pop;
+  animation-duration: 600ms;
+  animation-fill-mode: backwards;
+  small {
+    font-size: calc(var(--shy-responsive-unit) * 12);
+  }
+}
+.card:nth-child(2) {
+  animation-delay: 700ms;
+}
+.card:nth-child(3) {
+  animation-delay: 1400ms;
+}

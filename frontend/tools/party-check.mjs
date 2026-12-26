@@ -192,6 +192,24 @@ class Bot {
       case 'rps-choosing':
         if (this.waits || !game.pairs.some((pair) => pair.players.includes(you))) return null;
         return { type: 'choose', round: game.step, option: this.index % 3 };
+      case 'tycoon-choosing':
+        return this.waits ? null : { type: 'choose', round: game.step, option: this.index % 2 };
+      case 'tycoon-buying':
+        if (this.waits || !game.yourOffer) return null;
+        return { type: 'choose', round: game.step, option: 1 };
+      case 'auction-bidding':
+        if (this.waits) return null;
+        return { type: 'choose', round: game.round, option: 10 * (1 + Math.floor(this.index / 2)) };
+      case 'detective-choosing':
+        if (this.waits || game.yourChoice !== null) return null;
+        return { type: 'choose', round: game.step, option: this.index % 3 };
+      case 'treasure-searching': {
+        if (this.waits) return null;
+        const option = game.terrain.findIndex(
+          (kind, cell) => kind !== 3 && !game.dug.includes(cell),
+        );
+        return { type: 'choose', round: game.step, option };
+      }
       case 'domino-playing': {
         const index = game.yourHand.findIndex((tile) => tile.left || tile.right);
         if (this.waits || game.turn !== you || index < 0) return null;
@@ -1205,6 +1223,108 @@ try {
   };
   await showBoth({ ...fleet, phase: 'reveal', seas: [sea, sea], aims: [], winner: 1 });
   await stage('fleet-reveal');
+  for (const bot of bots) bot.waits = false;
+  await endGame();
+
+  // Magnata: a cidade na TV, e o dinheiro de cada um no celular
+  hold(true);
+  await play('tycoon');
+  await stage('tycoon-choosing');
+  await phone.evaluate(`document.querySelector('.steps .option').click()`);
+  await phone.waitFor(`document.querySelectorAll('.steps .option:disabled').length === 1`);
+  hold(false);
+  await stage('tycoon-moving');
+  for (const bot of bots) bot.waits = true;
+  while (bots[0].room.game.phase === 'moving') await sleep(50);
+  const { game: city } = bots[0].room;
+  const tycoon = {
+    ...city,
+    cells: city.cells.map((cell, i) =>
+      cell.kind === 'lot' && i % 4
+        ? { ...cell, owner: city.players[i % PLAYERS], level: 1 + (i % 3) }
+        : cell,
+    ),
+    rents: city.players.slice(1).map((from, i) => ({ from, to: city.players[i], amount: 120 })),
+    fortunes: city.players.map((playerId, i) => ({ playerId, worth: 1_240 - i * 85 })),
+  };
+  await showBoth(
+    { ...tycoon, phase: 'buying' },
+    { yourOffer: { cell: 5, price: 80 }, yourMoney: 245, yourChange: -55 },
+  );
+  await phone.waitFor(`!!document.querySelector('.steps .right')`);
+  await stage('tycoon-buying');
+  await showBoth({ ...tycoon, phase: 'moving' }, { yourMoney: 305, yourChange: 60 });
+  await stage('tycoon-moving', undefined, 'tycoon-rents');
+  await showBoth({ ...tycoon, phase: 'reveal' }, { yourMoney: 305, yourChange: 0 });
+  await stage('tycoon-reveal');
+  await endGame();
+
+  // Leilão: a pista e o lance são secretos até o fim
+  await play('auction');
+  await stage('auction-bidding');
+  assert(!(await tv.evaluate(`!!document.querySelector('.secret')`)), 'a clue leaked to the TV');
+  await phone.evaluate(`document.querySelector('.changes .option:last-child').click()`);
+  await phone.waitFor(`document.querySelector('.bid').innerText.trim() === '25'`);
+  await stage('auction-bidding', undefined, 'auction-bid');
+  await tap(t.auctionBid(25));
+  await phone.waitFor(`!document.querySelector('.bid')`);
+  hold(false);
+  await stage('auction-reveal');
+  await endGame();
+
+  // Detetive: cada um risca as próprias cartas, e a TV só mostra as salas
+  hold(true);
+  await play('detective');
+  await stage('detective-choosing');
+  assert((await phone.evaluate(`document.querySelectorAll('.known').length`)) === 3, 'three cards');
+  await tap(t.detectiveAccuse);
+  for (const column of [1, 2])
+    await phone.evaluate(
+      `document.querySelector('.column:nth-child(${column}) button:not(.known)').click()`,
+    );
+  await stage('detective-choosing', undefined, 'detective-accusing');
+  await tap(t.detectiveCancel);
+  await phone.evaluate(`document.querySelector('.rooms .option').click()`);
+  await phone.waitFor(`!document.querySelector('.rooms')`);
+  hold(false);
+  await stage('detective-moving');
+  for (const bot of bots) bot.waits = true;
+  while (bots[0].room.game.phase === 'moving') await sleep(50);
+  const { game: mansion } = bots[0].room;
+  await showBoth({ ...mansion, wrong: mansion.players }, { yourChoice: null });
+  await stage('detective-choosing', undefined, 'detective-wrong');
+  await showBoth({ ...mansion, phase: 'reveal', solution: [5, 11, 13], winners: mansion.players });
+  await stage('detective-reveal');
+  await endGame();
+
+  // Caça ao Tesouro: as pistas só nos celulares, e a casa mais votada é cavada
+  await play('treasure');
+  await stage('treasure-searching');
+  assert(!(await tv.evaluate(`!!document.querySelector('.facts')`)), 'a clue leaked to the TV');
+  const land = `[...document.querySelectorAll('mv-island button:not(:disabled)')]`;
+  await phone.evaluate(`${land}[0].click()`);
+  await phone.waitFor(`!!document.querySelector('mv-island .yours')`);
+  await stage('treasure-searching', undefined, 'treasure-voted');
+  hold(false);
+  // A casa cavada é a errada ou, com sorte, a do tesouro.
+  await tv.waitFor(
+    `!!document.querySelector('[data-stage="treasure-reveal"]') || document.querySelector('.group strong').innerText.trim() === '2'`,
+  );
+  for (const bot of bots) bot.waits = true;
+  await sleep(500);
+  const { game: island } = bots[0].room;
+  const facts = [
+    { kind: 'terrain', terrain: 2, not: true },
+    { kind: 'near', terrain: 1, not: false },
+    { kind: 'half', side: 1 },
+    { kind: 'distance', landmark: 0, steps: 4 },
+  ];
+  const treasure = island.terrain.findLastIndex((kind) => kind !== 3);
+  await showBoth(
+    { ...island, phase: 'reveal', won: true, treasure, dug: [treasure - 1], votes: [] },
+    { yourFacts: facts },
+  );
+  await stage('treasure-reveal');
   for (const bot of bots) bot.waits = false;
   await endGame();
 
