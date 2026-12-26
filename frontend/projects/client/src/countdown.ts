@@ -21,6 +21,10 @@ import { RoomSocket } from './room-socket';
     }
 
     .urgent {
+      display: inline-block;
+      animation-name: muvuki-pulse;
+      animation-duration: 1000ms;
+      animation-iteration-count: infinite;
       color: var(--shy-color-primary-text);
     }
   `,

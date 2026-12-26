@@ -52,6 +52,8 @@ const CARD = `
     font-weight: 700;
     line-height: 1;
     vertical-align: middle;
+    animation-name: muvuki-flip;
+    animation-duration: 350ms;
   }
 
   svg {

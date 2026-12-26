@@ -5,13 +5,16 @@
 </header>
 <section class="stage-center">
   @if (game().winnerId; as winner) {
+    <mv-confetti />
     <h1 class="headline"><mv-player [playerId]="winner" /> {{ t.won }}</h1>
   } @else if (game().turn; as turn) {
     <h1 class="headline">{{ t.turnOf }} <mv-player [playerId]="turn" /></h1>
   }
   <div class="table">
     <div>
-      <mv-color-card [card]="game().top" />
+      @for (card of [game().top]; track card.id) {
+        <mv-color-card [card]="card" />
+      }
       <p class="lead">
         {{ t.colorInPlay }} <mv-ink [ink]="game().color" /> {{ i18n.inks()[game().color] }}
       </p>

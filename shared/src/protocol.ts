@@ -92,8 +92,8 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'likely', minPlayers: 3, rules: { seconds: [25, 10, 90, 5], rounds: [6, 3, 15, 1] } },
 ];
 
-/** Ajustes da sala. `resetScores`: placar novo quando alguém entra ou sai. */
-export const OPTION_KEYS = ['speedBonus', 'resetScores'] as const;
+/** Ajustes da sala. `guide`: explica cada jogo antes de começar. `resetScores`: placar novo quando alguém entra ou sai. */
+export const OPTION_KEYS = ['guide', 'speedBonus', 'resetScores'] as const;
 export type OptionKey = (typeof OPTION_KEYS)[number];
 
 /** Tintas do Cor Trocada, da Sequência e da Última Carta: o índice é o de `--muvuki-ink-N`. */
@@ -224,7 +224,10 @@ export interface PlayerView {
 export interface RoomView {
   readonly code: string;
   readonly language: Language;
-  readonly phase: 'lobby' | 'playing' | 'results';
+  /** `guide`: como jogar, antes da partida. */
+  readonly phase: 'lobby' | 'guide' | 'playing' | 'results';
+  /** Tempo até a partida começar sozinha. Nulo fora do guia. */
+  readonly guideMs: number | null;
   readonly players: readonly PlayerView[];
   /** Nulo na TV. */
   readonly you: string | null;
