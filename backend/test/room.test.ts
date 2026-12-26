@@ -12,7 +12,14 @@ import type {
   ServerMessage,
   Vote,
 } from '@muvuki/shared';
-import { GAMES, LANGUAGES, LIMITS, MEMORY_PAIRS, TOURNAMENT } from '@muvuki/shared';
+import {
+  GAMES,
+  LANGUAGES,
+  LIMITS,
+  MEMORY_PAIRS,
+  TOURNAMENT,
+  type SeenQuestions,
+} from '@muvuki/shared';
 import { handTotal } from '../src/games/blackjack.ts';
 import { BLUFF_QUESTIONS } from '../src/games/bluff-questions.ts';
 import { QUESTIONS } from '../src/games/guess-questions.ts';
@@ -981,4 +988,52 @@ test('rooms go back to normal if the update never comes', () => {
   mock.timers.tick(30 * 60_000);
   assert.equal(screen.room.updating, false);
   assert.equal(screen.room.phase, 'guide');
+});
+
+test('truth: a surer answer pays more and a mistake costs points', () => {
+  const players = ['Ana', 'Bia', 'Caio', 'Duda'].map(join);
+  players[0]!.say({ type: 'host.option', key: 'speedBonus', value: false });
+  play('truth', players);
+  const { prompt } = gameOf(screen, 'choice');
+  const right = FACTS.find((fact) => fact.text.pt === prompt)!.answer ? 0 : 1;
+  act(players[0]!, { type: 'choose', round: 1, option: right, bet: 2 });
+  assert.equal(gameOf(screen, 'choice').result, null);
+  act(players[1]!, { type: 'choose', round: 1, option: 1 - right, bet: 2 });
+  act(players[2]!, { type: 'choose', round: 1, option: right });
+  act(players[3]!, { type: 'choose', round: 1, option: 1 - right, bet: 1 });
+  const { entries } = gameOf(screen, 'choice').result!;
+  const pointsOf = (peer: FakePeer) =>
+    entries.find((entry) => entry.playerId === peer.room.you)!.points;
+  assert.deepEqual(players.map(pointsOf), [200, -200, 50, -50]);
+});
+
+test('a screen carries the seen questions to its next party', () => {
+  const seenBy = (peer: FakePeer) =>
+    peer.log.flatMap((message) => (message.type === 'seen' ? [message.seen] : [])).at(-1);
+  const playQuiz = (tv: FakePeer): string[] => {
+    screen = tv;
+    const ana = join('Ana');
+    play('quiz', [ana]);
+    const before = seenBy(tv);
+    const prompts: string[] = [];
+    while (ana.room.phase === 'playing') {
+      prompts.push(gameOf(tv, 'choice').prompt);
+      // Durante a partida, nada sai do servidor.
+      assert.equal(seenBy(tv), before);
+      act(ana, { type: 'choose', round: prompts.length, option: 0 });
+      mock.timers.tick(6_000);
+    }
+    assert.ok(!ana.log.some((message) => message.type === 'seen'));
+    return prompts;
+  };
+  const all: string[] = [];
+  let seen: SeenQuestions | undefined;
+  // O banco inteiro sai antes da primeira repetição.
+  for (let party = 0; party < Math.floor(QUIZ_QUESTIONS.length / 8); party++) {
+    const tv = new FakePeer(hub, `tv${party}`);
+    assert.equal(tv.say({ type: 'screen.create', seen }), null);
+    all.push(...playQuiz(tv));
+    seen = seenBy(tv);
+  }
+  assert.equal(new Set(all).size, all.length);
 });

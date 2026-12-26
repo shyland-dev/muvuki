@@ -5,6 +5,7 @@ import type {
   ErrorCode,
   GameAction,
   RoomView,
+  SeenQuestions,
   ServerMessage,
 } from '@muvuki/shared';
 
@@ -19,6 +20,7 @@ interface Session {
   readonly token: string;
 }
 
+const SEEN_KEY = 'muvuki.seen';
 const RETRY_MS = [500, 1_000, 2_000, 4_000, 8_000];
 /** Durante a troca de versão o servidor volta em segundos. */
 const UPDATE_RETRY_MS = 1_500;
@@ -65,6 +67,15 @@ export class RoomSocket {
       return session && (!code || session.code === code) ? session : null;
     } catch {
       return null;
+    }
+  }
+
+  /** Perguntas que já saíram nas festas desta tela. */
+  seenQuestions(): SeenQuestions | undefined {
+    try {
+      return JSON.parse(localStorage.getItem(SEEN_KEY) ?? 'null') ?? undefined;
+    } catch {
+      return undefined;
     }
   }
 
@@ -120,6 +131,13 @@ export class RoomSocket {
         this.receivedAt.set(performance.now());
         this.room.set(message.room);
         this.status.set('online');
+        break;
+      case 'seen':
+        try {
+          localStorage.setItem(SEEN_KEY, JSON.stringify(message.seen));
+        } catch {
+          // Armazenamento bloqueado: a próxima festa pode repetir perguntas.
+        }
         break;
       case 'error':
         // A sala não passou para a versão nova.

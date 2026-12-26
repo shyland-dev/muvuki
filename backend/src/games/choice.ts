@@ -1,4 +1,4 @@
-import type { ChoiceGameId, ChoiceView, GameAction } from '@muvuki/shared';
+import { TRUTH_BETS, type ChoiceGameId, type ChoiceView, type GameAction } from '@muvuki/shared';
 import { Game, type GameContext } from './game.ts';
 
 export interface ChoiceRound {
@@ -13,6 +13,8 @@ export interface ChoiceConfig {
   readonly id: ChoiceGameId;
   readonly revealMs: number;
   readonly optionsArePlayers?: boolean;
+  /** Cada um diz quanta certeza tem, e errar pode tirar pontos. */
+  readonly hasBets?: boolean;
   readonly rounds: readonly ChoiceRound[];
 }
 
@@ -24,6 +26,7 @@ export class ChoiceGame extends Game {
   private index = 0;
   private phase: ChoiceView['phase'] = 'answering';
   private readonly choices = new Map<string, number>();
+  private readonly bets = new Map<string, number>();
   private result: ChoiceView['result'] = null;
 
   constructor(context: GameContext, now: number, config: ChoiceConfig) {
@@ -38,6 +41,7 @@ export class ChoiceGame extends Game {
       return;
     if (action.round !== this.index + 1 || action.option >= this.round.options.length) return;
     this.choices.set(playerId, action.option);
+    if (this.config.hasBets) this.bets.set(playerId, action.bet ?? 0);
     this.register(playerId, now);
     this.settle(now);
   }
@@ -58,6 +62,7 @@ export class ChoiceGame extends Game {
       this.index++;
       this.phase = 'answering';
       this.choices.clear();
+      this.bets.clear();
       this.result = null;
       this.openAnswers(now);
       this.deadline = now + this.answerMs;
@@ -99,10 +104,12 @@ export class ChoiceGame extends Game {
     else
       for (const id of this.context.players) this.tally.add(id, 'majority', isRight(id) ? 1 : 0, 1);
     const entries = this.context.players.map((playerId) => {
-      const points = isRight(playerId) ? CORRECT + (bonuses.get(playerId) ?? 0) : 0;
+      const bet = this.bets.get(playerId) ?? null;
+      const { right, wrong } = bet === null ? { right: CORRECT, wrong: 0 } : TRUTH_BETS[bet]!;
+      const points = isRight(playerId) ? right + (bonuses.get(playerId) ?? 0) : wrong;
       this.award(playerId, points);
       const choice = this.choices.get(playerId) ?? null;
-      return { playerId, choice, timeMs: this.timeOf(playerId), points };
+      return { playerId, choice, bet, timeMs: this.timeOf(playerId), points };
     });
     return { correct, entries: entries.sort((a, b) => b.points - a.points) };
   }

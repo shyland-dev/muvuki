@@ -90,7 +90,7 @@ export function truthGame(context: GameContext, now: number): ChoiceGame {
     options: TRUTH[context.language],
     correct: [answer ? 0 : 1],
   }));
-  return new ChoiceGame(context, now, { id: 'truth', revealMs: 6_000, rounds });
+  return new ChoiceGame(context, now, { id: 'truth', revealMs: 6_000, hasBets: true, rounds });
 }
 
 export function ratherGame(context: GameContext, now: number): ChoiceGame {

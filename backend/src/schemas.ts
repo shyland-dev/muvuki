@@ -10,6 +10,7 @@ import {
   RULE_KEYS,
   SPECIAL_VOTES,
   TOURNAMENT,
+  TRUTH_BETS,
   type ClientMessage,
 } from '@muvuki/shared';
 import { z } from 'zod';
@@ -50,6 +51,12 @@ const action = z.discriminatedUnion('type', [
     type: z.literal('choose'),
     round: z.number().int(),
     option: z.number().int().min(0).max(15),
+    bet: z
+      .number()
+      .int()
+      .min(0)
+      .max(TRUTH_BETS.length - 1)
+      .optional(),
   }),
   z.object({
     type: z.literal('card.play'),
@@ -81,7 +88,12 @@ const action = z.discriminatedUnion('type', [
 ]);
 
 const message = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('screen.create'), language: z.enum(LANGUAGES).optional() }),
+  z.object({
+    type: z.literal('screen.create'),
+    language: z.enum(LANGUAGES).optional(),
+    // Memória estragada no navegador não pode impedir a sala de abrir.
+    seen: z.record(z.string().max(20), z.string().max(400)).optional().catch(undefined),
+  }),
   z.object({ type: z.literal('screen.join'), code, token: token.optional() }),
   z.object({
     type: z.literal('player.join'),
