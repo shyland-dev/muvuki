@@ -1,4 +1,4 @@
-import { Injectable, effect, inject } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { RoomSocket } from '@muvuki/client';
 import type { RoomView } from '@muvuki/shared';
 import { cuesBetween, hurryMs, sceneOf, type Cue } from './cues';
@@ -21,6 +21,8 @@ const TENSION_SHARE = 0.4;
 const BOMB_TENSION = 0.6;
 /** Folga para reconhecer que a etapa acabou por tempo. */
 const EXPIRY_MS = 200;
+/** O navegador leva um instante para liberar o som quando ele é permitido. */
+const UNLOCK_MS = 1_500;
 /** Entre dois sons do mesmo instante. */
 const CUE_GAP = 0.5;
 
@@ -53,6 +55,12 @@ export class Sound {
   private deadline: number | null = null;
   private stageMs = 0;
   private ticks: ReturnType<typeof setTimeout>[] = [];
+  private readonly isSuspended = signal(false);
+  /** O navegador espera um toque para tocar, por exemplo depois de recarregar a página. */
+  readonly isBlocked = computed(() => {
+    const options = this.socket.room()?.settings.options;
+    return this.isSuspended() && !!options && (options.music || options.sounds);
+  });
 
   constructor() {
     effect(() => this.update(this.socket.room()));
@@ -84,10 +92,14 @@ export class Sound {
     // Sem Web Audio, a festa segue sem som.
     if (!('AudioContext' in window)) return;
     this.context = new AudioContext();
-    this.context.onstatechange = () => this.show();
+    this.context.onstatechange = () => {
+      if (this.context?.state === 'running') this.isSuspended.set(false);
+      this.show();
+    };
     const limiter = this.context.createDynamicsCompressor();
     limiter.connect(this.context.destination);
     this.output = limiter;
+    setTimeout(() => this.isSuspended.set(this.context?.state === 'suspended'), UNLOCK_MS);
     void this.prepare();
   }
 

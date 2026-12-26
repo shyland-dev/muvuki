@@ -14,6 +14,7 @@ import {
   matchTotals,
   OfflinePlayers,
   StartingBar,
+  UpdateNotice,
   nextTournamentGame,
   standings,
 } from '@muvuki/client';
@@ -67,6 +68,7 @@ function enterFullscreen(): void {
     ReflexStage,
     OfflinePlayers,
     StartingBar,
+    UpdateNotice,
   ],
   templateUrl: './room.html',
   styleUrl: './room.scss',
@@ -75,6 +77,7 @@ function enterFullscreen(): void {
 export class RoomPage {
   protected readonly i18n = inject(I18n);
   protected readonly socket = inject(RoomSocket);
+  protected readonly sound = inject(Sound);
   protected readonly notice = computed(() => {
     const closed = this.socket.closed();
     const error = this.socket.error();
@@ -92,7 +95,6 @@ export class RoomPage {
 
   constructor() {
     inject(KeepAwake);
-    inject(Sound);
     // O primeiro toque ou tecla põe a página em tela cheia: some a barra do navegador e o vídeo do `KeepAwake` cobre a TV.
     for (const event of ['click', 'keydown'])
       document.addEventListener(event, enterFullscreen, { once: true });

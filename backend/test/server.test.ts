@@ -1,15 +1,20 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { existsSync } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
 import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { after, before, test } from 'node:test';
 import { LIMITS } from '@muvuki/shared';
 import { WebSocket } from 'ws';
 import { createServer } from '../src/server.ts';
 
-let app: Awaited<ReturnType<typeof createServer>>;
+let app: Awaited<ReturnType<typeof createServer>>['app'];
 let host = '';
 before(async () => {
-  app = await createServer({ trustProxy: true });
+  ({ app } = await createServer({ trustProxy: true }));
   await app.listen({ port: 0, host: '127.0.0.1' });
   host = `127.0.0.1:${(app.server.address() as AddressInfo).port}`;
 });
@@ -56,4 +61,44 @@ test('drops oversized messages', async () => {
   socket.send('x'.repeat(LIMITS.messageBytes + 1));
   const [code] = await once(socket, 'close');
   assert.equal(code, 1009);
+});
+
+test('rooms survive a server update', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'muvuki-state-'));
+  const stateFile = join(folder, 'rooms.json');
+  const start = async () => {
+    const server = await createServer({ trustProxy: false, stateFile });
+    await server.app.listen({ port: 0, host: '127.0.0.1' });
+    const address = `127.0.0.1:${(server.app.server.address() as AddressInfo).port}`;
+    const open = async (message: object) => {
+      const socket = new WebSocket(`ws://${address}/ws`, { origin: `http://${address}` });
+      const messages: { type: string; code: string; token: string }[] = [];
+      socket.on('message', (data) => messages.push(JSON.parse(String(data))));
+      await once(socket, 'open');
+      socket.send(JSON.stringify(message));
+      while (!messages.length) await once(socket, 'message');
+      return { messages, welcome: messages[0]! };
+    };
+    return { ...server, open };
+  };
+  try {
+    const old = await start();
+    const screen = await old.open({ type: 'screen.create' });
+    const { code } = screen.welcome;
+    const player = await old.open({ type: 'player.join', code, name: 'Ana', avatar: 'fox' });
+    await old.app.close();
+    assert.ok(!player.messages.some((message) => message.type === 'closed'));
+    assert.ok(existsSync(stateFile));
+
+    const next = await start();
+    while (existsSync(stateFile)) await sleep(5);
+    const { token } = player.welcome;
+    const back = await next.open({ type: 'player.resume', code, token });
+    assert.equal(back.welcome.type, 'welcome');
+    const tv = await next.open({ type: 'screen.join', code, token: screen.welcome.token });
+    assert.equal(tv.welcome.type, 'welcome');
+    await next.app.close();
+  } finally {
+    await rm(folder, { recursive: true });
+  }
 });

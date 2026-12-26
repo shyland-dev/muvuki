@@ -203,6 +203,8 @@ body {
 }
 
 .stage-footer mv-logo {
+  --muvuki-release-size: calc(var(--shy-responsive-unit) * 7);
+
   margin-right: calc(var(--shy-responsive-unit) * 6);
 }
 

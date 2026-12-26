@@ -895,3 +895,90 @@ test('only the host turns the music off, even during a game', () => {
   ana!.say({ type: 'host.option', key: 'guide', value: false });
   assert.equal(screen.room.settings.options.guide, true, 'other options only in the lobby');
 });
+
+/** Troca o servidor e reconecta todos, como as páginas fazem. */
+const updateServer = (players: FakePeer[]) => {
+  const saved = JSON.parse(JSON.stringify(hub.suspend()));
+  hub = new Hub();
+  hub.restore(saved);
+  const { code } = screen;
+  const next = new FakePeer(hub);
+  assert.equal(next.say({ type: 'screen.join', code, token: screen.token }), null);
+  screen = next;
+  return players.map(({ token }) => {
+    const peer = new FakePeer(hub);
+    assert.equal(peer.say({ type: 'player.resume', code, token }), null);
+    return peer;
+  });
+};
+
+test('an update waits for the match, blocks new ones and keeps the room', () => {
+  let players = crowd(3);
+  players[0]!.say({ type: 'host.option', key: 'music', value: false });
+  play('taps', players);
+  hub.announceUpdate();
+  assert.equal(screen.room.updating, true);
+  assert.equal(hub.playingCount, 1);
+  for (let second = 0; second < 300 && screen.room.phase === 'playing'; second++) {
+    const { game } = screen.room;
+    if (game?.id === 'taps' && game.phase === 'go')
+      players[1]!.say({
+        type: 'game.action',
+        action: { type: 'taps', round: game.round, count: 30 },
+      });
+    mock.timers.tick(1_000);
+  }
+  assert.equal(screen.room.phase, 'results');
+  assert.equal(hub.playingCount, 0);
+  players[0]!.say({ type: 'host.replay' });
+  getReady(players);
+  mock.timers.tick(TIMES.results);
+  assert.equal(screen.room.phase, 'results', 'nothing starts during the update');
+
+  const before = screen.room;
+  assert.ok(before.players[1]!.score > 0);
+  players = updateServer(players);
+  assert.equal(screen.room.updating, false);
+  assert.deepEqual(
+    screen.room.players,
+    before.players.map((player) => ({ ...player, ready: false })),
+  );
+  assert.deepEqual(screen.room.results, before.results);
+  assert.deepEqual(screen.room.history, before.history);
+  assert.equal(screen.room.settings.options.music, false);
+  getReady(players);
+  assert.equal(screen.room.phase, 'lobby');
+  play('quiz', players);
+});
+
+test('a tournament continues after an update, even with a match interrupted', () => {
+  let players = crowd(4);
+  vote(players, 'tournament');
+  getReady(players);
+  getReady(players);
+  getReady(players);
+  waitFor('results');
+  const before = screen.room.tournament;
+  players = updateServer(players);
+  assert.equal(screen.room.phase, 'results');
+  assert.deepEqual(screen.room.tournament, before);
+  getReady(players);
+  assert.equal(screen.room.phase, 'guide');
+  getReady(players);
+  assert.equal(screen.room.phase, 'playing');
+  updateServer(players);
+  assert.equal(screen.room.phase, 'guide');
+  assert.equal(screen.room.tournament!.index, 1);
+});
+
+test('rooms go back to normal if the update never comes', () => {
+  const players = crowd(2);
+  hub.announceUpdate();
+  vote(players, 'quiz');
+  getReady(players);
+  assert.equal(screen.room.phase, 'lobby');
+  // Mantém a sala viva até o prazo.
+  mock.timers.tick(30 * 60_000);
+  assert.equal(screen.room.updating, false);
+  assert.equal(screen.room.phase, 'guide');
+});

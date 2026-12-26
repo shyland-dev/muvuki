@@ -5,6 +5,10 @@ const plural = (count: number, one: string, many: string) => `${count} ${count =
 export const es: Messages = {
   locale: 'es',
   offline: 'Sin conexión. Intentando volver...',
+  updateLater:
+    'Hay una versión nueva de Muvuki. Terminen la partida: la sala se actualiza sola después.',
+  updateNow: 'Actualizando Muvuki. La sala ya vuelve, con los jugadores y el marcador.',
+  soundHint: 'Presiona OK en el control o haz clic en la pantalla para encender el sonido.',
   errors: {
     unreachable: 'No se pudo conectar. Revisa tu internet e inténtalo de nuevo.',
     invalid_message: 'Algo salió mal. Inténtalo de nuevo.',
