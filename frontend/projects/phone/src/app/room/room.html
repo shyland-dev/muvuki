@@ -1,7 +1,10 @@
 @let t = i18n.text();
 @if (socket.room(); as room) {
   @if (socket.status() === 'reconnecting') {
-    <p class="offline" role="status">{{ t.offline }}</p>
+    <p class="offline" role="status">
+      {{ t.offline }} {{ t.seatKept }}
+      <mv-elapsed countdown [ms]="seatMs" [since]="socket.droppedAt()" />
+    </p>
   }
   <mv-starting-bar />
   @if (room.game; as game) {

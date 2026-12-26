@@ -14,6 +14,9 @@ export const LIMITS = {
   lieLength: 30,
 } as const;
 
+/** Vaga guardada para quem caiu ou bloqueou o celular. */
+export const SEAT_MS = 120_000;
+
 /** Idiomas da sala. */
 export const LANGUAGES = ['pt', 'en', 'es'] as const;
 export type Language = (typeof LANGUAGES)[number];
@@ -259,6 +262,8 @@ export interface PlayerView {
   /** De 1 a 8, igual a `--muvuki-player-N`. */
   readonly color: number;
   readonly connected: boolean;
+  /** Tempo até perder a vaga. Nulo com o jogador conectado. */
+  readonly leavesInMs: number | null;
   readonly ready: boolean;
   readonly host: boolean;
   readonly score: number;
@@ -283,7 +288,7 @@ export interface RoomView {
   readonly startsInMs: number | null;
   readonly tournament: TournamentView | null;
   readonly game: GameView | null;
-  /** Desde a entrada do primeiro jogador. Nulo com a sala vazia. */
+  /** Desde o começo da primeira partida. Nulo antes dela. */
   readonly elapsedMs: number | null;
   readonly settings: RoomSettings;
   /** Partida em andamento. */

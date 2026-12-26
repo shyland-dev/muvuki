@@ -56,6 +56,8 @@ export const es: Messages = {
   language: 'Idioma de la sala',
   players: 'Jugadores',
   reconnecting: 'reconectando',
+  leavesIn: 'se cayó · sale en',
+  seatKept: 'Tu lugar se guarda por',
   readyStatus: 'listo',
   hostStatus: 'anfitrión',
   nextGame: 'Próximo juego',

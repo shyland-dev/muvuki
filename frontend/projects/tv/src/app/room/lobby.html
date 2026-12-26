@@ -22,15 +22,11 @@
           <mv-player [playerId]="player.id" />
           <strong class="score">{{ player.score || '' }}</strong>
           <span class="status">
-            {{
-              !player.connected
-                ? t.reconnecting
-                : player.ready
-                  ? t.readyStatus
-                  : player.host
-                    ? t.hostStatus
-                    : ''
-            }}
+            @if (player.leavesInMs !== null) {
+              {{ t.leavesIn }} <mv-elapsed countdown [ms]="player.leavesInMs" />
+            } @else {
+              {{ player.ready ? t.readyStatus : player.host ? t.hostStatus : '' }}
+            }
           </span>
         </li>
       }
