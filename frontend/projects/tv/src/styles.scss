@@ -1,4 +1,18 @@
 /* Estilos globais da TV. Layout sempre com grid: `gap` em flexbox não existe no Chromium 68. */
+/* A unidade da lib tem uma parte fixa e não encolhe toda com a tela. Aqui ela é só proporcional:
+   o que cabe em 1920x1080 cabe em qualquer TV, com ou sem a barra do navegador. */
+@media (min-aspect-ratio: 16/9) {
+  :root {
+    --shy-responsive-unit: calc(var(--shy-dynamic-height-unit) * 0.286);
+  }
+}
+
+@media (min-aspect-ratio: 4/3) and (max-aspect-ratio: 16/9) {
+  :root {
+    --shy-responsive-unit: calc(var(--shy-dynamic-width-unit) * 0.1608);
+  }
+}
+
 .stage {
   display: grid;
   grid-template-rows: auto 1fr;

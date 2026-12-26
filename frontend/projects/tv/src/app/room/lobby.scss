@@ -81,11 +81,14 @@
 .games {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr 1fr;
-  row-gap: calc(var(--shy-responsive-unit) * 6);
   column-gap: calc(var(--shy-responsive-unit) * 8);
+  /* A altura não muda entre as páginas. */
+  min-height: calc(var(--shy-responsive-unit) * 88);
 }
 
 .game {
+  animation-name: appear;
+  animation-duration: 400ms;
   border-top-color: var(--shy-color-border);
   border-right-color: var(--shy-color-border);
   border-bottom-color: var(--shy-color-border);
@@ -108,11 +111,45 @@
   white-space: nowrap;
 }
 
+.game-text {
+  color: var(--shy-color-text-muted);
+  font-size: calc(var(--shy-responsive-unit) * 9);
+}
+
+.pages {
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: center;
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+
+  span {
+    width: calc(var(--shy-responsive-unit) * 4);
+    height: calc(var(--shy-responsive-unit) * 4);
+    border-top-left-radius: 50%;
+    border-top-right-radius: 50%;
+    border-bottom-right-radius: 50%;
+    border-bottom-left-radius: 50%;
+    background-color: var(--shy-color-border-strong);
+  }
+
+  .current {
+    background-color: var(--muvuki-accent-400);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
 .game-votes {
   color: var(--muvuki-accent-400);
   font-weight: 600;
 }
 
 .hint {
+  /* Reserva duas linhas: o texto muda conforme os votos. */
+  min-height: calc(var(--shy-responsive-unit) * 34);
   font-size: calc(var(--shy-responsive-unit) * 11);
 }
