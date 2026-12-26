@@ -197,11 +197,18 @@ export class ImpostorGame extends Game {
     const bonuses = this.speedBonus((id) => this.votes.get(id) === this.impostorId);
     if (!caught) this.award(this.impostorId, ESCAPED);
     else if (guessedWord) this.award(this.impostorId, GUESSED_WORD);
+    const outcome = !caught && !guessedWord ? 'escaped' : guessedWord ? 'guessedWord' : 'caught';
+    this.tally.add(this.impostorId, outcome, 1);
     for (const id of this.context.players) {
       if (id === this.impostorId) continue;
-      if (caught && !guessedWord) this.award(id, CREW_WIN);
-      if (this.votes.get(id) === this.impostorId)
+      if (caught && !guessedWord) {
+        this.award(id, CREW_WIN);
+        this.tally.add(id, 'crewWin', 1);
+      }
+      if (this.votes.get(id) === this.impostorId) {
         this.award(id, RIGHT_VOTE + (bonuses.get(id) ?? 0));
+        this.tally.add(id, 'foundImpostor', 1);
+      }
     }
     this.endRound();
     this.enter('reveal', now);

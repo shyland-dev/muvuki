@@ -1,4 +1,4 @@
-import type { ChoiceGameId, ChoiceView, GameAction, SuitCard } from '@muvuki/shared';
+import type { ChoiceGameId, ChoiceView, GameAction } from '@muvuki/shared';
 import { Game, type GameContext } from './game.ts';
 
 export interface ChoiceRound {
@@ -7,9 +7,6 @@ export interface ChoiceRound {
   /** Índices certos. Nulo: vence a opção mais votada. */
   readonly correct: readonly number[] | null;
   readonly ink?: number;
-  readonly card?: SuitCard;
-  /** Só aparece no resultado. */
-  readonly nextCard?: SuitCard;
 }
 
 export interface ChoiceConfig {
@@ -68,7 +65,7 @@ export class ChoiceGame extends Game {
   }
 
   override view(viewer: string | null, now: number): ChoiceView {
-    const { prompt, options, ink, card, nextCard } = this.round;
+    const { prompt, options, ink } = this.round;
     const participating = this.isPlaying(viewer);
     return {
       id: 'choice',
@@ -83,8 +80,6 @@ export class ChoiceGame extends Game {
       options,
       optionsArePlayers: this.config.optionsArePlayers ?? false,
       ink: ink ?? null,
-      card: card ?? null,
-      nextCard: this.phase === 'reveal' ? (nextCard ?? null) : null,
       answered: [...this.choices.keys()],
       yourChoice: participating ? (this.choices.get(viewer) ?? null) : null,
       result: this.result,
@@ -100,6 +95,9 @@ export class ChoiceGame extends Game {
     const isRight = (id: string) => correct.includes(this.choices.get(id) ?? -1);
     // Em votação não há resposta certa: chegar antes não conta.
     const bonuses = this.round.correct ? this.speedBonus(isRight) : new Map<string, number>();
+    if (this.round.correct) this.noteAnswers(isRight);
+    else
+      for (const id of this.context.players) this.tally.add(id, 'majority', isRight(id) ? 1 : 0, 1);
     const entries = this.context.players.map((playerId) => {
       const points = isRight(playerId) ? CORRECT + (bonuses.get(playerId) ?? 0) : 0;
       this.award(playerId, points);

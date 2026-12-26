@@ -92,6 +92,9 @@ export class ReflexGame extends Game {
             : Math.round(Math.min(100, Math.max(0, 100 - (reactionMs - 150) / 5)));
         const bonus = this.context.players.length > 1 && reactionMs === best ? FASTEST_BONUS : 0;
         this.award(playerId, speed + bonus);
+        if (reactionMs !== null) this.tally.add(playerId, 'reaction', reactionMs);
+        if (falseStart) this.tally.add(playerId, 'falseStarts', 1);
+        if (bonus) this.tally.add(playerId, 'firsts', 1);
         return { playerId, reactionMs, falseStart, points: speed + bonus };
       })
       .sort((a, b) => b.points - a.points);

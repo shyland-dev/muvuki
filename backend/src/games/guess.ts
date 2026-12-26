@@ -78,8 +78,13 @@ export class GuessGame extends Game {
     const bonuses = this.speedBonus((id) => errors.get(id) === best);
     const entries = this.context.players.map((playerId) => {
       const error = errors.get(playerId);
-      if (error === undefined) return { playerId, guess: null, timeMs: null, points: 0 };
+      if (error === undefined) {
+        this.tally.add(playerId, 'accuracy', 0);
+        return { playerId, guess: null, timeMs: null, points: 0 };
+      }
       const accuracy = Math.round(100 * Math.max(0, 1 - error / tolerance));
+      this.tally.add(playerId, 'accuracy', accuracy);
+      if (error === best) this.tally.add(playerId, 'closest', 1);
       const points = accuracy + (bonuses.get(playerId) ?? 0);
       this.award(playerId, points);
       return {

@@ -142,6 +142,16 @@ body {
     color: var(--muvuki-accent-400);
     font-weight: 700;
   }
+
+  /* Linha própria, abaixo do nome e dos pontos. */
+  mv-highlights {
+    --muvuki-highlight-size: calc(var(--shy-responsive-unit) * 8.5);
+
+    grid-column-start: 1;
+    grid-column-end: -1;
+    max-width: calc(var(--shy-responsive-unit) * 270);
+    margin-top: calc(var(--shy-responsive-unit) * 2);
+  }
 }
 
 .headline,

@@ -4,12 +4,6 @@
   <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
 </header>
 <section class="stage-center">
-  @if (game().card; as card) {
-    <div class="cards">
-      <mv-suit-card [card]="card" />
-      <mv-suit-card [card]="game().nextCard" />
-    </div>
-  }
   @if (game().optionsArePlayers) {
     <p class="lead">{{ t.likelyLead }}</p>
   }

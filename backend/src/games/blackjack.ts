@@ -115,6 +115,9 @@ export class BlackjackGame extends Game {
         points = dealer > 21 || total > dealer ? WIN : total === dealer ? PUSH : 0;
       this.roundPoints.set(id, points);
       this.award(id, points);
+      this.tally.add(id, 'handsWon', points >= WIN ? 1 : 0, 1);
+      if (points === NATURAL) this.tally.add(id, 'naturals', 1);
+      if (points === PUSH) this.tally.add(id, 'ties', 1);
     }
     this.endRound();
     this.phase = 'reveal';

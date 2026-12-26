@@ -2,14 +2,6 @@
   display: contents;
 }
 
-.cards {
-  --muvuki-card-width: calc(var(--shy-responsive-unit) * 38);
-
-  display: grid;
-  grid-template-columns: auto auto;
-  column-gap: calc(var(--shy-responsive-unit) * 12);
-}
-
 .options {
   display: grid;
   grid-template-columns: 1fr 1fr;

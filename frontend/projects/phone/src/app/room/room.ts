@@ -12,6 +12,7 @@ import {
   Countdown,
   Elapsed,
   GuideSteps,
+  Highlights,
   I18n,
   KeepAwake,
   MatchScores,
@@ -22,7 +23,7 @@ import {
   nextTournamentGame,
   standings,
 } from '@muvuki/client';
-import { SEAT_MS, TOURNAMENT } from '@muvuki/shared';
+import { SEAT_MS, TOURNAMENT, type OptionKey } from '@muvuki/shared';
 import { Router } from '@angular/router';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { JoinForm } from '../join/join-form';
@@ -53,6 +54,7 @@ import { Lobby } from './lobby';
     Countdown,
     Elapsed,
     GuideSteps,
+    Highlights,
     MatchScores,
     LastCardPad,
     SequencePad,
@@ -83,6 +85,8 @@ export class RoomPage {
   protected readonly firstPlace = computed(() => this.i18n.number(TOURNAMENT.firstPlace));
   protected readonly nextTournamentGame = nextTournamentGame;
   protected readonly seatMs = SEAT_MS;
+  /** O dono muda estes também durante o jogo. */
+  protected readonly audioOptions = ['music', 'sounds'] as const;
   protected readonly sizes = TOURNAMENT.sizes;
   protected readonly confirmingEnd = linkedSignal({
     source: () => this.socket.room()?.game?.phase,
@@ -123,6 +127,11 @@ export class RoomPage {
 
   protected replay(): void {
     this.socket.send({ type: 'host.replay' });
+  }
+
+  protected toggle(key: OptionKey): void {
+    const value = !this.socket.room()!.settings.options[key];
+    this.socket.send({ type: 'host.option', key, value });
   }
 
   /** Pede um segundo toque: encerra a partida de todos. */

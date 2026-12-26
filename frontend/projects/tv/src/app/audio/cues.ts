@@ -1,0 +1,181 @@
+import type { GameView, RoomView } from '@muvuki/shared';
+import type { Scene } from './tunes';
+
+export type Cue =
+  | 'join'
+  | 'leave'
+  | 'vote'
+  | 'ready'
+  | 'hurry'
+  | 'guide'
+  | 'start'
+  | 'round'
+  | 'go'
+  | 'turn'
+  | 'answer'
+  | 'flip'
+  | 'right'
+  | 'wrong'
+  | 'foul'
+  | 'tick'
+  | 'timeUp'
+  | 'boom'
+  | 'fanfare'
+  | 'champion';
+
+const isLastGame = ({ tournament }: RoomView) =>
+  tournament !== null && tournament.index + 1 === tournament.games.length;
+
+export function sceneOf(room: RoomView): Scene {
+  if (room.phase === 'playing') return 'game';
+  if (room.phase === 'guide') return 'guide';
+  return room.phase === 'results' && isLastGame(room) ? 'party' : 'lobby';
+}
+
+const TIMED = new Set([
+  'answering',
+  'playing',
+  'input',
+  'writing',
+  'clues',
+  'discussion',
+  'voting',
+  'lastChance',
+  'go',
+]);
+
+/** Tempo que os jogadores têm para agir. Nulo quando não há pressa ou quando mostrá-la entregaria algo. */
+export function hurryMs({ game }: RoomView): number | null {
+  if (!game || !TIMED.has(game.phase) || game.id === 'reflex') return null;
+  if (game.id === 'lastcard' && game.turn?.startsWith('bot')) return null;
+  return game.remainingMs;
+}
+
+/**
+ * Sons do que mudou entre dois estados. A TV só recebe o que é público, então nenhum som entrega segredo.
+ * `expired`: o tempo dos jogadores acabou nesta mudança.
+ */
+export function cuesBetween(before: RoomView, after: RoomView, expired: boolean): Cue[] {
+  if (before.phase !== after.phase) return phaseCues(after);
+  const cues: Cue[] = [];
+  const online = (room: RoomView) => room.players.filter((player) => player.connected).length;
+  if (online(after) > online(before)) cues.push('join');
+  if (online(after) < online(before)) cues.push('leave');
+  if (before.game && after.game) return [...cues, ...gameCues(before.game, after.game, expired)];
+  const ready = (room: RoomView) => room.players.filter((player) => player.ready).length;
+  if (after.startsInMs !== null && before.startsInMs === null) cues.push('hurry');
+  else if (ready(after) > ready(before)) cues.push('ready');
+  const isNewVote = after.players.some(
+    ({ id, vote }) => vote && vote !== before.players.find((player) => player.id === id)?.vote,
+  );
+  if (isNewVote) cues.push('vote');
+  return cues;
+}
+
+function phaseCues(room: RoomView): Cue[] {
+  if (room.phase === 'playing') return ['start'];
+  if (room.phase === 'guide' || room.phase === 'lineup') return ['guide'];
+  if (room.phase !== 'results') return [];
+  if (isLastGame(room)) return ['champion'];
+  return [room.results?.scores.some((entry) => entry.points > 0) ? 'fanfare' : 'wrong'];
+}
+
+function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
+  if (after.phase === 'reveal' && before.phase !== 'reveal')
+    return [
+      ...(expired ? (['timeUp'] as const) : []),
+      after.id === 'bomb' ? 'boom' : outcome(after),
+    ];
+  if ('round' in before && 'round' in after && after.round !== before.round) return ['round'];
+  const grew = (list: (game: GameView) => number) => list(after) > list(before);
+  switch (after.id) {
+    case 'guess':
+    case 'choice':
+      return grew((game) => ('answered' in game ? game.answered.length : 0)) ? ['answer'] : [];
+    case 'reflex':
+      if (!grew((game) => (game.id === 'reflex' ? game.tapped.length : 0))) return [];
+      return [after.phase === 'waiting' ? 'foul' : 'answer'];
+    case 'taps':
+      return after.phase === 'go' && before.phase !== 'go' ? ['go'] : [];
+    case 'sequence':
+      if (after.phase !== before.phase) return after.phase === 'input' ? ['go'] : [];
+      return grew((game) => ('done' in game ? game.done.length : 0)) ? ['answer'] : [];
+    case 'bluff':
+      if (after.phase !== before.phase) return [expired ? 'timeUp' : 'turn'];
+      return grew((game) => ('done' in game ? game.done.length : 0)) ? ['answer'] : [];
+    case 'impostor':
+      if (after.phase !== before.phase) return [expired ? 'timeUp' : 'turn'];
+      if (before.id === 'impostor' && after.clues.length !== before.clues.length)
+        return [expired ? 'foul' : 'turn'];
+      return grew((game) => ('done' in game ? game.done.length : 0)) ? ['answer'] : [];
+    case 'word':
+      if (
+        grew((game) =>
+          game.id === 'word' ? game.boards.filter((board) => board.solved).length : 0,
+        )
+      )
+        return ['right'];
+      return grew((game) =>
+        game.id === 'word' ? game.boards.flatMap((board) => board.marks).length : 0,
+      )
+        ? ['answer']
+        : [];
+    case 'bomb':
+      if (before.id !== 'bomb' || after.step === before.step) return [];
+      // Sem resposta nova, a bomba só mudou de mão porque alguém caiu.
+      if (!after.last || JSON.stringify(after.last) === JSON.stringify(before.last))
+        return ['turn'];
+      return [after.last.right ? 'right' : 'wrong'];
+    case 'memory': {
+      if (after.phase === 'showing' && before.phase !== 'showing') return ['wrong'];
+      const owned = (game: GameView) =>
+        game.id === 'memory' ? game.cards.filter((card) => card.ownerId).length : 0;
+      const open = (game: GameView) =>
+        game.id === 'memory' ? game.cards.filter((card) => card.face).length : 0;
+      if (grew(owned)) return ['right'];
+      if (grew(open)) return ['flip'];
+      return expired && before.id === 'memory' && after.turn !== before.turn ? ['foul'] : [];
+    }
+    case 'blackjack': {
+      const count = (test: (status: string) => boolean) => (game: GameView) =>
+        game.id === 'blackjack' ? game.hands.filter((hand) => test(hand.status)).length : 0;
+      const cards = (game: GameView) =>
+        game.id === 'blackjack' ? game.hands.flatMap((hand) => hand.cards).length : 0;
+      if (grew(count((status) => status === 'bust'))) return ['wrong'];
+      if (grew(cards)) return ['flip'];
+      return grew(count((status) => status !== 'playing')) ? ['answer'] : [];
+    }
+    case 'lastcard': {
+      if (before.id !== 'lastcard') return [];
+      if (JSON.stringify(after.moves) === JSON.stringify(before.moves)) return [];
+      const isLast = after.seats.some(
+        ({ playerId, cards }) =>
+          cards === 1 && before.seats.find((seat) => seat.playerId === playerId)!.cards > 1,
+      );
+      if (isLast) return ['hurry'];
+      return [expired || after.moves[0]?.victimId ? 'foul' : 'flip'];
+    }
+  }
+}
+
+/** Se alguém pontuou na rodada que acabou. */
+function outcome(game: GameView): Cue {
+  switch (game.id) {
+    case 'reflex':
+      return game.result?.some((entry) => entry.points > 0) ? 'right' : 'wrong';
+    case 'guess':
+    case 'choice':
+    case 'bluff':
+      return game.result?.entries.some((entry) => entry.points > 0) ? 'right' : 'wrong';
+    case 'impostor':
+      return game.result?.caught && !game.result.guessedWord ? 'right' : 'wrong';
+    case 'sequence':
+      return game.alive.length ? 'right' : 'wrong';
+    case 'word':
+      return game.boards.some((board) => board.solved) ? 'right' : 'wrong';
+    case 'blackjack':
+      return game.hands.some((hand) => hand.points) ? 'right' : 'wrong';
+    default:
+      return 'right';
+  }
+}

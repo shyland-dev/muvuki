@@ -362,6 +362,19 @@ try {
   await tv.evaluate(`document.querySelector('.awake-video').pause()`);
   await tv.waitFor(`!document.querySelector('.awake-video').paused`, 15_000);
 
+  // Som: só na TV, com a música do cenário, e só o dono desliga
+  const music = `document.documentElement.dataset.music`;
+  const option = `[...document.querySelectorAll('.switch')].find((item) => item.textContent.includes(${JSON.stringify(t.options.music)}))`;
+  // O navegador só libera o som depois de um toque de verdade.
+  for (const type of ['mousePressed', 'mouseReleased'])
+    await tv.send('Input.dispatchMouseEvent', { type, x: 1, y: 1, button: 'left', clickCount: 1 });
+  await tv.waitFor(`${music} === 'lobby'`, 15_000);
+  assert(!(await phone.evaluate(music)), 'the phone must stay silent');
+  await phone.evaluate(`${option}.click()`);
+  await tv.waitFor(`!${music}`);
+  await phone.evaluate(`${option}.click()`);
+  await tv.waitFor(`${music} === 'lobby'`, 15_000);
+
   // Jogos votados ficam fixos na TV: primeiro dois, depois um para cada jogador
   const pinned = async (ids) => {
     await tap(t.games[ids[0]].name);
@@ -375,7 +388,7 @@ try {
     assert(await tv.evaluate(shown), 'the voted games must stay on the TV');
   };
   await pinned(['quiz', 'rather']);
-  await pinned(['quiz', 'truth', 'rather', 'word', 'bomb', 'higher', 'lastcard', 'taps']);
+  await pinned(['quiz', 'truth', 'rather', 'word', 'bomb', 'odd', 'lastcard', 'taps']);
 
   // Quase todos prontos: a contagem aparece nas duas telas e some se alguém desiste
   for (const bot of bots) bot.send({ type: 'ready', ready: true });
@@ -395,6 +408,7 @@ try {
   };
   await voteAll('random');
   await stage('guide');
+  await tv.waitFor(`${music} === 'guide'`, 15_000);
   // Quem cai aparece com o tempo que falta para perder a vaga, e some ao voltar.
   const lost = [bots[5], bots[6]];
   for (const bot of lost) bot.socket.terminate();
@@ -425,13 +439,15 @@ try {
   // Palpite
   await play('guess');
   await stage('guess-answering');
+  await tv.waitFor(`${music} === 'game'`, 15_000);
   await type('guess', '42,5');
   await tap(t.send);
+  await tv.waitFor(`['answer', 'right'].includes(document.documentElement.dataset.sound)`);
   await stage('guess-reveal');
   await endGame();
 
   // Jogos de escolher uma opção
-  for (const id of ['quiz', 'math', 'colors', 'higher', 'likely', 'truth', 'odd', 'rather']) {
+  for (const id of ['quiz', 'math', 'colors', 'likely', 'truth', 'odd', 'rather']) {
     await play(id);
     await stage(`${id}-answering`);
     await phone.waitFor(`!!document.querySelector('.option:not(:disabled)')`);
@@ -591,17 +607,34 @@ try {
   );
   await stage('results');
   // Um torneio inteiro demora demais: o placar dele é este mesmo, com um torneio posto no estado.
-  const games = ['quiz', 'rather', 'impostor'];
+  const games = ['quiz', 'rather', 'bluff', 'word', 'bomb', 'math', 'impostor'];
   for (const [index, name] of [
     [1, 'results'],
-    [2, 'champion'],
+    [6, 'champion'],
   ]) {
     const { room } = bots[0];
     const scores = room.players.map(({ id }, place) => ({
       playerId: id,
       points: 4_000 - place * 375,
     }));
-    const state = { ...room, tournament: { games, index, scores } };
+    // Os maiores textos possíveis, para conferir se cabem com oito jogadores.
+    const item = (kind, value, of, best) => ({ kind, value, of, best });
+    const highlights = room.players.map(({ id }, place) => ({
+      playerId: id,
+      items: [
+        index === 6 ? item('gamesWon', 2, null, !place) : item('place', place + 1, null, !place),
+        item('right', 8 - place, 10, !place),
+        place % 2
+          ? item('averageTime', 2_345, null, place === 1)
+          : item('fooled', 3, null, place === 2),
+      ],
+    }));
+    const rounds = games.slice(0, index + 1).map(() => scores);
+    const state = {
+      ...room,
+      results: { ...room.results, highlights },
+      tournament: { games, index, scores, rounds, highlights },
+    };
     for (const [page, you] of [
       [tv, null],
       [phone, 'p1'],
@@ -609,9 +642,18 @@ try {
       await page.evaluate(
         `window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(JSON.stringify({ type: 'state', room: { ...state, you } }))} }))`,
       );
-    const title = JSON.stringify(index === 2 ? t.tournamentOver : t.tournamentScores);
+    const title = JSON.stringify(index === 6 ? t.tournamentOver : t.tournamentScores);
     for (const page of pages) await page.waitFor(`document.body.innerText.includes(${title})`);
+    for (const page of pages)
+      assert(
+        (await page.evaluate(`document.querySelectorAll('mv-highlights .item').length`)) === 24,
+        'every player must have the reasons for the score',
+      );
     await stage(name);
+    assert(
+      await phone.evaluate('document.documentElement.scrollWidth <= innerWidth'),
+      'the scores must fit the phone width',
+    );
   }
   // O próximo estado do servidor traz o placar de verdade.
   bots[0].send({ type: 'ready', ready: true });

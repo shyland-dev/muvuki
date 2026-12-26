@@ -105,11 +105,13 @@ export class WordGame extends Game {
   /** Conta as tentativas e, entre quem acertou, a ordem de chegada. */
   private grade(): void {
     const bonuses = this.speedBonus((id) => this.isSolved(id));
+    this.noteAnswers((id) => this.isSolved(id));
     for (const id of this.context.players) {
       const base = FIRST_TRY - PER_TRY * (this.tries.get(id)!.length - 1);
       const points = this.isSolved(id) ? base + (bonuses.get(id) ?? 0) : 0;
       this.roundPoints.set(id, points);
       this.award(id, points);
+      if (this.isSolved(id)) this.tally.add(id, 'tries', this.tries.get(id)!.length);
     }
   }
 

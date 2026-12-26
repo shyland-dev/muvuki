@@ -21,6 +21,7 @@ import { LIKELY_PROMPTS } from '../src/games/likely-prompts.ts';
 import { QUIZ_QUESTIONS } from '../src/games/quiz-questions.ts';
 import { RATHER_PAIRS } from '../src/games/rather-pairs.ts';
 import { SECRET_WORDS } from '../src/games/secret-words.ts';
+import { Tally } from '../src/games/tally.ts';
 import { FACTS } from '../src/games/truth-facts.ts';
 import { markWord } from '../src/games/word.ts';
 import { Hub } from '../src/hub.ts';
@@ -156,8 +157,8 @@ test('only the host changes the language, never during a game', () => {
   assert.equal(screen.room.language, 'pt');
   ana.say({ type: 'host.language', language: 'en' });
   assert.deepEqual([screen.room.language, bia.room.language], ['en', 'en']);
-  play('higher', [ana, bia]);
-  assert.deepEqual(gameOf(screen, 'choice').options, ['Higher', 'Lower']);
+  play('truth', [ana, bia]);
+  assert.deepEqual(gameOf(screen, 'choice').options, ['True', 'False']);
   ana.say({ type: 'host.language', language: 'pt' });
   assert.equal(screen.room.language, 'en');
   const spanish = new FakePeer(hub);
@@ -742,6 +743,16 @@ test('tournament plays the drawn games in order and scores by position', () => {
     if (index < 2) mock.timers.tick(TIMES.between);
   }
   const total = screen.room.tournament!.scores;
+  const { rounds, highlights } = screen.room.tournament!;
+  assert.equal(rounds.length, 3);
+  assert.equal(highlights.length, 4);
+  for (const { playerId, points } of total) {
+    const sum = rounds.flat().filter((entry) => entry.playerId === playerId);
+    assert.equal(
+      sum.reduce((all, entry) => all + entry.points, 0),
+      points,
+    );
+  }
   for (const player of screen.room.players)
     assert.equal(player.score, total.find((entry) => entry.playerId === player.id)!.points);
   mock.timers.tick(TIMES.results);
@@ -821,4 +832,66 @@ test('party time starts with the first match', () => {
   mock.timers.tick(5_000);
   players[0]!.say({ type: 'host.lobby' });
   assert.equal(screen.room.elapsedMs, 5_000);
+});
+
+test('results explain the score of each player', () => {
+  const [ana, bia] = crowd(2);
+  play('truth', [ana!, bia!]);
+  // Ana responde sempre "Verdade" depois de 1 s; Bia não responde.
+  let right = 0;
+  while (screen.room.phase === 'playing') {
+    const game = gameOf(screen, 'choice');
+    if (game.phase === 'answering') {
+      mock.timers.tick(1_000);
+      ana!.say({ type: 'game.action', action: { type: 'choose', round: game.round, option: 0 } });
+      mock.timers.tick(11_000);
+      right += gameOf(screen, 'choice').result!.correct.includes(0) ? 1 : 0;
+    } else mock.timers.tick(1_000);
+  }
+  const [first, second] = [ana!, bia!].map(
+    (player) =>
+      screen.room.results!.highlights.find((entry) => entry.playerId === player.room.you)!.items,
+  );
+  const best = right > 0;
+  assert.deepEqual(first![0], { kind: 'right', value: right, of: 10, best });
+  assert.deepEqual(second, [{ kind: 'right', value: 0, of: 10, best: false }]);
+  if (best)
+    assert.deepEqual(first!.slice(1), [
+      { kind: 'averageTime', value: 1_000, of: null, best },
+      { kind: 'firsts', value: right, of: null, best },
+    ]);
+});
+
+test('tally joins the games of a tournament', () => {
+  const total = new Tally();
+  for (const [right, time] of [
+    [3, 1_000],
+    [1, 3_000],
+  ] as const) {
+    const game = new Tally();
+    game.add('p1', 'right', right, 4);
+    game.add('p1', 'averageTime', time);
+    game.add('p2', 'right', 2, 4);
+    game.add('gone', 'right', 4, 4);
+    total.merge(game, (id) => (id === 'gone' ? null : id));
+  }
+  total.add('p2', 'gamesWon', 1);
+  const [one, two] = total.highlights(['p1', 'p2']);
+  assert.deepEqual(one!.items, [
+    // Empate entre todos não é destaque de ninguém.
+    { kind: 'right', value: 4, of: 8, best: false },
+    { kind: 'averageTime', value: 2_000, of: null, best: true },
+  ]);
+  assert.deepEqual(two!.items[0], { kind: 'gamesWon', value: 1, of: null, best: true });
+});
+
+test('only the host turns the music off, even during a game', () => {
+  const [ana, bia] = crowd(2);
+  play('quiz', [ana!, bia!]);
+  bia!.say({ type: 'host.option', key: 'music', value: false });
+  assert.equal(screen.room.settings.options.music, true);
+  ana!.say({ type: 'host.option', key: 'music', value: false });
+  assert.equal(screen.room.settings.options.music, false);
+  ana!.say({ type: 'host.option', key: 'guide', value: false });
+  assert.equal(screen.room.settings.options.guide, true, 'other options only in the lobby');
 });

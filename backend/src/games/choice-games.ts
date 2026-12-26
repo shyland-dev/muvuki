@@ -1,5 +1,4 @@
-import { INKS, type Localized, type SuitCard } from '@muvuki/shared';
-import { suitDeck } from './cards.ts';
+import { INKS, type Localized } from '@muvuki/shared';
 import { ChoiceGame, type ChoiceRound } from './choice.ts';
 import { shuffle, type GameContext } from './game.ts';
 import { WORD_SETS } from './impostor-words.ts';
@@ -7,12 +6,6 @@ import { LIKELY_PROMPTS } from './likely-prompts.ts';
 import { QUIZ_QUESTIONS } from './quiz-questions.ts';
 import { RATHER_PAIRS } from './rather-pairs.ts';
 import { FACTS } from './truth-facts.ts';
-
-const HIGHER: Localized<{ prompt: string; options: readonly [string, string] }> = {
-  pt: { prompt: 'A próxima carta é maior ou menor?', options: ['Maior', 'Menor'] },
-  en: { prompt: 'Is the next card higher or lower?', options: ['Higher', 'Lower'] },
-  es: { prompt: '¿La próxima carta es mayor o menor?', options: ['Mayor', 'Menor'] },
-};
 
 const TRUTH: Localized<readonly [string, string]> = {
   pt: ['Verdade', 'Mentira'],
@@ -127,25 +120,6 @@ export function colorsGame(context: GameContext, now: number): ChoiceGame {
     };
   });
   return new ChoiceGame(context, now, { id: 'colors', revealMs: 3_500, rounds });
-}
-
-export function higherGame(context: GameContext, now: number): ChoiceGame {
-  const deck = shuffle(suitDeck(), context.random);
-  let card: SuitCard = deck.pop()!;
-  const rounds = Array.from({ length: context.rules.rounds }, (): ChoiceRound => {
-    // Carta de mesmo valor não tem resposta certa: vai para o fundo.
-    while (deck.at(-1)!.rank === card.rank) deck.unshift(deck.pop()!);
-    const nextCard = deck.pop()!;
-    const round = {
-      ...HIGHER[context.language],
-      correct: [nextCard.rank > card.rank ? 0 : 1],
-      card,
-      nextCard,
-    };
-    card = nextCard;
-    return round;
-  });
-  return new ChoiceGame(context, now, { id: 'higher', revealMs: 4_000, rounds });
 }
 
 export function likelyGame(context: GameContext, now: number): ChoiceGame {
