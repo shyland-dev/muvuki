@@ -84,6 +84,10 @@ export const GAME_IDS = [
   'tug',
   'escape',
   'house',
+  'maze',
+  'silent',
+  'four',
+  'conquest',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -127,6 +131,23 @@ export const GAMES: readonly GameInfo[] = [
     humansOnly: true,
     rules: { seconds: [300, 180, 600, 60], rounds: [1, 1, 3, 1] },
   },
+  /** `seconds`: tempo de cada labirinto. */
+  {
+    id: 'maze',
+    minPlayers: 1,
+    humansOnly: true,
+    rules: { seconds: [90, 40, 240, 10], rounds: [3, 1, 5, 1] },
+  },
+  /** `rounds`: na primeira cada um tem um número, na segunda dois, e assim por diante. */
+  {
+    id: 'silent',
+    minPlayers: 2,
+    humansOnly: true,
+    rules: { seconds: [120, 40, 300, 20], rounds: [4, 2, 6, 1] },
+  },
+  /** `seconds`: tempo de cada jogada. */
+  { id: 'four', minPlayers: 2, rules: { seconds: [20, 8, 60, 2], rounds: [2, 1, 6, 1] } },
+  { id: 'conquest', minPlayers: 2, rules: { seconds: [90, 40, 240, 10], rounds: [2, 1, 5, 1] } },
   { id: 'tug', minPlayers: 2, rules: { seconds: [45, 20, 120, 5], rounds: [3, 1, 7, 2] } },
   /** `rounds`: quantas vezes cada um desenha. */
   {
@@ -578,6 +599,9 @@ export const HIGHLIGHT_KINDS = [
   'defused',
   'pulls',
   'opened',
+  'steps',
+  'duels',
+  'conquered',
   'tries',
   'closest',
   'averageTime',
@@ -971,6 +995,91 @@ export interface TugView extends GameViewBase {
   readonly lockedMs: number;
 }
 
+/** Labirinto: todos movem o mesmo boneco, e cada celular só tem algumas direções. */
+export interface MazeView extends GameViewBase {
+  readonly id: 'maze';
+  readonly phase: 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly width: number;
+  /** Passagens abertas de cada casa: soma de 1 (cima), 2 (direita), 4 (baixo) e 8 (esquerda). */
+  readonly cells: readonly number[];
+  readonly position: number;
+  readonly exit: number;
+  readonly stars: readonly number[];
+  readonly collected: number;
+  readonly won: boolean | null;
+  /** Quem tem cada direção, na mesma ordem das passagens. */
+  readonly holders: readonly (readonly string[])[];
+}
+
+/** Sem Palavras: o grupo joga os números em ordem crescente, sem falar. */
+export interface SilentView extends GameViewBase {
+  readonly id: 'silent';
+  readonly phase: 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly lives: number;
+  /** Os últimos números na mesa, do mais novo para o mais antigo. */
+  readonly pile: readonly { readonly playerId: string; readonly value: number }[];
+  readonly hands: readonly { readonly playerId: string; readonly count: number }[];
+  /** O último erro: quem se adiantou e os números menores que ficaram para trás. */
+  readonly mistake: {
+    readonly playerId: string;
+    readonly value: number;
+    readonly skipped: readonly { readonly playerId: string; readonly value: number }[];
+  } | null;
+  readonly won: boolean | null;
+  /** Só o próprio jogador recebe. */
+  readonly yourCards: readonly number[];
+}
+
+export const FOUR = { columns: 7, rows: 6 } as const;
+
+export interface FourBoard {
+  readonly players: readonly [string, string];
+  /** Da linha de cima para a de baixo: 0 vazia, 1 e 2 a ficha de cada jogador. */
+  readonly cells: readonly number[];
+  readonly turn: 0 | 1;
+  readonly moves: number;
+  readonly remainingMs: number;
+  /** Nulo enquanto joga. */
+  readonly result: 0 | 1 | 'draw' | null;
+  readonly line: readonly number[];
+}
+
+/** Quatro em Linha: todas as duplas ao mesmo tempo. */
+export interface FourView extends GameViewBase {
+  readonly id: 'four';
+  readonly phase: 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly boards: readonly FourBoard[];
+  /** Com número ímpar de jogadores, um descansa. */
+  readonly resting: string | null;
+}
+
+export const CONQUEST = { columns: 7, rows: 5, starValue: 3 } as const;
+
+/** Conquista: cada acerto dá direito a uma casa vizinha do território do time. */
+export interface ConquestView extends GameViewBase {
+  readonly id: 'conquest';
+  readonly phase: 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly sides: readonly [readonly string[], readonly string[]];
+  readonly cells: readonly (Team | null)[];
+  readonly stars: readonly number[];
+  /** Casas de cada time, com as estrelas valendo mais. */
+  readonly totals: readonly [number, number];
+  readonly winner: Team | null;
+  readonly step: number;
+  /** Nulo quando o jogador já acertou e tem de escolher a casa. */
+  readonly challenge: QuickChallenge | null;
+  readonly targets: readonly number[];
+  readonly lockedMs: number;
+}
+
 /** O que a TV mostra de cada cadeado da Fuga. `combo` são sempre números, a partir de zero. */
 export type EscapeLock =
   /** Quatro algarismos. */
@@ -1070,6 +1179,10 @@ export interface TuneView extends GameViewBase {
 export type GameView =
   | EscapeView
   | TugView
+  | MazeView
+  | SilentView
+  | FourView
+  | ConquestView
   | DefuseView
   | TuneView
   | BossView

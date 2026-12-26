@@ -64,6 +64,18 @@
         @case ('escape') {
           <app-escape-stage [game]="game" />
         }
+        @case ('maze') {
+          <app-maze-stage [game]="game" />
+        }
+        @case ('silent') {
+          <app-silent-stage [game]="game" />
+        }
+        @case ('four') {
+          <app-four-stage [game]="game" />
+        }
+        @case ('conquest') {
+          <app-conquest-stage [game]="game" />
+        }
         @case ('tug') {
           <app-tug-stage [game]="game" />
         }

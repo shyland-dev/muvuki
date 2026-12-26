@@ -61,7 +61,7 @@ const action = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('choose'),
     round: z.number().int(),
-    option: z.number().int().min(0).max(15),
+    option: z.number().int().min(0).max(100),
     bet: z
       .number()
       .int()

@@ -1,7 +1,7 @@
 import type { GameAction, Team, TugView } from '@muvuki/shared';
 import type { ChoiceRound } from './choice.ts';
 import { challengeOf, quickRound } from './choice-games.ts';
-import { Game, type GameContext, type RobotMove } from './game.ts';
+import { Game, splitTeams, type GameContext, type RobotMove } from './game.ts';
 
 const REVEAL_MS = 6_000;
 /** Quem erra solta a corda por um instante. */
@@ -31,14 +31,7 @@ export class TugGame extends Game {
   constructor(context: GameContext, now: number) {
     super(context);
     const { players } = context;
-    const chosen = ([0, 1] as const).map((team) =>
-      players.filter((id) => context.teamOf(id) === team),
-    ) as [string[], string[]];
-    // Sem times, ou com todos no mesmo, a divisão é sorteada.
-    const mixed = this.shuffle(players);
-    this.sides = chosen.every((side) => side.length)
-      ? chosen
-      : [mixed.filter((_, index) => index % 2 === 0), mixed.filter((_, index) => index % 2 === 1)];
+    this.sides = splitTeams(context);
     this.pullers = new Map(
       players.map((id) => [id, { step: 1, question: quickRound(context, 0), lockedUntil: 0 }]),
     );

@@ -3,8 +3,12 @@ import { BlackjackGame } from './blackjack.ts';
 import { BluffGame } from './bluff.ts';
 import { BombGame } from './bomb.ts';
 import { BossGame } from './boss.ts';
+import { ConquestGame } from './conquest.ts';
 import { DefuseGame } from './defuse.ts';
 import { EscapeGame } from './escape.ts';
+import { FourGame } from './four.ts';
+import { MazeGame } from './maze.ts';
+import { SilentGame } from './silent.ts';
 import { TugGame } from './tug.ts';
 import { TuneGame } from './tune.ts';
 import {
@@ -53,6 +57,10 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   defuse: (context, now) => new DefuseGame(context, now),
   tune: (context, now) => new TuneGame(context, now),
   escape: (context, now) => new EscapeGame(context, now),
+  maze: (context, now) => new MazeGame(context, now),
+  silent: (context, now) => new SilentGame(context, now),
+  four: (context, now) => new FourGame(context, now),
+  conquest: (context, now) => new ConquestGame(context, now),
   tug: (context, now) => new TugGame(context, now),
   boss: (context, now) => new BossGame(context, now),
   draw: (context, now) => new DrawGame(context, now),

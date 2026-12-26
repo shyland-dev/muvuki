@@ -1,3 +1,4 @@
+export * from './arrow';
 export * from './bomb-icon';
 export * from './boss-face';
 export * from './card-move';
@@ -29,3 +30,5 @@ export * from './team-scores';
 export * from './tune-scale';
 export * from './update-notice';
 export * from './reset-on';
+export * from './four-board';
+export * from './territory';
