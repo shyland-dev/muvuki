@@ -55,6 +55,11 @@ export class I18n {
     return value.toLocaleString(this.text().locale);
   }
 
+  /** Com sinal: errar pode tirar pontos. */
+  signed(value: number): string {
+    return `${value < 0 ? '−' : '+'}${Math.abs(value)}`;
+  }
+
   /** Duas casas, para o desempate por velocidade ficar visível. */
   time(ms: number): string {
     const format = { minimumFractionDigits: 2, maximumFractionDigits: 2 };

@@ -137,6 +137,7 @@ class Bot {
           type: 'choose',
           round: game.round,
           option: this.index % game.options.length,
+          bet: game.gameId === 'truth' ? this.index % 3 : undefined,
         };
       case 'lastcard-playing': {
         if (game.turn !== you) return null;
@@ -477,7 +478,9 @@ try {
     await play(id);
     await stage(`${id}-answering`);
     await phone.waitFor(`!!document.querySelector('.option:not(:disabled)')`);
-    await phone.evaluate(`document.querySelector('.option').click()`);
+    if (id === 'truth')
+      await phone.evaluate(`document.querySelectorAll('.bets .option')[2].click()`);
+    await phone.evaluate(`document.querySelector('.stack .option').click()`);
     await stage(`${id}-reveal`);
     await endGame();
   }
@@ -724,6 +727,10 @@ try {
   await stage('reflex-reveal');
   const reaction = await phone.evaluate(`document.querySelector('.pad strong').innerText`);
   assert(/^\d+ ms$/.test(reaction), `unexpected reaction on the phone: ${reaction}`);
+
+  // A TV guarda as perguntas que já saíram.
+  const saved = await tv.evaluate(`localStorage.getItem('muvuki.seen')`);
+  assert(JSON.parse(saved ?? '{}').quiz, `the tv did not save the questions: ${saved}`);
 
   // Versão nova no meio da partida: as telas avisam, a partida segue e, depois dela, o servidor é trocado
   const shows = (text) => `document.body.innerText.includes(${JSON.stringify(text)})`;

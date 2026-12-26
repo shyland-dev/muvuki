@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { Countdown, I18n, PlayerChip, RoomSocket } from '@muvuki/client';
-import { type ChoiceView } from '@muvuki/shared';
+import { TRUTH_BETS, type ChoiceView } from '@muvuki/shared';
 
 @Component({
   selector: 'app-choice-pad',
@@ -18,7 +18,13 @@ export class ChoicePad {
     () => this.game().result?.entries.find((entry) => entry.playerId === this.you()) ?? null,
   );
 
+  protected readonly bets = TRUTH_BETS;
+  /** Fica na última certeza escolhida. */
+  protected readonly chosenBet = signal(0);
+
   protected choose(option: number): void {
-    this.socket.act({ type: 'choose', round: this.game().round, option });
+    const { round, gameId } = this.game();
+    const bet = gameId === 'truth' ? this.chosenBet() : undefined;
+    this.socket.act({ type: 'choose', round, option, bet });
   }
 }

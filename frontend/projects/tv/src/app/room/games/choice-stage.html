@@ -4,6 +4,9 @@
   <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
 </header>
 <section class="stage-center">
+  @if (game().gameId === 'truth' && !game().result) {
+    <p class="lead">{{ t.betHint }}</p>
+  }
   @if (game().optionsArePlayers) {
     <p class="lead">{{ t.likelyLead }}</p>
   }
@@ -39,8 +42,13 @@
       @for (entry of result.entries; track entry.playerId) {
         <li>
           <span><mv-player [playerId]="entry.playerId" /></span>
-          <span>{{ entry.timeMs === null ? t.noAnswer : i18n.time(entry.timeMs) }}</span>
-          <span class="points">+{{ entry.points }}</span>
+          <span>
+            @if (entry.bet !== null) {
+              {{ t.bets[entry.bet] }} ·
+            }
+            {{ entry.timeMs === null ? t.noAnswer : i18n.time(entry.timeMs) }}
+          </span>
+          <span class="points">{{ i18n.signed(entry.points) }}</span>
         </li>
       }
     </ol>

@@ -74,7 +74,11 @@ const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { bubbles: ['?', '?', '?'] },
     { bubbles: ['+100', '0', '+100'], best: 0 },
   ],
-  truth: [{ text: '“...”' }, { options: ['A', 'B'], right: 0 }, RACE],
+  truth: [
+    { text: '“...”' },
+    { options: ['A', 'B'], right: 0 },
+    { bubbles: ['+100', '+200', '−200'], best: 1 },
+  ],
   odd: [{ inks: [1, 1, 3, 1] }, { options: ['A', 'B', 'C', 'D'], right: 2 }, RACE],
   rather: [
     { options: ['A', 'B'] },

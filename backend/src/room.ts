@@ -19,9 +19,11 @@ import {
   type ScoreRecord,
   type RoomView,
   type ScoreEntry,
+  type SeenQuestions,
   type ServerMessage,
   type Vote,
 } from '@muvuki/shared';
+import { loadSeen, saveSeen } from './games/banks.ts';
 import { ActionError, shuffle, type Game } from './games/game.ts';
 import { Tally, type SavedTally } from './games/tally.ts';
 import { GAME_FACTORIES } from './games/index.ts';
@@ -103,6 +105,8 @@ export interface RoomSnapshot {
   readonly history: readonly MatchRecord[];
   readonly boards: readonly (readonly [string, readonly (readonly [string, ScoreRecord])[]])[];
   readonly gameBoardKey: string;
+  /** Ausente nas salas guardadas pela v0.15. */
+  readonly seen?: SeenQuestions;
 }
 
 /** A versão nova pode ter tirado um jogo. */
@@ -151,7 +155,9 @@ export class Room {
   /** Formação que começou a partida: quem entra no meio não muda o placar dela. */
   private gameBoardKey = '';
   /** O que a sala já viu de cada banco de perguntas. */
-  private readonly seen = new Map<readonly unknown[], Set<unknown>>();
+  private seen = new Map<readonly unknown[], Set<unknown>>();
+  /** Há sorteio que as telas ainda não guardaram. */
+  private hasNewSeen = false;
   private emptySince = Date.now();
   private timer: NodeJS.Timeout | undefined;
   private closed = false;
@@ -240,6 +246,11 @@ export class Room {
     this.onEmpty();
   }
 
+  /** Começa sabendo o que a tela já viu em outras festas. */
+  remember(seen: SeenQuestions): void {
+    this.seen = loadSeen(seen);
+  }
+
   // ---------- Troca de versão ----------
 
   get isPlaying(): boolean {
@@ -286,6 +297,7 @@ export class Room {
       history: this.history,
       boards: [...this.boards].map(([key, board]) => [key, [...board]]),
       gameBoardKey: this.gameBoardKey,
+      seen: saveSeen(this.seen),
     };
   }
 
@@ -308,6 +320,7 @@ export class Room {
     };
     this.startedAt = saved.startedAt;
     this.gameBoardKey = saved.gameBoardKey;
+    this.remember(saved.seen ?? {});
     this.history.push(...saved.history.filter((match) => exists(match.gameId)));
     for (const [key, board] of saved.boards) this.boards.set(key, new Map(board));
     const { tournament } = saved;
@@ -620,15 +633,19 @@ export class Room {
     };
   }
 
-  /** Sorteia só o que a sala ainda não viu. Quando não há o bastante, o banco recomeça. */
+  /** Sorteia só o que a sala ainda não viu. No fim do banco, usa o que resta e recomeça. */
   private draw<T>(bank: readonly T[], count: number): T[] {
-    let seen = this.seen.get(bank);
-    if (!seen || bank.length - seen.size < count) this.seen.set(bank, (seen = new Set()));
-    const drawn = shuffle(
-      bank.filter((item) => !seen.has(item)),
-      this.random,
-    ).slice(0, count);
+    const seen = this.seen.get(bank) ?? new Set();
+    const unseen = bank.filter((item) => !seen.has(item));
+    const drawn = shuffle(unseen, this.random).slice(0, count);
+    if (drawn.length < count) {
+      seen.clear();
+      const rest = bank.filter((item) => !drawn.includes(item));
+      drawn.push(...shuffle(rest, this.random).slice(0, count - drawn.length));
+    }
     for (const item of drawn) seen.add(item);
+    this.seen.set(bank, seen);
+    this.hasNewSeen = true;
     return drawn;
   }
 
@@ -702,6 +719,11 @@ export class Room {
     else this.readyUntil = 0;
     this.schedule();
     this.broadcast();
+    if (this.hasNewSeen && this.phase !== 'playing') {
+      this.hasNewSeen = false;
+      const seen = saveSeen(this.seen);
+      for (const screen of this.screens.values()) screen.send({ type: 'seen', seen });
+    }
   }
 
   private get almostReady(): boolean {

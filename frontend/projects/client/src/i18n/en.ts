@@ -165,7 +165,7 @@ export const en: Messages = {
   place: (position) => `#${position}`,
   scoreboardHint: 'Get ready on your phone to choose the next game.',
   waitingOthers: 'Waiting for the others...',
-  points: (count) => `+${plural(count, 'point', 'points')}`,
+  points: (count) => `${count < 0 ? '−' : '+'}${plural(Math.abs(count), 'point', 'points')}`,
   round: (round, rounds) => `Round ${round}/${rounds}`,
   send: 'Send',
   noAnswer: 'no answer',
@@ -182,6 +182,10 @@ export const en: Messages = {
   guessResult: (guess, time, points) => `You guessed ${guess} in ${time}: ${points}`,
   likelyLead: 'Who is most likely to...',
   votedCount: (count, total) => `${count} of ${total} have voted`,
+  betTitle: 'How sure are you?',
+  betHint:
+    'Pick how sure you are and your answer. Being surer pays more, but mistakes cost points.',
+  bets: ['Guess', 'I think so', 'Sure'],
   suits: ['spades', 'hearts', 'clubs', 'diamonds'],
   suitCard: (rank, suit) => `${rank} of ${suit}`,
   hiddenCard: 'face-down card',
@@ -392,8 +396,8 @@ export const en: Messages = {
     ],
     truth: [
       'The TV shows a statement.',
-      'Tap True or False on your phone.',
-      'The sooner you get it right, the more points you earn.',
+      'Pick how sure you are, then tap True or False.',
+      'Being surer pays more, but mistakes cost points.',
     ],
     odd: [
       'Four words show up. Three belong to the same group.',

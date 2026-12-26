@@ -29,7 +29,7 @@ Com uma sala aberta, a TV e o celular não apagam a tela, e a TV também não ap
 - **Tela acesa:** a TV toca um vídeo discreto atrás da página, em tela cheia depois do primeiro toque ou tecla. É a única situação em que a LG diz segurar o protetor de tela. No celular vale o Wake Lock.
 - **Ajustes:** o dono muda tempos e rodadas de cada jogo, com os limites em `GAMES` (shared), e as opções da sala (`OPTION_KEYS`).
 - **Placar:** é do grupo. Quando alguém entra ou sai, começa outro; o mesmo grupo de volta reencontra os pontos.
-- **Perguntas:** os jogos sorteiam com `context.draw`, que não repete o que a sala já viu até o banco acabar.
+- **Perguntas:** os jogos sorteiam com `context.draw`, que não repete o que a sala já viu até o banco acabar. A TV guarda isso entre as festas, pela posição no banco: perguntas novas entram sempre no fim.
 - **Destaques:** o placar mostra por que cada um pontuou (acertos, tempo, quem enganou), com estrela em quem foi o melhor. Cada jogo anota em `tally` (`backend/src/games/tally.ts`), e o torneio junta as anotações de todos.
 - **Som:** só a TV toca, com música para cada cenário (salão, guia, jogo e fim do torneio) e efeitos para o que acontece na sala. Nos últimos segundos a música acelera e ganha uma camada de tensão. Tudo é gerado no navegador (`tv/src/app/audio`), sem arquivos: `cues.ts` decide o som de cada mudança e `effects.ts`, como ele soa. O dono desliga música e efeitos nos ajustes ou durante o jogo.
 - **Rodadas:** todo jogo chama `endRound()` ao dar pontos. É o que alimenta o placar da partida e o histórico.
