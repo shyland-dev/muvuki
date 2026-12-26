@@ -46,7 +46,7 @@ let screen: FakePeer;
 
 const join = (name: string) => {
   const peer = new FakePeer(hub);
-  assert.equal(peer.say({ type: 'player.join', code: screen.code, name, avatar: '🦊' }), null);
+  assert.equal(peer.say({ type: 'player.join', code: screen.code, name, avatar: 'fox' }), null);
   return peer;
 };
 const play = (gameId: 'guess' | 'impostor' | 'reflex', players: FakePeer[]) => {
@@ -71,7 +71,7 @@ test('the first player becomes host and names are unique', () => {
   assert.equal(ana.room.players[0]?.host, true);
   const other = new FakePeer(hub);
   assert.equal(
-    other.say({ type: 'player.join', code: screen.code, name: 'ANA', avatar: '🦊' }),
+    other.say({ type: 'player.join', code: screen.code, name: 'ANA', avatar: 'fox' }),
     'name_taken',
   );
 });
@@ -80,7 +80,7 @@ test('room, screen and per-IP limits', () => {
   for (let index = 0; index < LIMITS.playersPerRoom; index++) join(`P${index}`);
   const extra = new FakePeer(hub);
   assert.equal(
-    extra.say({ type: 'player.join', code: screen.code, name: 'X', avatar: '🦊' }),
+    extra.say({ type: 'player.join', code: screen.code, name: 'X', avatar: 'fox' }),
     'room_full',
   );
   for (let index = 1; index < LIMITS.screensPerRoom; index++) {

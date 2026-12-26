@@ -32,11 +32,11 @@
         <button
           type="button"
           class="avatar"
-          [attr.aria-label]="'Avatar ' + option"
+          [attr.aria-label]="avatarLabels[option]"
           [attr.aria-pressed]="option === avatar()"
           (click)="avatar.set(option)"
         >
-          {{ option }}
+          <img alt="" [src]="'avatars/' + option + '.svg'" />
         </button>
       }
     </fieldset>

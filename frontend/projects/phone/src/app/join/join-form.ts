@@ -8,8 +8,8 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CLOSE_LABELS, ERROR_LABELS, RoomSocket } from '@muvuki/client';
-import { AVATARS, CODE_LENGTH, LIMITS } from '@muvuki/shared';
+import { AVATAR_LABELS, CLOSE_LABELS, ERROR_LABELS, RoomSocket } from '@muvuki/client';
+import { AVATARS, CODE_LENGTH, LIMITS, type Avatar } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 
 const PROFILE_KEY = 'muvuki.profile';
@@ -25,11 +25,12 @@ export class JoinForm {
   readonly code = input<string>();
   protected readonly socket = inject(RoomSocket);
   protected readonly avatars = AVATARS;
+  protected readonly avatarLabels = AVATAR_LABELS;
   protected readonly codeLength = CODE_LENGTH;
   protected readonly nameLength = LIMITS.nameLength;
   protected readonly roomCode = signal('');
   protected readonly name = signal('');
-  protected readonly avatar = signal<string>(AVATARS[Math.floor(Math.random() * AVATARS.length)]!);
+  protected readonly avatar = signal<Avatar>(AVATARS[Math.floor(Math.random() * AVATARS.length)]!);
   protected readonly valid = computed(
     () => this.roomCode().trim().length === CODE_LENGTH && !!this.name().trim(),
   );
@@ -44,12 +45,11 @@ export class JoinForm {
     try {
       const profile = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? 'null') as {
         name: string;
-        avatar: string;
+        avatar: Avatar;
       } | null;
       if (profile) {
         this.name.set(profile.name);
-        if ((AVATARS as readonly string[]).includes(profile.avatar))
-          this.avatar.set(profile.avatar);
+        if (AVATARS.includes(profile.avatar)) this.avatar.set(profile.avatar);
       }
     } catch {
       // Sem perfil guardado: começa em branco.

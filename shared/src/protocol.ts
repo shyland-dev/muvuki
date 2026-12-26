@@ -17,25 +17,26 @@ export const LIMITS = {
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const CODE_LENGTH = 5;
 
-/** Emojis antigos (Unicode 9 ou anterior), para existirem também na fonte das TVs. */
+/** Cada avatar é um SVG em `frontend/projects/client/avatars`: a fonte das TVs não tem emojis. */
 export const AVATARS = [
-  '🐙',
-  '🦊',
-  '🐸',
-  '🐼',
-  '🦁',
-  '🐯',
-  '🐵',
-  '🐷',
-  '🐰',
-  '🐻',
-  '🐨',
-  '🐔',
-  '🦄',
-  '🐲',
-  '👾',
-  '🤖',
+  'octopus',
+  'fox',
+  'frog',
+  'panda',
+  'lion',
+  'tiger',
+  'monkey',
+  'pig',
+  'rabbit',
+  'bear',
+  'koala',
+  'chicken',
+  'unicorn',
+  'dragon',
+  'alien',
+  'robot',
 ] as const;
+export type Avatar = (typeof AVATARS)[number];
 
 export type GameId = 'guess' | 'impostor' | 'reflex';
 
@@ -85,7 +86,7 @@ export type ClientMessage =
       readonly type: 'player.join';
       readonly code: string;
       readonly name: string;
-      readonly avatar: string;
+      readonly avatar: Avatar;
     }
   | { readonly type: 'player.resume'; readonly code: string; readonly token: string }
   | { readonly type: 'player.leave' }
@@ -120,7 +121,7 @@ export type ServerMessage =
 export interface PlayerView {
   readonly id: string;
   readonly name: string;
-  readonly avatar: string;
+  readonly avatar: Avatar;
   /** De 1 a 8, igual a `--muvuki-player-N`. */
   readonly color: number;
   readonly connected: boolean;

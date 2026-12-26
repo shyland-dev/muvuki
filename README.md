@@ -44,6 +44,7 @@ O `check:party` joga uma festa inteira com 8 jogadores, com a TV no Chromium 68 
 - `frontend/projects/tv`: tela da TV. Compatível a partir do Chromium 68 (LG webOS 5.x, 2020).
 - `frontend/projects/phone`: controle no celular.
 - `frontend/projects/client`: conexão com a sala e componentes usados pelos dois.
+- `frontend/projects/client/avatars`: avatares em SVG, do [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) da Microsoft (licença MIT em `LICENSE.txt`).
 - `frontend/projects/brand`: cores e fonte (Fredoka, licença OFL em `fonts/OFL.txt`).
 
 O Angular 21 não dá suporte oficial ao Chromium 68. O `build:tv` converte o JavaScript e o CSS depois do build, e o CI barra qualquer mudança que quebre a TV.

@@ -49,6 +49,11 @@
               {
                 "glob": "**/*",
                 "input": "projects/tv/public"
+              },
+              {
+                "glob": "*.svg",
+                "input": "projects/client/avatars",
+                "output": "avatars"
               }
             ],
             "styles": [
@@ -154,6 +159,11 @@
               {
                 "glob": "**/*",
                 "input": "projects/phone/public"
+              },
+              {
+                "glob": "*.svg",
+                "input": "projects/client/avatars",
+                "output": "avatars"
               }
             ],
             "styles": [
