@@ -1,4 +1,10 @@
 /* Estilos globais do celular. */
+/* O Safari do iPhone dá zoom, e não desfaz, ao focar um campo com fonte menor que 16 px.
+   Com 9.2 o campo passa de 16 px até no menor iPhone (320 de largura). */
+:root {
+  --shy-input-font-size: calc(var(--shy-responsive-unit) * 9.2);
+}
+
 body {
   overscroll-behavior-y: none;
 }
