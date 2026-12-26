@@ -18,8 +18,11 @@ import {
   PlayerChip,
   RoomSocket,
   formatDuration,
-  rank,
+  StartingBar,
+  nextTournamentGame,
+  standings,
 } from '@muvuki/client';
+import { TOURNAMENT } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { JoinForm } from '../join/join-form';
 import { GuessPad } from './games/guess-pad';
@@ -59,6 +62,7 @@ import { Lobby } from './lobby';
     Lobby,
     PlayerChip,
     ReflexPad,
+    StartingBar,
   ],
   templateUrl: './room.html',
   styleUrl: './room.scss',
@@ -74,7 +78,10 @@ export class RoomPage {
     return code && this.i18n.text().errors[code];
   });
   protected readonly formatDuration = formatDuration;
-  protected readonly standings = computed(() => rank(this.socket.room()?.players ?? []));
+  protected readonly standings = computed(() => standings(this.socket.room()));
+  protected readonly firstPlace = computed(() => this.i18n.number(TOURNAMENT.firstPlace));
+  protected readonly nextTournamentGame = nextTournamentGame;
+  protected readonly sizes = TOURNAMENT.sizes;
   protected readonly confirmingEnd = linkedSignal({
     source: () => this.socket.room()?.game?.phase,
     computation: () => false,
@@ -100,6 +107,10 @@ export class RoomPage {
 
   protected toLobby(): void {
     this.socket.send({ type: 'host.lobby' });
+  }
+
+  protected drawLineup(size: number): void {
+    this.socket.send({ type: 'host.lineup', size });
   }
 
   protected replay(): void {

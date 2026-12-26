@@ -101,6 +101,24 @@
   text-align: left;
 }
 
+/* Escolhas que não são jogos: lado a lado e em rosa, no topo. */
+.specials {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+}
+
+.special {
+  --muvuki-icon-size: calc(var(--shy-responsive-unit) * 16);
+
+  align-content: start;
+  border-top-color: var(--shy-primary-600);
+  border-right-color: var(--shy-primary-600);
+  border-bottom-color: var(--shy-primary-600);
+  border-left-color: var(--shy-primary-600);
+  background-color: var(--shy-primary-950);
+}
+
 .game[aria-pressed='true'] {
   border-top-color: var(--muvuki-accent-400);
   border-right-color: var(--muvuki-accent-400);

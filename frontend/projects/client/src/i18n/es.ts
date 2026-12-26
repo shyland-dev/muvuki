@@ -76,6 +76,11 @@ export const es: Messages = {
   remove: 'Quitar',
   leaveRoom: 'Salir de la sala',
   games: {
+    random: { name: 'Juego al Azar', description: 'Muvuki sortea un juego para ustedes.' },
+    tournament: {
+      name: 'Torneo',
+      description: 'Varios juegos seguidos, con más puntos.',
+    },
     guess: { name: 'A Ojo', description: 'Di el número más cercano a la respuesta.' },
     quiz: { name: 'Sabelotodo', description: 'Cuatro opciones, una correcta. Responde rápido.' },
     lastcard: {
@@ -105,6 +110,20 @@ export const es: Messages = {
     taps: { name: 'Dedo Veloz', description: 'Toca la pantalla lo más rápido que puedas.' },
     bomb: { name: 'Bomba de Tiempo', description: 'Responde para pasar la bomba.' },
   },
+  startsIn: '¡Casi todos listos! Empieza en',
+  lineupTitle: 'Estos son los juegos del torneo',
+  tournamentRule: (points: string) =>
+    `Cada juego vale hasta ${points} puntos, según la posición. El último vale el doble.`,
+  tournamentProgress: (game: number, games: number) => `Torneo · juego ${game} de ${games}`,
+  doublePoints: 'vale el doble',
+  redraw: 'Sortear otros juegos',
+  gameCount: (count: number) => `${count} juegos`,
+  lineupSize: 'Cantidad de juegos',
+  tournamentScores: 'Marcador del torneo',
+  tournamentOver: '¡Fin del torneo!',
+  winner: 'Victoria de',
+  upNext: (game: string) => `A continuación: ${game}`,
+  endTournament: 'Terminar torneo',
   gameRunning: 'Juego en curso',
   watchTv: 'Síguelo en la TV. Entras en la próxima partida.',
   endGame: 'Terminar juego',

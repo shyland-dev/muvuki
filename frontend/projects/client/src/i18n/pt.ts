@@ -1,4 +1,4 @@
-import type { Avatar, CloseReason, GameId, OptionKey, RuleKey } from '@muvuki/shared';
+import type { Avatar, CloseReason, GameId, OptionKey, RuleKey, Vote } from '@muvuki/shared';
 import type { ClientError } from '../room-socket';
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
@@ -83,6 +83,11 @@ export const pt = {
   remove: 'Remover',
   leaveRoom: 'Sair da sala',
   games: {
+    random: { name: 'Jogo Aleatório', description: 'O Muvuki sorteia um jogo para vocês.' },
+    tournament: {
+      name: 'Torneio',
+      description: 'Vários jogos em sequência, valendo mais pontos.',
+    },
     guess: { name: 'Palpite', description: 'Chute o número mais perto da resposta.' },
     quiz: { name: 'Sabichão', description: 'Quatro opções, uma certa. Responda rápido.' },
     lastcard: {
@@ -111,7 +116,22 @@ export const pt = {
     memory: { name: 'Memória', description: 'Ache os pares virados para baixo.' },
     taps: { name: 'Dedo Nervoso', description: 'Toque na tela o mais rápido que puder.' },
     bomb: { name: 'Bomba-Relógio', description: 'Responda para passar a bomba adiante.' },
-  } as Record<GameId, GameText>,
+  } as Record<Vote, GameText>,
+  // Torneio e contagem
+  startsIn: 'Quase todos prontos! Começa em',
+  lineupTitle: 'Estes são os jogos do torneio',
+  tournamentRule: (points: string) =>
+    `Cada jogo vale até ${points} pontos, pela posição. O último vale o dobro.`,
+  tournamentProgress: (game: number, games: number) => `Torneio · jogo ${game} de ${games}`,
+  doublePoints: 'vale o dobro',
+  redraw: 'Sortear outros jogos',
+  gameCount: (count: number) => `${count} jogos`,
+  lineupSize: 'Quantidade de jogos',
+  tournamentScores: 'Placar do torneio',
+  tournamentOver: 'Fim do torneio!',
+  winner: 'Vitória de',
+  upNext: (game: string) => `A seguir: ${game}`,
+  endTournament: 'Encerrar torneio',
   // Partida
   gameRunning: 'Jogo em andamento',
   watchTv: 'Acompanhe pela TV. Você entra na próxima partida.',
