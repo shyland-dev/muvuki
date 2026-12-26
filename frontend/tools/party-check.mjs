@@ -7,12 +7,22 @@ import { existsSync, globSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { AVATARS } from '@muvuki/shared';
+import { AVATARS, GAMES } from '@muvuki/shared';
 import { WebSocket } from 'ws';
 import { openBrowser, waitForOutput } from './browser.mjs';
 
 const PORT = 4390;
 const PHONE = { width: 360, height: 740, deviceScaleFactor: 2, mobile: true };
+const TV = { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false };
+/** Com e sem a barra do navegador, HD, 4K e 4:3. A última é a das capturas. */
+const TV_SCREENS = [
+  [1920, 940],
+  [1280, 720],
+  [1280, 620],
+  [3840, 2160],
+  [1024, 768],
+  [1920, 1080],
+];
 const ORIGIN = `http://localhost:${PORT}`;
 const BOTS = ['Bia', 'Caio', 'Duda', 'Enzo', 'Fernandinha', 'Gui', 'Maria Eduarda'];
 const chromium68 = process.env.CHROMIUM_68 ?? join(homedir(), '.cache/muvuki/chromium-68');
@@ -65,7 +75,12 @@ class Bot {
     if (!game) return;
     if (game.sequence) this.sequence = game.sequence;
     // Nos jogos com várias jogadas por etapa, cada jogada muda a mão ou as tentativas.
-    const moves = [game.hand?.length, game.canPass, game.yourTries?.length, this.total(game)];
+    const moves = [
+      game.hand?.length,
+      game.canPass,
+      game.yourTries?.length,
+      this.hand(game)?.cards.length,
+    ];
     const step = [this.room.selectedGame, game.phase, game.round, game.turn, ...moves].join('-');
     if (this.answered === step) return;
     const action = this.actionFor(game);
@@ -74,8 +89,8 @@ class Bot {
     this.send({ type: 'game.action', action });
   }
 
-  total(game) {
-    return game.hands?.find((hand) => hand.playerId === this.room.you)?.total;
+  hand(game) {
+    return game.hands?.find((hand) => hand.playerId === this.room.you);
   }
 
   actionFor(game) {
@@ -107,7 +122,7 @@ class Bot {
         return { type: game.canDraw ? 'card.draw' : 'card.pass' };
       }
       case 'blackjack-playing':
-        return { type: this.total(game) < 17 ? 'hit' : 'stand' };
+        return { type: this.hand(game).total < 17 ? 'hit' : 'stand' };
       case 'sequence-input':
         return { type: 'sequence', values: this.index % 2 ? this.sequence : [] };
       case 'word-answering':
@@ -138,12 +153,7 @@ try {
     headless: !shots,
   });
   pages.push(tv);
-  await tv.send('Emulation.setDeviceMetricsOverride', {
-    width: 1920,
-    height: 1080,
-    deviceScaleFactor: 1,
-    mobile: false,
-  });
+  await tv.send('Emulation.setDeviceMetricsOverride', TV);
   const phone = await openBrowser({
     name: 'phone',
     binary: phoneBinary,
@@ -175,12 +185,21 @@ try {
       await tv.screenshot(join(shots, `${label}-tv.png`));
       await phone.screenshot(join(shots, `${label}-phone.png`));
     }
-    const [height, width] = await tv.evaluate(
-      '[document.documentElement.scrollHeight - innerHeight, document.documentElement.scrollWidth - innerWidth]',
-    );
-    problems.push(
-      ...(height > 1 || width > 1 ? [`tv overflows on ${name}: ${height}px, ${width}px`] : []),
-    );
+    for (const [screenWidth, screenHeight] of TV_SCREENS) {
+      await tv.send('Emulation.setDeviceMetricsOverride', {
+        ...TV,
+        width: screenWidth,
+        height: screenHeight,
+      });
+      await tv.waitFor(`innerWidth === ${screenWidth} && innerHeight === ${screenHeight}`);
+      const [height, width] = await tv.evaluate(
+        '[document.documentElement.scrollHeight - innerHeight, document.documentElement.scrollWidth - innerWidth]',
+      );
+      if (height > 1 || width > 1)
+        problems.push(
+          `tv ${screenWidth}x${screenHeight} overflows on ${name}: ${height}px, ${width}px`,
+        );
+    }
     const extra = await phone.evaluate('document.documentElement.scrollWidth - innerWidth');
     if (extra > 1) problems.push(`phone overflows on ${name}: ${extra}px`);
   };
@@ -220,6 +239,11 @@ try {
   await stage('home');
   await tv.evaluate(`document.querySelector('[data-testid="create"]').click()`);
   await stage('lobby');
+  // Mostruário: todas as páginas passam sozinhas e cabem na tela
+  for (const { name } of GAMES.filter((_, index) => index % 4 === 0)) {
+    await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(name)})`);
+    await stage('lobby');
+  }
   const code = await tv.evaluate(`${text('code')}.trim()`);
   await phone.goto(`${ORIGIN}/play/${code}`);
   // Abaixo de 16 px, o Safari do iPhone dá zoom ao focar o campo.
@@ -277,11 +301,12 @@ try {
     await endGame();
   }
 
-  // Vinte e Um: com 21 de saída, o celular não tem o que apertar
+  // Vinte e Um: com 21 de saída não há botão e a rodada vira sozinha, por isso o clique se repete
   await play('blackjack', 'Vinte e Um');
   await stage('blackjack-playing');
-  await phone.evaluate(`${button('Parar')}?.click()`);
+  await phone.evaluate(`window.autoplay = setInterval(() => ${button('Parar')}?.click(), 150)`);
   await stage('blackjack-reveal');
+  await phone.evaluate('clearInterval(window.autoplay)');
   await endGame();
 
   // Sequência
