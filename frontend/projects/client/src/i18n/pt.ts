@@ -36,6 +36,7 @@ export const pt = {
     clue_reveals_word: 'A dica não pode conter a palavra secreta.',
     lie_is_truth: 'A resposta verdadeira é essa! Invente outra.',
     answers_repeat: 'As três respostas precisam ser diferentes.',
+    unknown_word: 'Essa palavra não existe. A tentativa não foi gasta.',
   } as Record<ClientError, string>,
   closed: {
     kicked: 'O dono tirou você da sala.',

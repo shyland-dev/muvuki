@@ -5,8 +5,9 @@ import {
   type WordMark,
   type WordView,
 } from '@muvuki/shared';
-import { Game, type GameContext, type RobotMove } from './game.ts';
+import { ActionError, Game, type GameContext, type RobotMove } from './game.ts';
 import { SECRET_WORDS } from './secret-words.ts';
+import { isWord } from './word-lists.ts';
 
 const REVEAL_MS = 10_000;
 const FIRST_TRY = 150;
@@ -42,6 +43,8 @@ export class WordGame extends Game {
     if (action.type !== 'word' || this.phase !== 'answering' || this.isDone(playerId)) return;
     const word = action.word.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase();
     if (!new RegExp(`^[A-Z]{${WORD_LENGTH}}$`).test(word)) return;
+    // Não gasta a tentativa.
+    if (!isWord(this.context.language, word)) throw new ActionError('unknown_word');
     const tries = this.tries.get(playerId)!;
     tries.push(word);
     if (word === this.word) this.register(playerId, now);

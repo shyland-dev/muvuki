@@ -47,6 +47,7 @@ import { RATHER_PAIRS } from '../src/games/rather-pairs.ts';
 import { SECRET_WORDS } from '../src/games/secret-words.ts';
 import { Tally } from '../src/games/tally.ts';
 import { FACTS } from '../src/games/truth-facts.ts';
+import { isWord } from '../src/games/word-lists.ts';
 import { markWord } from '../src/games/word.ts';
 import { Hub } from '../src/hub.ts';
 import { TIMES, type Peer } from '../src/room.ts';
@@ -541,15 +542,27 @@ test('sequence: hidden while repeating, and a mistake eliminates', () => {
   assert.deepEqual(gameOf(screen, 'sequence').alive, [ana.room.you]);
 });
 
+test('word: accepts inflected words, each in its own language', () => {
+  for (const word of ['CASAS', 'COMEU', 'VOCES']) assert.ok(isWord('pt', word), word);
+  for (const word of ['WALKS', 'TAKEN', 'HAPPY']) assert.ok(isWord('en', word), word);
+  for (const word of ['LIBRO', 'HABLO', 'CHILE']) assert.ok(isWord('es', word), word);
+  for (const language of LANGUAGES)
+    for (const word of ['ABCDE', 'QWERT', 'XZXZX', 'AAAAA'])
+      assert.ok(!isWord(language, word), word);
+  assert.ok(!isWord('en', 'LIVRO'));
+});
+
 test('word: marks repeated letters once and keeps the tries private', () => {
   assert.deepEqual(markWord('SALSA', 'CASAS'), [1, 2, 0, 1, 1]);
   assert.deepEqual(markWord('OOOOO', 'BOLSA'), [0, 2, 0, 0, 0]);
   const [ana, bia] = [join('Ana'), join('Bia')];
   play('word', [ana, bia]);
-  act(ana, { type: 'word', word: 'xícar' });
+  assert.equal(act(ana, { type: 'word', word: 'xícar' }), 'unknown_word');
   act(ana, { type: 'word', word: 'abc' });
-  assert.deepEqual(gameOf(ana, 'word').yourTries, ['XICAR']);
-  assert.ok(!JSON.stringify([bia.room, screen.room]).includes('XICAR'));
+  assert.deepEqual(gameOf(ana, 'word').yourTries, []);
+  assert.equal(act(ana, { type: 'word', word: 'fácil' }), null);
+  assert.deepEqual(gameOf(ana, 'word').yourTries, ['FACIL']);
+  assert.ok(!JSON.stringify([bia.room, screen.room]).includes('FACIL'));
 });
 
 test('question banks have no duplicates and secret words have the right length', () => {
@@ -571,7 +584,10 @@ test('question banks have no duplicates and secret words have the right length',
         assert.ok(answer.length <= LIMITS.lieLength, answer);
     assert.equal(new Set(texts).size, texts.length);
     for (const [text, ...options] of quiz) assert.equal(new Set(options).size, 4, text);
-    for (const word of SECRET_WORDS[language]) assert.match(word, /^[A-Z]{5}$/);
+    for (const word of SECRET_WORDS[language]) {
+      assert.match(word, /^[A-Z]{5}$/);
+      assert.ok(isWord(language, word), word);
+    }
   }
 });
 

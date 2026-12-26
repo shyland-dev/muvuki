@@ -22,6 +22,7 @@ export const en: Messages = {
     clue_reveals_word: 'The clue cannot contain the secret word.',
     lie_is_truth: 'That is the real answer! Make up another one.',
     answers_repeat: 'The three answers must be different.',
+    unknown_word: 'That is not a word. You still have this try.',
   },
   closed: {
     kicked: 'The host removed you from the room.',

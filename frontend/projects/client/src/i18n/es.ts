@@ -22,6 +22,7 @@ export const es: Messages = {
     clue_reveals_word: 'La pista no puede contener la palabra secreta.',
     lie_is_truth: '¡Esa es la respuesta verdadera! Inventa otra.',
     answers_repeat: 'Las tres respuestas deben ser diferentes.',
+    unknown_word: 'Esa palabra no existe. No gastaste el intento.',
   },
   closed: {
     kicked: 'El anfitrión te sacó de la sala.',
