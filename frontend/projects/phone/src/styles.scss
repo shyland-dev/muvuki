@@ -12,6 +12,25 @@
   }
 }
 
+.guide {
+  --muvuki-art-unit: calc(var(--shy-responsive-unit) * 1.1);
+}
+
+/* Celular deitado: falta altura e sobra largura. As respostas precisam aparecer sem rolar a página. */
+@media (min-aspect-ratio: 18/10) {
+  :root {
+    --muvuki-sheet-width: calc(var(--shy-responsive-unit) * 400);
+    --muvuki-sheet-gap: calc(var(--shy-responsive-unit) * 6);
+    --muvuki-option-columns: 1fr 1fr;
+    --muvuki-pad-columns: auto auto auto auto;
+  }
+
+  .guide {
+    --muvuki-guide-columns: 1fr 1fr 1fr;
+    --muvuki-art-unit: calc(var(--shy-responsive-unit) * 0.8);
+  }
+}
+
 body {
   overscroll-behavior-y: none;
 }
@@ -19,9 +38,9 @@ body {
 .sheet {
   display: grid;
   align-content: start;
-  row-gap: calc(var(--shy-responsive-unit) * 10);
+  row-gap: var(--muvuki-sheet-gap, calc(var(--shy-responsive-unit) * 10));
   box-sizing: border-box;
-  max-width: calc(var(--shy-responsive-unit) * 260);
+  max-width: var(--muvuki-sheet-width, calc(var(--shy-responsive-unit) * 260));
   min-height: calc(var(--shy-dynamic-height-unit) * 100);
   margin-right: auto;
   margin-left: auto;
@@ -55,6 +74,12 @@ body {
   margin-bottom: 0;
   padding-left: 0;
   list-style-type: none;
+}
+
+/* Uma coluna em pé, duas com o celular deitado. */
+.choices {
+  grid-template-columns: var(--muvuki-option-columns, 1fr);
+  column-gap: calc(var(--shy-responsive-unit) * 5);
 }
 
 details {
@@ -150,10 +175,6 @@ button {
 
 button:active:not(:disabled) {
   transform: scale(0.96);
-}
-
-.guide {
-  --muvuki-art-unit: calc(var(--shy-responsive-unit) * 1.1);
 }
 
 /* Botão que acompanha a rolagem. */

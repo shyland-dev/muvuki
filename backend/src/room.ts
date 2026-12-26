@@ -15,6 +15,7 @@ import {
   type GameInfo,
   type Language,
   type MatchRecord,
+  type RobotLevel,
   type RoomSettings,
   type RuleKey,
   type ScoreRecord,
@@ -26,7 +27,7 @@ import {
   type Vote,
 } from '@muvuki/shared';
 import { loadSeen, saveSeen } from './games/banks.ts';
-import { ActionError, shuffle, type Game } from './games/game.ts';
+import { ActionError, shuffle, type Game, type RobotMove } from './games/game.ts';
 import { Tally, type SavedTally } from './games/tally.ts';
 import { GAME_FACTORIES } from './games/index.ts';
 
@@ -49,6 +50,10 @@ export const TIMES = {
 
 /** Acima disso, a sala segue sem esperar os últimos. */
 const READY_SHARE = 0.75;
+
+/** Chance de acerto dos robôs, do fácil ao difícil. */
+const ROBOT_SKILL = [0.45, 0.7, 0.92] as const;
+const ROBOT_NAMES = ['Bip', 'Chip', 'Pixel', 'Turbo', 'Zap', 'Tilt', 'Byte', 'Zuca', 'Robô', 'Bug'];
 
 /** Partidas e placares guardados por sala. */
 const HISTORY = 12;
@@ -73,6 +78,8 @@ interface Player {
   /** Sempre definido, para os times poderem ser ligados a qualquer momento. */
   team: Team;
   reactedAt: number;
+  /** Nulo em pessoas. Um robô nunca tem conexão. */
+  readonly robot: RobotLevel | null;
 }
 
 interface Tournament {
@@ -92,11 +99,11 @@ type Board = Map<string, ScoreRecord>;
 export interface RoomSnapshot {
   readonly code: string;
   readonly language: Language;
-  /** `team` falta nas salas guardadas antes dos times. */
+  /** `team` e `robot` faltam nas salas guardadas antes deles. */
   readonly players: readonly (Omit<
     Player,
-    'peer' | 'offlineSince' | 'ready' | 'team' | 'reactedAt'
-  > & { readonly team?: Team })[];
+    'peer' | 'offlineSince' | 'ready' | 'team' | 'reactedAt' | 'robot'
+  > & { readonly team?: Team; readonly robot?: RobotLevel | null })[];
   readonly hostId: string | null;
   readonly nextId: number;
   readonly phase: RoomView['phase'];
@@ -174,6 +181,8 @@ export class Room {
   private seen = new Map<readonly unknown[], Set<unknown>>();
   /** Há sorteio que as telas ainda não guardaram. */
   private hasNewSeen = false;
+  /** Jogada que cada robô vai fazer, e quando. */
+  private readonly robotMoves = new Map<string, RobotMove & { readonly at: number }>();
   private emptySince = Date.now();
   private timer: NodeJS.Timeout | undefined;
   private closed = false;
@@ -206,8 +215,21 @@ export class Room {
   }
 
   addPlayer(peer: Peer, name: string, avatar: Avatar): ErrorCode | null {
-    if (this.players.length >= LIMITS.playersPerRoom) return 'room_full';
     if (this.players.some((player) => nameKey(player.name) === nameKey(name))) return 'name_taken';
+    if (this.players.length >= LIMITS.playersPerRoom) {
+      // Gente tem preferência: o último robô dá o lugar.
+      const robot = this.players.findLast((player) => player.robot !== null);
+      if (!robot) return 'room_full';
+      this.remove(robot, 'left');
+    }
+    const player = this.seat(peer, name, avatar, null);
+    this.hostId ??= player.id;
+    peer.send({ type: 'welcome', code: this.code, token: player.token });
+    this.update();
+    return null;
+  }
+
+  private seat(peer: Peer | null, name: string, avatar: Avatar, robot: RobotLevel | null): Player {
     const used = new Set(this.players.map((player) => player.color));
     let color = 1;
     while (used.has(color)) color++;
@@ -223,16 +245,21 @@ export class Room {
       vote: null,
       team: this.smallerTeam,
       reactedAt: 0,
+      robot,
     };
     this.players.push(player);
-    this.hostId ??= player.id;
-    peer.send({ type: 'welcome', code: this.code, token: player.token });
-    this.update();
-    return null;
+    return player;
+  }
+
+  private addRobot(level: RobotLevel): void {
+    if (this.players.length >= LIMITS.playersPerRoom) return;
+    const used = new Set(this.players.map((player) => nameKey(player.name)));
+    const name = ROBOT_NAMES.find((item) => !used.has(nameKey(item)));
+    if (name) this.seat(null, name, 'robot', level);
   }
 
   resumePlayer(peer: Peer, token: string): ErrorCode | null {
-    const player = this.players.find((item) => item.token === token);
+    const player = this.players.find((item) => item.token === token && item.robot === null);
     if (!player) return 'session_expired';
     const previous = player.peer;
     player.peer = peer;
@@ -290,7 +317,7 @@ export class Room {
     return {
       code: this.code,
       language: this.language,
-      players: this.players.map(({ id, token, name, avatar, color, vote, team }) => ({
+      players: this.players.map(({ id, token, name, avatar, color, vote, team, robot }) => ({
         id,
         token,
         name,
@@ -298,6 +325,7 @@ export class Room {
         color,
         vote,
         team,
+        robot,
       })),
       hostId: this.hostId,
       nextId: this.nextId,
@@ -327,6 +355,7 @@ export class Room {
     this.players = saved.players.map((player, index) => ({
       ...player,
       team: player.team ?? (index % 2 ? 1 : 0),
+      robot: player.robot ?? null,
       reactedAt: 0,
       vote: exists(player.vote) ? player.vote : null,
       peer: null,
@@ -417,6 +446,9 @@ export class Room {
       case 'host.lobby':
         if (isHost && this.phase !== 'lobby') this.backToLobby();
         break;
+      case 'host.robot':
+        if (isHost && this.phase === 'lobby') this.addRobot(message.level);
+        break;
       case 'host.language':
         // As perguntas da partida já foram sorteadas no idioma anterior.
         if (isHost && this.phase !== 'playing') this.language = message.language;
@@ -479,8 +511,17 @@ export class Room {
     this.players.forEach((player, index) => (player.team = index % 2 ? 1 : 0));
   }
 
-  private get online(): Player[] {
+  private get humans(): Player[] {
     return this.players.filter((player) => player.peer !== null);
+  }
+
+  /** Quem pode jogar agora: as pessoas conectadas e os robôs. */
+  private get online(): Player[] {
+    return this.players.filter((player) => player.peer !== null || player.robot !== null);
+  }
+
+  private playersFor({ humansOnly }: { readonly humansOnly?: true }): Player[] {
+    return humansOnly ? this.humans : this.online;
   }
 
   /** Mais votado entre os que cabem no número de jogadores. No empate vale o voto do dono e, depois, a ordem do catálogo. */
@@ -488,8 +529,9 @@ export class Room {
     const online = this.online;
     const hostVote = online.find((player) => player.id === this.hostId)?.vote;
     let best: { id: Vote; weight: number } | null = null;
-    for (const { id, minPlayers } of CHOICES) {
-      if (online.length < minPlayers) continue;
+    for (const choice of CHOICES) {
+      const { id } = choice;
+      if (this.playersFor(choice).length < choice.minPlayers) continue;
       const votes = online.filter((player) => player.vote === id).length;
       const weight = votes + (votes > 0 && hostVote === id ? 0.5 : 0);
       if (weight > (best?.weight ?? 0)) best = { id, weight };
@@ -498,8 +540,8 @@ export class Room {
   }
 
   private startWhenReady(): void {
-    const online = this.online;
-    if (!online.length || !online.every((player) => player.ready)) return;
+    const { humans } = this;
+    if (!humans.length || !humans.every((player) => player.ready)) return;
     this.advance();
   }
 
@@ -531,7 +573,7 @@ export class Room {
 
   /** Jogos que cabem no número de jogadores. */
   private get availableGames(): GameInfo[] {
-    return GAMES.filter((game) => this.online.length >= game.minPlayers);
+    return GAMES.filter((game) => this.playersFor(game).length >= game.minPlayers);
   }
 
   /** Sorteia os jogos do torneio. Com gente bastante, pelo menos um terço é dos que só funcionam em grupo. */
@@ -577,7 +619,7 @@ export class Room {
   private start(): void {
     const { gameId } = this;
     const info = GAMES.find((game) => game.id === gameId);
-    const ids = this.online.map((player) => player.id);
+    const ids = info ? this.playersFor(info).map((player) => player.id) : [];
     // Alguém pode ter saído durante o guia ou o placar.
     if (!gameId || !info || ids.length < info.minPlayers) {
       if (this.tournament && ids.length) return this.openTournamentGame(this.tournament.index);
@@ -594,7 +636,7 @@ export class Room {
         rules: this.rulesOf(info),
         speedBonus: this.settings.options.speedBonus,
         draw: (bank, count) => this.draw(bank, count),
-        isActive: (id) => this.players.some((player) => player.id === id && player.peer !== null),
+        isActive: (id) => this.online.some((player) => player.id === id),
         random: this.random,
         toScreens: (update) => {
           for (const screen of this.screens.values()) screen.send(update);
@@ -751,7 +793,8 @@ export class Room {
   }
 
   private passHost(): void {
-    this.hostId = (this.online[0] ?? this.players[0])?.id ?? null;
+    this.hostId =
+      (this.humans[0] ?? this.players.find((player) => player.robot === null))?.id ?? null;
   }
 
   // ---------- Relógio ----------
@@ -760,7 +803,8 @@ export class Room {
   private update(): void {
     if (this.closed) return;
     if (this.game?.finished) this.finishGame();
-    if (this.online.length) this.emptySince = 0;
+    this.planRobots();
+    if (this.humans.length) this.emptySince = 0;
     else this.emptySince ||= Date.now();
     if (this.almostReady) this.readyUntil ||= Date.now() + TIMES.ready;
     else this.readyUntil = 0;
@@ -774,24 +818,50 @@ export class Room {
   }
 
   private get almostReady(): boolean {
-    const { online } = this;
+    const { humans } = this;
     if (this.updating || this.phase === 'playing') return false;
     if (this.phase === 'lobby' && !this.leadingVote) return false;
-    return online.filter((player) => player.ready).length > online.length * READY_SHARE;
+    return humans.filter((player) => player.ready).length > humans.length * READY_SHARE;
+  }
+
+  /** Marca a hora da próxima jogada de cada robô. */
+  private planRobots(): void {
+    const now = Date.now();
+    for (const { id, robot } of this.players) {
+      const move =
+        robot !== null && this.game?.scores().some((entry) => entry.playerId === id)
+          ? this.game.robotMove(id, ROBOT_SKILL[robot])
+          : null;
+      if (!move) this.robotMoves.delete(id);
+      else if (this.robotMoves.get(id)?.key !== move.key)
+        this.robotMoves.set(id, { ...move, at: now + move.delayMs });
+    }
+  }
+
+  private playRobots(now: number): void {
+    for (const [id, move] of [...this.robotMoves]) {
+      if (now < move.at || !this.game || this.game.finished) continue;
+      // Outra jogada pode ter mudado o jogo nesta mesma volta.
+      const player = this.players.find((item) => item.id === id);
+      const current = player && this.game.robotMove(id, ROBOT_SKILL[player.robot!]);
+      this.robotMoves.delete(id);
+      if (current?.key === move.key) this.game.act(id, move.action(), now);
+    }
   }
 
   private schedule(): void {
     clearTimeout(this.timer);
     const deadlines: number[] = [];
     if (this.game) deadlines.push(this.game.deadline);
+    for (const { at } of this.robotMoves.values()) deadlines.push(at);
     if (this.phase === 'results') deadlines.push(this.resultsUntil);
     if (this.phase === 'guide' || this.phase === 'lineup') deadlines.push(this.guideUntil);
     if (this.readyUntil) deadlines.push(this.readyUntil);
     if (this.emptySince) deadlines.push(this.emptySince + TIMES.empty);
     for (const player of this.players) {
-      if (player.peer) continue;
+      if (player.peer || player.robot !== null) continue;
       deadlines.push(player.offlineSince + TIMES.seat);
-      if (player.id === this.hostId && this.online.length)
+      if (player.id === this.hostId && this.humans.length)
         deadlines.push(player.offlineSince + TIMES.host);
     }
     if (!deadlines.length) return;
@@ -802,15 +872,16 @@ export class Room {
     const now = Date.now();
     if (this.emptySince && now >= this.emptySince + TIMES.empty) return this.close('room_expired');
     for (const player of [...this.players]) {
-      if (player.peer) continue;
+      if (player.peer || player.robot !== null) continue;
       if (now >= player.offlineSince + TIMES.seat) this.remove(player, 'left');
       else if (
         player.id === this.hostId &&
-        this.online.length &&
+        this.humans.length &&
         now >= player.offlineSince + TIMES.host
       )
         this.passHost();
     }
+    this.playRobots(now);
     if (this.game && now >= this.game.deadline) this.game.advance(now);
     const until = this.phase === 'results' ? this.resultsUntil : this.guideUntil;
     const isWaiting = this.phase !== 'playing' && this.phase !== 'lobby';
@@ -857,13 +928,17 @@ export class Room {
         name: player.name,
         avatar: player.avatar,
         color: player.color,
-        connected: player.peer !== null,
-        leavesInMs: player.peer ? null : Math.max(0, player.offlineSince + TIMES.seat - now),
-        ready: player.ready,
+        connected: player.peer !== null || player.robot !== null,
+        leavesInMs:
+          player.peer || player.robot !== null
+            ? null
+            : Math.max(0, player.offlineSince + TIMES.seat - now),
+        ready: player.ready || player.robot !== null,
         host: player.id === this.hostId,
         score: board?.get(nameKey(player.name))?.points ?? 0,
         vote: player.vote,
         team: this.settings.options.teams ? player.team : null,
+        robot: player.robot,
       })),
       leadingVote: this.phase === 'lobby' ? this.leadingVote : null,
       selectedGame: this.gameId,

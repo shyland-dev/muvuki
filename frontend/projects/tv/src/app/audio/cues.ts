@@ -42,6 +42,8 @@ const TIMED = new Set([
   'discussion',
   'voting',
   'lastChance',
+  'fighting',
+  'defending',
   'go',
 ]);
 
@@ -136,6 +138,21 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
       if (!after.last || JSON.stringify(after.last) === JSON.stringify(before.last))
         return ['turn'];
       return [after.last.right ? 'right' : 'wrong'];
+    case 'boss':
+      if (before.id !== 'boss') return [];
+      if (after.phase === 'defending' && before.phase !== 'defending') return ['hurry'];
+      // Bom só quando todos se defenderam.
+      if (before.phase === 'defending' && after.phase !== 'defending')
+        return [
+          after.fighters.every(
+            ({ blocks }, index) => blocks > (before.fighters[index]?.blocks ?? 0),
+          )
+            ? 'right'
+            : 'foul',
+        ];
+      if (after.life < before.life) return ['flip'];
+      if (after.defended.length > before.defended.length) return ['answer'];
+      return after.energy < before.energy ? ['wrong'] : [];
     case 'memory': {
       if (after.phase === 'showing' && before.phase !== 'showing') return ['wrong'];
       const owned = (game: GameView) =>
@@ -179,6 +196,8 @@ function outcome(game: GameView): Cue {
       return game.result?.entries.some((entry) => entry.points > 0) ? 'right' : 'wrong';
     case 'impostor':
       return game.result?.caught && !game.result.guessedWord ? 'right' : 'wrong';
+    case 'boss':
+      return game.won ? 'right' : 'boom';
     case 'sequence':
       return game.alive.length ? 'right' : 'wrong';
     case 'draw':

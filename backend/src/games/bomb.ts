@@ -1,7 +1,7 @@
 import type { BombView, GameAction } from '@muvuki/shared';
 import type { ChoiceRound } from './choice.ts';
 import { mathRound, oddRound } from './choice-games.ts';
-import { Game, type GameContext } from './game.ts';
+import { Game, type GameContext, type RobotMove } from './game.ts';
 
 const FUSE_MIN_MS = 15_000;
 const FUSE_SPREAD_MS = 20_000;
@@ -42,6 +42,20 @@ export class BombGame extends Game {
     } else this.lockedUntil = now + LOCK_MS;
     this.ask();
     this.settle();
+  }
+
+  override robotMove(id: string, skill: number): RobotMove | null {
+    if (this.phase !== 'playing' || id !== this.holder) return null;
+    const { options, correct } = this.question;
+    return {
+      key: `${this.step}`,
+      delayMs: this.think(skill, LOCK_MS + 300, 4_000),
+      action: () => ({
+        type: 'choose',
+        round: this.step,
+        option: this.pick(options.length, correct!, skill),
+      }),
+    };
   }
 
   override settle(): void {

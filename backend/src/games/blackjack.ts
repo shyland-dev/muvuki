@@ -1,6 +1,6 @@
 import type { BlackjackHand, BlackjackView, GameAction, SuitCard } from '@muvuki/shared';
 import { suitDeck } from './cards.ts';
-import { Game, type GameContext } from './game.ts';
+import { Game, type GameContext, type RobotMove } from './game.ts';
 
 const REVEAL_MS = 8_000;
 const DEALER_STANDS = 17;
@@ -44,6 +44,18 @@ export class BlackjackGame extends Game {
       if (handTotal(hand) >= 21) this.standing.add(playerId);
     } else return;
     this.settle(now);
+  }
+
+  override robotMove(id: string, skill: number): RobotMove | null {
+    if (this.phase !== 'playing' || this.standing.has(id)) return null;
+    const hand = this.hands.get(id)!;
+    // Os mais fracos às vezes param cedo ou se arriscam demais.
+    const limit = this.chance(skill) ? DEALER_STANDS : this.chance(0.5) ? 13 : 19;
+    return {
+      key: `${this.round}-${hand.length}`,
+      delayMs: this.think(skill, 1_200, 2_500),
+      action: () => ({ type: handTotal(hand) < limit ? 'hit' : 'stand' }),
+    };
   }
 
   override settle(now: number): void {

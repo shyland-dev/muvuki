@@ -52,6 +52,50 @@
       </div>
     }
 
+    @if (you.host) {
+      <details>
+        <summary>{{ t.playersAndRobots }} {{ room().players.length }}/{{ maxPlayers }}</summary>
+        <div class="stack">
+          <strong>{{ t.addRobot }}</strong>
+          <div class="robots" role="group" [attr.aria-label]="t.addRobot">
+            @for (level of robotLevels; track level) {
+              <button
+                type="button"
+                class="option"
+                [disabled]="room().players.length >= maxPlayers"
+                (click)="addRobot(level)"
+              >
+                {{ t.robotLevels[level] }}
+              </button>
+            }
+          </div>
+          <span class="lead">{{ t.robotHint }}</span>
+          @for (player of room().players; track player.id) {
+            @if (player.id !== you.id) {
+              <div class="row">
+                <span>
+                  <mv-player [playerId]="player.id" />
+                  @if (player.robot !== null) {
+                    <span class="lead"> {{ t.robotLevels[player.robot] }}</span>
+                  }
+                </span>
+                <button
+                  shyButton
+                  type="button"
+                  variant="ghost"
+                  intent="danger"
+                  size="sm"
+                  (click)="kick(player.id)"
+                >
+                  {{ t.remove }}
+                </button>
+              </div>
+            }
+          }
+        </div>
+      </details>
+    }
+
     <h1 class="headline">{{ t.voteTitle }}</h1>
     <div class="specials">
       @for (choice of specials(); track choice.id) {
@@ -114,28 +158,6 @@
       >
         {{ t.startNow }}
       </button>
-      @if (room().players.length > 1) {
-        <h2 class="headline">{{ t.players }}</h2>
-        <ul class="stack">
-          @for (player of room().players; track player.id) {
-            @if (player.id !== you.id) {
-              <li class="row">
-                <mv-player [playerId]="player.id" />
-                <button
-                  shyButton
-                  type="button"
-                  variant="ghost"
-                  intent="danger"
-                  size="sm"
-                  (click)="kick(player.id)"
-                >
-                  {{ t.remove }}
-                </button>
-              </li>
-            }
-          }
-        </ul>
-      }
     }
     @if (you.host) {
       <app-settings-panel [room]="room()" />
