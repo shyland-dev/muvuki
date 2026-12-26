@@ -84,3 +84,21 @@
   color: var(--muvuki-accent-400);
   font-weight: 700;
 }
+
+:host-context(.crowd) .boards {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 9);
+
+  grid-auto-columns: calc(var(--shy-responsive-unit) * 43);
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+  font-size: calc(var(--shy-responsive-unit) * 7);
+
+  .tile {
+    width: calc(var(--shy-responsive-unit) * 7.4);
+    height: calc(var(--shy-responsive-unit) * 7.4);
+    font-size: calc(var(--shy-responsive-unit) * 5.5);
+  }
+
+  mv-player {
+    max-width: 100%;
+  }
+}

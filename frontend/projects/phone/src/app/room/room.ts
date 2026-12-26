@@ -42,6 +42,7 @@ import { MemoryPad } from './games/memory-pad';
 import { TapsPad } from './games/taps-pad';
 import { BombPad } from './games/bomb-pad';
 import { BossPad } from './games/boss-pad';
+import { EscapePad } from './games/escape-pad';
 import { TugPad } from './games/tug-pad';
 import { DefusePad } from './games/defuse-pad';
 import { TunePad } from './games/tune-pad';
@@ -62,6 +63,7 @@ import { ReactionBar } from './reaction-bar';
     BombPad,
     BossPad,
     TugPad,
+    EscapePad,
     Audience,
     DefusePad,
     TunePad,

@@ -137,14 +137,20 @@
         <button
           type="button"
           class="game"
-          [disabled]="game.missing > 0"
+          [disabled]="game.missing > 0 || game.questions > 0"
           [attr.aria-pressed]="you.vote === game.id"
           (click)="vote(game.id)"
         >
           <strong>{{ t.games[game.id].name }}</strong>
           <span class="votes">{{ game.votes }}</span>
           <span class="lead text">
-            {{ game.missing ? t.missingPlayers(game.missing) : t.games[game.id].description }}
+            {{
+              game.missing
+                ? t.missingPlayers(game.missing)
+                : game.questions
+                  ? t.houseNeeds(game.questions)
+                  : t.games[game.id].description
+            }}
           </span>
         </button>
       }
@@ -178,6 +184,7 @@
     }
     @if (you.host) {
       <app-settings-panel [room]="room()" />
+      <app-house-panel [questions]="room().house ?? []" />
       @if (room().history.length) {
         <button shyButton type="button" variant="soft" block (click)="openAwards()">
           {{ t.awards }}

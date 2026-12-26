@@ -20,7 +20,7 @@ import {
   standings,
   teamStandings,
 } from '@muvuki/client';
-import { TOURNAMENT } from '@muvuki/shared';
+import { LIMITS, TOURNAMENT } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { GuessStage } from './games/guess-stage';
 import { BlackjackStage } from './games/blackjack-stage';
@@ -35,6 +35,7 @@ import { MemoryStage } from './games/memory-stage';
 import { TapsStage } from './games/taps-stage';
 import { BombStage } from './games/bomb-stage';
 import { BossStage } from './games/boss-stage';
+import { EscapeStage } from './games/escape-stage';
 import { TugStage } from './games/tug-stage';
 import { DefuseStage } from './games/defuse-stage';
 import { TuneStage } from './games/tune-stage';
@@ -63,6 +64,7 @@ function enterFullscreen(): void {
     BombStage,
     BossStage,
     TugStage,
+    EscapeStage,
     DefuseStage,
     TuneStage,
     DrawStage,
@@ -89,6 +91,7 @@ function enterFullscreen(): void {
   ],
   templateUrl: './room.html',
   styleUrl: './room.scss',
+  host: { '[class.crowd]': 'isCrowd()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RoomPage {
@@ -104,6 +107,10 @@ export class RoomPage {
   protected readonly totals = computed(() => matchTotals(this.socket.room()?.match?.rounds ?? []));
   protected readonly standings = computed(() => standings(this.socket.room()));
   protected readonly hasTeams = computed(() => teamStandings(this.standings()).length > 0);
+  /** Muita gente: as listas ficam mais compactas. */
+  protected readonly isCrowd = computed(
+    () => (this.socket.room()?.players.length ?? 0) > LIMITS.crowd,
+  );
   /** Quantos da plateia já apostaram. */
   protected readonly bets = computed(
     () => this.socket.room()?.audience.filter((person) => person.hasPicked).length ?? 0,
@@ -128,6 +135,7 @@ export class RoomPage {
       type: 'screen.create',
       language: this.i18n.language(),
       seen: this.socket.seenQuestions(),
+      house: this.socket.houseQuestions(),
     });
   }
 

@@ -53,3 +53,19 @@
   color: var(--muvuki-accent-400);
   font-weight: 700;
 }
+
+:host-context(.crowd) .race {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 12);
+
+  grid-template-columns: 1fr 1fr;
+  row-gap: calc(var(--shy-responsive-unit) * 8);
+  column-gap: calc(var(--shy-responsive-unit) * 20);
+  font-size: calc(var(--shy-responsive-unit) * 10);
+
+  li {
+    grid-template-columns:
+      calc(var(--shy-responsive-unit) * 94) 1fr calc(var(--shy-responsive-unit) * 24)
+      calc(var(--shy-responsive-unit) * 28);
+    column-gap: calc(var(--shy-responsive-unit) * 5);
+  }
+}

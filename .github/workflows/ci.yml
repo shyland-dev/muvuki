@@ -38,7 +38,11 @@ jobs:
     timeout-minutes: 10
     strategy:
       matrix:
-        language: [pt, en, es]
+        # 12 lota a sala, e a TV usa listas mais compactas.
+        include:
+          - { language: pt, players: 12 }
+          - { language: en, players: 8 }
+          - { language: es, players: 12 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,6 +62,7 @@ jobs:
       - run: npm run check:party
         env:
           CHECK_LANGUAGE: ${{ matrix.language }}
+          CHECK_PLAYERS: ${{ matrix.players }}
 
   # Nome exigido pela proteção das branches: resume as três festas.
   party:

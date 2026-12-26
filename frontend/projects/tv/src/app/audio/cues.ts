@@ -45,6 +45,7 @@ const TIMED = new Set([
   'lastChance',
   'fighting',
   'pulling',
+  'searching',
   'clue',
   'guessing',
   'defending',
@@ -155,6 +156,12 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
         JSON.stringify(after.markers) !== JSON.stringify(before.markers)
         ? ['flip']
         : [];
+    case 'escape':
+      if (before.id !== 'escape') return [];
+      if (after.opened > before.opened) return ['right'];
+      return after.lastTry && JSON.stringify(after.lastTry) !== JSON.stringify(before.lastTry)
+        ? ['wrong']
+        : [];
     case 'tug':
       return before.id === 'tug' && after.rope !== before.rope ? ['flip'] : [];
     case 'boss':
@@ -219,6 +226,8 @@ function outcome(game: GameView): Cue {
       return game.won ? 'right' : 'boom';
     case 'tune':
       return game.result?.entries.some((entry) => entry.points > 0) ? 'right' : 'wrong';
+    case 'escape':
+      return game.won ? 'right' : 'boom';
     case 'tug':
       return game.winner === null ? 'wrong' : 'right';
     case 'boss':

@@ -166,3 +166,24 @@
   color: var(--muvuki-accent-400);
   font-size: calc(var(--shy-responsive-unit) * 13);
 }
+
+:host(.crowd) .awards {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 14);
+
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+  font-size: calc(var(--shy-responsive-unit) * 8);
+
+  li {
+    row-gap: calc(var(--shy-responsive-unit) * 2);
+    padding-top: calc(var(--shy-responsive-unit) * 5);
+    padding-bottom: calc(var(--shy-responsive-unit) * 5);
+  }
+
+  mv-player {
+    font-size: calc(var(--shy-responsive-unit) * 10);
+  }
+
+  strong {
+    font-size: calc(var(--shy-responsive-unit) * 11);
+  }
+}

@@ -202,3 +202,26 @@
   min-height: calc(var(--shy-responsive-unit) * 34);
   font-size: calc(var(--shy-responsive-unit) * 11);
 }
+
+/* Até doze jogos votados são três linhas de cartões. */
+:host-context(.crowd) .content {
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+}
+
+:host-context(.crowd) .compact {
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+}
+
+/* De nove a doze jogadores: três colunas, na mesma altura das duas. */
+:host-context(.crowd) .players {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 11);
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+  font-size: calc(var(--shy-responsive-unit) * 8.5);
+}
+
+:host-context(.crowd) .status,
+:host-context(.crowd) .score {
+  margin-left: calc(var(--shy-responsive-unit) * 2);
+}

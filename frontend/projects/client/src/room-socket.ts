@@ -5,6 +5,7 @@ import type {
   CloseReason,
   ErrorCode,
   GameAction,
+  HouseQuestion,
   Reaction,
   RoomView,
   SeenQuestions,
@@ -23,6 +24,7 @@ interface Session {
 }
 
 const SEEN_KEY = 'muvuki.seen';
+const HOUSE_KEY = 'muvuki.house';
 /** Quanto uma reação fica na TV, e quantas cabem ao mesmo tempo. */
 export const REACTION_MS = 3_500;
 const REACTIONS_SHOWN = 16;
@@ -89,6 +91,15 @@ export class RoomSocket {
   seenQuestions(): SeenQuestions | undefined {
     try {
       return JSON.parse(localStorage.getItem(SEEN_KEY) ?? 'null') ?? undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** Perguntas da casa guardadas nesta tela. */
+  houseQuestions(): readonly HouseQuestion[] | undefined {
+    try {
+      return JSON.parse(localStorage.getItem(HOUSE_KEY) ?? 'null') ?? undefined;
     } catch {
       return undefined;
     }
@@ -172,6 +183,13 @@ export class RoomSocket {
           localStorage.setItem(SEEN_KEY, JSON.stringify(message.seen));
         } catch {
           // Armazenamento bloqueado: a próxima festa pode repetir perguntas.
+        }
+        break;
+      case 'house':
+        try {
+          localStorage.setItem(HOUSE_KEY, JSON.stringify(message.questions));
+        } catch {
+          // Armazenamento bloqueado: as perguntas valem só para esta sala.
         }
         break;
       case 'error':

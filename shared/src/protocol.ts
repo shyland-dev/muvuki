@@ -1,7 +1,9 @@
 // Contrato entre servidor, TV e celular. Só tipos e constantes: os clientes não carregam o validador.
 
 export const LIMITS = {
-  playersPerRoom: 8,
+  playersPerRoom: 12,
+  /** Acima disso, a TV usa listas mais compactas. */
+  crowd: 8,
   /** Quem chega com a sala cheia. */
   audiencePerRoom: 20,
   screensPerRoom: 4,
@@ -78,6 +80,8 @@ export const GAME_IDS = [
   'defuse',
   'tune',
   'tug',
+  'escape',
+  'house',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -113,6 +117,14 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'math', minPlayers: 1, rules: { seconds: [12, 4, 60, 2], rounds: [10, 3, 20, 1] } },
   { id: 'colors', minPlayers: 1, rules: { seconds: [7, 3, 30, 1], rounds: [10, 3, 20, 1] } },
   { id: 'bomb', minPlayers: 2, rules: { rounds: [5, 2, 15, 1] } },
+  { id: 'house', minPlayers: 2, rules: { seconds: [20, 10, 60, 5], rounds: [5, 3, 15, 1] } },
+  /** `seconds`: o tempo para abrir todos os cadeados. */
+  {
+    id: 'escape',
+    minPlayers: 2,
+    humansOnly: true,
+    rules: { seconds: [300, 180, 600, 60], rounds: [1, 1, 3, 1] },
+  },
   { id: 'tug', minPlayers: 2, rules: { seconds: [45, 20, 120, 5], rounds: [3, 1, 7, 2] } },
   /** `rounds`: quantas vezes cada um desenha. */
   {
@@ -282,6 +294,8 @@ export type SeenQuestions = Readonly<Record<string, string>>;
 export type GameAction =
   | { readonly type: 'guess'; readonly value: number }
   | { readonly type: 'seen' }
+  /** O que o jogador montou no cadeado da Fuga. */
+  | { readonly type: 'combo'; readonly round: number; readonly values: readonly number[] }
   | { readonly type: 'clue'; readonly text: string }
   | { readonly type: 'accuse'; readonly playerId: string }
   | { readonly type: 'word'; readonly word: string }
@@ -329,6 +343,7 @@ export type ClientMessage =
       readonly type: 'screen.create';
       readonly language?: Language | undefined;
       readonly seen?: SeenQuestions | undefined;
+      readonly house?: readonly HouseQuestion[] | undefined;
     }
   | { readonly type: 'screen.join'; readonly code: string; readonly token?: string | undefined }
   | {
@@ -351,6 +366,8 @@ export type ClientMessage =
   | { readonly type: 'host.lobby' }
   /** Mostra os prêmios da festa. */
   | { readonly type: 'host.awards' }
+  | { readonly type: 'host.addQuestion'; readonly question: HouseQuestion }
+  | { readonly type: 'host.removeQuestion'; readonly index: number }
   /** Aposta da plateia em quem vai ganhar a partida. */
   | { readonly type: 'audience.pick'; readonly playerId: string }
   /** Alguém da plateia pega uma vaga livre, no salão. */
@@ -408,6 +425,8 @@ export type ServerMessage =
   | { readonly type: 'reaction'; readonly playerId: string; readonly reaction: Reaction }
   /** Só para as telas e fora da partida, para não entregar o que ela sorteou. */
   | { readonly type: 'seen'; readonly seen: SeenQuestions }
+  /** Só para as telas, que guardam as perguntas da casa. */
+  | { readonly type: 'house'; readonly questions: readonly HouseQuestion[] }
   | { readonly type: 'error'; readonly code: ErrorCode }
   | { readonly type: 'closed'; readonly reason: CloseReason };
 
@@ -477,6 +496,9 @@ export interface RoomView {
   /** `awards`: os prêmios da festa, quando o dono pede. */
   readonly phase: 'lobby' | 'lineup' | 'guide' | 'playing' | 'results' | 'awards';
   readonly audience: readonly AudienceView[];
+  readonly houseCount: number;
+  /** Com as respostas: só o dono recebe. */
+  readonly house: readonly HouseQuestion[] | null;
   /** Tempo para a plateia apostar. Nulo com as apostas fechadas. */
   readonly betsMs: number | null;
   /** Em quem você apostou. Só a plateia recebe. */
@@ -553,6 +575,7 @@ export const HIGHLIGHT_KINDS = [
   'blocks',
   'defused',
   'pulls',
+  'opened',
   'tries',
   'closest',
   'averageTime',
@@ -669,8 +692,18 @@ export interface ReflexView extends GameViewBase {
     | null;
 }
 
+/** Pergunta escrita pelo dono. Fica guardada só na TV dele. */
+export interface HouseQuestion {
+  readonly question: string;
+  readonly right: string;
+  readonly wrong: readonly [string, string, string];
+}
+
+/** Perguntas da casa: quantas liberam o jogo e quantas cabem. */
+export const HOUSE = { min: 3, max: 50 } as const;
+
 export type ChoiceGameId =
-  'quiz' | 'math' | 'colors' | 'likely' | 'truth' | 'odd' | 'rather' | 'friends';
+  'quiz' | 'math' | 'colors' | 'likely' | 'truth' | 'odd' | 'rather' | 'friends' | 'house';
 
 /** Todos os jogos de escolher uma opção. */
 export interface ChoiceView extends GameViewBase {
@@ -936,6 +969,57 @@ export interface TugView extends GameViewBase {
   readonly lockedMs: number;
 }
 
+/** O que a TV mostra de cada cadeado da Fuga. `combo` são sempre números, a partir de zero. */
+export type EscapeLock =
+  /** Quatro algarismos. */
+  | { readonly kind: 'code' }
+  /** Os quatro símbolos na ordem certa: a posição de cada um em `symbols`. */
+  | { readonly kind: 'order'; readonly symbols: readonly number[] }
+  /** Uma porta entre oito. */
+  | {
+      readonly kind: 'doors';
+      readonly doors: readonly { readonly ink: number; readonly symbol: number }[];
+    }
+  /** A soma dos símbolos, com dois algarismos. */
+  | { readonly kind: 'sum'; readonly symbols: readonly number[] };
+
+/** Uma pista da Fuga. As posições começam em zero. */
+export type EscapeClue =
+  | { readonly kind: 'digit'; readonly position: number; readonly value: number }
+  /** O número desta posição é o da anterior mais `delta`. */
+  | { readonly kind: 'step'; readonly position: number; readonly delta: number }
+  | { readonly kind: 'first'; readonly symbol: number }
+  | { readonly kind: 'after'; readonly symbol: number; readonly previous: number }
+  | { readonly kind: 'notInk'; readonly ink: number }
+  | { readonly kind: 'notSymbol'; readonly symbol: number }
+  | { readonly kind: 'worth'; readonly symbol: number; readonly value: number };
+
+/** Fuga: cadeados em sequência, com as pistas espalhadas pelos celulares e um relógio só. */
+export interface EscapeView extends GameViewBase {
+  readonly id: 'escape';
+  readonly phase: 'searching' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `combo`. */
+  readonly step: number;
+  readonly opened: number;
+  readonly locks: number;
+  readonly lock: EscapeLock;
+  /** Só as de quem recebe: vazio na TV. */
+  readonly clues: readonly EscapeClue[];
+  /** Última tentativa errada neste cadeado. */
+  readonly lastTry: { readonly playerId: string; readonly values: readonly number[] } | null;
+  readonly won: boolean | null;
+}
+
+/** Quantos valores cada cadeado pede. */
+export const ESCAPE_SIZES: Readonly<Record<EscapeLock['kind'], number>> = {
+  code: 4,
+  order: 4,
+  doors: 1,
+  sum: 2,
+};
+
 /** `color`: a cor do símbolo. `code`: o número da cor do símbolo. `wires`: qual fio cortar. */
 export type DefuseStep =
   | { readonly kind: 'color' | 'code'; readonly symbol: number }
@@ -982,6 +1066,7 @@ export interface TuneView extends GameViewBase {
 }
 
 export type GameView =
+  | EscapeView
   | TugView
   | DefuseView
   | TuneView

@@ -3,6 +3,7 @@ export * from './boss-face';
 export * from './card-move';
 export * from './cards';
 export * from './color-pads';
+export * from './combo';
 export * from './confetti';
 export * from './countdown';
 export * from './drawing';

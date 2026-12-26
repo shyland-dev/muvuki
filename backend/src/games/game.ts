@@ -2,6 +2,7 @@ import type {
   ServerMessage,
   GameAction,
   GameView,
+  HouseQuestion,
   Language,
   RuleKey,
   ScoreEntry,
@@ -19,6 +20,7 @@ export interface GameContext {
   readonly speedBonus: boolean;
   /** Sorteia do banco sem repetir o que a sala já viu, até o banco acabar. */
   readonly draw: <T>(bank: readonly T[], count: number) => T[];
+  readonly house: readonly HouseQuestion[];
   /** Time escolhido no salão. Nulo com os times desligados. */
   readonly teamOf: (playerId: string) => Team | null;
   /** De 0 (inclusive) a 1 (exclusive). */

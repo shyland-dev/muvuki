@@ -59,3 +59,10 @@
     white-space: nowrap;
   }
 }
+
+:host-context(.crowd) .list {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 10);
+
+  row-gap: calc(var(--shy-responsive-unit) * 2);
+  font-size: calc(var(--shy-responsive-unit) * 8.5);
+}

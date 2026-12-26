@@ -44,6 +44,15 @@ export function quizGame(context: GameContext, now: number): ChoiceGame {
   return new ChoiceGame(context, now, { id: 'quiz', revealMs: 6_000, rounds });
 }
 
+/** As perguntas que o dono escreveu. */
+export function houseGame(context: GameContext, now: number): ChoiceGame {
+  const count = Math.min(context.rules.rounds, context.house.length);
+  const rounds = context
+    .draw(context.house, count)
+    .map(({ question, right, wrong }) => withOptions(question, right, wrong, context.random));
+  return new ChoiceGame(context, now, { id: 'house', revealMs: 6_000, rounds });
+}
+
 /** Conta com quatro respostas próximas. A dificuldade cresce com `level`, a partir de 0. */
 export function mathRound({ random }: GameContext, level: number): ChoiceRound {
   const kind = level < 3 ? 0 : between(random, 0, 2);

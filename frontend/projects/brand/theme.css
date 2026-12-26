@@ -48,6 +48,8 @@
   --muvuki-on-accent: var(--shy-neutral-950);
 
   /* Uma cor por jogador, sempre acompanhada do nome ou avatar: cor sozinha não identifica ninguém. */
+  /* 0: robôs dos jogos solo e plateia. */
+  --muvuki-player-0: #b9aabb;
   --muvuki-player-1: #ff5fa8;
   --muvuki-player-2: #ff8a3d;
   --muvuki-player-3: #ffd23f;
@@ -56,6 +58,10 @@
   --muvuki-player-6: #5aa9ff;
   --muvuki-player-7: #b18cff;
   --muvuki-player-8: #f4f1f5;
+  --muvuki-player-9: #d9a066;
+  --muvuki-player-10: #f0a6ff;
+  --muvuki-player-11: #9be7ff;
+  --muvuki-player-12: #c9d65b;
   --muvuki-on-player: var(--shy-neutral-950);
 
   /* Vermelho, azul, verde e amarelo, na ordem de `INKS`. Nas cartas e botões, cada cor tem também uma forma. */

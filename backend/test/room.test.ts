@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, mock, test } from 'node:test';
 import type {
+  ChoiceView,
   ClientMessage,
   CloseReason,
   ErrorCode,
+  EscapeClue,
+  EscapeView,
   GameAction,
   GameId,
   GameView,
@@ -1220,13 +1223,19 @@ test('robots alone do not keep the room open or become host', () => {
 test('robots play every game that does not depend on conversation', () => {
   const ana = join('Ana');
   for (const level of [0, 1, 2] as const) ana.say({ type: 'host.robot', level });
+  for (const index of [1, 2, 3])
+    ana.say({
+      type: 'host.addQuestion',
+      question: { question: `${index}?`, right: 'Sim', wrong: ['Não', 'Talvez', 'Nunca'] },
+    });
   for (const { id } of GAMES.filter((game) => !game.humansOnly)) {
     play(id, [ana]);
     for (let step = 0; step < 6_000 && screen.room.phase === 'playing'; step++)
       mock.timers.tick(250);
     assert.equal(screen.room.phase, 'results', `${id} must end`);
     const { scores } = screen.room.results!;
-    assert.equal(scores.length, 4, id);
+    // Nas perguntas da casa, o dono só apresenta.
+    assert.equal(scores.length, id === 'house' ? 3 : 4, id);
     assert.ok(
       scores.some(({ playerId, points }) => playerId !== ana.room.you && points > 0),
       `the robots must score in ${id}`,
@@ -1395,7 +1404,7 @@ test('the audience bets, reacts, keeps its place and takes a free seat', () => {
   players[0]!.say({ type: 'host.lobby' });
   back.say({ type: 'audience.seat' });
   assert.equal(back.room.audience.length, 1);
-  players[7]!.say({ type: 'player.leave' });
+  players.at(-1)!.say({ type: 'player.leave' });
   back.say({ type: 'audience.seat' });
   assert.equal(back.room.audience.length, 0);
   assert.equal(back.room.players.at(-1)?.name, 'Gabi');
@@ -1469,4 +1478,105 @@ test('awards follow what each one did, without repeating a winner', () => {
       { playerId: 'd', kind: 'unlucky' },
     ],
   );
+});
+
+test('escape: each clue is on one phone, and the clues together open every lock', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('escape', players);
+  const view = (peer: FakePeer) => peer.room.game as EscapeView;
+  const solve = ({ lock }: EscapeView, clues: readonly EscapeClue[]): number[] => {
+    const find = <K extends EscapeClue['kind']>(kind: K) =>
+      clues.filter((clue): clue is Extract<EscapeClue, { kind: K }> => clue.kind === kind);
+    switch (lock.kind) {
+      case 'code': {
+        const values = [find('digit')[0]!.value];
+        for (const { delta } of find('step').sort((a, b) => a.position - b.position))
+          values.push(values.at(-1)! + delta);
+        return values;
+      }
+      case 'order': {
+        const order = [find('first')[0]!.symbol];
+        while (order.length < 4)
+          order.push(find('after').find((clue) => clue.previous === order.at(-1))!.symbol);
+        return order.map((symbol) => lock.symbols.indexOf(symbol));
+      }
+      case 'doors': {
+        const left = lock.doors.filter(
+          (door) =>
+            !find('notInk').some((clue) => clue.ink === door.ink) &&
+            !find('notSymbol').some((clue) => clue.symbol === door.symbol),
+        );
+        assert.equal(left.length, 1);
+        return [lock.doors.indexOf(left[0]!)];
+      }
+      case 'sum': {
+        const total = find('worth').reduce((sum, clue) => sum + clue.value, 0);
+        assert.equal(find('worth').length, 3);
+        return [Math.floor(total / 10), total % 10];
+      }
+    }
+  };
+  const [ana, bia] = players as [FakePeer, FakePeer];
+  const before = view(screen).remainingMs!;
+  const wrong = [9, 9, 9, 9].slice(0, 1);
+  bia.say({ type: 'game.action', action: { type: 'combo', round: view(bia).step, values: wrong } });
+  if (view(screen).opened === 0) assert.equal(view(screen).remainingMs, before - 15_000);
+  for (let lock = view(screen).opened; lock < 4; lock++) {
+    assert.deepEqual(view(screen).clues, []);
+    const clues = players.flatMap((peer) => view(peer).clues);
+    assert.equal(new Set(clues.map((clue) => JSON.stringify(clue))).size, clues.length);
+    const values = solve(view(ana), clues);
+    ana.say({ type: 'game.action', action: { type: 'combo', round: view(ana).step, values } });
+    assert.equal(view(screen).opened, lock + 1);
+  }
+  assert.equal(view(screen).won, true);
+});
+
+test('escape: the clues of a dropped player go to the others', () => {
+  const players = ['Ana', 'Bia'].map(join) as [FakePeer, FakePeer];
+  play('escape', players);
+  const clues = (peer: FakePeer) => (peer.room.game as EscapeView).clues.length;
+  const total = clues(players[0]) + clues(players[1]);
+  players[1].drop();
+  assert.equal(clues(players[0]), total);
+});
+
+test('house questions: only the host writes and reads them, and the screen keeps them', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join) as [FakePeer, FakePeer, FakePeer];
+  const [ana, bia] = players;
+  const question = (index: number) => ({
+    question: `Pergunta ${index}?`,
+    right: `Certa ${index}`,
+    wrong: ['Errada A', 'Errada B', 'Errada C'] as const,
+  });
+  bia.say({ type: 'host.addQuestion', question: question(0) });
+  assert.equal(screen.room.houseCount, 0);
+  assert.equal(
+    ana.say({ type: 'host.addQuestion', question: { ...question(0), right: 'errada a!' } }),
+    'answers_repeat',
+  );
+  for (const index of [0, 1, 2]) ana.say({ type: 'host.addQuestion', question: question(index) });
+  assert.equal(ana.room.house?.length, 3);
+  assert.equal(bia.room.house, null);
+  assert.equal(screen.room.house, null);
+  const saved = screen.log.findLast((item) => item.type === 'house')!;
+  assert.equal(saved.type === 'house' && saved.questions.length, 3);
+
+  // Outra festa na mesma TV começa com elas.
+  const other = new FakePeer(hub);
+  other.say({ type: 'screen.create', house: [question(0)] });
+  assert.equal(other.room.houseCount, 1);
+
+  play('house', players);
+  const game = screen.room.game as ChoiceView;
+  assert.equal(game.gameId, 'house');
+  assert.equal(game.rounds, 3);
+  // O dono sabe as respostas: só apresenta.
+  assert.deepEqual(game.players, ['p2', 'p3']);
+  ana.say({ type: 'host.lobby' });
+
+  // Sem perguntas suficientes, o voto não vale.
+  ana.say({ type: 'host.removeQuestion', index: 0 });
+  for (const player of players) player.say({ type: 'vote', choice: 'house' });
+  assert.equal(screen.room.leadingVote, null);
 });

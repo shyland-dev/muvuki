@@ -52,7 +52,8 @@ export class I18n {
   }
 
   number(value: number): string {
-    return value.toLocaleString(this.text().locale);
+    // Até quatro dígitos vai sem separador: pode ser um ano.
+    return value.toLocaleString(this.text().locale, { useGrouping: Math.abs(value) >= 10_000 });
   }
 
   /** Com sinal: errar pode tirar pontos. */
