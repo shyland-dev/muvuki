@@ -3,12 +3,6 @@
   {{ t.games[game().gameId].name }} {{ game().round }}/{{ game().rounds }} ·
   <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
 </p>
-@if (game().card; as card) {
-  <div class="cards">
-    <mv-suit-card [card]="card" />
-    <mv-suit-card [card]="game().nextCard" />
-  </div>
-}
 @if (game().optionsArePlayers) {
   <p class="lead">{{ t.likelyLead }}</p>
 }

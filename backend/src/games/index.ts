@@ -4,7 +4,6 @@ import { BluffGame } from './bluff.ts';
 import { BombGame } from './bomb.ts';
 import {
   colorsGame,
-  higherGame,
   likelyGame,
   mathGame,
   oddGame,
@@ -29,7 +28,6 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   reflex: (context, now) => new ReflexGame(context, now),
   lastcard: (context, now) => new LastCardGame(context, now),
   blackjack: (context, now) => new BlackjackGame(context, now),
-  higher: higherGame,
   quiz: quizGame,
   word: (context, now) => new WordGame(context, now),
   sequence: (context, now) => new SequenceGame(context, now),

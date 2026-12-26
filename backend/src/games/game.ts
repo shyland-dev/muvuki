@@ -1,4 +1,5 @@
 import type { GameAction, GameView, Language, RuleKey, ScoreEntry } from '@muvuki/shared';
+import { Tally } from './tally.ts';
 
 export interface GameContext {
   /** Participantes, na ordem de entrada na sala. */
@@ -40,6 +41,8 @@ export abstract class Game {
   finished = false;
   /** Pontos por rodada encerrada. */
   readonly history: ScoreEntry[][] = [];
+  /** O que explica os pontos no placar. */
+  readonly tally = new Tally();
   protected readonly context: GameContext;
   protected readonly points: Map<string, number>;
   /** Quanto cada resposta demorou, na ordem de chegada. Medido no servidor, para ninguém forjar. */
@@ -114,6 +117,23 @@ export abstract class Game {
         .filter(isRight)
         .map((id, place) => [id, Math.round(FIRST_BONUS * (1 - place / count))]),
     );
+  }
+
+  /** Anota quem acertou, em quanto tempo e quem foi o primeiro. */
+  protected noteAnswers(isRight: (playerId: string) => boolean): void {
+    for (const id of this.context.players) {
+      const right = isRight(id);
+      this.tally.add(id, 'right', right ? 1 : 0, 1);
+      if (right) this.tally.add(id, 'averageTime', this.timeOf(id)!);
+    }
+    this.noteFirst(isRight);
+  }
+
+  /** Só quando chegar antes vale pontos. */
+  protected noteFirst(isRight: (playerId: string) => boolean): void {
+    if (this.context.players.length === 1 || !this.context.speedBonus) return;
+    const first = [...this.arrivals.keys()].find(isRight);
+    if (first) this.tally.add(first, 'firsts', 1);
   }
 
   protected isPlaying(viewer: string | null): viewer is string {

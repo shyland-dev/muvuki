@@ -20,6 +20,12 @@
   grid-template-columns: 1fr auto;
   align-items: center;
   column-gap: calc(var(--shy-responsive-unit) * 6);
+  row-gap: calc(var(--shy-responsive-unit) * 2);
+
+  mv-highlights {
+    grid-column-start: 1;
+    grid-column-end: -1;
+  }
 }
 
 .sizes {

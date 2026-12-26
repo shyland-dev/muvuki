@@ -37,6 +37,7 @@ export class BombGame extends Game {
     this.last = { playerId, right };
     if (right) {
       this.roundPoints.set(playerId, this.roundPoints.get(playerId)! + PER_ANSWER);
+      this.tally.add(playerId, 'passed', 1);
       this.pass();
     } else this.lockedUntil = now + LOCK_MS;
     this.ask();
@@ -57,6 +58,7 @@ export class BombGame extends Game {
         const points = id === this.holder ? 0 : this.roundPoints.get(id)! + SURVIVED;
         this.roundPoints.set(id, points);
         this.award(id, points);
+        this.tally.add(id, 'survived', id === this.holder ? 0 : 1, 1);
       }
       this.endRound();
       this.phase = 'reveal';

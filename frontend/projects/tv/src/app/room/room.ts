@@ -5,6 +5,7 @@ import {
   Countdown,
   Elapsed,
   GuideSteps,
+  Highlights,
   I18n,
   KeepAwake,
   PlayerChip,
@@ -31,6 +32,7 @@ import { MemoryStage } from './games/memory-stage';
 import { TapsStage } from './games/taps-stage';
 import { BombStage } from './games/bomb-stage';
 import { Lobby } from './lobby';
+import { Sound } from '../audio/sound';
 
 /** O Chromium 68 só tem o nome com prefixo. */
 function enterFullscreen(): void {
@@ -54,6 +56,7 @@ function enterFullscreen(): void {
     Countdown,
     Elapsed,
     GuideSteps,
+    Highlights,
     LastCardStage,
     SequenceStage,
     WordStage,
@@ -89,6 +92,7 @@ export class RoomPage {
 
   constructor() {
     inject(KeepAwake);
+    inject(Sound);
     // O primeiro toque ou tecla põe a página em tela cheia: some a barra do navegador e o vídeo do `KeepAwake` cobre a TV.
     for (const event of ['click', 'keydown'])
       document.addEventListener(event, enterFullscreen, { once: true });

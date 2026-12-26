@@ -6,6 +6,7 @@ export * from './confetti';
 export * from './countdown';
 export * from './elapsed';
 export * from './guide-steps';
+export * from './highlights';
 export * from './i18n/i18n';
 export * from './keep-awake';
 export * from './logo';

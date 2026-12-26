@@ -214,11 +214,12 @@ export class LastCardGame extends Game {
 
   private finish(winnerId: string, now: number): void {
     this.winnerId = winnerId;
-    for (const id of this.context.players)
-      this.award(
-        id,
-        id === winnerId ? WINNER : Math.max(0, 100 - PER_CARD * this.hands.get(id)!.length),
-      );
+    for (const id of this.context.players) {
+      const cards = this.hands.get(id)!.length;
+      this.award(id, id === winnerId ? WINNER : Math.max(0, 100 - PER_CARD * cards));
+      if (!cards) this.tally.add(id, 'emptyHand', 1);
+      else this.tally.add(id, 'cardsLeft', cards);
+    }
     this.endRound();
     this.phase = 'reveal';
     this.drawnId = null;

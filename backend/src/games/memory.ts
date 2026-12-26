@@ -89,6 +89,7 @@ export class MemoryGame extends Game {
 
   private keepPair(now: number): void {
     for (const card of this.open) this.owners[card] = this.turn;
+    this.tally.add(this.turn, 'pairs', 1);
     this.open = [];
     const solo = this.context.players.length === 1;
     this.award(
