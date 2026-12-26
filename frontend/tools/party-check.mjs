@@ -75,7 +75,12 @@ class Bot {
     if (!game) return;
     if (game.sequence) this.sequence = game.sequence;
     // Nos jogos com várias jogadas por etapa, cada jogada muda a mão ou as tentativas.
-    const moves = [game.hand?.length, game.canPass, game.yourTries?.length, this.total(game)];
+    const moves = [
+      game.hand?.length,
+      game.canPass,
+      game.yourTries?.length,
+      this.hand(game)?.cards.length,
+    ];
     const step = [this.room.selectedGame, game.phase, game.round, game.turn, ...moves].join('-');
     if (this.answered === step) return;
     const action = this.actionFor(game);
@@ -84,8 +89,8 @@ class Bot {
     this.send({ type: 'game.action', action });
   }
 
-  total(game) {
-    return game.hands?.find((hand) => hand.playerId === this.room.you)?.total;
+  hand(game) {
+    return game.hands?.find((hand) => hand.playerId === this.room.you);
   }
 
   actionFor(game) {
@@ -117,7 +122,7 @@ class Bot {
         return { type: game.canDraw ? 'card.draw' : 'card.pass' };
       }
       case 'blackjack-playing':
-        return { type: this.total(game) < 17 ? 'hit' : 'stand' };
+        return { type: this.hand(game).total < 17 ? 'hit' : 'stand' };
       case 'sequence-input':
         return { type: 'sequence', values: this.index % 2 ? this.sequence : [] };
       case 'word-answering':
