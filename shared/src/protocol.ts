@@ -54,6 +54,8 @@ export const AVATARS = [
   'robot',
 ] as const;
 export type Avatar = (typeof AVATARS)[number];
+/** `bot` é só dos robôs: ninguém pode escolher. */
+export type Face = Avatar | 'bot';
 
 export const GAME_IDS = [
   'guess',
@@ -433,7 +435,7 @@ export type ServerMessage =
 export interface PlayerView {
   readonly id: string;
   readonly name: string;
-  readonly avatar: Avatar;
+  readonly avatar: Face;
   /** De 1 a 8, igual a `--muvuki-player-N`. */
   readonly color: number;
   readonly connected: boolean;
@@ -613,7 +615,7 @@ export interface RoomSettings {
 /** Guarda nome e avatar porque o jogador pode já ter saído. */
 export interface ScoreRecord {
   readonly name: string;
-  readonly avatar: Avatar;
+  readonly avatar: Face;
   readonly color: number;
   readonly points: number;
 }

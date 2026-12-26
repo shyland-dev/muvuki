@@ -17,6 +17,7 @@ import { RoomSocket } from './room-socket';
       <span
         class="chip"
         [class.mini]="mini()"
+        [class.robot]="player.avatar === 'bot'"
         [class.offline]="!player.connected"
         [class.team]="player.team !== null"
         [style.background-color]="'var(--muvuki-player-' + player.color + ')'"
@@ -84,6 +85,14 @@ import { RoomSocket } from './room-socket';
         0 0 0 calc(var(--shy-responsive-unit) * 2) var(--muvuki-chip-team);
     }
 
+    /* Cantos retos: dá para saber quem é robô mesmo sem o nome. */
+    .robot {
+      border-top-left-radius: calc(var(--shy-responsive-unit) * 2);
+      border-top-right-radius: calc(var(--shy-responsive-unit) * 2);
+      border-bottom-right-radius: calc(var(--shy-responsive-unit) * 2);
+      border-bottom-left-radius: calc(var(--shy-responsive-unit) * 2);
+    }
+
     .offline {
       opacity: 0.5;
     }
@@ -107,7 +116,7 @@ export class PlayerChip {
     if (id.startsWith('bot'))
       return {
         name: this.i18n.text().bot(id.slice(3)),
-        avatar: 'robot',
+        avatar: 'bot',
         color: 0,
         connected: true,
         team: null,

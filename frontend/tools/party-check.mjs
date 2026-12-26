@@ -455,6 +455,8 @@ try {
   await phone.waitFor(
     `document.querySelectorAll('.avatar img').length === ${AVATARS.length} && [...document.images].every((image) => image.naturalWidth)`,
   );
+  // O avatar mais parecido com os robôs da sala: os dois têm de ser diferentes.
+  await phone.evaluate(`document.querySelector('.avatar img[src="avatars/robot.svg"]').click()`);
   if (shots) await phone.screenshot(join(shots, '00-join-phone.png'));
   await tap(MESSAGES[other].join);
   await phone.waitFor(`!!document.querySelector('app-lobby')`);
@@ -466,6 +468,9 @@ try {
     await phone.evaluate(`document.querySelectorAll('.robots .option')[${level}].click()`);
     await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(t.robotLevels[level])})`);
   }
+  await tv.waitFor(
+    `document.querySelectorAll('.players .robot img[src="avatars/bot.svg"]').length === 2`,
+  );
   await stage('lobby');
   bots = BOTS.map((_, index) => new Bot(code, index));
   if (!isFull) {
