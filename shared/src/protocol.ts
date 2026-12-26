@@ -72,6 +72,7 @@ export const GAME_IDS = [
   'bomb',
   'draw',
   'friends',
+  'boss',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -84,11 +85,15 @@ export type RuleRange = readonly [number, number, number, number];
 export interface GameInfo {
   readonly id: GameId;
   readonly minPlayers: number;
+  /** Depende de conversa, criatividade ou opinião: os robôs só assistem e não contam no mínimo. */
+  readonly humansOnly?: true;
   readonly rules: { readonly [Key in RuleKey]?: RuleRange };
 }
 
 /** Na ordem do catálogo. Nome e descrição ficam nos textos do cliente (`i18n`). */
 export const GAMES: readonly GameInfo[] = [
+  /** Todos contra o robô gigante. `rounds`: quantos chefões; `seconds`: tempo entre os ataques. */
+  { id: 'boss', minPlayers: 1, rules: { seconds: [20, 10, 60, 5], rounds: [3, 1, 5, 1] } },
   { id: 'guess', minPlayers: 1, rules: { seconds: [30, 10, 90, 5], rounds: [5, 3, 15, 1] } },
   { id: 'quiz', minPlayers: 1, rules: { seconds: [20, 5, 60, 5], rounds: [8, 3, 20, 1] } },
   { id: 'truth', minPlayers: 1, rules: { seconds: [12, 4, 60, 2], rounds: [10, 3, 20, 1] } },
@@ -104,12 +109,23 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'colors', minPlayers: 1, rules: { seconds: [7, 3, 30, 1], rounds: [10, 3, 20, 1] } },
   { id: 'bomb', minPlayers: 2, rules: { rounds: [5, 2, 15, 1] } },
   /** `rounds`: quantas vezes cada um desenha. */
-  { id: 'draw', minPlayers: 3, rules: { seconds: [60, 20, 180, 10], rounds: [1, 1, 3, 1] } },
-  { id: 'friends', minPlayers: 3, rules: { seconds: [20, 10, 60, 5] } },
-  { id: 'bluff', minPlayers: 3, rules: { seconds: [60, 20, 180, 10], rounds: [4, 2, 10, 1] } },
+  {
+    id: 'draw',
+    minPlayers: 3,
+    humansOnly: true,
+    rules: { seconds: [60, 20, 180, 10], rounds: [1, 1, 3, 1] },
+  },
+  { id: 'friends', minPlayers: 3, humansOnly: true, rules: { seconds: [20, 10, 60, 5] } },
+  {
+    id: 'bluff',
+    minPlayers: 3,
+    humansOnly: true,
+    rules: { seconds: [60, 20, 180, 10], rounds: [4, 2, 10, 1] },
+  },
   {
     id: 'impostor',
     minPlayers: 3,
+    humansOnly: true,
     rules: { seconds: [35, 10, 120, 5], discussion: [60, 20, 300, 20], rounds: [1, 1, 2, 1] },
   },
   { id: 'likely', minPlayers: 3, rules: { seconds: [25, 10, 90, 5], rounds: [6, 3, 15, 1] } },
@@ -122,11 +138,20 @@ export type SpecialVote = (typeof SPECIAL_VOTES)[number];
 export type Vote = GameId | SpecialVote;
 
 /** Tudo em que dá para votar, na ordem em que aparece. */
-export const CHOICES: readonly { readonly id: Vote; readonly minPlayers: number }[] = [
-  { id: 'random', minPlayers: 1 },
-  { id: 'tournament', minPlayers: 2 },
-  ...GAMES,
-];
+export const CHOICES: readonly {
+  readonly id: Vote;
+  readonly minPlayers: number;
+  readonly humansOnly?: true;
+}[] = [{ id: 'random', minPlayers: 1 }, { id: 'tournament', minPlayers: 2 }, ...GAMES];
+
+/** Quantos dos conectados contam para um jogo: os de conversa só aceitam pessoas. */
+export function countPlayers(
+  { humansOnly }: { readonly humansOnly?: true },
+  players: readonly PlayerView[],
+): number {
+  return players.filter((player) => player.connected && !(humansOnly && player.robot !== null))
+    .length;
+}
 
 export const TOURNAMENT = {
   /** Quantos jogos o dono pode escolher. */
@@ -145,6 +170,10 @@ export const REACTION_GAP_MS = 400;
 /** Os dois times. Cores e nomes ficam no cliente. */
 export const TEAMS = [0, 1] as const;
 export type Team = (typeof TEAMS)[number];
+
+/** Força dos robôs que completam a sala: fácil, médio e difícil. */
+export const ROBOT_LEVELS = [0, 1, 2] as const;
+export type RobotLevel = (typeof ROBOT_LEVELS)[number];
 
 /** Ajustes da sala. `teams`: dois times, com a média dos pontos. `guide`: explica cada jogo antes de começar. `music` e `sounds`: música e efeitos na TV. `resetScores`: placar novo quando alguém entra ou sai. */
 export const OPTION_KEYS = [
@@ -301,6 +330,8 @@ export type ClientMessage =
   | { readonly type: 'host.lineup'; readonly size: number }
   | { readonly type: 'host.kick'; readonly playerId: string }
   | { readonly type: 'host.lobby' }
+  /** Põe um robô em uma vaga livre, no salão. Sai como qualquer jogador, com `host.kick`. */
+  | { readonly type: 'host.robot'; readonly level: RobotLevel }
   | { readonly type: 'host.language'; readonly language: Language }
   /** Repete o jogo que acabou. */
   | { readonly type: 'host.replay' }
@@ -370,6 +401,8 @@ export interface PlayerView {
   readonly vote: Vote | null;
   /** Nulo com os times desligados. */
   readonly team: Team | null;
+  /** Nulo em pessoas. */
+  readonly robot: RobotLevel | null;
 }
 
 export interface RoomView {
@@ -445,6 +478,7 @@ export const HIGHLIGHT_KINDS = [
   'fooled',
   'drawn',
   'known',
+  'blocks',
   'tries',
   'closest',
   'averageTime',
@@ -766,7 +800,40 @@ export interface FriendsView extends GameViewBase {
   readonly done: readonly string[];
 }
 
+/** Chefão: o grupo todo contra um robô gigante. */
+export interface BossView extends GameViewBase {
+  readonly id: 'boss';
+  /** `fighting`: cada um responde os próprios desafios. `defending`: todos tocam na cor que só a TV mostra. */
+  readonly phase: 'fighting' | 'defending' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly life: number;
+  readonly maxLife: number;
+  /** Energia do grupo, de 0 a 100. */
+  readonly energy: number;
+  /** Só na TV, durante a defesa e no fim dela. */
+  readonly attackColor: number | null;
+  /** Quem já se defendeu. */
+  readonly defended: readonly string[];
+  /** Número a mandar de volta em `choose`. */
+  readonly step: number;
+  /** Só o próprio jogador recebe. */
+  readonly challenge: {
+    readonly prompt: string;
+    readonly options: readonly string[];
+    readonly ink: number | null;
+  } | null;
+  readonly lockedMs: number;
+  readonly fighters: readonly (ScoreEntry & {
+    readonly hits: number;
+    readonly blocks: number;
+  })[];
+  /** Preenchido em `reveal`. */
+  readonly won: boolean | null;
+}
+
 export type GameView =
+  | BossView
   | DrawView
   | FriendsView
   | GuessView

@@ -53,6 +53,13 @@ export function shuffle<T>(items: readonly T[], random: () => number): T[] {
   return result;
 }
 
+/** A próxima jogada de um robô. Enquanto `key` não muda, a sala espera `delayMs` uma vez só. */
+export interface RobotMove {
+  readonly key: string;
+  readonly delayMs: number;
+  readonly action: () => GameAction;
+}
+
 export abstract class Game {
   /** Momento da próxima troca automática de etapa. */
   deadline = 0;
@@ -81,6 +88,11 @@ export abstract class Game {
   abstract settle(now: number): void;
   /** Visão de um jogador ou, com `viewer` nulo, da TV. Segredos só podem sair para o próprio dono. */
   abstract view(viewer: string | null, now: number): GameView;
+
+  /** O que um robô faz agora. `skill`, de 0 a 1, é a chance de acertar. Nulo: nada a fazer. */
+  robotMove(_id: string, _skill: number): RobotMove | null {
+    return null;
+  }
 
   scores(): ScoreEntry[] {
     return [...this.points]
@@ -153,6 +165,23 @@ export abstract class Game {
     if (this.context.players.length === 1 || !this.context.speedBonus) return;
     const first = [...this.arrivals.keys()].find(isRight);
     if (first) this.tally.add(first, 'firsts', 1);
+  }
+
+  /** Tempo de um robô para pensar: os melhores também são os mais rápidos. */
+  protected think(skill: number, minMs = 1_500, spreadMs = 5_000): number {
+    return Math.round(minMs + this.context.random() * spreadMs * (1.3 - skill));
+  }
+
+  protected chance(probability: number): boolean {
+    return this.context.random() < probability;
+  }
+
+  /** Uma opção: a certa, com chance `skill`, ou outra qualquer. */
+  protected pick(count: number, correct: readonly number[], skill: number): number {
+    const options = Array.from({ length: count }, (_, index) => index);
+    const wrong = options.filter((index) => !correct.includes(index));
+    const from = correct.length && (!wrong.length || this.chance(skill)) ? correct : wrong;
+    return this.shuffle(from)[0]!;
   }
 
   protected isPlaying(viewer: string | null): viewer is string {

@@ -1,5 +1,5 @@
 import type { GameAction, GuessView } from '@muvuki/shared';
-import { Game, type GameContext } from './game.ts';
+import { Game, type GameContext, type RobotMove } from './game.ts';
 import { QUESTIONS, type Question } from './guess-questions.ts';
 
 const REVEAL_MS = 9_000;
@@ -23,6 +23,17 @@ export class GuessGame extends Game {
     this.guesses.set(playerId, action.value);
     this.register(playerId, now);
     this.settle(now);
+  }
+
+  override robotMove(id: string, skill: number): RobotMove | null {
+    if (this.phase !== 'answering' || this.guesses.has(id)) return null;
+    const { answer, tolerance } = this.question;
+    const error = tolerance * (1 - skill) * 2 * (this.context.random() * 2 - 1);
+    return {
+      key: `${this.round}`,
+      delayMs: Math.min(this.think(skill, 3_000, 8_000), this.answerMs * 0.8),
+      action: () => ({ type: 'guess', value: Math.round(answer + error) }),
+    };
   }
 
   override settle(now: number): void {

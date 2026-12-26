@@ -1,5 +1,5 @@
 import { TRUTH_BETS, type ChoiceGameId, type ChoiceView, type GameAction } from '@muvuki/shared';
-import { Game, type GameContext } from './game.ts';
+import { Game, type GameContext, type RobotMove } from './game.ts';
 
 export interface ChoiceRound {
   readonly prompt: string;
@@ -44,6 +44,21 @@ export class ChoiceGame extends Game {
     if (this.config.hasBets) this.bets.set(playerId, action.bet ?? 0);
     this.register(playerId, now);
     this.settle(now);
+  }
+
+  override robotMove(id: string, skill: number): RobotMove | null {
+    if (this.phase !== 'answering' || this.choices.has(id)) return null;
+    const { options, correct } = this.round;
+    return {
+      key: `${this.index}`,
+      delayMs: Math.min(this.think(skill), this.answerMs * 0.8),
+      action: () => ({
+        type: 'choose',
+        round: this.index + 1,
+        option: this.pick(options.length, correct ?? [], skill),
+        bet: this.pick(TRUTH_BETS.length, [], 0),
+      }),
+    };
   }
 
   override settle(now: number): void {

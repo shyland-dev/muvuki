@@ -38,7 +38,7 @@ import { RoomSocket } from './room-socket';
       --muvuki-ink-size: calc(var(--muvuki-pad-size) * 0.4);
 
       display: grid;
-      grid-template-columns: auto auto;
+      grid-template-columns: var(--muvuki-pad-columns, auto auto);
       justify-content: center;
       row-gap: calc(var(--shy-responsive-unit) * 5);
       column-gap: calc(var(--shy-responsive-unit) * 5);

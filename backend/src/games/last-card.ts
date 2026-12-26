@@ -1,6 +1,6 @@
 import type { CardMove, ColorCard, GameAction, LastCardView } from '@muvuki/shared';
 import { colorDeck } from './cards.ts';
-import { Game, type GameContext } from './game.ts';
+import { Game, type GameContext, type RobotMove } from './game.ts';
 
 const HAND = 7;
 const BOT_MS = 1_800;
@@ -55,6 +55,20 @@ export class LastCardGame extends Game {
     } else if (action.type === 'card.pass' && this.drawnId !== null) {
       this.pass(now);
     }
+  }
+
+  override robotMove(id: string, skill: number): RobotMove | null {
+    if (this.phase !== 'playing' || id !== this.turn) return null;
+    const { drawnId } = this;
+    return {
+      key: `${this.discard.length}-${this.hands.get(id)!.length}-${drawnId}`,
+      delayMs: this.think(skill, 1_200, 1_800),
+      action: () => {
+        const card = this.bestCard();
+        if (card) return { type: 'card.play', cardId: card.id, color: this.bestColor() };
+        return { type: drawnId === null ? 'card.draw' : 'card.pass' };
+      },
+    };
   }
 
   /** Passa a vez de quem caiu. Se todos caíram, espera o prazo. */
@@ -176,18 +190,26 @@ export class LastCardGame extends Game {
   }
 
   private playBot(now: number): void {
+    const card = this.bestCard();
+    if (card) this.play(card, this.bestColor(), now);
+    else if (this.drawnId === null) this.drawForTurn(now);
+    else this.pass(now);
+  }
+
+  /** Guarda os curingas para quando não houver outra saída. */
+  private bestCard(): ColorCard | undefined {
     const hand = this.hands.get(this.turn)!;
-    // Guarda os curingas para quando não houver outra saída.
-    const card =
+    return (
       hand.find((item) => item.color !== null && this.canPlay(item)) ??
-      hand.find((item) => this.canPlay(item));
-    if (!card) {
-      if (this.drawnId === null) this.drawForTurn(now);
-      else this.pass(now);
-      return;
-    }
+      hand.find((item) => this.canPlay(item))
+    );
+  }
+
+  /** A cor que mais aparece na mão. */
+  private bestColor(): number {
+    const hand = this.hands.get(this.turn)!;
     const counts = [0, 1, 2, 3].map((color) => hand.filter((item) => item.color === color).length);
-    this.play(card, counts.indexOf(Math.max(...counts)), now);
+    return counts.indexOf(Math.max(...counts));
   }
 
   /** Compra até `count` cartas e devolve quantas saíram: o monte pode acabar. */

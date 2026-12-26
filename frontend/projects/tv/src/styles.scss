@@ -7,7 +7,8 @@
   }
 }
 
-@media (min-aspect-ratio: 4/3) and (max-aspect-ratio: 16/9) {
+/* Também em tablets em pé: sobra altura, mas tudo cabe na largura. Celulares ficam com a unidade da lib. */
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 16/9) {
   :root {
     --shy-responsive-unit: calc(var(--shy-dynamic-width-unit) * 0.1608);
   }

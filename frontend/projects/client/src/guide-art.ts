@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { Avatar, ColorCard, GameId, Stroke, SuitCard, WordMark } from '@muvuki/shared';
 import { BombIcon } from './bomb-icon';
+import { BossFace } from './boss-face';
 import { ColorCardFace, Ink, SuitCardFace } from './cards';
 import { Drawing } from './drawing';
 import { I18n } from './i18n/i18n';
@@ -22,6 +23,7 @@ type Art =
   /** Cartas da Memória. Nula: virada para baixo. */
   | { readonly faces: readonly (Avatar | null)[] }
   | { readonly bomb: true }
+  | { readonly boss: true }
   | { readonly drawing: readonly Stroke[] };
 
 const suit = (rank: number, suit: number): SuitCard => ({ rank, suit });
@@ -44,6 +46,7 @@ const FISH: readonly Stroke[] = [
 const RACE: Art = { bubbles: ['+100', '+150', '+125'], best: 1 };
 
 const ART: Record<GameId, readonly [Art, Art, Art]> = {
+  boss: [{ boss: true }, { options: ['54', '56', '63', '58'], right: 1 }, { inkOptions: 0 }],
   guess: [
     { text: '?' },
     { bubbles: ['120', '200', '350'] },
@@ -129,7 +132,7 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
 
 @Component({
   selector: 'mv-guide-art',
-  imports: [BombIcon, ColorCardFace, Drawing, Ink, SuitCardFace],
+  imports: [BombIcon, BossFace, ColorCardFace, Drawing, Ink, SuitCardFace],
   template: `
     @let art = this.art();
     @if ('drawing' in art) {
@@ -183,6 +186,8 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
       }
     } @else if ('bomb' in art) {
       <mv-bomb />
+    } @else if ('boss' in art) {
+      <mv-boss />
     } @else {
       <span class="options">
         @for (ink of i18n.inks(); track $index) {
@@ -201,6 +206,7 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
     :host {
       --muvuki-card-width: calc(var(--muvuki-art-unit) * 24);
       --muvuki-bomb-size: calc(var(--muvuki-art-unit) * 46);
+      --muvuki-boss-size: calc(var(--muvuki-art-unit) * 54);
       --muvuki-ink-size: calc(var(--muvuki-art-unit) * 20);
 
       display: grid;

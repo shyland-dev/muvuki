@@ -1,5 +1,5 @@
 import type { GameAction, ReflexView } from '@muvuki/shared';
-import { Game, type GameContext } from './game.ts';
+import { Game, type GameContext, type RobotMove } from './game.ts';
 
 const WAIT_MIN_MS = 2_000;
 const WAIT_SPREAD_MS = 4_000;
@@ -35,6 +35,16 @@ export class ReflexGame extends Game {
       action.reactionMs < FASTEST_HUMAN_MS;
     this.taps.set(playerId, early ? null : Math.round(action.reactionMs));
     this.settle(now);
+  }
+
+  override robotMove(id: string, skill: number): RobotMove | null {
+    if (this.phase !== 'go' || this.taps.has(id)) return null;
+    const reactionMs = this.think(skill, 210, 420);
+    return {
+      key: `${this.round}`,
+      delayMs: reactionMs,
+      action: () => ({ type: 'tap', round: this.round + 1, reactionMs }),
+    };
   }
 
   override settle(now: number): void {

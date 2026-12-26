@@ -29,8 +29,8 @@
 }
 
 .language {
-  width: calc(var(--shy-responsive-unit) * 24);
-  height: calc(var(--shy-responsive-unit) * 24);
+  width: calc(var(--shy-responsive-unit) * 21);
+  height: calc(var(--shy-responsive-unit) * 21);
   padding-top: calc(var(--shy-responsive-unit) * 2);
   padding-right: calc(var(--shy-responsive-unit) * 2);
   padding-bottom: calc(var(--shy-responsive-unit) * 2);
@@ -145,4 +145,16 @@
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
+}
+
+.robots {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+
+  .option {
+    padding-right: calc(var(--shy-responsive-unit) * 3);
+    padding-left: calc(var(--shy-responsive-unit) * 3);
+    text-align: center;
+  }
 }

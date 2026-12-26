@@ -5,7 +5,7 @@ import {
   type WordMark,
   type WordView,
 } from '@muvuki/shared';
-import { Game, type GameContext } from './game.ts';
+import { Game, type GameContext, type RobotMove } from './game.ts';
 import { SECRET_WORDS } from './secret-words.ts';
 
 const REVEAL_MS = 10_000;
@@ -46,6 +46,21 @@ export class WordGame extends Game {
     tries.push(word);
     if (word === this.word) this.register(playerId, now);
     this.settle(now);
+  }
+
+  /** Chuta palavras do banco. A chance de acertar cresce a cada tentativa. */
+  override robotMove(id: string, skill: number): RobotMove | null {
+    if (this.phase !== 'answering' || this.isDone(id)) return null;
+    const count = this.tries.get(id)!.length;
+    const others = SECRET_WORDS[this.context.language].filter((word) => word !== this.word);
+    return {
+      key: `${this.round}-${count}`,
+      delayMs: this.think(skill, 6_000, 12_000),
+      action: () => ({
+        type: 'word',
+        word: this.chance(skill * 0.15 * count) ? this.word : this.shuffle(others)[0]!,
+      }),
+    };
   }
 
   override settle(now: number): void {
