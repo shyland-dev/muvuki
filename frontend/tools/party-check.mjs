@@ -70,6 +70,7 @@ class Bot {
   connect(opening) {
     this.socket = new WebSocket(`ws://localhost:${PORT}/ws`, { origin: ORIGIN });
     this.socket.on('open', () => this.send(opening));
+    this.socket.on('error', (error) => problems.push(`${BOTS[this.index]}: ${error.message}`));
     this.socket.on('message', (data) => {
       const message = JSON.parse(data);
       assert(message.type !== 'error', `${BOTS[this.index]}: ${message.code}`);
@@ -172,6 +173,7 @@ class Bot {
   }
 }
 
+const problems = [];
 let bots = [];
 const secrets = () => bots.map((bot) => ({ id: bot.room.you, ...bot.room.game?.secret }));
 const secretWord = () => secrets().find((secret) => secret.word)?.word;
@@ -260,7 +262,6 @@ try {
     const extra = await phone.evaluate('document.documentElement.scrollWidth - innerWidth');
     if (extra > 1) problems.push(`phone overflows on ${name}: ${extra}px`);
   };
-  const problems = [];
   const button = (text) =>
     `[...document.querySelectorAll('button')].find((item) => !item.disabled && item.innerText.includes(${JSON.stringify(text)}))`;
   const tap = async (text) => {
@@ -744,7 +745,9 @@ try {
     await page.waitFor(`![undefined, 'old'].includes(${isNew})`);
     await page.waitFor(`!!document.querySelector('app-lobby') && !${shows(t.updateNow)}`);
   }
+  // A sala restaurada já mostra os 8 jogadores: espera a conexão de cada um antes de jogar.
   for (const bot of bots) bot.resume();
+  await Promise.all(bots.map((bot) => once(bot.socket, 'open')));
   await tv.waitFor(`document.querySelectorAll('app-lobby mv-player:not([mini])').length === 8`);
   // E a festa continua.
   await play('quiz');
