@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { Countdown, PlayerChip, formatNumber } from '@muvuki/client';
+import { Countdown, PlayerChip, formatNumber, formatTime } from '@muvuki/client';
 import type { GuessView } from '@muvuki/shared';
 
 @Component({
@@ -16,4 +16,5 @@ import type { GuessView } from '@muvuki/shared';
 export class GuessStage {
   readonly game = input.required<GuessView>();
   protected readonly formatNumber = formatNumber;
+  protected readonly formatTime = formatTime;
 }

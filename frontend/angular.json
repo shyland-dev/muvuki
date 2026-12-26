@@ -54,6 +54,11 @@
                 "glob": "*.svg",
                 "input": "projects/client/avatars",
                 "output": "avatars"
+              },
+              {
+                "glob": "awake.*",
+                "input": "projects/client/media",
+                "output": "media"
               }
             ],
             "styles": [
@@ -164,6 +169,11 @@
                 "glob": "*.svg",
                 "input": "projects/client/avatars",
                 "output": "avatars"
+              },
+              {
+                "glob": "awake.*",
+                "input": "projects/client/media",
+                "output": "media"
               }
             ],
             "styles": [

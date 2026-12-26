@@ -70,7 +70,10 @@ export class ImpostorGame extends Game {
           !this.points.has(action.playerId)
         )
           return;
+        // Repetir o mesmo voto não muda a hora dele.
+        if (this.votes.get(playerId) === action.playerId) return;
         this.votes.set(playerId, action.playerId);
+        this.register(playerId, now);
         break;
       case 'word':
         if (
@@ -153,6 +156,8 @@ export class ImpostorGame extends Game {
   private enter(phase: ImpostorView['phase'], now: number): void {
     this.phase = phase;
     this.done = new Set();
+    // A última chance vem depois dos votos e não pode apagar a ordem deles.
+    if (phase === 'voting') this.openAnswers(now);
     this.deadline = now + PHASE_MS[phase];
   }
 
@@ -173,12 +178,13 @@ export class ImpostorGame extends Game {
   }
 
   private finish(caught: boolean, guessedWord: boolean, now: number): void {
+    const bonuses = this.speedBonus((id) => this.votes.get(id) === this.impostorId);
     if (!caught) this.award(this.impostorId, ESCAPED);
     else if (guessedWord) this.award(this.impostorId, GUESSED_WORD);
     for (const id of this.context.players) {
       if (id === this.impostorId) continue;
       if (caught && !guessedWord) this.award(id, CREW_WIN);
-      if (this.votes.get(id) === this.impostorId) this.award(id, RIGHT_VOTE);
+      if (this.votes.get(id) === this.impostorId) this.award(id, RIGHT_VOTE + bonuses.get(id)!);
     }
     this.enter('reveal', now);
     this.result = {

@@ -1,0 +1,54 @@
+<header class="stage-header">
+  <span>{{ gameInfo(game().gameId).name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  @if (game().card; as card) {
+    <div class="cards">
+      <mv-suit-card [card]="card" />
+      <mv-suit-card [card]="game().nextCard" />
+    </div>
+  }
+  @if (game().optionsArePlayers) {
+    <p class="lead">Quem é mais provável de...</p>
+  }
+  <h1
+    [class]="game().ink === null ? 'headline' : 'huge'"
+    [style.color]="game().ink === null ? null : 'var(--muvuki-ink-' + game().ink + ')'"
+  >
+    {{ game().prompt }}
+  </h1>
+  <ul class="options" [class.many]="game().optionsArePlayers">
+    @for (option of game().options; track option; let index = $index) {
+      <li
+        [class.right]="game().result?.correct?.includes(index)"
+        [class.wrong]="game().result && !game().result!.correct.includes(index)"
+      >
+        @if (game().optionsArePlayers) {
+          <mv-player [playerId]="option" />
+        } @else {
+          {{ option }}
+        }
+      </li>
+    }
+  </ul>
+  @if (game().result; as result) {
+    <ol class="board">
+      @for (entry of result.entries; track entry.playerId) {
+        <li>
+          <span><mv-player [playerId]="entry.playerId" /></span>
+          <span>{{ entry.timeMs === null ? 'sem resposta' : formatTime(entry.timeMs) }}</span>
+          <span class="points">+{{ entry.points }}</span>
+        </li>
+      }
+    </ol>
+  } @else if (!game().optionsArePlayers) {
+    <ul class="people">
+      @for (id of game().players; track id) {
+        <li [class.pending]="!game().answered.includes(id)"><mv-player [playerId]="id" /></li>
+      }
+    </ul>
+  } @else {
+    <p class="lead">{{ game().answered.length }} de {{ game().players.length }} já votaram</p>
+  }
+</section>

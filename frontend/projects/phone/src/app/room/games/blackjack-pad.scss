@@ -1,0 +1,16 @@
+:host {
+  display: contents;
+}
+
+.cards {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 40);
+
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--muvuki-card-width));
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+}
+
+.small {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 28);
+}

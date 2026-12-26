@@ -4,11 +4,19 @@ import type {
   ClientMessage,
   CloseReason,
   ErrorCode,
+  GameAction,
+  GameId,
+  GameView,
   ImpostorView,
   RoomView,
   ServerMessage,
 } from '@muvuki/shared';
-import { LIMITS } from '@muvuki/shared';
+import { GAMES, LIMITS } from '@muvuki/shared';
+import { handTotal } from '../src/games/blackjack.ts';
+import { QUESTIONS } from '../src/games/guess-questions.ts';
+import { QUIZ_QUESTIONS } from '../src/games/quiz-questions.ts';
+import { SECRET_WORDS } from '../src/games/secret-words.ts';
+import { markWord } from '../src/games/word.ts';
 import { Hub } from '../src/hub.ts';
 import { TIMES, type Peer } from '../src/room.ts';
 
@@ -49,7 +57,7 @@ const join = (name: string) => {
   assert.equal(peer.say({ type: 'player.join', code: screen.code, name, avatar: 'fox' }), null);
   return peer;
 };
-const play = (gameId: 'guess' | 'impostor' | 'reflex', players: FakePeer[]) => {
+const play = (gameId: GameId, players: FakePeer[]) => {
   for (const player of players) player.say({ type: 'vote', gameId });
   for (const player of players) player.say({ type: 'ready', ready: true });
   assert.equal(screen.room.phase, 'playing');
@@ -228,7 +236,8 @@ test('impostor: the word never reaches the TV or the impostor before the end', (
   assert.equal(result.caught, true);
   assert.deepEqual(
     result.entries.map((entry) => entry.points),
-    [150, 150, 0],
+    // Os dois votaram certo: quem votou antes ganha mais.
+    [200, 183, 0],
   );
 });
 
@@ -242,4 +251,152 @@ test('impostor: a dropped player does not stall the game', () => {
   mock.timers.tick(35_000);
   mock.timers.tick(35_000);
   assert.equal(impostorGame(screen).phase, 'discussion');
+});
+
+const act = (peer: FakePeer, action: GameAction) => peer.say({ type: 'game.action', action });
+const gameOf = <Id extends GameView['id']>(peer: FakePeer, id: Id) => {
+  const game = peer.room.game;
+  assert.equal(game?.id, id);
+  return game as Extract<GameView, { id: Id }>;
+};
+
+test('guess: among equal answers, the first one sent earns more', () => {
+  const [ana, bia, caio] = [join('Ana'), join('Bia'), join('Caio')];
+  play('guess', [ana, bia, caio]);
+  mock.timers.tick(1_000);
+  act(caio, { type: 'guess', value: 7 });
+  mock.timers.tick(500);
+  act(ana, { type: 'guess', value: 7 });
+  act(bia, { type: 'guess', value: 7 });
+  const { entries } = gameOf(screen, 'guess').result!;
+  assert.deepEqual(
+    entries.map((entry) => [entry.playerId, entry.timeMs]),
+    [
+      [caio.room.you, 1_000],
+      [ana.room.you, 1_500],
+      [bia.room.you, 1_500],
+    ],
+  );
+  assert.ok(entries[0]!.points > entries[1]!.points && entries[1]!.points > entries[2]!.points);
+});
+
+test('choice games: right answers score by arrival and stay hidden until the reveal', () => {
+  const [ana, bia] = [join('Ana'), join('Bia')];
+  play('math', [ana, bia]);
+  const { prompt, options, round } = gameOf(screen, 'choice');
+  const [a, sign, b] = prompt.split(' ') as [string, string, string];
+  const answer = sign === '+' ? +a + +b : sign === '−' ? +a - +b : +a * +b;
+  const option = options.indexOf(String(answer));
+  assert.equal(new Set(options).size, 4);
+  act(bia, { type: 'choose', round, option });
+  assert.equal(gameOf(ana, 'choice').result, null);
+  assert.equal(gameOf(ana, 'choice').yourChoice, null);
+  act(ana, { type: 'choose', round, option });
+  assert.deepEqual(
+    gameOf(screen, 'choice').result!.entries.map((entry) => [entry.playerId, entry.points]),
+    [
+      [bia.room.you, 150],
+      [ana.room.you, 125],
+    ],
+  );
+});
+
+test('every game that allows it runs solo to the end without any input', () => {
+  const ana = join('Ana');
+  for (const { id, minPlayers } of GAMES) {
+    if (minPlayers > 1) continue;
+    play(id, [ana]);
+    for (let step = 0; ana.room.phase === 'playing'; step++) {
+      assert.ok(step < 3_000, `${id} never ends`);
+      mock.timers.tick(1_000);
+    }
+    assert.equal(ana.room.results?.gameId, id);
+    mock.timers.tick(TIMES.results);
+  }
+});
+
+test('likely: whoever voted with the majority scores, with no speed bonus', () => {
+  const players = [join('Ana'), join('Bia'), join('Caio')];
+  play('likely', players);
+  players.forEach((player, index) => act(player, { type: 'choose', round: 1, option: index && 1 }));
+  assert.deepEqual(
+    gameOf(screen, 'choice').result!.entries.map((entry) => entry.points),
+    [100, 100, 0],
+  );
+});
+
+test('last card: hands are private and only legal plays on your turn count', () => {
+  const players = [join('Ana'), join('Bia')];
+  play('lastcard', players);
+  assert.deepEqual(gameOf(screen, 'lastcard').hand, []);
+  for (let step = 0; step < 2_000 && gameOf(screen, 'lastcard').phase === 'playing'; step++) {
+    const { turn, seats } = gameOf(screen, 'lastcard');
+    const current = players.find((player) => player.room.you === turn)!;
+    const other = players.find((player) => player !== current)!;
+    const waiting = gameOf(other, 'lastcard');
+    assert.ok(!waiting.canDraw && waiting.hand.every((card) => !card.playable));
+    act(other, { type: 'card.play', cardId: waiting.hand[0]!.id, color: 0 });
+    assert.deepEqual(gameOf(screen, 'lastcard').seats, seats);
+    const game = gameOf(current, 'lastcard');
+    const illegal = game.hand.find((card) => !card.playable);
+    if (illegal) act(current, { type: 'card.play', cardId: illegal.id, color: 0 });
+    assert.deepEqual(gameOf(screen, 'lastcard').seats, seats);
+    const card = game.hand.find((item) => item.playable);
+    if (card) act(current, { type: 'card.play', cardId: card.id, color: 0 });
+    else act(current, { type: game.canDraw ? 'card.draw' : 'card.pass' });
+  }
+  const { winnerId, seats } = gameOf(screen, 'lastcard');
+  assert.equal(seats.find((seat) => seat.playerId === winnerId)?.cards, 0);
+});
+
+test('last card: a dropped player loses the turn right away', () => {
+  const players = [join('Ana'), join('Bia'), join('Caio')];
+  play('lastcard', players);
+  const gone = players.find((player) => player.room.you === gameOf(screen, 'lastcard').turn)!;
+  gone.drop();
+  assert.notEqual(gameOf(screen, 'lastcard').turn, gone.room.you);
+});
+
+test('blackjack: aces adapt and the second dealer card is hidden', () => {
+  const card = (rank: number) => ({ suit: 0, rank });
+  assert.equal(handTotal([card(14), card(13)]), 21);
+  assert.equal(handTotal([card(14), card(14), card(9)]), 21);
+  assert.equal(handTotal([card(10), card(9), card(5)]), 24);
+  const ana = join('Ana');
+  play('blackjack', [ana]);
+  if (gameOf(ana, 'blackjack').phase === 'playing') {
+    assert.equal(gameOf(ana, 'blackjack').dealer.length, 1);
+    act(ana, { type: 'stand' });
+  }
+  assert.equal(gameOf(ana, 'blackjack').phase, 'reveal');
+  assert.ok(gameOf(ana, 'blackjack').dealerTotal >= 17);
+});
+
+test('sequence: hidden while repeating, and a mistake eliminates', () => {
+  const [ana, bia] = [join('Ana'), join('Bia')];
+  play('sequence', [ana, bia]);
+  const values = gameOf(ana, 'sequence').sequence!;
+  mock.timers.tick(10_000);
+  assert.equal(gameOf(ana, 'sequence').sequence, null);
+  act(bia, { type: 'sequence', values: [] });
+  act(ana, { type: 'sequence', values });
+  assert.deepEqual(gameOf(screen, 'sequence').alive, [ana.room.you]);
+});
+
+test('word: marks repeated letters once and keeps the tries private', () => {
+  assert.deepEqual(markWord('SALSA', 'CASAS'), [1, 2, 0, 1, 1]);
+  assert.deepEqual(markWord('OOOOO', 'BOLSA'), [0, 2, 0, 0, 0]);
+  const [ana, bia] = [join('Ana'), join('Bia')];
+  play('word', [ana, bia]);
+  act(ana, { type: 'word', word: 'xícar' });
+  act(ana, { type: 'word', word: 'abc' });
+  assert.deepEqual(gameOf(ana, 'word').yourTries, ['XICAR']);
+  assert.ok(!JSON.stringify([bia.room, screen.room]).includes('XICAR'));
+});
+
+test('question banks have no duplicates and secret words have the right length', () => {
+  const texts = [...QUESTIONS.map((item) => item.text), ...QUIZ_QUESTIONS.map(([text]) => text)];
+  assert.equal(new Set(texts).size, texts.length);
+  for (const [text, ...options] of QUIZ_QUESTIONS) assert.equal(new Set(options).size, 4, text);
+  for (const word of SECRET_WORDS) assert.match(word, /^[A-Z]{5}$/);
 });

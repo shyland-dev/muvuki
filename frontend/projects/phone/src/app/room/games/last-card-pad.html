@@ -1,0 +1,74 @@
+<p class="lead">
+  Última Carta ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (game().winnerId; as winner) {
+  <h1 class="headline">
+    @if (winner === you()) {
+      Você venceu!
+    } @else {
+      <mv-player [playerId]="winner" /> venceu!
+    }
+  </h1>
+} @else if (game().turn === you()) {
+  <h1 class="headline yours">Sua vez!</h1>
+} @else if (game().turn; as turn) {
+  <h1 class="headline">Vez de <mv-player [playerId]="turn" /></h1>
+}
+<div class="table">
+  <mv-color-card [card]="game().top" />
+  <div class="stack">
+    <span><mv-ink [ink]="game().color" /> {{ inks[game().color].name }}</span>
+    @for (seat of game().seats; track seat.playerId) {
+      @if (seat.playerId !== you()) {
+        <span class="seat"><mv-player [playerId]="seat.playerId" /> {{ seat.cards }}</span>
+      }
+    }
+  </div>
+</div>
+@if (!game().winnerId) {
+  @if (wildId() !== null) {
+    <h2 class="headline">Escolha a cor</h2>
+    <div class="colors">
+      @for (ink of inks; track ink.name; let index = $index) {
+        <button type="button" class="option" (click)="playWild(index)">
+          <mv-ink [ink]="index" /> {{ ink.name }}
+        </button>
+      }
+    </div>
+    <button shyButton type="button" variant="ghost" block (click)="wildId.set(null)">Voltar</button>
+  } @else {
+    <ul class="hand">
+      @for (card of game().hand; track card.id) {
+        <li>
+          <button
+            type="button"
+            class="hand-card"
+            [class.blocked]="game().turn === you() && !card.playable"
+            [disabled]="!card.playable"
+            (click)="play(card)"
+          >
+            <mv-color-card [card]="card" />
+          </button>
+        </li>
+      }
+    </ul>
+    @if (game().canPass) {
+      <button shyButton type="button" variant="outline" size="lg" block (click)="pass()">
+        Passar a vez
+      </button>
+    } @else {
+      <button
+        shyButton
+        type="button"
+        variant="outline"
+        size="lg"
+        block
+        [disabled]="!game().canDraw"
+        (click)="draw()"
+      >
+        Comprar carta
+      </button>
+    }
+  }
+}

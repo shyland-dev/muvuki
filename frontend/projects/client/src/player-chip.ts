@@ -67,7 +67,11 @@ import { RoomSocket } from './room-socket';
 export class PlayerChip {
   readonly playerId = input.required<string>();
   private readonly socket = inject(RoomSocket);
-  protected readonly player = computed(() =>
-    this.socket.room()?.players.find((player) => player.id === this.playerId()),
-  );
+  protected readonly player = computed(() => {
+    const id = this.playerId();
+    // Adversários do jogo solo.
+    if (id.startsWith('bot'))
+      return { name: `Robô ${id.slice(3)}`, avatar: 'robot', color: 8, connected: true };
+    return this.socket.room()?.players.find((player) => player.id === id);
+  });
 }

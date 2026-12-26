@@ -8,6 +8,15 @@ Minigames de festa no navegador: a TV é o painel e os celulares são os control
 
 Grátis, sem contas e sem instalar nada. Em desenvolvimento.
 
+## Jogos
+
+- **Solo ou em grupo:** Palpite, Sabichão, Última Carta (sozinho, contra dois robôs), Vinte e Um, Maior ou Menor, Palavra Secreta, Reflexo, Sequência, Conta Rápida e Cor Trocada.
+- **A partir de 3 jogadores:** Impostor e Quem é mais...
+
+O servidor registra a hora de chegada de cada resposta: entre quem acerta, quem envia antes ganha mais pontos. A regra fica em `Game` (`register` e `speedBonus`) e vale para todo jogo com resposta certa.
+
+Com uma sala aberta, a TV e o celular não apagam a tela (`KeepAwake`): Wake Lock ou, nas TVs antigas, um vídeo mudo atrás da página.
+
 ## Desenvolvimento
 
 Requer Node 26. Na raiz do repositório:
@@ -45,6 +54,7 @@ O `check:party` joga uma festa inteira com 8 jogadores, com a TV no Chromium 68 
 - `frontend/projects/phone`: controle no celular.
 - `frontend/projects/client`: conexão com a sala e componentes usados pelos dois.
 - `frontend/projects/client/avatars`: avatares em SVG, do [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) da Microsoft (licença MIT em `LICENSE.txt`).
+- `frontend/projects/client/media`: vídeo mudo de cor lisa usado pelo `KeepAwake`.
 - `frontend/projects/brand`: cores e fonte (Fredoka, licença OFL em `fonts/OFL.txt`).
 
 O Angular 21 não dá suporte oficial ao Chromium 68. O `build:tv` converte o JavaScript e o CSS depois do build, e o CI barra qualquer mudança que quebre a TV.

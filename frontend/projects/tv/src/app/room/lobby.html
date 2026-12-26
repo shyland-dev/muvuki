@@ -43,12 +43,11 @@
           [class.unavailable]="!game.available"
         >
           <h3 class="game-name">{{ game.name }}</h3>
-          <p class="game-text">{{ game.description }}</p>
           <p class="game-votes">
             {{
               game.available
                 ? game.votes + (game.votes === 1 ? ' voto' : ' votos')
-                : 'A partir de ' + game.minPlayers + ' jogadores'
+                : game.minPlayers + ' ou mais jogadores'
             }}
           </p>
         </shy-card>

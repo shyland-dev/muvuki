@@ -1,0 +1,15 @@
+:host {
+  display: contents;
+}
+
+mv-color-card {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 44);
+}
+
+.headline {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 28);
+}
+
+.last {
+  color: var(--muvuki-accent-400);
+}

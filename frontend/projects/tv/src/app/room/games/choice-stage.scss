@@ -1,0 +1,67 @@
+:host {
+  display: contents;
+}
+
+.cards {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 38);
+
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: calc(var(--shy-responsive-unit) * 12);
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: calc(var(--shy-responsive-unit) * 6);
+  column-gap: calc(var(--shy-responsive-unit) * 8);
+  width: 80%;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  font-size: calc(var(--shy-responsive-unit) * 15);
+  list-style-type: none;
+
+  li {
+    padding-top: calc(var(--shy-responsive-unit) * 5);
+    padding-right: calc(var(--shy-responsive-unit) * 5);
+    padding-bottom: calc(var(--shy-responsive-unit) * 5);
+    padding-left: calc(var(--shy-responsive-unit) * 5);
+    border-top-width: calc(var(--shy-responsive-unit) * 1);
+    border-top-style: solid;
+    border-top-color: var(--shy-color-border-strong);
+    border-right-width: calc(var(--shy-responsive-unit) * 1);
+    border-right-style: solid;
+    border-right-color: var(--shy-color-border-strong);
+    border-bottom-width: calc(var(--shy-responsive-unit) * 1);
+    border-bottom-style: solid;
+    border-bottom-color: var(--shy-color-border-strong);
+    border-left-width: calc(var(--shy-responsive-unit) * 1);
+    border-left-style: solid;
+    border-left-color: var(--shy-color-border-strong);
+    border-top-left-radius: calc(var(--shy-responsive-unit) * 6);
+    border-top-right-radius: calc(var(--shy-responsive-unit) * 6);
+    border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
+    border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
+    background-color: var(--shy-color-surface);
+  }
+
+  .right {
+    border-top-color: var(--muvuki-accent-400);
+    border-right-color: var(--muvuki-accent-400);
+    border-bottom-color: var(--muvuki-accent-400);
+    border-left-color: var(--muvuki-accent-400);
+    color: var(--muvuki-accent-400);
+    font-weight: 700;
+  }
+
+  .wrong {
+    opacity: 0.4;
+  }
+}
+
+.many {
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  width: 100%;
+  font-size: calc(var(--shy-responsive-unit) * 11);
+}

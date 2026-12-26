@@ -14,6 +14,16 @@
           <app-guess-pad [game]="game" />
         } @else if (game.id === 'impostor') {
           <app-impostor-pad [game]="game" />
+        } @else if (game.id === 'blackjack') {
+          <app-blackjack-pad [game]="game" />
+        } @else if (game.id === 'choice') {
+          <app-choice-pad [game]="game" />
+        } @else if (game.id === 'lastcard') {
+          <app-last-card-pad [game]="game" />
+        } @else if (game.id === 'sequence') {
+          <app-sequence-pad [game]="game" />
+        } @else if (game.id === 'word') {
+          <app-word-pad [game]="game" />
         }
         @if (error(); as error) {
           <p class="error" role="alert">{{ error }}</p>

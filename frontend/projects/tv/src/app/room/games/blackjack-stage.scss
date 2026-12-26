@@ -1,0 +1,26 @@
+:host {
+  display: contents;
+}
+
+.dealer {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 34);
+
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+}
+
+.board {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 19);
+
+  font-size: calc(var(--shy-responsive-unit) * 12);
+}
+
+.hand {
+  white-space: nowrap;
+}
+
+/* As cartas se sobrepõem para uma mão longa caber na coluna. */
+.hand mv-suit-card + mv-suit-card {
+  margin-left: calc(var(--shy-responsive-unit) * -5);
+}

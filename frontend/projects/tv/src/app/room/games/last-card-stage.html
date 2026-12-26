@@ -1,0 +1,39 @@
+<header class="stage-header">
+  <span>Última Carta</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  @if (game().winnerId; as winner) {
+    <h1 class="headline"><mv-player [playerId]="winner" /> venceu!</h1>
+  } @else if (game().turn; as turn) {
+    <h1 class="headline">Vez de <mv-player [playerId]="turn" /></h1>
+  }
+  <mv-color-card [card]="game().top" />
+  <p class="lead">Cor em jogo: <mv-ink [ink]="game().color" /> {{ inks[game().color].name }}</p>
+  @if (!game().winnerId) {
+    @if (game().lastMove; as move) {
+      <p class="lead">
+        <mv-player [playerId]="move.playerId" />
+        @if (move.type === 'draw') {
+          comprou uma carta
+        } @else if (move.victimId; as victim) {
+          jogou:
+          <mv-player [playerId]="victim" />
+          {{ move.cards ? 'compra ' + move.cards + ' e perde a vez' : 'perde a vez' }}
+        } @else {
+          jogou
+        }
+      </p>
+    }
+  }
+  <ol class="people">
+    @for (seat of game().seats; track seat.playerId) {
+      <li [class.pending]="game().turn !== null && seat.playerId !== game().turn">
+        <mv-player [playerId]="seat.playerId" />
+        <strong [class.last]="seat.cards === 1">
+          {{ seat.cards === 1 ? 'última carta!' : seat.cards }}
+        </strong>
+      </li>
+    }
+  </ol>
+</section>

@@ -1,0 +1,49 @@
+<p class="lead">
+  {{ gameInfo(game().gameId).name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (game().card; as card) {
+  <div class="cards">
+    <mv-suit-card [card]="card" />
+    <mv-suit-card [card]="game().nextCard" />
+  </div>
+}
+@if (game().optionsArePlayers) {
+  <p class="lead">Quem é mais provável de...</p>
+}
+<h1
+  [class]="game().ink === null ? 'headline' : 'secret'"
+  [style.color]="game().ink === null ? null : 'var(--muvuki-ink-' + game().ink + ')'"
+>
+  {{ game().prompt }}
+</h1>
+<div class="stack">
+  @for (option of game().options; track option; let index = $index) {
+    <button
+      type="button"
+      class="option"
+      [disabled]="game().yourChoice !== null || game().result !== null"
+      [attr.aria-pressed]="game().yourChoice === index"
+      [class.right]="game().result?.correct?.includes(index)"
+      (click)="choose(index)"
+    >
+      @if (game().optionsArePlayers) {
+        <mv-player [playerId]="option" />
+      } @else {
+        {{ option }}
+      }
+    </button>
+  }
+</div>
+@if (entry(); as entry) {
+  <p class="secret">+{{ entry.points }} pontos</p>
+  <p class="lead">
+    {{
+      entry.timeMs === null
+        ? 'Você não respondeu.'
+        : 'Você respondeu em ' + formatTime(entry.timeMs) + '.'
+    }}
+  </p>
+} @else if (game().yourChoice !== null) {
+  <p class="lead">Resposta enviada. Esperando os outros.</p>
+}

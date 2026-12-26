@@ -1,0 +1,122 @@
+import {
+  WORD_LENGTH,
+  WORD_TRIES,
+  type GameAction,
+  type WordMark,
+  type WordView,
+} from '@muvuki/shared';
+import { Game, type GameContext } from './game.ts';
+import { SECRET_WORDS } from './secret-words.ts';
+
+const ROUNDS = 2;
+const ANSWER_MS = 180_000;
+const REVEAL_MS = 10_000;
+const FIRST_TRY = 150;
+const PER_TRY = 20;
+
+/** 2: letra no lugar certo; 1: existe em outro lugar; 0: não existe. Letras repetidas contam uma vez cada. */
+export function markWord(guess: string, secret: string): WordMark[] {
+  const left = [...secret].filter((letter, index) => guess[index] !== letter);
+  return [...guess].map((letter, index) => {
+    if (secret[index] === letter) return 2;
+    const found = left.indexOf(letter);
+    if (found < 0) return 0;
+    left.splice(found, 1);
+    return 1;
+  });
+}
+
+/** Todos caçam a mesma palavra, cada um no seu celular. */
+export class WordGame extends Game {
+  private round = 0;
+  private phase: WordView['phase'] = 'answering';
+  private readonly words: string[];
+  private readonly tries = new Map<string, string[]>();
+  private readonly roundPoints = new Map<string, number>();
+
+  constructor(context: GameContext, now: number) {
+    super(context);
+    this.words = this.shuffle(SECRET_WORDS).slice(0, ROUNDS);
+    this.start(now);
+  }
+
+  override act(playerId: string, action: GameAction, now: number): void {
+    if (action.type !== 'word' || this.phase !== 'answering' || this.isDone(playerId)) return;
+    const word = action.word.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase();
+    if (!new RegExp(`^[A-Z]{${WORD_LENGTH}}$`).test(word)) return;
+    const tries = this.tries.get(playerId)!;
+    tries.push(word);
+    if (word === this.word) this.register(playerId, now);
+    this.settle(now);
+  }
+
+  override settle(now: number): void {
+    if (this.phase !== 'answering') return;
+    if (this.everyoneIn({ has: (id) => this.isDone(id) })) this.advance(now);
+  }
+
+  override advance(now: number): void {
+    if (this.phase === 'answering') {
+      this.grade();
+      this.phase = 'reveal';
+      this.deadline = now + REVEAL_MS;
+    } else if (this.round + 1 === ROUNDS) this.finished = true;
+    else {
+      this.round++;
+      this.start(now);
+    }
+  }
+
+  override view(viewer: string | null, now: number): WordView {
+    const participating = this.isPlaying(viewer);
+    return {
+      id: 'word',
+      phase: this.phase,
+      participating,
+      players: this.context.players,
+      remainingMs: this.remaining(now),
+      round: this.round + 1,
+      rounds: ROUNDS,
+      // Só as cores são públicas: as letras entregariam a palavra aos outros.
+      boards: this.context.players.map((playerId) => ({
+        playerId,
+        marks: this.tries.get(playerId)!.map((word) => markWord(word, this.word)),
+        solved: this.isSolved(playerId),
+        timeMs: this.timeOf(playerId),
+        points: this.phase === 'reveal' ? this.roundPoints.get(playerId)! : null,
+      })),
+      yourTries: participating ? this.tries.get(viewer)! : [],
+      word: this.phase === 'reveal' ? this.word : null,
+    };
+  }
+
+  private get word(): string {
+    return this.words[this.round]!;
+  }
+
+  private isSolved(playerId: string): boolean {
+    return this.tries.get(playerId)!.at(-1) === this.word;
+  }
+
+  private isDone(playerId: string): boolean {
+    return this.isSolved(playerId) || this.tries.get(playerId)!.length === WORD_TRIES;
+  }
+
+  /** Conta as tentativas e, entre quem acertou, a ordem de chegada. */
+  private grade(): void {
+    const bonuses = this.speedBonus((id) => this.isSolved(id));
+    for (const id of this.context.players) {
+      const base = FIRST_TRY - PER_TRY * (this.tries.get(id)!.length - 1);
+      const points = this.isSolved(id) ? base + (bonuses.get(id) ?? 0) : 0;
+      this.roundPoints.set(id, points);
+      this.award(id, points);
+    }
+  }
+
+  private start(now: number): void {
+    for (const id of this.context.players) this.tries.set(id, []);
+    this.phase = 'answering';
+    this.openAnswers(now);
+    this.deadline = now + ANSWER_MS;
+  }
+}
