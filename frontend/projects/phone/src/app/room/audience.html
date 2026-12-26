@@ -15,9 +15,9 @@
   }
   @if (room().betsMs; as betsMs) {
     <p class="lead">
-      <strong>{{ t.audienceBet }}</strong> <mv-countdown [remainingMs]="betsMs" /> s
+      <strong>{{ t.audienceBet }}</strong> · <mv-countdown [remainingMs]="betsMs" /> s
     </p>
-    <div class="choices" role="group" [attr.aria-label]="t.audienceBet">
+    <div class="bets" role="group" [attr.aria-label]="t.audienceBet">
       @for (player of players(); track player.id) {
         <button
           type="button"

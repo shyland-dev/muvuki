@@ -9,6 +9,7 @@ import { ReactionBar } from './reaction-bar';
   selector: 'app-audience',
   imports: [ButtonComponent, Countdown, Logo, PlayerChip, ReactionBar],
   templateUrl: './audience.html',
+  styleUrl: './audience.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Audience {

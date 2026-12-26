@@ -15,6 +15,7 @@ import type { TuneView } from '@muvuki/shared';
     }
 
     .points {
+      margin-left: calc(var(--shy-responsive-unit) * 4);
       color: var(--muvuki-accent-400);
     }
   `,
