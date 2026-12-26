@@ -442,8 +442,10 @@ try {
   const button = (text) =>
     `[...document.querySelectorAll('button')].find((item) => !item.disabled && item.innerText.includes(${JSON.stringify(text)}))`;
   const tap = async (text) => {
-    await phone.waitFor(`!!${button(text)}`);
-    await phone.evaluate(`${button(text)}.click()`);
+    // Acha e toca de uma vez: a tela pode mudar entre um passo e outro.
+    await phone.waitFor(
+      `(() => { const item = ${button(text)}; item?.click(); return !!item; })()`,
+    );
   };
   const type = async (field, value) => {
     await phone.waitFor(`!!document.querySelector('input[name="${field}"]')`);
@@ -568,8 +570,10 @@ try {
   }
 
   const endGame = async () => {
-    await tap(t.endGame);
-    await tap(t.endGameConfirm);
+    // A confirmação some quando a etapa muda: nesse caso, começa de novo.
+    await phone.waitFor(
+      `(() => { const sure = ${button(t.endGameConfirm)}; (sure ?? ${button(t.endGame)})?.click(); return !!sure; })()`,
+    );
     await stage('lobby');
   };
 
