@@ -8,16 +8,64 @@ import {
   type ErrorCode,
   type Language,
 } from '@muvuki/shared';
-import { Room, type Peer } from './room.ts';
+import { Room, type Peer, type RoomSnapshot } from './room.ts';
+
+/** Sem a troca nesse tempo, ela falhou: as salas voltam ao normal. */
+const UPDATE_MS = 30 * 60_000;
+/** Salas guardadas há mais tempo que isso já não têm ninguém esperando. */
+const SNAPSHOT_MS = 5 * 60_000;
+
+export interface HubSnapshot {
+  readonly savedAt: number;
+  readonly rooms: readonly { readonly ip: string; readonly room: RoomSnapshot }[];
+}
 
 /** Todas as salas do servidor, em memória. */
 export class Hub {
   private readonly rooms = new Map<string, Room>();
   private readonly roomsPerIp = new Map<string, number>();
   private readonly membership = new Map<Peer, Room>();
+  private readonly owners = new Map<Room, string>();
+  private updateTimer: NodeJS.Timeout | undefined;
 
   get roomCount(): number {
     return this.rooms.size;
+  }
+
+  get playingCount(): number {
+    return [...this.rooms.values()].filter((room) => room.isPlaying).length;
+  }
+
+  get isUpdating(): boolean {
+    return this.updateTimer !== undefined;
+  }
+
+  /** Há versão nova: avisa as salas. Quem publica espera `playingCount` chegar a zero. */
+  announceUpdate(): void {
+    clearTimeout(this.updateTimer);
+    this.updateTimer = setTimeout(() => {
+      this.updateTimer = undefined;
+      for (const room of this.rooms.values()) room.setUpdating(false);
+    }, UPDATE_MS);
+    this.updateTimer.unref();
+    for (const room of this.rooms.values()) room.setUpdating(true);
+  }
+
+  /** Para todas as salas e devolve o que o servidor novo precisa para continuá-las. */
+  suspend(): HubSnapshot {
+    clearTimeout(this.updateTimer);
+    const rooms = [...this.rooms.values()].map((room) => ({
+      ip: this.owners.get(room)!,
+      room: room.suspend(),
+    }));
+    this.rooms.clear();
+    return { savedAt: Date.now(), rooms };
+  }
+
+  restore({ savedAt, rooms }: HubSnapshot): void {
+    if (Date.now() - savedAt > SNAPSHOT_MS) return;
+    for (const { ip, room: saved } of rooms)
+      this.open(saved.code, saved.language, ip).restore(saved);
   }
 
   handle(peer: Peer, ip: string, message: ClientMessage): ErrorCode | null {
@@ -80,14 +128,21 @@ export class Hub {
       ).join('');
     while (this.rooms.has(code));
 
+    return this.open(code, language, ip);
+  }
+
+  private open(code: string, language: Language, ip: string): Room {
     const room = new Room(code, language, () => {
       this.rooms.delete(code);
+      this.owners.delete(room);
       const left = (this.roomsPerIp.get(ip) ?? 1) - 1;
       if (left) this.roomsPerIp.set(ip, left);
       else this.roomsPerIp.delete(ip);
     });
     this.rooms.set(code, room);
-    this.roomsPerIp.set(ip, owned + 1);
+    this.owners.set(room, ip);
+    this.roomsPerIp.set(ip, (this.roomsPerIp.get(ip) ?? 0) + 1);
+    if (this.isUpdating) room.setUpdating(true);
     return room;
   }
 }

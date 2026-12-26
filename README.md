@@ -16,7 +16,7 @@ Grátis, sem contas e sem instalar nada. Em desenvolvimento.
 
 O servidor registra a hora de chegada de cada resposta: entre quem acerta, quem envia antes ganha mais pontos. A regra fica em `Game` (`register` e `speedBonus`) e vale para todo jogo com resposta certa.
 
-Com uma sala aberta, a TV e o celular não apagam a tela (`KeepAwake`): Wake Lock ou, nas TVs antigas, um vídeo mudo atrás da página.
+Com uma sala aberta, a TV e o celular não apagam a tela, e a TV também não apaga na tela inicial (`KeepAwake`): Wake Lock ou, nas TVs antigas, um vídeo mudo atrás da página.
 
 ## Sala
 
@@ -33,6 +33,18 @@ Com uma sala aberta, a TV e o celular não apagam a tela (`KeepAwake`): Wake Loc
 - **Destaques:** o placar mostra por que cada um pontuou (acertos, tempo, quem enganou), com estrela em quem foi o melhor. Cada jogo anota em `tally` (`backend/src/games/tally.ts`), e o torneio junta as anotações de todos.
 - **Som:** só a TV toca, com música para cada cenário (salão, guia, jogo e fim do torneio) e efeitos para o que acontece na sala. Nos últimos segundos a música acelera e ganha uma camada de tensão. Tudo é gerado no navegador (`tv/src/app/audio`), sem arquivos: `cues.ts` decide o som de cada mudança e `effects.ts`, como ele soa. O dono desliga música e efeitos nos ajustes ou durante o jogo.
 - **Rodadas:** todo jogo chama `endRound()` ao dar pontos. É o que alimenta o placar da partida e o histórico.
+
+## Atualizações
+
+Publicar uma versão não derruba a festa quando o servidor tem `STATE_FILE`, em um volume:
+
+1. Quem publica manda `SIGUSR2` ao servidor. As telas avisam que há versão nova, a partida em andamento continua e nenhuma outra começa.
+2. Com `playing` em zero no `/api/health`, o servidor pode parar (`SIGTERM`): as salas vão para o arquivo.
+3. O servidor novo recupera as salas. As páginas voltam sozinhas e recarregam se a versão delas mudou.
+
+A versão ao lado do nome é `v0.N`, com N crescendo a cada publicação da imagem (`RELEASE`). Fora da imagem, é `dev`.
+
+Se a troca não vier em 30 minutos, as salas voltam ao normal. Sem `STATE_FILE`, reiniciar encerra as salas.
 
 ## Idiomas
 

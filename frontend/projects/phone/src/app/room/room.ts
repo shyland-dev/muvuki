@@ -20,6 +20,7 @@ import {
   RoomSocket,
   formatDuration,
   StartingBar,
+  UpdateNotice,
   nextTournamentGame,
   standings,
 } from '@muvuki/client';
@@ -66,6 +67,7 @@ import { Lobby } from './lobby';
     PlayerChip,
     ReflexPad,
     StartingBar,
+    UpdateNotice,
   ],
   templateUrl: './room.html',
   styleUrl: './room.scss',

@@ -20,6 +20,8 @@ interface Session {
 }
 
 const RETRY_MS = [500, 1_000, 2_000, 4_000, 8_000];
+/** Durante a troca de versão o servidor volta em segundos. */
+const UPDATE_RETRY_MS = 1_500;
 /** Sem resposta nesse tempo, a rede caiu em silêncio e a conexão é refeita. */
 const RESUME_CHECK_MS = 3_000;
 
@@ -112,6 +114,7 @@ export class RoomSocket {
         this.opening = null;
         this.retries = 0;
         this.store({ code: message.code, token: message.token });
+        this.reloadIfOutdated(message.version);
         break;
       case 'state':
         this.receivedAt.set(performance.now());
@@ -119,6 +122,11 @@ export class RoomSocket {
         this.status.set('online');
         break;
       case 'error':
+        // A sala não passou para a versão nova.
+        if (message.code === 'room_not_found' && this.room()?.updating) {
+          this.closed.set('server_restart');
+          return this.end();
+        }
         this.error.set(message.code);
         // Fora de `online`, o erro responde à entrada ou à retomada: não há o que tentar de novo.
         if (this.status() !== 'online') this.end();
@@ -138,8 +146,23 @@ export class RoomSocket {
     }
     if (this.status() !== 'reconnecting') this.droppedAt.set(performance.now());
     this.status.set('reconnecting');
-    const delay = RETRY_MS[Math.min(this.retries++, RETRY_MS.length - 1)];
+    const next = RETRY_MS[Math.min(this.retries++, RETRY_MS.length - 1)]!;
+    const delay = this.room()?.updating ? Math.min(next, UPDATE_RETRY_MS) : next;
     this.retryTimer = setTimeout(() => this.open(), delay);
+  }
+
+  /** A sessão já está guardada: a página nova volta para a mesma sala. Tenta uma vez por versão. */
+  private reloadIfOutdated(version: string | undefined): void {
+    const own = document.querySelector<HTMLMetaElement>('meta[name="version"]')?.content;
+    if (!version || !own || own === version) return;
+    try {
+      if (sessionStorage.getItem('muvuki.reloaded') === version) return;
+      sessionStorage.setItem('muvuki.reloaded', version);
+    } catch {
+      // Sem armazenamento não há sessão para retomar depois de recarregar.
+      return;
+    }
+    location.reload();
   }
 
   /** Ao voltar do bloqueio, o socket pode parecer aberto sem estar. Qualquer resposta serve. */

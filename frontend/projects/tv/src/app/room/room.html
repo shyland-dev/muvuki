@@ -1,6 +1,11 @@
 @let t = i18n.text();
 @if (socket.room(); as room) {
-  @if (socket.status() === 'reconnecting') {
+  @if (room.updating) {
+    <mv-update-notice class="bottom" />
+  } @else if (sound.isBlocked()) {
+    <p class="bottom hint">{{ t.soundHint }}</p>
+  }
+  @if (socket.status() === 'reconnecting' && !room.updating) {
     <p class="offline" role="status">{{ t.offline }}</p>
   }
   <mv-starting-bar class="starting" />

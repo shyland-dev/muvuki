@@ -18,6 +18,9 @@ export const pt = {
   locale: 'pt-BR',
   // Conexão
   offline: 'Sem conexão. Tentando voltar...',
+  updateLater: 'Há uma versão nova do Muvuki. Terminem a partida: a sala atualiza sozinha depois.',
+  updateNow: 'Atualizando o Muvuki. A sala já volta, com os jogadores e o placar.',
+  soundHint: 'Aperte OK no controle ou clique na tela para ligar o som.',
   errors: {
     unreachable: 'Não foi possível conectar. Confira a internet e tente de novo.',
     invalid_message: 'Algo deu errado. Tente de novo.',

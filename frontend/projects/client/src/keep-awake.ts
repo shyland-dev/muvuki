@@ -1,10 +1,10 @@
 import { Injectable, effect, inject } from '@angular/core';
-import { RoomSocket } from './room-socket';
+import { CLIENT_ROLE, RoomSocket } from './room-socket';
 
 const WATCH_MS = 5_000;
 
 /**
- * Impede a TV e o celular de apagar ou bloquear a tela enquanto houver sala aberta.
+ * Impede a TV, sempre, e o celular, com sala aberta, de apagar ou bloquear a tela.
  * No celular usa o Wake Lock e, sem ele, um vídeo mudo atrás da página.
  * Na TV o vídeo toca sempre: a LG só segura o protetor de tela com vídeo em tela cheia, e em algumas o pedido
  * de Wake Lock nunca responde. `data-awake` no <html> mostra o que está valendo.
@@ -12,6 +12,7 @@ const WATCH_MS = 5_000;
 @Injectable({ providedIn: 'root' })
 export class KeepAwake {
   private readonly socket = inject(RoomSocket);
+  private readonly isTv = inject(CLIENT_ROLE) === 'screen';
   private lock: WakeLockSentinel | null = null;
   private video: HTMLVideoElement | null = null;
   private requesting = false;
@@ -20,7 +21,7 @@ export class KeepAwake {
 
   constructor() {
     effect(() => {
-      if (this.socket.room()) this.hold();
+      if (this.isNeeded) this.hold();
       else this.release();
     });
     // O sistema solta o bloqueio quando a página some, e alguns só liberam vídeo e som depois de um toque.
@@ -29,12 +30,13 @@ export class KeepAwake {
       document.addEventListener(event, () => this.hold(true));
   }
 
-  private get isTv(): boolean {
-    return this.socket.room()?.you === null;
+  /** A TV fica na tela inicial esperando alguém criar a sala: lá ela também não pode apagar. */
+  private get isNeeded(): boolean {
+    return this.socket.room() !== null || this.isTv;
   }
 
   private hold(touched = false): void {
-    if (!this.socket.room() || document.visibilityState !== 'visible') return;
+    if (!this.isNeeded || document.visibilityState !== 'visible') return;
     this.watch ??= setInterval(() => this.check(), WATCH_MS);
     if (this.isTv) void this.playVideo(touched);
     void this.requestLock();
@@ -51,7 +53,7 @@ export class KeepAwake {
     }
     this.requesting = false;
     // A sala pode ter fechado durante o pedido.
-    if (!this.socket.room()) return this.release();
+    if (!this.isNeeded) return this.release();
     if (this.isTv) return;
     if (this.lock) {
       this.stopVideo();

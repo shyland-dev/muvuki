@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import {
   CHOICES,
   GAMES,
+  HIGHLIGHT_KINDS,
   LIMITS,
   SEAT_MS,
   TOURNAMENT,
@@ -22,7 +23,7 @@ import {
   type Vote,
 } from '@muvuki/shared';
 import { ActionError, shuffle, type Game } from './games/game.ts';
-import { Tally } from './games/tally.ts';
+import { Tally, type SavedTally } from './games/tally.ts';
 import { GAME_FACTORIES } from './games/index.ts';
 
 export const TIMES = {
@@ -32,6 +33,8 @@ export const TIMES = {
   /** Sala sem ninguém conectado no celular. */
   empty: 600_000,
   results: 60_000,
+  /** De quanto em quanto a sala confere se a troca de versão já passou. */
+  updating: 10_000,
   /** Tempo de leitura do guia; todos prontos adianta. */
   guide: 90_000,
   /** Placar entre dois jogos do torneio. */
@@ -77,6 +80,33 @@ interface Tournament {
 
 /** Placar de uma formação da sala, por apelido: quem sai e volta reencontra os pontos. */
 type Board = Map<string, ScoreRecord>;
+
+/** A sala entre duas versões do servidor. A partida em andamento não entra: o servidor espera ela acabar. */
+export interface RoomSnapshot {
+  readonly code: string;
+  readonly language: Language;
+  readonly players: readonly Omit<Player, 'peer' | 'offlineSince' | 'ready'>[];
+  readonly hostId: string | null;
+  readonly nextId: number;
+  readonly phase: RoomView['phase'];
+  readonly gameId: GameId | null;
+  readonly results: RoomView['results'];
+  readonly tournament: {
+    readonly games: readonly GameId[];
+    readonly index: number;
+    readonly scores: readonly (readonly [string, number])[];
+    readonly rounds: readonly (readonly (readonly [string, number])[])[];
+    readonly tally: SavedTally;
+  } | null;
+  readonly settings: RoomSettings;
+  readonly startedAt: number;
+  readonly history: readonly MatchRecord[];
+  readonly boards: readonly (readonly [string, readonly (readonly [string, ScoreRecord])[]])[];
+  readonly gameBoardKey: string;
+}
+
+/** A versão nova pode ter tirado um jogo. */
+const exists = (id: Vote | null) => CHOICES.some((choice) => choice.id === id);
 
 const nameKey = (name: string) => name.toLocaleLowerCase('pt-BR');
 
@@ -125,6 +155,7 @@ export class Room {
   private emptySince = Date.now();
   private timer: NodeJS.Timeout | undefined;
   private closed = false;
+  private updating = false;
 
   constructor(
     code: string,
@@ -209,6 +240,108 @@ export class Room {
     this.onEmpty();
   }
 
+  // ---------- Troca de versão ----------
+
+  get isPlaying(): boolean {
+    return this.phase === 'playing';
+  }
+
+  /** Avisa que há versão nova e segura o começo de outra partida. */
+  setUpdating(updating: boolean): void {
+    this.updating = updating;
+    if (!updating && this.phase !== 'playing') this.startWhenReady();
+    this.update();
+  }
+
+  /** Para sem avisar ninguém: as páginas ficam tentando voltar e encontram a sala no servidor novo. */
+  suspend(): RoomSnapshot {
+    this.closed = true;
+    clearTimeout(this.timer);
+    const { tournament } = this;
+    return {
+      code: this.code,
+      language: this.language,
+      players: this.players.map(({ id, token, name, avatar, color, vote }) => ({
+        id,
+        token,
+        name,
+        avatar,
+        color,
+        vote,
+      })),
+      hostId: this.hostId,
+      nextId: this.nextId,
+      phase: this.phase,
+      gameId: this.gameId,
+      results: this.results,
+      tournament: tournament && {
+        games: tournament.games,
+        index: tournament.index,
+        scores: [...tournament.scores],
+        rounds: tournament.rounds.map((round) => [...round]),
+        tally: tournament.tally.save(),
+      },
+      settings: this.settings,
+      startedAt: this.startedAt,
+      history: this.history,
+      boards: [...this.boards].map(([key, board]) => [key, [...board]]),
+      gameBoardKey: this.gameBoardKey,
+    };
+  }
+
+  /** Recoloca uma sala guardada. Todos entram como desconectados e têm o tempo normal para voltar. */
+  restore(saved: RoomSnapshot): void {
+    const now = Date.now();
+    const defaults = defaultSettings();
+    this.players = saved.players.map((player) => ({
+      ...player,
+      vote: exists(player.vote) ? player.vote : null,
+      peer: null,
+      offlineSince: now,
+      ready: false,
+    }));
+    this.hostId = saved.hostId;
+    this.nextId = saved.nextId;
+    this.settings = {
+      options: { ...defaults.options, ...saved.settings.options },
+      rules: saved.settings.rules,
+    };
+    this.startedAt = saved.startedAt;
+    this.gameBoardKey = saved.gameBoardKey;
+    this.history.push(...saved.history.filter((match) => exists(match.gameId)));
+    for (const [key, board] of saved.boards) this.boards.set(key, new Map(board));
+    const { tournament } = saved;
+    if (tournament?.games.every(exists))
+      this.tournament = {
+        games: [...tournament.games],
+        index: tournament.index,
+        scores: new Map(tournament.scores),
+        rounds: tournament.rounds.map((round) => new Map(round)),
+        tally: Tally.from(tournament.tally),
+      };
+    const isLost = saved.phase === 'playing' && !this.tournament;
+    if (
+      !isLost &&
+      (tournament === null || this.tournament) &&
+      (!saved.gameId || exists(saved.gameId))
+    ) {
+      // Partida interrompida no torneio recomeça pelo guia dela.
+      this.phase = saved.phase === 'playing' ? 'guide' : saved.phase;
+      this.gameId = saved.gameId;
+      this.results = saved.results && {
+        ...saved.results,
+        highlights: saved.results.highlights.map(({ playerId, items }) => ({
+          playerId,
+          items: items.filter((item) => HIGHLIGHT_KINDS.includes(item.kind)),
+        })),
+      };
+    } else this.tournament = null;
+    this.guideUntil = now + TIMES.guide;
+    this.resultsUntil = now + TIMES.results;
+    this.emptySince = now;
+    this.update();
+  }
+
   // ---------- Mensagens ----------
 
   handle(peer: Peer, message: ClientMessage): ErrorCode | null {
@@ -243,7 +376,7 @@ export class Room {
         if (isHost && this.phase !== 'playing') this.language = message.language;
         break;
       case 'host.replay':
-        if (isHost && this.phase === 'results' && !this.tournament) this.start();
+        if (isHost && this.phase === 'results' && !this.tournament && !this.updating) this.start();
         break;
       case 'host.option':
         // O som pode incomodar no meio de um jogo: só ele muda fora do salão.
@@ -316,6 +449,11 @@ export class Room {
   /** Passa para a próxima etapa. */
   private advance(): void {
     const { tournament } = this;
+    // Uma partida nova só atrasaria a troca de versão.
+    if (this.updating) {
+      this.guideUntil = this.resultsUntil = Date.now() + TIMES.updating;
+      return;
+    }
     if (this.phase === 'lobby') this.prepare();
     else if (this.phase === 'lineup') this.openTournamentGame(0);
     else if (this.phase === 'guide') this.start();
@@ -568,7 +706,8 @@ export class Room {
 
   private get almostReady(): boolean {
     const { online } = this;
-    if (this.phase === 'playing' || (this.phase === 'lobby' && !this.leadingVote)) return false;
+    if (this.updating || this.phase === 'playing') return false;
+    if (this.phase === 'lobby' && !this.leadingVote) return false;
     return online.filter((player) => player.ready).length > online.length * READY_SHARE;
   }
 
@@ -637,6 +776,7 @@ export class Room {
     return {
       code: this.code,
       language: this.language,
+      updating: this.updating,
       phase: this.phase,
       guideMs:
         this.phase === 'guide' || this.phase === 'lineup'
