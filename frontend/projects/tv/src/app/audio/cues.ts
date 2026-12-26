@@ -34,6 +34,7 @@ export function sceneOf(room: RoomView): Scene {
 
 const TIMED = new Set([
   'answering',
+  'drawing',
   'playing',
   'input',
   'writing',
@@ -86,6 +87,8 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
       ...(expired ? (['timeUp'] as const) : []),
       after.id === 'bomb' ? 'boom' : outcome(after),
     ];
+  // As perguntas da turma ficaram prontas.
+  if (before.id !== after.id) return ['round'];
   if ('round' in before && 'round' in after && after.round !== before.round) return ['round'];
   const grew = (list: (game: GameView) => number) => list(after) > list(before);
   switch (after.id) {
@@ -99,6 +102,13 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
       return after.phase === 'go' && before.phase !== 'go' ? ['go'] : [];
     case 'sequence':
       if (after.phase !== before.phase) return after.phase === 'input' ? ['go'] : [];
+      return grew((game) => ('done' in game ? game.done.length : 0)) ? ['answer'] : [];
+    case 'draw':
+      if (grew((game) => (game.id === 'draw' ? game.solved.length : 0))) return ['right'];
+      return before.id === 'draw' && JSON.stringify(after.misses) !== JSON.stringify(before.misses)
+        ? ['answer']
+        : [];
+    case 'friends':
       return grew((game) => ('done' in game ? game.done.length : 0)) ? ['answer'] : [];
     case 'bluff':
       if (after.phase !== before.phase) return [expired ? 'timeUp' : 'turn'];
@@ -171,6 +181,8 @@ function outcome(game: GameView): Cue {
       return game.result?.caught && !game.result.guessedWord ? 'right' : 'wrong';
     case 'sequence':
       return game.alive.length ? 'right' : 'wrong';
+    case 'draw':
+      return game.solved.length ? 'right' : 'wrong';
     case 'word':
       return game.boards.some((board) => board.solved) ? 'right' : 'wrong';
     case 'blackjack':

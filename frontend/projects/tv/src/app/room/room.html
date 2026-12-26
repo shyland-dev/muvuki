@@ -49,6 +49,12 @@
         @case ('taps') {
           <app-taps-stage [game]="game" />
         }
+        @case ('draw') {
+          <app-draw-stage [game]="game" />
+        }
+        @case ('friends') {
+          <app-friends-stage [game]="game" />
+        }
         @case ('bomb') {
           <app-bomb-stage [game]="game" />
         }

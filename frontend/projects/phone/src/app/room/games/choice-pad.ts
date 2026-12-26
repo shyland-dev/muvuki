@@ -18,6 +18,7 @@ export class ChoicePad {
     () => this.game().result?.entries.find((entry) => entry.playerId === this.you()) ?? null,
   );
 
+  protected readonly isAuthor = computed(() => this.game().authorId === this.you());
   protected readonly bets = TRUTH_BETS;
   /** Fica na última certeza escolhida. */
   protected readonly chosenBet = signal(0);

@@ -1,6 +1,6 @@
 import type { BluffView, GameAction } from '@muvuki/shared';
 import { BLUFF_QUESTIONS, type BluffQuestion } from './bluff-questions.ts';
-import { ActionError, Game, type GameContext } from './game.ts';
+import { ActionError, Game, plain, type GameContext } from './game.ts';
 
 const REVEAL_MS = 14_000;
 const FOUND_TRUTH = 100;
@@ -15,10 +15,6 @@ interface Option {
 
 /** Tudo em maiúsculas, para a escrita não entregar a verdade. */
 const upper = (text: string) => text.toLocaleUpperCase('pt-BR');
-const plain = (text: string) =>
-  upper(text)
-    .normalize('NFD')
-    .replace(/[^\p{L}\p{N}]/gu, '');
 
 /** Cada um inventa uma resposta falsa e depois todos procuram a verdadeira. */
 export class BluffGame extends Game {

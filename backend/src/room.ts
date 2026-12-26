@@ -454,7 +454,7 @@ export class Room {
       case 'game.action':
         if (!this.game || !this.game.scores().some((entry) => entry.playerId === player.id)) break;
         try {
-          this.game.act(player.id, message.action, Date.now());
+          if (this.game.act(player.id, message.action, Date.now()) === 'silent') return null;
         } catch (error) {
           if (error instanceof ActionError) return error.code;
           throw error;
@@ -596,6 +596,9 @@ export class Room {
         draw: (bank, count) => this.draw(bank, count),
         isActive: (id) => this.players.some((player) => player.id === id && player.peer !== null),
         random: this.random,
+        toScreens: (update) => {
+          for (const screen of this.screens.values()) screen.send(update);
+        },
       },
       Date.now(),
     );

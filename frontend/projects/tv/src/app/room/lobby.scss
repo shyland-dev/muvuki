@@ -97,7 +97,8 @@
 
 .games {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr;
+  /* Colunas iguais: um nome comprido quebra a linha em vez de apertar os vizinhos. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   column-gap: calc(var(--shy-responsive-unit) * 8);
   /* A altura não muda entre as páginas. */
   min-height: calc(var(--shy-responsive-unit) * 88);
@@ -109,6 +110,7 @@
 }
 
 .compact .game-name {
+  white-space: nowrap;
   font-size: calc(var(--shy-responsive-unit) * 9);
 }
 
@@ -152,7 +154,7 @@
 
 .game-name {
   font-size: calc(var(--shy-responsive-unit) * 10.5);
-  white-space: nowrap;
+  line-height: 1.2;
 }
 
 .game-text {

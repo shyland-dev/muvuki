@@ -34,6 +34,8 @@ import { BluffStage } from './games/bluff-stage';
 import { MemoryStage } from './games/memory-stage';
 import { TapsStage } from './games/taps-stage';
 import { BombStage } from './games/bomb-stage';
+import { DrawStage } from './games/draw-stage';
+import { FriendsStage } from './games/friends-stage';
 import { Lobby } from './lobby';
 import { Reactions } from './reactions';
 import { Sound } from '../audio/sound';
@@ -55,6 +57,8 @@ function enterFullscreen(): void {
     MemoryStage,
     TapsStage,
     BombStage,
+    DrawStage,
+    FriendsStage,
     ChoiceStage,
     Confetti,
     Countdown,

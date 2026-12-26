@@ -1,5 +1,6 @@
 import { LANGUAGES, type SeenQuestions } from '@muvuki/shared';
 import { BLUFF_QUESTIONS } from './bluff-questions.ts';
+import { DRAW_WORDS } from './draw-words.ts';
 import { QUESTIONS } from './guess-questions.ts';
 import { WORD_SETS } from './impostor-words.ts';
 import { LIKELY_PROMPTS } from './likely-prompts.ts';
@@ -18,6 +19,7 @@ const BANKS = new Map<string, Bank>([
   ['rather', RATHER_PAIRS],
   ['likely', LIKELY_PROMPTS],
   ['bluff', BLUFF_QUESTIONS],
+  ['draw', DRAW_WORDS],
   ...LANGUAGES.flatMap((language): [string, Bank][] => [
     [`word-${language}`, SECRET_WORDS[language]],
     [`impostor-${language}`, WORD_SETS[language]],

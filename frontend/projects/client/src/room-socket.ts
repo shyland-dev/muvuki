@@ -1,4 +1,5 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import { addStroke } from './drawing';
 import type {
   ClientMessage,
   CloseReason,
@@ -140,6 +141,13 @@ export class RoomSocket {
         this.receivedAt.set(performance.now());
         this.room.set(message.room);
         this.status.set('online');
+        break;
+      case 'stroke':
+        this.room.update((room) => {
+          const game = room?.game;
+          if (!room || game?.id !== 'draw' || game.round !== message.round) return room;
+          return { ...room, game: { ...game, strokes: addStroke(game.strokes, message) } };
+        });
         break;
       case 'reaction': {
         const { playerId, reaction } = message;

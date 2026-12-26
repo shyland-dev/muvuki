@@ -12,6 +12,9 @@ export const LIMITS = {
   nameLength: 14,
   clueLength: 24,
   lieLength: 30,
+  questionLength: 70,
+  answerLength: 26,
+  strokeNumbers: 160,
 } as const;
 
 /** Vaga guardada para quem caiu ou bloqueou o celular. */
@@ -67,6 +70,8 @@ export const GAME_IDS = [
   'memory',
   'taps',
   'bomb',
+  'draw',
+  'friends',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -98,6 +103,9 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'math', minPlayers: 1, rules: { seconds: [12, 4, 60, 2], rounds: [10, 3, 20, 1] } },
   { id: 'colors', minPlayers: 1, rules: { seconds: [7, 3, 30, 1], rounds: [10, 3, 20, 1] } },
   { id: 'bomb', minPlayers: 2, rules: { rounds: [5, 2, 15, 1] } },
+  /** `rounds`: quantas vezes cada um desenha. */
+  { id: 'draw', minPlayers: 3, rules: { seconds: [60, 20, 180, 10], rounds: [1, 1, 3, 1] } },
+  { id: 'friends', minPlayers: 3, rules: { seconds: [20, 10, 60, 5] } },
   { id: 'bluff', minPlayers: 3, rules: { seconds: [60, 20, 180, 10], rounds: [4, 2, 10, 1] } },
   {
     id: 'impostor',
@@ -190,6 +198,27 @@ export const SEQUENCE_STEP_MS = 700;
 export const WORD_LENGTH = 5;
 export const WORD_TRIES = 6;
 export const MEMORY_PAIRS = 12;
+
+/** O papel do Rabisco. As coordenadas são inteiras, dentro destas medidas. */
+export const PAPER = { width: 1_000, height: 700 } as const;
+/** Tintas do Rabisco. A última é a cor do papel: serve de borracha. */
+export const DRAW_COLORS = [
+  '#1a1a1a',
+  '#e5263c',
+  '#2467e8',
+  '#1f9d4c',
+  '#ffb400',
+  '#8a4b21',
+  '#ffffff',
+] as const;
+
+export interface Stroke {
+  /** Índice em `DRAW_COLORS`. */
+  readonly color: number;
+  readonly wide: boolean;
+  /** x e y alternados. */
+  readonly points: readonly number[];
+}
 /** Certezas do Verdade ou Mentira, da menor para a maior. Chutar só compensa na primeira. */
 export const TRUTH_BETS = [
   { right: 50, wrong: 0 },
@@ -227,6 +256,22 @@ export type GameAction =
   /** Resposta falsa do Blefe. */
   | { readonly type: 'lie'; readonly text: string }
   | { readonly type: 'flip'; readonly card: number }
+  /** Um pedaço do desenho. `isNew`: começa um traço; sem ele, continua o último. */
+  | {
+      readonly type: 'stroke';
+      readonly round: number;
+      readonly isNew: boolean;
+      readonly stroke: Stroke;
+    }
+  | { readonly type: 'stroke.undo' }
+  | { readonly type: 'stroke.clear' }
+  /** Uma pergunta sobre quem escreve. */
+  | {
+      readonly type: 'about';
+      readonly question: string;
+      readonly right: string;
+      readonly wrong: readonly [string, string];
+    }
   /** Total de toques na rodada até agora. */
   | { readonly type: 'taps'; readonly round: number; readonly count: number };
 
@@ -282,7 +327,8 @@ export type ErrorCode =
   | 'too_many_rooms'
   | 'session_expired'
   | 'clue_reveals_word'
-  | 'lie_is_truth';
+  | 'lie_is_truth'
+  | 'answers_repeat';
 
 export type CloseReason = 'kicked' | 'left' | 'room_expired' | 'replaced' | 'server_restart';
 
@@ -295,6 +341,13 @@ export type ServerMessage =
       readonly version?: string;
     }
   | { readonly type: 'state'; readonly room: RoomView }
+  /** Só para as telas: o pedaço novo do desenho, sem repetir o que já foi. */
+  | {
+      readonly type: 'stroke';
+      readonly round: number;
+      readonly isNew: boolean;
+      readonly stroke: Stroke;
+    }
   /** Só para as telas, sem mudar o estado da sala. */
   | { readonly type: 'reaction'; readonly playerId: string; readonly reaction: Reaction }
   /** Só para as telas e fora da partida, para não entregar o que ela sorteou. */
@@ -390,6 +443,8 @@ export const HIGHLIGHT_KINDS = [
   'emptyHand',
   'cardsLeft',
   'fooled',
+  'drawn',
+  'known',
   'tries',
   'closest',
   'averageTime',
@@ -506,7 +561,8 @@ export interface ReflexView extends GameViewBase {
     | null;
 }
 
-export type ChoiceGameId = 'quiz' | 'math' | 'colors' | 'likely' | 'truth' | 'odd' | 'rather';
+export type ChoiceGameId =
+  'quiz' | 'math' | 'colors' | 'likely' | 'truth' | 'odd' | 'rather' | 'friends';
 
 /** Todos os jogos de escolher uma opção. */
 export interface ChoiceView extends GameViewBase {
@@ -519,6 +575,8 @@ export interface ChoiceView extends GameViewBase {
   readonly options: readonly string[];
   /** As opções são ids de jogadores. */
   readonly optionsArePlayers: boolean;
+  /** De quem é a pergunta, no Quem Me Conhece: essa pessoa não responde. Nulo nos outros jogos. */
+  readonly authorId: string | null;
   /** Tinta em que `prompt` é escrito. */
   readonly ink: number | null;
   readonly answered: readonly string[];
@@ -682,7 +740,35 @@ export interface BombView extends GameViewBase {
   readonly entries: readonly ScoreEntry[] | null;
 }
 
+export interface DrawView extends GameViewBase {
+  readonly id: 'draw';
+  readonly phase: 'drawing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly artistId: string;
+  /** Só quem desenha recebe, até o fim da rodada. */
+  readonly word: string | null;
+  /** A palavra com um traço no lugar de cada letra. */
+  readonly blanks: string;
+  /** Só para a TV e para quem desenha. */
+  readonly strokes: readonly Stroke[];
+  /** Quem acertou, na ordem. */
+  readonly solved: readonly string[];
+  /** Os últimos palpites errados, do mais recente para o mais antigo. */
+  readonly misses: readonly { readonly playerId: string; readonly text: string }[];
+  readonly entries: readonly TimedEntry[] | null;
+}
+
+/** Quem Me Conhece: a escrita das perguntas. Depois dela, o jogo segue como um `ChoiceView`. */
+export interface FriendsView extends GameViewBase {
+  readonly id: 'friends';
+  readonly phase: 'writing';
+  readonly done: readonly string[];
+}
+
 export type GameView =
+  | DrawView
+  | FriendsView
   | GuessView
   | ImpostorView
   | ReflexView

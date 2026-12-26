@@ -1,4 +1,11 @@
-import type { GameAction, GameView, Language, RuleKey, ScoreEntry } from '@muvuki/shared';
+import type {
+  ServerMessage,
+  GameAction,
+  GameView,
+  Language,
+  RuleKey,
+  ScoreEntry,
+} from '@muvuki/shared';
 import { Tally } from './tally.ts';
 
 export interface GameContext {
@@ -13,18 +20,29 @@ export interface GameContext {
   readonly draw: <T>(bank: readonly T[], count: number) => T[];
   /** De 0 (inclusive) a 1 (exclusive). */
   readonly random: () => number;
+  /** Manda algo só para as telas, sem o estado inteiro. */
+  readonly toScreens: (message: ServerMessage) => void;
 }
+
+type ActionErrorCode = 'clue_reveals_word' | 'lie_is_truth' | 'answers_repeat';
 
 /** Erro previsto de uma ação, mostrado a quem a enviou. */
 export class ActionError extends Error {
-  readonly code: 'clue_reveals_word' | 'lie_is_truth';
-  constructor(code: 'clue_reveals_word' | 'lie_is_truth') {
+  readonly code: ActionErrorCode;
+  constructor(code: ActionErrorCode) {
     super(code);
     this.code = code;
   }
 }
 
 const FIRST_BONUS = 50;
+
+/** Só letras e números, sem acento: para comparar o que as pessoas digitam. */
+export const plain = (text: string) =>
+  text
+    .toLocaleUpperCase('pt-BR')
+    .normalize('NFD')
+    .replace(/[^\p{L}\p{N}]/gu, '');
 
 export function shuffle<T>(items: readonly T[], random: () => number): T[] {
   const result = [...items];
@@ -55,7 +73,8 @@ export abstract class Game {
     this.points = new Map(context.players.map((id) => [id, 0]));
   }
 
-  abstract act(playerId: string, action: GameAction, now: number): void;
+  /** `silent`: nada mudou no estado que os outros veem, e a sala não o reenvia. */
+  abstract act(playerId: string, action: GameAction, now: number): void | 'silent';
   /** Chamado quando o prazo da etapa vence. */
   abstract advance(now: number): void;
   /** Encerra a etapa antes do prazo se ninguém mais falta. Chamado também quando alguém cai. */

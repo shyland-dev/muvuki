@@ -2,11 +2,13 @@ import {
   AVATARS,
   CODE_ALPHABET,
   CODE_LENGTH,
+  DRAW_COLORS,
   GAME_IDS,
   LANGUAGES,
   LIMITS,
   MEMORY_PAIRS,
   OPTION_KEYS,
+  PAPER,
   REACTIONS,
   RULE_KEYS,
   SPECIAL_VOTES,
@@ -81,6 +83,32 @@ const action = z.discriminatedUnion('type', [
       .int()
       .min(0)
       .max(MEMORY_PAIRS * 2 - 1),
+  }),
+  z.object({
+    type: z.literal('stroke'),
+    round: z.number().int(),
+    isNew: z.boolean(),
+    stroke: z.object({
+      color: z
+        .number()
+        .int()
+        .min(0)
+        .max(DRAW_COLORS.length - 1),
+      wide: z.boolean(),
+      points: z
+        .array(z.number().int().min(0).max(Math.max(PAPER.width, PAPER.height)))
+        .min(2)
+        .max(LIMITS.strokeNumbers)
+        .refine((points) => points.length % 2 === 0),
+    }),
+  }),
+  z.object({ type: z.literal('stroke.undo') }),
+  z.object({ type: z.literal('stroke.clear') }),
+  z.object({
+    type: z.literal('about'),
+    question: text(LIMITS.questionLength),
+    right: text(LIMITS.answerLength),
+    wrong: z.tuple([text(LIMITS.answerLength), text(LIMITS.answerLength)]),
   }),
   z.object({
     type: z.literal('taps'),

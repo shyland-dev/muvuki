@@ -4,6 +4,7 @@ export * from './cards';
 export * from './color-pads';
 export * from './confetti';
 export * from './countdown';
+export * from './drawing';
 export * from './elapsed';
 export * from './guide-steps';
 export * from './highlights';
