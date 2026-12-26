@@ -29,6 +29,8 @@ COPY shared shared
 COPY backend/package.json backend/
 COPY backend/src backend/src
 COPY --from=build /app/dist dist
+# Com um volume aqui e STATE_FILE=/state/rooms.json, as salas sobrevivem à troca de versão.
+RUN mkdir /state && chown node:node /state
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \

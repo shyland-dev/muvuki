@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import type { IncomingMessage } from 'node:http';
 import { join } from 'node:path';
 import type { Duplex } from 'node:stream';
@@ -5,7 +7,7 @@ import fastifyStatic from '@fastify/static';
 import { LIMITS, type ServerMessage } from '@muvuki/shared';
 import Fastify from 'fastify';
 import { WebSocketServer, type WebSocket } from 'ws';
-import { Hub } from './hub.ts';
+import { Hub, type HubSnapshot } from './hub.ts';
 import type { Peer } from './room.ts';
 import { parseMessage } from './schemas.ts';
 
@@ -19,11 +21,43 @@ export interface ServerOptions {
   readonly clientDir?: string | undefined;
   /** Confia no `X-Forwarded-For`. Só ligar atrás do Caddy. */
   readonly trustProxy: boolean;
+  /** Arquivo em que as salas passam de uma versão do servidor para a outra. Sem ele, reiniciar derruba as salas. */
+  readonly stateFile?: string | undefined;
 }
 
-export async function createServer({ clientDir, trustProxy }: ServerOptions) {
+/** Recupera as salas da versão anterior. Um problema no arquivo não impede o servidor de subir. */
+async function restoreRooms(hub: Hub, file: string): Promise<void> {
+  try {
+    hub.restore(JSON.parse(await readFile(file, 'utf8')) as HubSnapshot);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
+      console.error('Could not restore the rooms:', error);
+  }
+}
+
+/** Páginas com a versão marcada, para elas saberem quando recarregar. */
+async function loadPages(clientDir: string) {
+  const [tv, phone] = await Promise.all(
+    ['tv', 'phone'].map((name) => readFile(join(clientDir, name, 'index.html'), 'utf8')),
+  );
+  const version = createHash('sha256')
+    .update(tv! + phone!)
+    .digest('hex')
+    .slice(0, 12);
+  const mark = (html: string) =>
+    html.replace('</head>', `<meta name="version" content="${version}" /></head>`);
+  return { version, tv: mark(tv!), phone: mark(phone!) };
+}
+
+export async function createServer({ clientDir, trustProxy, stateFile }: ServerOptions) {
   const app = Fastify({ logger: { level: 'warn' } });
   const hub = new Hub();
+  if (stateFile) {
+    await restoreRooms(hub, stateFile);
+    // Só apaga depois de estar no ar: se a versão nova não subir, a anterior volta e encontra as salas.
+    app.addHook('onListen', () => rm(stateFile, { force: true }));
+  }
+  const pages = clientDir ? await loadPages(clientDir) : null;
   const connectionsPerIp = new Map<string, number>();
 
   app.addHook('onSend', async (_request, reply) => {
@@ -36,11 +70,13 @@ export async function createServer({ clientDir, trustProxy }: ServerOptions) {
   });
   app.get('/api/health', async () => ({
     status: 'ok',
+    updating: hub.isUpdating,
+    playing: hub.playingCount,
     rooms: hub.roomCount,
     connections: sockets.clients.size,
   }));
 
-  if (clientDir) {
+  if (clientDir && pages) {
     // `no-cache` ainda guarda o arquivo, mas confere o ETag: um deploy nunca deixa a TV com versão antiga.
     await app.register(fastifyStatic, { root: clientDir, serve: false, cacheControl: false });
     const send = { headers: { 'Cache-Control': 'no-cache' } };
@@ -48,12 +84,14 @@ export async function createServer({ clientDir, trustProxy }: ServerOptions) {
     app.get<{ Params: { '*': string } }>('/play/*', (request, reply) => {
       const path = request.params['*'];
       reply.headers(send.headers);
-      return reply.sendFile(path.includes('.') ? path : 'index.html', join(clientDir, 'phone'));
+      if (!path.includes('.')) return reply.type('text/html').send(pages.phone);
+      return reply.sendFile(path, join(clientDir, 'phone'));
     });
     app.get<{ Params: { '*': string } }>('/*', (request, reply) => {
       const path = request.params['*'];
       reply.headers(send.headers);
-      return reply.sendFile(path.includes('.') ? path : 'index.html', join(clientDir, 'tv'));
+      if (!path.includes('.')) return reply.type('text/html').send(pages.tv);
+      return reply.sendFile(path, join(clientDir, 'tv'));
     });
   }
 
@@ -93,7 +131,8 @@ export async function createServer({ clientDir, trustProxy }: ServerOptions) {
     const send = (message: ServerMessage) => {
       if (client.readyState !== client.OPEN) return;
       if (client.bufferedAmount > MAX_BUFFERED_BYTES) return client.terminate();
-      client.send(JSON.stringify(message));
+      const isWelcome = message.type === 'welcome' && pages;
+      client.send(JSON.stringify(isWelcome ? { ...message, version: pages.version } : message));
     };
     const peer: Peer = {
       send,
@@ -134,9 +173,21 @@ export async function createServer({ clientDir, trustProxy }: ServerOptions) {
 
   app.addHook('preClose', async () => {
     clearInterval(heartbeat);
-    hub.closeAll('server_restart');
+    if (!(stateFile && (await saveRooms(stateFile)))) hub.closeAll('server_restart');
     for (const client of sockets.clients) client.close(1001);
   });
 
-  return app;
+  async function saveRooms(file: string): Promise<boolean> {
+    try {
+      // Confere se dá para gravar antes de parar as salas. O arquivo tem os tokens dos jogadores.
+      await writeFile(file, '', { mode: 0o600 });
+      await writeFile(file, JSON.stringify(hub.suspend()));
+      return true;
+    } catch (error) {
+      console.error('Could not save the rooms:', error);
+      return false;
+    }
+  }
+
+  return { app, hub };
 }

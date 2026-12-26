@@ -248,7 +248,13 @@ export type ErrorCode =
 export type CloseReason = 'kicked' | 'left' | 'room_expired' | 'replaced' | 'server_restart';
 
 export type ServerMessage =
-  | { readonly type: 'welcome'; readonly code: string; readonly token: string }
+  | {
+      readonly type: 'welcome';
+      readonly code: string;
+      readonly token: string;
+      /** Versão das páginas que o servidor entrega. Quem está em outra recarrega. */
+      readonly version?: string;
+    }
   | { readonly type: 'state'; readonly room: RoomView }
   | { readonly type: 'error'; readonly code: ErrorCode }
   | { readonly type: 'closed'; readonly reason: CloseReason };
@@ -271,6 +277,8 @@ export interface PlayerView {
 export interface RoomView {
   readonly code: string;
   readonly language: Language;
+  /** Há versão nova: a partida termina, nenhuma outra começa e a sala volta sozinha depois da troca. */
+  readonly updating: boolean;
   /** `lineup`: os jogos sorteados do torneio. `guide`: como jogar, antes da partida. */
   readonly phase: 'lobby' | 'lineup' | 'guide' | 'playing' | 'results';
   /** Tempo até a partida começar sozinha. Nulo fora do guia e da lista do torneio. */

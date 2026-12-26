@@ -3,9 +3,10 @@
 // CHECK_LANGUAGE=pt|en|es escolhe o idioma da partida (padrão: pt).
 // SCREENSHOTS=<pasta> grava as telas e abre a TV com janela: o headless do Chromium 68 sobrepõe letras.
 import { spawn } from 'node:child_process';
-import { mkdir } from 'node:fs/promises';
+import { once } from 'node:events';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { existsSync, globSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { AVATARS, CHOICES, LANGUAGES } from '@muvuki/shared';
@@ -177,18 +178,34 @@ const secretWord = () => secrets().find((secret) => secret.word)?.word;
 /** Se nenhum simulado é o impostor, é o celular, que entrou primeiro. */
 const impostorId = () => secrets().find((secret) => secret.impostor)?.id ?? 'p1';
 
-const server = spawn(process.execPath, ['../backend/src/main.ts'], {
-  env: { ...process.env, PORT: String(PORT), CLIENT_DIR: '../dist' },
-});
-server.stderr.pipe(process.stderr);
+const stateFolder = await mkdtemp(join(tmpdir(), 'muvuki-state-'));
+const startServer = async () => {
+  const child = spawn(process.execPath, ['../backend/src/main.ts'], {
+    env: {
+      ...process.env,
+      PORT: String(PORT),
+      CLIENT_DIR: '../dist',
+      STATE_FILE: join(stateFolder, 'rooms.json'),
+    },
+  });
+  child.stderr.pipe(process.stderr);
+  await waitForOutput(child, child.stdout, /listening/);
+  return child;
+};
+let server;
 const pages = [];
 try {
-  await waitForOutput(server, server.stdout, /listening/);
+  server = await startServer();
   const tv = await openBrowser({
     name: 'tv',
     binary: join(chromium68, 'chrome-linux/chrome'),
     env: libraries,
-    args: ['--window-size=1920,1080'],
+    // Som só depois de um toque, como nos navegadores mais novos.
+    args: [
+      '--window-size=1920,1080',
+      '--autoplay-policy=document-user-activation-required',
+      '--disable-features=AutoplayIgnoreWebAudio',
+    ],
     headless: !shots,
   });
   pages.push(tv);
@@ -296,6 +313,10 @@ try {
   await tv.goto(`${ORIGIN}/`);
   await stage('home');
   await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(t.slogan)})`);
+  // O fundo já toca na tela inicial, para a TV não apagar antes de alguém criar a sala.
+  await tv.waitFor(`document.documentElement.dataset.awake === 'video'`);
+  await tv.waitFor(`document.querySelector('.awake-video').currentTime > 0.5`);
+  await stage('home');
   await tv.evaluate(`document.querySelector('[data-testid="create"]').click()`);
   await stage('lobby');
   // Mostruário: todas as páginas passam sozinhas e cabem na tela
@@ -365,10 +386,12 @@ try {
   // Som: só na TV, com a música do cenário, e só o dono desliga
   const music = `document.documentElement.dataset.music`;
   const option = `[...document.querySelectorAll('.switch')].find((item) => item.textContent.includes(${JSON.stringify(t.options.music)}))`;
-  // O navegador só libera o som depois de um toque de verdade.
+  // O navegador só libera o som depois de um toque de verdade: até lá, a TV avisa.
+  await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(t.soundHint)})`);
   for (const type of ['mousePressed', 'mouseReleased'])
     await tv.send('Input.dispatchMouseEvent', { type, x: 1, y: 1, button: 'left', clickCount: 1 });
   await tv.waitFor(`${music} === 'lobby'`, 15_000);
+  await tv.waitFor(`!document.body.innerText.includes(${JSON.stringify(t.soundHint)})`);
   assert(!(await phone.evaluate(music)), 'the phone must stay silent');
   await phone.evaluate(`${option}.click()`);
   await tv.waitFor(`!${music}`);
@@ -699,6 +722,34 @@ try {
   const reaction = await phone.evaluate(`document.querySelector('.pad strong').innerText`);
   assert(/^\d+ ms$/.test(reaction), `unexpected reaction on the phone: ${reaction}`);
 
+  // Versão nova no meio da partida: as telas avisam, a partida segue e, depois dela, o servidor é trocado
+  const shows = (text) => `document.body.innerText.includes(${JSON.stringify(text)})`;
+  server.kill('SIGUSR2');
+  for (const page of [tv, phone]) await page.waitFor(shows(t.updateLater));
+  await stage('reflex-reveal');
+  // O controle do Reflexo ocupa o celular inteiro, sem o botão de encerrar.
+  await phone.evaluate(`window.lastSocket.send('{"type":"host.lobby"}')`);
+  await stage('lobby');
+  for (const page of pages) {
+    await page.waitFor(shows(t.updateNow));
+    // Finge que a página é da versão anterior: ela precisa recarregar sozinha.
+    await page.evaluate(`document.querySelector('meta[name="version"]').content = 'old'`);
+  }
+  const stopped = once(server, 'exit');
+  server.kill('SIGTERM');
+  await stopped;
+  server = await startServer();
+  for (const page of pages) {
+    const isNew = `(document.querySelector('meta[name="version"]') || {}).content`;
+    await page.waitFor(`![undefined, 'old'].includes(${isNew})`);
+    await page.waitFor(`!!document.querySelector('app-lobby') && !${shows(t.updateNow)}`);
+  }
+  for (const bot of bots) bot.resume();
+  await tv.waitFor(`document.querySelectorAll('app-lobby mv-player:not([mini])').length === 8`);
+  // E a festa continua.
+  await play('quiz');
+  await stage('quiz-answering');
+
   for (const page of pages) problems.push(...page.errors);
   assert(!problems.length, problems.join('\n'));
   console.log(
@@ -707,5 +758,9 @@ try {
 } finally {
   for (const bot of bots) bot.socket.terminate();
   await Promise.all(pages.map((page) => page.close()));
-  server.kill();
+  if (server?.exitCode === null) {
+    server.kill();
+    await once(server, 'exit');
+  }
+  await rm(stateFolder, { recursive: true, force: true });
 }

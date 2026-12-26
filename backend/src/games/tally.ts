@@ -35,14 +35,33 @@ const MAIN = new Set<HighlightKind>(['place', 'gamesWon', 'right', 'majority']);
 const SHOWN = 3;
 
 interface Mark {
-  value: number;
-  count: number;
-  of: number;
+  readonly value: number;
+  readonly count: number;
+  readonly of: number;
 }
+
+/** Como as anotações são guardadas em arquivo. */
+export type SavedTally = readonly (readonly [
+  string,
+  readonly (readonly [HighlightKind, Mark])[],
+])[];
 
 /** Anota o que cada jogador fez, para o placar explicar os pontos. */
 export class Tally {
   private readonly marks = new Map<string, Map<HighlightKind, Mark>>();
+
+  static from(saved: SavedTally): Tally {
+    const tally = new Tally();
+    for (const [key, marks] of saved)
+      for (const [kind, mark] of marks)
+        // A versão nova pode não ter mais algum tipo.
+        if (HIGHLIGHT_KINDS.includes(kind)) tally.join(key, kind, mark);
+    return tally;
+  }
+
+  save(): SavedTally {
+    return [...this.marks].map(([key, marks]) => [key, [...marks]]);
+  }
 
   /** `of` é o total possível: 1 certa de 1 respondida. */
   add(key: string, kind: HighlightKind, value: number, of = 0): void {

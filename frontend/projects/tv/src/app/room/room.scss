@@ -36,6 +36,27 @@
   text-align: center;
 }
 
+/* Na borda de baixo, fora do conteúdo e do rodapé. */
+.bottom {
+  --muvuki-notice-padding: calc(var(--shy-responsive-unit) * 0.4);
+
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  font-size: calc(var(--shy-responsive-unit) * 6.5);
+  line-height: 1.2;
+}
+
+.hint {
+  margin-top: 0;
+  margin-bottom: 0;
+  color: var(--muvuki-accent-400);
+  font-size: calc(var(--shy-responsive-unit) * 9);
+  text-align: center;
+}
+
 .starting {
   font-size: calc(var(--shy-responsive-unit) * 12);
 }
