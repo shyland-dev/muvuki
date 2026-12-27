@@ -66,6 +66,10 @@ export function createBots({ port, language, problems, bots }) {
       this.socket = new WebSocket(`ws://localhost:${PORT}/ws`, { origin: ORIGIN });
       this.socket.on('open', () => this.send(opening));
       this.socket.on('error', (error) => problems.push(`${BOTS[this.index]}: ${error.message}`));
+      // Sem isto, o simulado some da partida e o problema só aparece etapas depois.
+      this.socket.on('close', (code) => {
+        if (code === 1008) problems.push(`${BOTS[this.index]}: dropped for sending too much`);
+      });
       this.socket.on('message', (data) => {
         const message = JSON.parse(data);
         if (message.type === 'error') throw new Error(`${BOTS[this.index]}: ${message.code}`);
@@ -107,12 +111,14 @@ export function createBots({ port, language, problems, bots }) {
       const action = this.actionFor(game);
       if (!action) return;
       this.answered = step;
-      // Na bomba, responde no ritmo de uma pessoa: o servidor derruba quem manda mensagens demais.
+      // Nestes, responde no ritmo de uma pessoa: o servidor derruba quem manda mensagens demais.
       const delay = ['bomb', 'boss', 'conquest', 'duel', 'tug'].includes(game.id)
         ? game.lockedMs + 300
         : ['taboo', 'mimic', 'whoami'].includes(game.id)
           ? 1_500
-          : 0;
+          : game.id === 'ultimate'
+            ? 150
+            : 0;
       setTimeout(() => this.send({ type: 'game.action', action }), delay);
     }
 
