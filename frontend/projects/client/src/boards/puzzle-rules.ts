@@ -1,4 +1,4 @@
-import type { PathView, QueensView, SunsView } from '@muvuki/shared';
+import type { PathView, QueensView, SudokuView, SunsView } from '@muvuki/shared';
 
 /** Rainhas que se atacam. */
 export function wrongQueens({ size, regions }: QueensView, queens: readonly number[]): number[] {
@@ -9,6 +9,23 @@ export function wrongQueens({ size, regions }: QueensView, queens: readonly numb
       const down = Math.abs(Math.floor(other / size) - Math.floor(cell / size));
       return !across || !down || (across === 1 && down === 1) || regions[other] === regions[cell];
     }),
+  );
+}
+
+/** Números que se repetem na linha, na coluna ou no bloco de duas linhas e três colunas. */
+export function wrongSudoku({ size }: SudokuView, cells: readonly number[]): number[] {
+  const rowOf = (cell: number) => Math.floor(cell / size);
+  const blockOf = (cell: number) => Math.floor(rowOf(cell) / 2) * 2 + Math.floor((cell % size) / 3);
+  return [...cells.keys()].filter((cell) =>
+    cells.some(
+      (value, other) =>
+        value &&
+        value === cells[cell] &&
+        other !== cell &&
+        (rowOf(other) === rowOf(cell) ||
+          other % size === cell % size ||
+          blockOf(other) === blockOf(cell)),
+    ),
   );
 }
 

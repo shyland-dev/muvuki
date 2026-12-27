@@ -1,4 +1,6 @@
 :host {
+  --muvuki-peg: calc(var(--shy-responsive-unit) * 40);
+
   display: contents;
 }
 .headline {

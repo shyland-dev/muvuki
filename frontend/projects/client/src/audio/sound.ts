@@ -11,6 +11,8 @@ const STORAGE_KEY = 'muvuki.sound';
 const MUSIC_VOLUME = 0.4;
 const EFFECTS_VOLUME = 0.8;
 const FADE = 1.2;
+/** Sem música em seguida, ela para de uma vez. */
+const STOP = 0.15;
 /** Tempo com a mesma música antes de passar para a próxima do cenário. */
 const TUNE_MS = 150_000;
 /** Quanto a música acelera até o tempo acabar. */
@@ -170,7 +172,7 @@ export class Sound {
   private async changeTune(): Promise<void> {
     const { context, output, scene } = this;
     clearTimeout(this.tuneTimer);
-    this.fadeOut();
+    this.fadeOut(scene ? FADE : STOP);
     if (!context || !output || !scene) return;
     const list = SCENES[scene];
     const { main, tension } = await this.tune(list[this.turns[scene]++ % list.length]!);
@@ -198,7 +200,7 @@ export class Sound {
     this.show();
   }
 
-  private fadeOut(): void {
+  private fadeOut(seconds: number): void {
     const { context, track } = this;
     this.track = null;
     this.show();
@@ -208,8 +210,8 @@ export class Sound {
     const { value } = gain;
     gain.cancelScheduledValues(now);
     gain.setValueAtTime(value, now);
-    gain.linearRampToValueAtTime(0, now + FADE);
-    for (const source of track.sources) source.stop(now + FADE);
+    gain.linearRampToValueAtTime(0, now + seconds);
+    for (const source of track.sources) source.stop(now + seconds);
   }
 
   // ---------- Tensão ----------

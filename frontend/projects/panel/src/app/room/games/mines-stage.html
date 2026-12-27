@@ -1,0 +1,28 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.mines.name }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <div class="field">
+    <mv-mines-board [cells]="game().cells" [colors]="colors()" [last]="game().last?.cell ?? null" />
+    <div class="side">
+      <h1 class="headline">
+        @if (game().turn; as turn) {
+          {{ t.turnOf }} <mv-player [playerId]="turn" />
+        } @else {
+          {{ t.minesOver }}
+        }
+      </h1>
+      <p class="lead">{{ t.minesLeft(game().left) }}</p>
+      <ul>
+        @for (item of totals(); track item.playerId) {
+          <li>
+            <mv-player [playerId]="item.playerId" />
+            <strong>{{ item.count }}</strong>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>

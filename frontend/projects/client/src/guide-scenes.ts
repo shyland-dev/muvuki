@@ -240,6 +240,66 @@ export const SCENES: Record<GameId, readonly Scene[]> = {
     ),
     FASTER,
   ],
+  sudoku: [
+    yes(
+      [{ digits: [4, 1, 6, 2, 5, 3] }],
+      'Um bloco completo: de 1 a 6, sem repetir.',
+      'A complete block: 1 to 6, no repeats.',
+      'Un bloque completo: del 1 al 6, sin repetir.',
+    ),
+    no(
+      [{ digits: [4, 1, 6, 4, 0, 3], wrong: [0, 3] }],
+      'O 4 já está no bloco. O jogo pinta de vermelho o que se repete.',
+      'The 4 is already in the block. Repeats turn red.',
+      'El 4 ya está en el bloque. Lo repetido se pinta de rojo.',
+    ),
+    FASTER,
+  ],
+  slide: [
+    say(
+      [{ slide: [1, 2, 3, 4, 5, 6, 0, 7, 8] }, '>', { slide: [1, 2, 3, 4, 5, 6, 7, 8, 0] }],
+      'Toque no 8: ele empurra o 7 junto, em um toque só.',
+      'Tap the 8: it pushes the 7 along, in a single tap.',
+      'Toca el 8: empuja también al 7, de un solo toque.',
+    ),
+    say(
+      [{ slide: [1, 2, 3, 7, 0, 4, 8, 6, 5] }],
+      'Comece pela linha de cima e não mexa mais nela.',
+      'Start with the top row, then leave it alone.',
+      'Empieza por la fila de arriba y no la muevas más.',
+    ),
+    FASTER,
+  ],
+  pipes: [
+    yes(
+      [{ pipes: [6, 10, 8, 5, 6, 8, 3, 11, 8] }],
+      'Tudo azul e nenhuma ponta solta: pronto.',
+      'All blue and no loose ends: done.',
+      'Todo azul y sin puntas sueltas: listo.',
+    ),
+    no(
+      [{ pipes: [6, 10, 8, 5, 6, 8, 3, 11, 1] }],
+      'O último cano ficou de fora. Gire até ele encostar no vizinho.',
+      'The last pipe is left out. Turn it until it meets its neighbor.',
+      'El último caño quedó afuera. Gíralo hasta que toque al vecino.',
+    ),
+    FASTER,
+  ],
+  code: [
+    say(
+      [{ code: [0, 1, 5, 2], exact: 1, near: 1 }],
+      'Bolinha cheia: um está no lugar certo. Bolinha vazia: outro existe, mas em outro lugar.',
+      'Filled dot: one is in the right place. Hollow dot: another one belongs elsewhere.',
+      'Punto lleno: uno está en su lugar. Punto vacío: otro existe, pero en otro lugar.',
+    ),
+    say(
+      [{ code: [4, 4, 4, 4], exact: 0, near: 0 }],
+      'Nenhuma bolinha também ajuda: esse símbolo não está na senha.',
+      'No dots at all also helps: that symbol is not in the code.',
+      'Ningún punto también ayuda: ese símbolo no está en la clave.',
+    ),
+    FASTER,
+  ],
   path: [
     yes(
       [{ side: 3, numbers: [0, 4, 6], route: [0, 1, 2, 5, 8, 7, 4, 3, 6] }],
@@ -657,6 +717,110 @@ export const SCENES: Record<GameId, readonly Scene[]> = {
       'Levou todas as cartas que pesam? A rodada vira: 100 para você e zero para o resto.',
       'Took every card that weighs? The round flips: 100 for you and zero for everyone else.',
       '¿Te llevaste todas las cartas que pesan? La ronda se da vuelta: 100 para ti y cero para el resto.',
+    ),
+  ],
+  bids: [
+    say(
+      [people(['2 / 2', '1 / 2'], 0)],
+      'Disse 2 e levou 2? Vale 120. Disse 2 e levou 1? Vale só 30.',
+      'Said 2 and took 2? That is 120. Said 2 and took 1? Only 30.',
+      '¿Dijiste 2 y te llevaste 2? Vale 120. ¿Dijiste 2 y te llevaste 1? Solo 30.',
+    ),
+    yes(
+      [suits([14, 2]), '<', suits([2, 1])],
+      'Se o trunfo é copas, até o dois de copas passa o ás de paus.',
+      'If hearts are trumps, even the two of hearts beats the ace of clubs.',
+      'Si el triunfo es corazones, hasta el dos de corazones gana al as de tréboles.',
+    ),
+    say(
+      [people(['0'], 0)],
+      'Dizer zero também vale: fuja de todas as vazas e ganhe 100.',
+      'Saying zero counts too: dodge every trick and earn 100.',
+      'Decir cero también vale: huye de todas las bazas y gana 100.',
+    ),
+    say(
+      [hand(9, 4), '>', hand(9, 4, 13)],
+      'A cada rodada, uma carta a mais na mão e um palpite mais difícil.',
+      'Each round brings one more card and a harder call.',
+      'En cada ronda hay una carta más y un pronóstico más difícil.',
+    ),
+  ],
+  sevenhalf: [
+    yes(
+      [suits([7, 1], [13, 0]), '>', { text: '7½' }],
+      'Um sete e uma figura: sete e meio cravado, 150 pontos!',
+      'A seven and a face card: exactly seven and a half, 150 points!',
+      'Un siete y una figura: siete y medio exacto, ¡150 puntos!',
+    ),
+    no(
+      [suits([5, 2], [4, 3]), '>', { text: '9' }],
+      'Passou de 7½, a mão estoura e não vale nada.',
+      'Over 7½ the hand busts and is worth nothing.',
+      'Si pasas de 7½, la mano se pierde y no vale nada.',
+    ),
+    say(
+      [suits(null, [2, 1]), people(['?'])],
+      'Os outros veem as cartas que você pediu, mas nunca a primeira. Dá para blefar!',
+      'Others see the cards you drew, but never your first one. Bluff away!',
+      'Los demás ven las cartas que pediste, pero nunca la primera. ¡Puedes farolear!',
+    ),
+    say(
+      [people(['+100', '+40', '0'], 0)],
+      'Parou sem estourar, mas longe? Ainda leva 40.',
+      'Stood without busting, but far away? You still get 40.',
+      '¿Te plantaste sin pasarte, pero lejos? Aún ganas 40.',
+    ),
+  ],
+  trumps: [
+    yes(
+      [{ animals: [37], stat: 1 }, '>', people(['320', '110'], 0)],
+      'Velocidade? O falcão mergulha a 320 km/h e passa qualquer um.',
+      'Speed? The falcon dives at 320 km/h and beats anyone.',
+      '¿Velocidad? El halcón baja a 320 km/h y le gana a cualquiera.',
+    ),
+    no(
+      [{ animals: [37], stat: 0 }],
+      'Mas em peso ele perde de quase todos. Guarde cada carta para a hora certa.',
+      'But by weight it loses to almost everyone. Save each card for the right moment.',
+      'Pero en peso pierde contra casi todos. Guarda cada carta para el momento justo.',
+    ),
+    say(
+      [{ animals: [30], stat: 2 }],
+      'A tartaruga gigante quase não anda, mas vive 120 anos!',
+      'The giant tortoise barely moves, but it lives for 120 years!',
+      'La tortuga gigante casi no camina, ¡pero vive 120 años!',
+    ),
+    say(
+      [people(['=', '='], 0)],
+      'Empate no maior número? A mesa conta para os dois.',
+      'A tie for the biggest number? The table counts for both.',
+      '¿Empate en el número más grande? La mesa cuenta para los dos.',
+    ),
+  ],
+  escopa: [
+    yes(
+      [suits([7, 3]), '+', suits([11, 0]), '>', { text: '15' }],
+      'Sete mais valete, que vale 8, dá 15: leve as duas.',
+      'Seven plus a jack, worth 8, makes 15: take them both.',
+      'Siete más una jota, que vale 8, da 15: llévate las dos.',
+    ),
+    yes(
+      [suits([13, 2]), '+', suits([14, 0], [4, 1]), '>', { text: '15' }],
+      'Dá para levar várias de uma vez: rei, ás e quatro.',
+      'You can take several at once: king, ace and four.',
+      'Puedes llevarte varias a la vez: rey, as y cuatro.',
+    ),
+    say(
+      [suits([7, 3])],
+      'O sete de ouros vale 1 ponto sozinho. Não deixe escapar!',
+      'The seven of diamonds is worth 1 point on its own. Do not let it go!',
+      'El siete de diamantes vale 1 punto por sí solo. ¡Que no se escape!',
+    ),
+    say(
+      [people(['+1', '+1', '+1'])],
+      'No fim, mais um ponto para quem tem mais cartas, mais ouros e mais setes.',
+      'At the end, one more point each for the most cards, most diamonds and most sevens.',
+      'Al final, un punto más para quien tiene más cartas, más diamantes y más sietes.',
     ),
   ],
   cheat: [
@@ -1594,6 +1758,46 @@ export const SCENES: Record<GameId, readonly Scene[]> = {
       'Tablero lleno sin línea: empate, 50 para cada uno.',
     ),
   ],
+  mines: [
+    yes(
+      [{ field: '111.*1111' }],
+      'Só uma casa fechada perto do 1? A mina está nela.',
+      'Only one closed cell next to the 1? The mine is there.',
+      '¿Solo una casilla cerrada junto al 1? La mina está ahí.',
+    ),
+    say(
+      [{ field: '..1..1110' }, '>', { field: '*.1..1110' }],
+      'Achou uma mina: 10 pontos e mais uma jogada.',
+      'Found a mine: 10 points and another move.',
+      'Encontraste una mina: 10 puntos y otra jugada.',
+    ),
+    no(
+      [{ field: '...2.....' }, '>', people(['...'])],
+      'Abriu uma casa sem mina? A vez passa, e o número ajuda os outros.',
+      'Opened an empty cell? The turn passes, and the number helps the rest.',
+      '¿Abriste una casilla vacía? Pasa el turno, y el número ayuda a los demás.',
+    ),
+  ],
+  dots: [
+    yes(
+      [{ dots: [0, 2, 4] }, '>', { dots: [0, 2, 4, 5], owner: 0 }],
+      'O quarto lado fecha o quadrado: 10 pontos e outra jogada.',
+      'The fourth side closes the box: 10 points and another move.',
+      'El cuarto lado cierra el cuadro: 10 puntos y otra jugada.',
+    ),
+    no(
+      [{ dots: [0, 4] }, '>', { dots: [0, 2, 4] }],
+      'O terceiro lado entrega o quadrado para o próximo.',
+      'The third side hands the box to the next player.',
+      'El tercer lado le regala el cuadro al siguiente.',
+    ),
+    say(
+      [people(['+140', '+90', '+60'], 0)],
+      'Quem fecha mais quadrados ganha 50 pontos a mais.',
+      'Whoever closes the most boxes earns 50 extra.',
+      'Quien cierra más cuadros gana 50 puntos extra.',
+    ),
+  ],
   chess: [
     say(
       [tableArt('chess', ['.n..', '....', 'P...', 'NBRQ'])],
@@ -1810,6 +2014,161 @@ export const SCENES: Record<GameId, readonly Scene[]> = {
       'Você pode esperar 3 vezes por ponte. Quem descobre um vidro firme ganha 10.',
       'You can wait 3 times per bridge. Finding a safe pane first is worth 10.',
       'Puedes esperar 3 veces por puente. Descubrir un cristal firme vale 10.',
+    ),
+  ],
+  chairs: [
+    no(
+      [people(['♪', '!']), '>', { chairs: [true, true] }],
+      'Tocou com a música tocando: você sai atrasado para sentar.',
+      'Tapped while the music plays: you start late.',
+      'Tocaste con la música sonando: sales tarde a sentarte.',
+    ),
+    yes(
+      [{ chairs: [false, true, false] }],
+      'As cadeiras aparecem em lugares sorteados. Cada uma é de quem tocar antes.',
+      'Chairs show up in random spots. Each one goes to the first tap.',
+      'Las sillas aparecen en lugares al azar. Cada una es de quien toca antes.',
+    ),
+    say(
+      [people(['+100', '+50', '0'], 0)],
+      'Quanto mais tempo você fica no jogo, mais pontos ganha.',
+      'The longer you stay in, the more points you earn.',
+      'Cuanto más tiempo sigues en juego, más puntos ganas.',
+    ),
+  ],
+  statue: [
+    yes(
+      [{ doll: false }, '>', { screen: 'go' }],
+      'Boneca de costas: segure o botão e corra.',
+      'The doll looks away: hold the button and run.',
+      'Muñeca de espaldas: mantén el botón y corre.',
+    ),
+    no(
+      [{ doll: true }, '>', people(['0%'])],
+      'Ela virou e você ainda corria? De volta ao começo.',
+      'She turned and you were still running? Back to the start.',
+      '¿Se giró y seguías corriendo? Al principio otra vez.',
+    ),
+    say(
+      [people(['+100', '+75', '+50'], 0)],
+      'Os três primeiros a chegar pontuam mais. Os outros ganham pelo caminho andado.',
+      'The first three to arrive score the most. The rest earn for the distance covered.',
+      'Los tres primeros en llegar puntúan más. El resto gana por lo recorrido.',
+    ),
+  ],
+  cups: [
+    say(
+      [{ cups: 3, ball: 0 }, '>', { cups: 3 }],
+      'Depois que o copo desce, a bolinha só anda junto com ele.',
+      'Once the cup comes down, the ball only moves with it.',
+      'Cuando el vaso baja, la bolita solo se mueve con él.',
+    ),
+    say(
+      [{ cups: 5 }],
+      'Começa com 3 copos e chega a 5, com mais trocas a cada rodada.',
+      'It starts with 3 cups and goes up to 5, with more swaps each round.',
+      'Empieza con 3 vasos y llega a 5, con más cambios en cada ronda.',
+    ),
+    yes(
+      [people(['+150', '+125', '0'], 0)],
+      'Acertar vale 100, e responder antes vale até 50 a mais.',
+      'A right answer is worth 100, plus up to 50 for speed.',
+      'Acertar vale 100, y responder antes suma hasta 50.',
+    ),
+  ],
+  slap: [
+    yes(
+      [{ text: '5' }, suits([5, 0])],
+      'A contagem está no 5 e saiu um 5: bata!',
+      'The count is at 5 and a 5 came up: slap!',
+      'La cuenta va por el 5 y salió un 5: ¡golpea!',
+    ),
+    no(
+      [{ text: '6' }, suits([9, 1])],
+      'Não é igual? Segure a mão. O engano custa 10 pontos.',
+      'No match? Hold back. A mistake costs 10 points.',
+      '¿No es igual? Aguanta. El error cuesta 10 puntos.',
+    ),
+    say(
+      [people(['+30', '+20', '+10'], 0)],
+      'Os três mais rápidos pontuam, e o tempo é medido no seu aparelho.',
+      'The three fastest score, and time is measured on your device.',
+      'Puntúan los tres más rápidos, y el tiempo se mide en tu dispositivo.',
+    ),
+  ],
+  snakes: [
+    no(
+      [
+        {
+          snakes: [
+            [24, 27],
+            [4, 28, 30],
+          ],
+        },
+        '!',
+      ],
+      'Bateu na parede, em outra cobra ou em você? Está fora.',
+      'Hit a wall, another snake or yourself? You are out.',
+      '¿Chocaste con la pared, con otra o contigo? Estás fuera.',
+    ),
+    yes(
+      [
+        {
+          snakes: [
+            [24, 28, 4],
+            [6, 2],
+          ],
+        },
+      ],
+      'Passe na frente: quem vem atrás não consegue frear.',
+      'Cut in front: whoever follows cannot brake.',
+      'Cruza por delante: quien viene detrás no puede frenar.',
+    ),
+    say(
+      [{ snakes: [[24, 28]] }],
+      'Quem sai libera o espaço que ocupava, e o passo acelera.',
+      'Whoever leaves frees up space, and the pace picks up.',
+      'Quien sale libera su espacio, y el ritmo se acelera.',
+    ),
+  ],
+  greed: [
+    yes(
+      [dice([2, 2, 2], [0, 1, 2]), '>', people(['200'])],
+      'Três iguais valem 100 vezes o número. Três 1 valem 1000.',
+      'Three of a kind is worth 100 times the number. Three 1s are worth 1000.',
+      'Tres iguales valen 100 veces el número. Tres 1 valen 1000.',
+    ),
+    no(
+      [dice([2, 4, 6]), '>', people(['0'])],
+      'Nada que valha ponto: a rodada acaba em zero.',
+      'Nothing that scores: the round ends at zero.',
+      'Nada que valga puntos: la ronda termina en cero.',
+    ),
+    say(
+      [dice([1, 5], [0, 1]), '>', dice([0, 0, 0, 0])],
+      'Todos os dados valeram? Você ganha os seis de volta.',
+      'Did every die score? You get all six back.',
+      '¿Valieron todos los dados? Recuperas los seis.',
+    ),
+  ],
+  letters: [
+    yes(
+      [{ text: 'G' }, '>', people(['Gato'])],
+      'Tema "Animal": Gato queima a letra G.',
+      'Topic "Animal": Goat burns the letter G.',
+      'Tema "Animal": Gato quema la letra G.',
+    ),
+    no(
+      [{ text: 'G' }, '>', people(['Galo', '!'])],
+      'O G já saiu? Pense em outra letra.',
+      'Is G gone already? Think of another letter.',
+      '¿Ya salió la G? Piensa en otra letra.',
+    ),
+    say(
+      [people(['...', 'X', 'X'])],
+      'A maioria pode recusar uma palavra errada. A vez volta para quem escreveu.',
+      'The majority can reject a wrong word. The turn goes back to its author.',
+      'La mayoría puede rechazar una palabra mala. El turno vuelve a quien la escribió.',
     ),
   ],
   unique: [

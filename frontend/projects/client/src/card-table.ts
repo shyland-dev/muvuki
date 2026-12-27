@@ -6,30 +6,35 @@ import { PlayerChip } from './player-chip';
 import { RoomSocket } from './room-socket';
 import { SEATS } from './seat-styles';
 
-/** A mesa de Copas, Duvido, Mico e Pife: as cartas no meio e, em volta, quantas cada pessoa tem. */
+/** A mesa de Copas, Vazas Contadas, Duvido, Mico e Pife: as cartas no meio e, em volta, quantas cada pessoa tem. */
 @Component({
   selector: 'mv-card-table',
   imports: [PlayerChip, SuitCardFace],
   template: `
     @let t = i18n.text();
     @let view = game();
-    @if (view.id === 'hearts') {
-      <div
-        class="felt trick"
-        [class.few]="view.trick.length < 7"
-        [hidden]="view.phase === 'reveal' && !view.trick.length"
-      >
-        @for (item of view.trick; track item.playerId) {
-          <span
-            class="played"
-            [class.taken]="item.playerId === view.takerId"
-            [style.color]="socket.colorOf(item.playerId)"
-          >
-            <mv-suit-card [card]="item.card" />
-          </span>
-        } @empty {
-          <span class="wide">{{ t.presidentClear }}</span>
+    @if (view.id === 'hearts' || view.id === 'bids') {
+      <div class="middle">
+        @if (view.id === 'bids' && view.phase !== 'reveal') {
+          <p class="trump">{{ t.briscolaTrump }} <mv-suit-card [card]="view.trump" /></p>
         }
+        <div
+          class="felt trick"
+          [class.few]="view.trick.length < 7"
+          [hidden]="!view.trick.length && (view.phase === 'reveal' || view.phase === 'bidding')"
+        >
+          @for (item of view.trick; track item.playerId) {
+            <span
+              class="played"
+              [class.taken]="item.playerId === view.takerId"
+              [style.color]="socket.colorOf(item.playerId)"
+            >
+              <mv-suit-card [card]="item.card" />
+            </span>
+          } @empty {
+            <span class="wide">{{ t.presidentClear }}</span>
+          }
+        </div>
       </div>
     } @else if (view.id === 'cheat') {
       <div class="felt">
@@ -109,6 +114,28 @@ import { SEATS } from './seat-styles';
   styles: `
     ${SEATS}
 
+    /* No painel, o trunfo fica ao lado da vaza; no aparelho, em cima. */
+    .middle {
+      display: grid;
+      grid-auto-flow: var(--muvuki-felt-flow, row);
+      row-gap: calc(var(--shy-responsive-unit) * 6);
+      column-gap: calc(var(--shy-responsive-unit) * 14);
+      align-items: center;
+      justify-items: center;
+      max-width: 100%;
+    }
+    .trump {
+      --muvuki-card-width: var(--muvuki-small-card);
+
+      display: grid;
+      grid-auto-flow: column;
+      column-gap: calc(var(--shy-responsive-unit) * 5);
+      align-items: center;
+      margin-top: 0;
+      margin-bottom: 0;
+      color: var(--shy-color-text-muted);
+      font-size: calc(var(--shy-responsive-unit) * 11);
+    }
     .trick {
       grid-auto-flow: row;
       grid-template-columns: repeat(var(--muvuki-trick-columns, 6), auto);
@@ -194,6 +221,12 @@ export class CardTable {
     switch (game.id) {
       case 'hearts':
         return t.heartsTaken(score ?? 0);
+      case 'bids': {
+        const bid = game.bids.find((item) => item.playerId === playerId);
+        if (!bid) return '';
+        if (game.phase === 'bidding') return t.bidsReady;
+        return t.bidsCount(score ?? 0, bid.bid ?? 0);
+      }
       case 'cheat':
         if (game.phase === 'reveal' || !game.claim || game.phase === 'playing') return '';
         if (game.result?.takerId === playerId) return t.cheatPile(game.result.taken);

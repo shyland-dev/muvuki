@@ -1,0 +1,14 @@
+:host {
+  display: contents;
+}
+mv-snakes-arena {
+  max-width: calc(var(--shy-responsive-unit) * 420);
+}
+.runners {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 14);
+
+  height: calc(var(--shy-responsive-unit) * 18);
+}
+.gone {
+  opacity: 0.3;
+}

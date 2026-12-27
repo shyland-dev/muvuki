@@ -1,4 +1,12 @@
-import type { DuelBoardView, FleetView, GameView, GolfView, RoomView } from '@muvuki/shared';
+import type {
+  BlackjackHand,
+  DuelBoardView,
+  FleetView,
+  GameView,
+  GolfView,
+  RoomView,
+  SevenHalfHand,
+} from '@muvuki/shared';
 import type { Scene } from './tunes';
 
 const DUEL_BOARDS: readonly string[] = [
@@ -10,6 +18,7 @@ const DUEL_BOARDS: readonly string[] = [
   'mancala',
   'mill',
   'briscola',
+  'escopa',
 ];
 const isPairs = (game: GameView): game is DuelBoardView => DUEL_BOARDS.includes(game.id);
 
@@ -38,7 +47,10 @@ export type Cue =
 const isLastGame = ({ tournament }: RoomView) =>
   tournament !== null && tournament.index + 1 === tournament.games.length;
 
-export function sceneOf(room: RoomView): Scene {
+/** A música do momento. Nula: silêncio. */
+export function sceneOf(room: RoomView): Scene | null {
+  // Na Dança das Cadeiras, a música para de verdade.
+  if (room.game?.id === 'chairs' && room.game.phase !== 'dancing') return null;
   if (room.phase === 'playing') return 'game';
   if (room.phase === 'guide') return 'guide';
   if (room.phase === 'awards') return 'party';
@@ -163,11 +175,17 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
     }
     case 'queens':
     case 'suns':
+    case 'sudoku':
+    case 'slide':
+    case 'pipes':
+    case 'code':
     case 'path': {
       const solved = (game: GameView) =>
         'yourCells' in game ? game.boards.filter(({ timeMs }) => timeMs !== null).length : 0;
       const placed = (game: GameView) =>
-        game.id === 'queens' ? game.boards.reduce((total, { count }) => total + count, 0) : 0;
+        game.id === 'queens' || game.id === 'code'
+          ? game.boards.reduce((total, { count }) => total + count, 0)
+          : 0;
       return grew(solved) ? ['right'] : grew(placed) ? ['flip'] : [];
     }
     case 'telephone':
@@ -241,6 +259,64 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
       if (after.phase === 'showing' && before.phase === 'choosing')
         return [after.walkers.some(({ fell }) => fell) ? 'wrong' : 'flip'];
       return after.decided.length > before.decided.length ? ['answer'] : [];
+    case 'chairs':
+      if (before.id !== 'chairs') return [];
+      if (after.phase !== before.phase)
+        return after.phase === 'sitting' ? ['hurry'] : after.phase === 'showing' ? ['foul'] : [];
+      return grew((game) => ('chairs' in game ? game.chairs.filter((it) => it.playerId).length : 0))
+        ? ['answer']
+        : [];
+    case 'statue':
+      if (before.id !== 'statue') return [];
+      if (grew((game) => ('runners' in game ? game.runners.filter((it) => it.place).length : 0)))
+        return ['right'];
+      if (after.phase === before.phase)
+        return grew((game) =>
+          'runners' in game ? game.runners.filter((it) => it.caught).length : 0,
+        )
+          ? ['foul']
+          : [];
+      if (after.phase === 'red') return [after.runners.some((it) => it.caught) ? 'foul' : 'flip'];
+      return [after.phase === 'green' ? 'go' : 'hurry'];
+    case 'cups':
+      if (before.id !== 'cups') return [];
+      if (after.phase !== before.phase) return [after.phase === 'choosing' ? 'go' : 'turn'];
+      return after.answered.length > before.answered.length ? ['answer'] : [];
+    case 'slap':
+      if (before.id !== 'slap') return [];
+      if (after.phase !== before.phase)
+        return [after.phase === 'showing' && !after.result?.length ? 'wrong' : 'right'];
+      if (after.step !== before.step) return ['flip'];
+      if (after.slapped.length === before.slapped.length) return [];
+      return [after.card.rank === after.count ? 'answer' : 'foul'];
+    case 'mines':
+      if (before.id !== 'mines') return [];
+      if (after.left < before.left) return ['right'];
+      return after.step === before.step ? [] : [expired ? 'foul' : 'flip'];
+    case 'dots':
+      if (before.id !== 'dots' || after.step === before.step) return [];
+      if (grew((game) => ('boxes' in game ? game.boxes.filter((it) => it !== null).length : 0)))
+        return ['right'];
+      return [expired ? 'foul' : 'flip'];
+    case 'snakes':
+      if (before.id !== 'snakes') return [];
+      if (after.phase !== before.phase) return ['go'];
+      return grew((game) => ('snakes' in game ? game.snakes.filter((it) => it.place).length : 0))
+        ? ['foul']
+        : [];
+    case 'greed': {
+      if (before.id !== 'greed') return [];
+      const busts = (game: typeof after) => game.seats.filter((it) => it.state === 'bust').length;
+      if (busts(after) > busts(before)) return ['wrong'];
+      return after.seats.some((seat, index) => seat.step !== before.seats[index]!.step)
+        ? ['flip']
+        : [];
+    }
+    case 'letters':
+      if (before.id !== 'letters') return [];
+      if (after.alive.length < before.alive.length) return ['foul'];
+      if (after.vetoes.length > before.vetoes.length) return ['vote'];
+      return after.step === before.step ? [] : [after.last ? 'answer' : 'wrong'];
     case 'unique':
       return grew((game) => (game.id === 'unique' ? game.answered.length : 0)) ? ['answer'] : [];
     case 'rps':
@@ -291,6 +367,20 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
     case 'president':
       if (before.id !== 'president' || after.step === before.step) return [];
       return [after.top && after.top.playerId === before.turn ? 'flip' : 'answer'];
+    case 'trumps': {
+      if (before.id !== 'trumps') return [];
+      if (after.phase !== before.phase && after.phase === 'showing') return ['right'];
+      if (after.step !== before.step) return ['flip'];
+      return grew((game) =>
+        game.id === 'trumps' ? game.seats.filter(({ isReady }) => isReady).length : 0,
+      )
+        ? ['answer']
+        : [];
+    }
+    case 'bids':
+      if (before.id === 'bids' && after.bids.length > before.bids.length) return ['answer'];
+      if (before.id !== 'bids' || after.step === before.step) return [];
+      return [after.phase === 'reveal' ? 'right' : 'flip'];
     case 'hearts':
     case 'cheat':
     case 'oldmaid':
@@ -393,6 +483,7 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
     case 'mancala':
     case 'mill':
     case 'briscola':
+    case 'escopa':
       if (grew((game) => (isPairs(game) ? game.boards.filter((b) => b.result !== null).length : 0)))
         return ['right'];
       return grew((game) =>
@@ -431,13 +522,15 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
       if (grew(open)) return ['flip'];
       return expired && before.id === 'memory' && after.turn !== before.turn ? ['foul'] : [];
     }
+    case 'sevenhalf':
     case 'blackjack': {
+      const hands = (game: GameView): readonly (BlackjackHand | SevenHalfHand)[] =>
+        game.id === 'blackjack' || game.id === 'sevenhalf' ? game.hands : [];
       const count = (test: (status: string) => boolean) => (game: GameView) =>
-        game.id === 'blackjack' ? game.hands.filter((hand) => test(hand.status)).length : 0;
-      const cards = (game: GameView) =>
-        game.id === 'blackjack' ? game.hands.flatMap((hand) => hand.cards).length : 0;
+        hands(game).filter((hand) => test(hand.status)).length;
       if (grew(count((status) => status === 'bust'))) return ['wrong'];
-      if (grew(cards)) return ['flip'];
+      if (grew((game) => hands(game).reduce((total, { cards }) => total + cards.length, 0)))
+        return ['flip'];
       return grew(count((status) => status !== 'playing')) ? ['answer'] : [];
     }
     case 'lastcard': {
@@ -487,6 +580,7 @@ function outcome(game: GameView): Cue {
       return game.won ? 'right' : 'boom';
     case 'cave':
       return game.cursed ? 'wrong' : 'right';
+    case 'cups':
     case 'unique':
       return game.picks?.some(({ points }) => points) ? 'right' : 'wrong';
     case 'auction':
@@ -500,6 +594,10 @@ function outcome(game: GameView): Cue {
     case 'groups':
     case 'queens':
     case 'suns':
+    case 'sudoku':
+    case 'slide':
+    case 'pipes':
+    case 'code':
     case 'path':
       return game.boards.some((board) => board.points) ? 'right' : 'wrong';
     case 'taboo':
@@ -510,6 +608,7 @@ function outcome(game: GameView): Cue {
       return game.solved.length ? 'right' : 'wrong';
     case 'word':
       return game.boards.some((board) => board.solved) ? 'right' : 'wrong';
+    case 'sevenhalf':
     case 'blackjack':
       return game.hands.some((hand) => hand.points) ? 'right' : 'wrong';
     default:

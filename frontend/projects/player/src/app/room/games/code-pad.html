@@ -1,0 +1,86 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.code.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+<div class="board-field">
+  <div class="stack">
+    <h1 class="headline">{{ t.puzzles.code.title }}</h1>
+    @if (game().solution; as solution) {
+      <mv-code-row class="answer" [values]="solution" />
+    }
+    @if (game().yourTries.length) {
+      <ol class="stack tries">
+        @for (item of game().yourTries; track $index) {
+          <li>
+            <mv-code-row marked [values]="item.values" [exact]="item.exact" [near]="item.near" />
+          </li>
+        }
+      </ol>
+    } @else if (isPlaying()) {
+      <p class="lead">{{ t.puzzles.code.hint }} {{ t.puzzles.code.how }}</p>
+    }
+  </div>
+  <div class="stack">
+    @if (isPlaying()) {
+      <div class="slots">
+        @for (symbol of draft(); track $index; let slot = $index) {
+          <button
+            type="button"
+            class="peg"
+            [class.empty]="symbol === null"
+            [style.background-color]="symbol === null ? null : colors[symbol]"
+            [disabled]="symbol === null"
+            [attr.aria-label]="
+              t.codeSlot(slot + 1) + (symbol === null ? '' : ': ' + t.codeSymbols[symbol])
+            "
+            (click)="put(slot, null)"
+          >
+            @if (symbol !== null) {
+              <mv-glyph [symbol]="symbol" />
+            }
+          </button>
+        }
+      </div>
+      <div class="palette">
+        @for (symbol of symbols(); track symbol) {
+          <button
+            type="button"
+            class="peg"
+            [style.background-color]="colors[symbol]"
+            [attr.aria-label]="t.codeSymbols[symbol]"
+            (click)="add(symbol)"
+          >
+            <mv-glyph [symbol]="symbol" />
+          </button>
+        }
+      </div>
+      <button shyButton type="button" size="lg" block [disabled]="!isFull()" (click)="send()">
+        {{ t.codeTry }} {{ game().yourTries.length + 1 }}/{{ game().total }}
+      </button>
+    } @else if (board(); as board) {
+      <p class="secret">
+        {{
+          board.points !== null
+            ? t.points(board.points)
+            : board.timeMs !== null
+              ? t.solvedIn(i18n.time(board.timeMs))
+              : t.codeOver
+        }}
+      </p>
+    }
+  </div>
+</div>
+@if (!socket.hasScreen() && game().boards.length > 1) {
+  <ul class="stack">
+    @for (item of game().boards; track item.playerId) {
+      <li class="play">
+        <mv-player [playerId]="item.playerId" />
+        <span>{{
+          item.timeMs !== null ? i18n.time(item.timeMs) : item.count + '/' + game().total
+        }}</span>
+        <strong>{{ item.points !== null ? '+' + item.points : '' }}</strong>
+      </li>
+    }
+  </ul>
+}

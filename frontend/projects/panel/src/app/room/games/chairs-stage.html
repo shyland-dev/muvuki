@@ -1,0 +1,39 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.chairs.name }} {{ game().round }}/{{ game().rounds }}</span>
+  @if (game().phase !== 'dancing') {
+    <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+  }
+</header>
+<section class="stage-center">
+  @switch (game().phase) {
+    @case ('dancing') {
+      <h1 class="huge">{{ t.chairsDance }}</h1>
+      <p class="lead">{{ t.chairsLeft(game().count, game().alive.length) }}</p>
+    }
+    @case ('sitting') {
+      <h1 class="huge stop">{{ t.chairsSit }}</h1>
+      <p class="lead">{{ t.chairsLeft(game().count, game().alive.length) }}</p>
+    }
+    @case ('showing') {
+      <h1 class="headline">{{ t.chairsOut }}</h1>
+    }
+    @case ('reveal') {
+      <h1 class="headline">{{ t.chairsOver }}</h1>
+      @if (winner(); as id) {
+        <p class="lead"><mv-player [playerId]="id" /> {{ t.place(1) }}</p>
+      }
+    }
+  }
+  @if (game().phase !== 'reveal') {
+    <mv-chairs-room [chairs]="game().chairs" />
+  }
+  <p class="dancers" [class.dancing]="game().phase === 'dancing'">
+    @for (id of standing(); track id) {
+      <mv-player mini [playerId]="id" />
+    }
+  </p>
+  @if (game().phase === 'dancing') {
+    <p class="lead">{{ t.chairsWait }}</p>
+  }
+</section>

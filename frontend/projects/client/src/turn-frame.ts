@@ -23,12 +23,18 @@ export function turnOf(game: GameView, viewer: string | null): Turn | null {
     case 'poker':
     case 'president':
     case 'hearts':
+    case 'bids':
     case 'cheat':
     case 'oldmaid':
     case 'rummy':
     case 'liar':
     case 'sticks':
+    case 'mines':
+    case 'dots':
+    case 'letters':
       return one(game.turn);
+    case 'trumps':
+      return one(game.phase === 'calling' ? game.callerId : null);
     case 'truco': {
       const table = game.tables.find(({ seats }) => viewer !== null && seats.includes(viewer));
       if (!table || table.waiting === null) return one(table?.turn ?? null);
@@ -64,7 +70,8 @@ export function turnOf(game: GameView, viewer: string | null): Turn | null {
     case 'reversi':
     case 'mancala':
     case 'mill':
-    case 'briscola': {
+    case 'briscola':
+    case 'escopa': {
       for (const { players, result, turn } of game.boards)
         if (result === null && viewer !== null && players.includes(viewer))
           return one(players[turn]);

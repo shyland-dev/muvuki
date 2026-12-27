@@ -78,6 +78,16 @@ import { SumoStage } from './games/sumo-stage';
 import { FleetStage } from './games/fleet-stage';
 import { DuelStage } from './games/duel-stage';
 import { CaveStage } from './games/cave-stage';
+import { ChairsStage } from './games/chairs-stage';
+import { StatueStage } from './games/statue-stage';
+import { CupsStage } from './games/cups-stage';
+import { SlapStage } from './games/slap-stage';
+import { MinesStage } from './games/mines-stage';
+import { DotsStage } from './games/dots-stage';
+import { SnakesStage } from './games/snakes-stage';
+import { GreedStage } from './games/greed-stage';
+import { TrumpsStage } from './games/trumps-stage';
+import { LettersStage } from './games/letters-stage';
 import { BridgeStage } from './games/bridge-stage';
 import { UniqueStage } from './games/unique-stage';
 import { RpsStage } from './games/rps-stage';
@@ -142,6 +152,16 @@ import { ShowRoom } from './show-room';
     FleetStage,
     DuelStage,
     CaveStage,
+    ChairsStage,
+    StatueStage,
+    CupsStage,
+    SlapStage,
+    MinesStage,
+    DotsStage,
+    SnakesStage,
+    GreedStage,
+    TrumpsStage,
+    LettersStage,
     BridgeStage,
     UniqueStage,
     RpsStage,

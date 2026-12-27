@@ -1,0 +1,32 @@
+<!-- `pointerdown`, e não `click`: virar precisa ser na hora em que o dedo encosta. -->
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.snakes.name }} {{ game().round }}/{{ game().rounds }}
+  @if (game().phase !== 'moving') {
+    · <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+  }
+</p>
+<div class="board-field">
+  <mv-snakes-arena [snakes]="paths()" [colors]="colors()" [you]="you()" />
+  @if (snake(); as snake) {
+    @if (snake.place) {
+      <p class="secret">{{ snake.place === 1 ? '' : t.snakesOut }} {{ t.place(snake.place) }}</p>
+    } @else {
+      <div class="arrows" [style.color]="colors()[you()]">
+        @for (heading of headings; track heading) {
+          <button
+            type="button"
+            [class]="'to-' + heading"
+            [attr.aria-label]="t.snakesTurn[heading]"
+            (pointerdown)="turn(heading, $event)"
+            (keydown.enter)="turn(heading, $event)"
+          >
+            <svg viewBox="0 0 24 24" [style.transform]="'rotate(' + heading * 90 + 'deg)'">
+              <path d="M12 5l9 12H3z" />
+            </svg>
+          </button>
+        }
+      </div>
+    }
+  }
+</div>

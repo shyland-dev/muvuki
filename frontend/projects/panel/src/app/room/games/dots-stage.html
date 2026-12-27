@@ -1,0 +1,28 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.dots.name }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <div class="field">
+    <mv-dots-board [game]="game()" />
+    <div class="side">
+      <h1 class="headline">
+        @if (game().turn; as turn) {
+          {{ t.turnOf }} <mv-player [playerId]="turn" />
+        } @else {
+          {{ t.dotsOver }}
+        }
+      </h1>
+      <p class="lead">{{ t.dotsHint }}</p>
+      <ul>
+        @for (item of totals(); track item.playerId) {
+          <li>
+            <mv-player [playerId]="item.playerId" />
+            <strong>{{ item.count }}</strong>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>

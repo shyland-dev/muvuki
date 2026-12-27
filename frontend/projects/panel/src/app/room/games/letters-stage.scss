@@ -1,0 +1,22 @@
+:host {
+  --muvuki-letter-size: calc(var(--shy-responsive-unit) * 34);
+  display: contents;
+}
+.huge {
+  font-size: calc(var(--shy-responsive-unit) * 30);
+}
+.last {
+  min-height: calc(var(--shy-responsive-unit) * 20);
+
+  strong {
+    margin-left: calc(var(--shy-responsive-unit) * 4);
+    color: white;
+    font-size: calc(var(--shy-responsive-unit) * 18);
+  }
+}
+.alive {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 16);
+}
+.gone {
+  opacity: 0.25;
+}
