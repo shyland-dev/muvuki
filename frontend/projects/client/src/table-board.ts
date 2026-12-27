@@ -60,10 +60,16 @@ export const isTable = (board: PairBoard): board is TableBoard => 'legal' in boa
       }
       @for (piece of pieces(); track piece.cell) {
         <g [attr.transform]="'translate(' + x(piece.cell) + ' ' + y(piece.cell) + ')'">
-          <path class="piece" [attr.d]="piece.path" [attr.fill]="piece.color" />
-          @if (piece.isKing) {
-            <path [attr.d]="crown" fill="#1c1220" />
-          }
+          <g
+            [class.moved]="piece.cell === board().last?.[1]"
+            [style.--muvuki-from-x]="slideX() + '%'"
+            [style.--muvuki-from-y]="slideY() + '%'"
+          >
+            <path class="piece" [attr.d]="piece.path" [attr.fill]="piece.color" />
+            @if (piece.isKing) {
+              <path [attr.d]="crown" fill="#1c1220" />
+            }
+          </g>
         </g>
       }
       @for (target of targets(); track target.cell) {
@@ -254,6 +260,15 @@ export class TableBoardView {
 
   protected y(cell: number): number {
     return Math.floor(this.seen(cell) / this.side()) * 10;
+  }
+
+  /** De onde a última peça veio, em porcentagem do tabuleiro. */
+  protected readonly slideX = computed(() => this.slide((cell) => this.x(cell)));
+  protected readonly slideY = computed(() => this.slide((cell) => this.y(cell)));
+
+  private slide(place: (cell: number) => number): number {
+    const last = this.board().last;
+    return last ? this.percent(place(last[0]) - place(last[1])) : 0;
   }
 
   protected percent(value: number): number {

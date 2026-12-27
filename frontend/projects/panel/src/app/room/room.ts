@@ -1,10 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   Logo,
   Confetti,
   Countdown,
   EffectsMode,
+  roundWinners,
   Elapsed,
   Fullscreen,
   GameIcon,
@@ -29,7 +38,7 @@ import {
   teamStandings,
 } from '@muvuki/client';
 import { GuideSteps } from '@muvuki/client/guide';
-import { LIMITS, TOURNAMENT, type GameId } from '@muvuki/shared';
+import { type LightReason, LIMITS, TOURNAMENT, type GameId } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { GuessStage } from './games/guess-stage';
 import { GolfStage } from './games/golf-stage';
@@ -105,6 +114,9 @@ import { FriendsStage } from './games/friends-stage';
 import { Lobby } from './lobby';
 import { ChatFeed } from './chat-feed';
 import { ShowRoom } from './show-room';
+
+/** Tempo do aviso de que as animações saíram sozinhas. */
+const LIGHT_NOTICE_MS = 15_000;
 
 @Component({
   selector: 'app-room',
@@ -244,6 +256,10 @@ export class RoomPage {
     this.standings().filter((player) => player.position === 1 && player.score > 0),
   );
 
+  protected readonly cheers = computed(() => roundWinners(this.socket.room()));
+  /** O aviso de que as animações saíram sozinhas, por um instante. */
+  protected readonly lightNotice = signal<LightReason | null>(null);
+
   /** Sala assistida de dentro de um aparelho: sem som, tela cheia nem sessão próprios. */
   protected readonly watched = inject(ActivatedRoute).snapshot.paramMap.get('code');
 
@@ -252,6 +268,7 @@ export class RoomPage {
       this.socket.watch(this.watched);
       return;
     }
+    this.shareEffects();
     inject(KeepAwake);
     const fullscreen = inject(Fullscreen);
     // O primeiro toque ou tecla põe a página em tela cheia: some a barra do navegador e o vídeo do `KeepAwake` cobre a tela.
@@ -260,10 +277,29 @@ export class RoomPage {
     if (this.socket.session()) this.socket.connect();
   }
 
+  /** A escolha do dono vale para o painel, e o que o automático decide volta para o dono. */
+  private shareEffects(): void {
+    const choice = computed(() => this.socket.room()?.settings.effects);
+    const isOnline = computed(() => this.socket.status() === 'online');
+    effect(() => {
+      const value = choice();
+      if (value) untracked(() => this.effects.choose(value));
+    });
+    effect((onCleanup) => {
+      const reason = this.effects.reason();
+      if (!isOnline()) return;
+      this.socket.send({ type: 'screen.light', reason });
+      this.lightNotice.set(reason);
+      const timer = setTimeout(() => this.lightNotice.set(null), LIGHT_NOTICE_MS);
+      onCleanup(() => clearTimeout(timer));
+    });
+  }
+
   protected create(): void {
     this.socket.connect({
       type: 'screen.create',
       language: this.i18n.language(),
+      effects: this.effects.choice(),
       seen: this.socket.seenQuestions(),
       house: this.socket.houseQuestions(),
     });

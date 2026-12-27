@@ -9,6 +9,7 @@ import {
   DestroyRef,
 } from '@angular/core';
 import {
+  Confetti,
   Countdown,
   Elapsed,
   GameIcon,
@@ -27,10 +28,11 @@ import {
   TeamScores,
   UpdateNotice,
   nextTournamentGame,
+  roundWinners,
   standings,
   resetOn,
 } from '@muvuki/client';
-import { SEAT_MS, TOURNAMENT, type OptionKey } from '@muvuki/shared';
+import { SEAT_MS, TOURNAMENT, type EffectChoice, type OptionKey } from '@muvuki/shared';
 import { Router } from '@angular/router';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { JoinForm } from '../join/join-form';
@@ -108,6 +110,7 @@ import { TunePad } from './games/tune-pad';
 import { DrawPad } from './games/draw-pad';
 import { FriendsPad } from './games/friends-pad';
 import { Audience } from './audience';
+import { LightNotice } from './light-notice';
 import { Lobby } from './lobby';
 import { Progress } from './progress';
 import { ReactionBar } from './reaction-bar';
@@ -117,6 +120,8 @@ import { Watch } from './watch';
 @Component({
   selector: 'app-room',
   imports: [
+    Confetti,
+    LightNotice,
     GameIcon,
     ButtonComponent,
     BlackjackPad,
@@ -233,6 +238,15 @@ export class RoomPage {
     return !isPad || !game.participating || game.phase === 'reveal';
   });
   protected readonly standings = computed(() => standings(this.socket.room()));
+  protected readonly cheers = computed(() => roundWinners(this.socket.room()));
+  /** Se foi quem mais pontuou na partida que acabou. */
+  protected readonly hasWon = computed(() => {
+    const scores = this.socket.room()?.results?.scores ?? [];
+    const best = Math.max(1, ...scores.map(({ points }) => points));
+    return scores.some(
+      ({ playerId, points }) => playerId === this.socket.you()?.id && points === best,
+    );
+  });
   protected readonly yourAward = computed(() => {
     const room = this.socket.room();
     return room?.awards?.find((award) => award.playerId === room.you);
@@ -298,6 +312,10 @@ export class RoomPage {
 
   protected drawLineup(size: number): void {
     this.socket.send({ type: 'host.lineup', size });
+  }
+
+  protected setEffects(choice: EffectChoice): void {
+    this.socket.send({ type: 'host.effects', choice });
   }
 
   protected toggle(key: OptionKey): void {

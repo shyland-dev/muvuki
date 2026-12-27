@@ -120,6 +120,10 @@ try {
   });
   pages.push(panel);
   await panel.send('Emulation.setDeviceMetricsOverride', PANEL);
+  // Sem placa de vídeo, o automático desligaria as animações: aqui elas também são conferidas.
+  await panel.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `localStorage.setItem('muvuki.effects', 'full');`,
+  });
   const device = await openBrowser({
     name: 'device',
     binary: deviceBinary,

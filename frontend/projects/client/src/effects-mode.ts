@@ -1,7 +1,5 @@
-import { Injectable, signal } from '@angular/core';
-
-export const EFFECT_CHOICES = ['auto', 'full', 'light'] as const;
-export type EffectChoice = (typeof EFFECT_CHOICES)[number];
+import { Injectable, computed, signal } from '@angular/core';
+import { EFFECT_CHOICES, type EffectChoice, type LightReason } from '@muvuki/shared';
 
 const STORAGE_KEY = 'muvuki.effects';
 /** A página ainda carrega nos primeiros segundos: medir antes disso daria um número pior que o real. */
@@ -15,6 +13,9 @@ const STUCK_FPS = 10;
 /** Com pouca memória os efeitos começam leves, e só esta folga libera os completos. */
 const SMOOTH_FPS = 45;
 const SMALL_MEMORY_GB = 1;
+/** Depois de uma queda, as animações voltam a ser tentadas: às vezes o aparelho só estava ocupado. */
+const RETRY_MS = 120_000;
+const MAX_RETRIES = 2;
 
 function readChoice(): EffectChoice {
   try {
@@ -43,26 +44,39 @@ export function measureFps(duration = SAMPLE_MS): Promise<number | null> {
 }
 
 /**
- * Efeitos completos ou leves. Nos leves o fundo fica parado, sem confete e sem animações contínuas (`data-light` no
- * <html>). No automático, a escolha vem da memória do aparelho e da fluidez medida.
+ * Animações completas ou leves. Nas leves o fundo fica parado, sem confete e sem movimento contínuo (`data-light` no
+ * <html>). No automático, a escolha vem da memória do aparelho, da preferência do sistema e da fluidez medida.
  */
 @Injectable({ providedIn: 'root' })
 export class EffectsMode {
   readonly choice = signal(readChoice());
-  readonly isLight = signal(false);
+  /** Navegadores que não dizem a memória ficam com as animações completas. */
+  private readonly weakness = signal<LightReason | null>(
+    matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'calm'
+      : ((navigator as { deviceMemory?: number }).deviceMemory ?? Infinity) <= SMALL_MEMORY_GB
+        ? 'memory'
+        : null,
+  );
+  /** Por que o automático desligou as animações, ou `null` se elas estão ligadas ou a escolha não é dele. */
+  readonly reason = computed(() => (this.choice() === 'auto' ? this.weakness() : null));
+  readonly isLight = computed(() => this.choice() === 'light' || this.reason() !== null);
   private slowSamples = 0;
-  /** Navegadores que não dizem a memória ficam com os efeitos completos. */
-  private startsLight =
-    ((navigator as { deviceMemory?: number }).deviceMemory ?? Infinity) <= SMALL_MEMORY_GB;
+  private retries = 0;
+  private droppedAt = 0;
 
   constructor() {
     this.apply();
     setTimeout(() => void this.watch(), FIRST_SAMPLE_MS);
   }
 
-  /** Passa para a próxima escolha: automático, completos e leves. */
+  /** Passa para a próxima escolha: automáticas, ligadas e desligadas. */
   next(): void {
-    const choice = EFFECT_CHOICES[(EFFECT_CHOICES.indexOf(this.choice()) + 1) % 3]!;
+    this.choose(EFFECT_CHOICES[(EFFECT_CHOICES.indexOf(this.choice()) + 1) % 3]!);
+  }
+
+  choose(choice: EffectChoice): void {
+    if (choice === this.choice()) return;
     this.choice.set(choice);
     this.slowSamples = 0;
     try {
@@ -74,32 +88,45 @@ export class EffectsMode {
   }
 
   private apply(): void {
-    const choice = this.choice();
-    this.setLight(choice === 'light' || (choice === 'auto' && this.startsLight));
-  }
-
-  private setLight(isLight: boolean): void {
-    this.isLight.set(isLight);
+    const { dataset } = document.documentElement;
     // `toggleAttribute` só existe a partir do Chromium 69.
-    if (isLight) document.documentElement.dataset['light'] = '';
-    else delete document.documentElement.dataset['light'];
+    if (this.isLight()) dataset['light'] = '';
+    else delete dataset['light'];
+    // Ligadas à força, valem mais que a preferência do sistema por menos movimento.
+    if (this.choice() === 'full') dataset['moving'] = '';
+    else delete dataset['moving'];
   }
 
   private judge(fps: number): void {
-    if (this.isLight()) {
-      this.startsLight = false;
-      this.setLight(fps < SMOOTH_FPS);
-      return;
+    if (this.weakness()) {
+      // Com pouca memória, a folga nas leves libera as completas uma vez.
+      if (this.weakness() === 'memory') this.weakness.set(fps < SMOOTH_FPS ? 'slow' : null);
+      else if (fps >= SMOOTH_FPS) {
+        this.retries++;
+        this.weakness.set(null);
+      }
+      this.droppedAt = performance.now();
+    } else {
+      this.slowSamples = fps < MIN_FPS ? this.slowSamples + 1 : 0;
+      if (this.slowSamples < 2 && fps >= STUCK_FPS) return;
+      this.slowSamples = 0;
+      this.droppedAt = performance.now();
+      this.weakness.set('slow');
     }
-    this.slowSamples = fps < MIN_FPS ? this.slowSamples + 1 : 0;
-    if (this.slowSamples >= 2 || fps < STUCK_FPS) this.setLight(true);
+    this.apply();
   }
 
-  /** Os completos têm uma chance só: subir e descer de novo faria a tela alternar entre os dois. */
+  /** Tentativas contadas: ligar e desligar sem parar seria pior que ficar nas leves. */
+  private get canJudge(): boolean {
+    if (this.choice() !== 'auto' || this.weakness() === 'calm') return false;
+    if (this.weakness() !== 'slow') return true;
+    return this.retries < MAX_RETRIES && performance.now() - this.droppedAt > RETRY_MS;
+  }
+
   private async watch(): Promise<void> {
-    if (this.choice() === 'auto' && (!this.isLight() || this.startsLight)) {
+    if (this.canJudge) {
       const fps = await measureFps();
-      if (fps !== null && this.choice() === 'auto') this.judge(fps);
+      if (fps !== null && this.canJudge) this.judge(fps);
     }
     setTimeout(() => void this.watch(), this.slowSamples ? SAMPLE_MS : NEXT_SAMPLE_MS);
   }

@@ -31,6 +31,7 @@ import { GameFilters, SIZES, type SizeFilter } from './game-filters';
 import { HistoryPanel } from './history-panel';
 import { HousePanel } from './house-panel';
 import { InvitePanel } from './invite-panel';
+import { LightNotice } from './light-notice';
 import { ReactionBar } from './reaction-bar';
 import { SettingsPanel } from './settings-panel';
 
@@ -44,6 +45,7 @@ const fits = (
 @Component({
   selector: 'app-lobby',
   imports: [
+    LightNotice,
     GameIcon,
     Logo,
     ButtonComponent,

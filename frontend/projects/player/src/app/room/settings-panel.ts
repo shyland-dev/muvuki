@@ -10,8 +10,10 @@ import {
 import { I18n, RoomSocket } from '@muvuki/client';
 import {
   GAMES,
+  EFFECT_CHOICES,
   OPTION_KEYS,
   RULE_KEYS,
+  type EffectChoice,
   type OptionKey,
   type RoomView,
   type RoomAccess,
@@ -33,6 +35,7 @@ export class SettingsPanel {
   protected readonly i18n = inject(I18n);
   private readonly socket = inject(RoomSocket);
   protected readonly options = OPTION_KEYS;
+  protected readonly effectChoices = EFFECT_CHOICES;
   protected readonly game = computed(() => {
     const id = this.socket.you()?.vote ?? this.room().leadingVote;
     return GAMES.find((game) => game.id === id) ?? null;
@@ -75,6 +78,10 @@ export class SettingsPanel {
 
   protected toggle(key: OptionKey): void {
     this.socket.send({ type: 'host.option', key, value: !this.room().settings.options[key] });
+  }
+
+  protected setEffects(choice: EffectChoice): void {
+    this.socket.send({ type: 'host.effects', choice });
   }
 
   protected change(key: RuleKey, value: number): void {

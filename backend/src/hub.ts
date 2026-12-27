@@ -117,7 +117,7 @@ export class Hub {
         if (message.house) room.loadHouse(message.house);
         return this.enter(peer, room, () =>
           message.type === 'screen.create'
-            ? room.addScreen(peer)
+            ? room.addScreen(peer, undefined, message.effects)
             : room.addPlayer(peer, message.name, message.avatar, this.originOf(message, ip)),
         );
       }
