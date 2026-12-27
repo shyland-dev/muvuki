@@ -1537,11 +1537,11 @@ try {
       await device.waitFor(
         `document.querySelectorAll('.tile').length === ${index * 5} || !document.querySelector('input')`,
       );
-      if (index === 1)
-        assert(
-          !(await panel.evaluate('document.body.innerText')).includes(words[0]),
-          'a try leaked to the panel',
-        );
+      // Se o palpite for a própria palavra secreta, a rodada acaba, e o painel mostra a resposta.
+      if (index === 1) {
+        const isShown = (await panel.evaluate('document.body.innerText')).includes(words[0]);
+        assert(!isShown || bots[0].room.game.phase === 'reveal', 'a try leaked to the panel');
+      }
       if (!(await device.evaluate(`!!document.querySelector('input')`))) break;
     }
     await stage('word-reveal');
