@@ -64,6 +64,33 @@
         </button>
       }
     </div>
+  } @else if (isEscopa(board)) {
+    <mv-escopa-table [board]="board" names />
+    <p class="lead" role="status">{{ picked() === null ? t.escopaHint : t.escopaPick }}</p>
+    @if (picked() !== null && isYourTurn()) {
+      <div class="picks">
+        @for (item of takes()[picked()!]; track item.option) {
+          <button type="button" (click)="play(item.option)">
+            @for (card of item.cards; track $index) {
+              <mv-suit-card [card]="card" />
+            }
+          </button>
+        }
+      </div>
+    }
+    <div class="hand">
+      @for (card of hand(); track card.suit * 20 + card.rank) {
+        <button
+          type="button"
+          [class.takes]="isYourTurn() && takes()[$index]![0]?.cards?.length"
+          [class.picked]="picked() === $index"
+          [disabled]="!isYourTurn()"
+          (click)="playCard($index)"
+        >
+          <mv-suit-card [card]="card" />
+        </button>
+      }
+    </div>
   } @else {
     <mv-four-board [board]="board" [playable]="isYourTurn()" (pick)="play($event)" />
   }
@@ -83,6 +110,8 @@
       <mv-mill-board [board]="board" />
     } @else if (isBriscola(board)) {
       <mv-briscola-table [board]="board" names />
+    } @else if (isEscopa(board)) {
+      <mv-escopa-table [board]="board" names />
     } @else {
       <mv-four-board [board]="board" />
     }

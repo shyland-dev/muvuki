@@ -1,13 +1,17 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, input, output } from '@angular/core';
 import type { PuzzleView } from '@muvuki/shared';
+import { CodeRow } from './code-row';
 import { PathBoard } from './path-board';
+import { PipesBoard } from './pipes-board';
 import { QueensBoard } from './queens-board';
+import { SlideBoard } from './slide-board';
+import { SudokuBoard } from './sudoku-board';
 import { SunsBoard } from './suns-board';
 
 /** O tabuleiro de qualquer quebra-cabeça, com o que `cells` trouxer nele. */
 @Component({
   selector: 'mv-puzzle-board',
-  imports: [PathBoard, QueensBoard, SunsBoard],
+  imports: [CodeRow, PathBoard, PipesBoard, QueensBoard, SlideBoard, SudokuBoard, SunsBoard],
   template: `
     @let view = game();
     @switch (view.id) {
@@ -33,6 +37,37 @@ import { SunsBoard } from './suns-board';
           (pick)="pick.emit($event)"
         />
       }
+      @case ('sudoku') {
+        <mv-sudoku-board
+          [given]="view.given"
+          [cells]="cells()"
+          [columns]="view.size"
+          [wrong]="wrong()"
+          [selected]="selected()"
+          [playable]="playable()"
+          (pick)="pick.emit($event)"
+        />
+      }
+      @case ('slide') {
+        <mv-slide-board
+          [size]="view.size"
+          [tiles]="cells().length ? cells() : view.given"
+          [playable]="playable()"
+          (pick)="pick.emit($event)"
+        />
+      }
+      @case ('pipes') {
+        <mv-pipes-board
+          [size]="view.size"
+          [pipes]="view.pipes"
+          [turns]="cells()"
+          [playable]="playable()"
+          (pick)="pick.emit($event)"
+        />
+      }
+      @case ('code') {
+        <mv-code-row [values]="cells()" [size]="view.size" />
+      }
       @case ('path') {
         <mv-path-board [size]="view.size" [numbers]="view.numbers" [path]="cells()" />
       }
@@ -51,6 +86,8 @@ export class PuzzleBoard {
   readonly cells = input<readonly number[]>([]);
   readonly marks = input<readonly number[]>([]);
   readonly wrong = input<readonly number[]>([]);
+  /** A casa escolhida no Sudoku. */
+  readonly selected = input<number | null>(null);
   readonly playable = input(false, { transform: booleanAttribute });
   readonly pick = output<number>();
 }

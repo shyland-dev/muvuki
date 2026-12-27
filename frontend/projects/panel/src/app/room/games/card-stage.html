@@ -16,6 +16,8 @@
       }
     } @else if (view.phase === 'trick') {
       <mv-player [playerId]="view.takerId ?? ''" /> {{ t.heartsTakes }}
+    } @else if (view.phase === 'bidding') {
+      {{ t.bidsAll }}
     } @else if (view.phase === 'doubting') {
       {{ t.cheatAsk }}
     } @else if (view.phase === 'opened') {

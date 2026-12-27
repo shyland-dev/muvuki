@@ -32,6 +32,15 @@ export class CardPad {
   private readonly step = computed(() => this.game().step);
   /** As cartas escolhidas no Duvido. */
   protected readonly picked = resetOn<readonly number[]>(this.step, () => []);
+  /** O palpite dado. Nulo: ainda não deu. */
+  protected readonly bid = computed(() => {
+    const game = this.game();
+    if (game.id !== 'bids') return null;
+    return game.bids.find(({ playerId }) => playerId === this.you())?.bid ?? null;
+  });
+  protected readonly calls = computed(() =>
+    Array.from({ length: this.game().yourHand.length + 1 }, (_, count) => count),
+  );
   protected readonly canJudge = computed(() => {
     const game = this.game();
     if (game.id !== 'cheat' || game.phase !== 'doubting' || !game.participating) return false;
@@ -50,13 +59,13 @@ export class CardPad {
     return game.yourHand.map((card, index) => {
       const isOpen =
         isYours &&
-        ((game.id === 'hearts' && game.options.includes(index)) ||
+        (((game.id === 'hearts' || game.id === 'bids') && game.options.includes(index)) ||
           game.id === 'cheat' ||
           (game.id === 'rummy' && game.pick === 'discard'));
       return {
         card,
         isOpen,
-        isDull: isYours && game.id === 'hearts' && !isOpen,
+        isDull: isYours && (game.id === 'hearts' || game.id === 'bids') && !isOpen,
         isPicked: isYours && this.picked().includes(index),
         isMelded: game.id === 'rummy' && game.yourMelds.some((meld) => meld.includes(index)),
         isNew: game.id === 'rummy' && game.yourNew === index,
@@ -68,6 +77,9 @@ export class CardPad {
     const t = this.i18n.text();
     if (game.id === 'cheat' && this.isYourTurn()) return t.cheatHint;
     if (game.id === 'rummy') return t.rummyHint(game.yourMelds.flat().length);
+    const own = game.seats.find(({ playerId }) => playerId === this.you());
+    const bid = this.bid();
+    if (bid !== null && game.phase !== 'bidding') return t.bidsGoal(own?.score ?? 0, bid);
     return t.briscolaHand;
   });
   protected readonly ending = computed(() => {

@@ -1,0 +1,31 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.slap.name }} {{ game().round }}/{{ game().rounds }}</span>
+</header>
+<section class="stage-center">
+  @if (game().phase === 'playing') {
+    <div class="table">
+      @for (step of [game().step]; track step) {
+        <strong class="huge count">{{ rankName(game().count) }}</strong>
+        <mv-suit-card [card]="game().card" />
+      }
+    </div>
+    <p class="lead">{{ t.slapHint }}</p>
+    <p class="lead slapped">
+      @for (id of game().slapped; track id) {
+        <mv-player mini [playerId]="id" />
+      }
+    </p>
+  } @else {
+    <h1 class="headline">{{ game().result?.length ? t.slapFirst : t.slapNobody }}</h1>
+    <ol class="board">
+      @for (entry of (game().result ?? []).slice(0, 4); track entry.playerId) {
+        <li>
+          <span><mv-player [playerId]="entry.playerId" /></span>
+          <span>{{ entry.reactionMs }} ms</span>
+          <span class="points">+{{ entry.points }}</span>
+        </li>
+      }
+    </ol>
+  }
+</section>

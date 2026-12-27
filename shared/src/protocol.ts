@@ -174,13 +174,26 @@ export const GAME_IDS = [
   'mimic',
   'whoami',
   'suns',
+  'sudoku',
+  'slide',
+  'pipes',
+  'code',
   'path',
   'telephone',
   'tales',
   'shirts',
   'cave',
   'bridge',
+  'chairs',
+  'statue',
+  'cups',
+  'slap',
+  'snakes',
+  'greed',
+  'letters',
   'unique',
+  'mines',
+  'dots',
   'chess',
   'checkers',
   'reversi',
@@ -203,6 +216,10 @@ export const GAME_IDS = [
   'pegs',
   'briscola',
   'hearts',
+  'bids',
+  'sevenhalf',
+  'trumps',
+  'escopa',
   'cheat',
   'oldmaid',
   'rummy',
@@ -241,6 +258,11 @@ export const GAMES: readonly GameInfo[] = [
   /** `seconds`: tempo de cada tabuleiro. */
   { id: 'queens', minPlayers: 1, rules: { seconds: [150, 60, 420, 30], rounds: [3, 1, 6, 1] } },
   { id: 'suns', minPlayers: 1, rules: { seconds: [180, 60, 420, 30], rounds: [3, 1, 6, 1] } },
+  { id: 'sudoku', minPlayers: 1, rules: { seconds: [240, 90, 600, 30], rounds: [2, 1, 6, 1] } },
+  { id: 'slide', minPlayers: 1, rules: { seconds: [150, 60, 600, 30], rounds: [2, 1, 6, 1] } },
+  { id: 'pipes', minPlayers: 1, rules: { seconds: [120, 60, 420, 30], rounds: [3, 1, 6, 1] } },
+  /** `seconds`: tempo para as oito tentativas. */
+  { id: 'code', minPlayers: 1, rules: { seconds: [180, 60, 600, 30], rounds: [2, 1, 6, 1] } },
   { id: 'path', minPlayers: 1, rules: { seconds: [120, 60, 420, 30], rounds: [3, 1, 6, 1] } },
   { id: 'reflex', minPlayers: 1, rules: { rounds: [5, 3, 15, 1] } },
   { id: 'sequence', minPlayers: 1, rules: { rounds: [12, 5, 20, 1] } },
@@ -322,6 +344,22 @@ export const GAMES: readonly GameInfo[] = [
   /** `seconds`: tempo de cada pulo. `rounds`: quantas pontes. */
   { id: 'bridge', minPlayers: 2, rules: { seconds: [10, 5, 20, 1], rounds: [2, 1, 4, 1] } },
   /** `seconds`: tempo para escolher o número. */
+  /** `seconds`: tempo para sentar. */
+  { id: 'chairs', minPlayers: 2, rules: { seconds: [6, 4, 12, 1], rounds: [2, 1, 4, 1] } },
+  /** `seconds`: duração máxima de cada corrida. */
+  { id: 'statue', minPlayers: 2, rules: { seconds: [60, 30, 120, 10], rounds: [2, 1, 5, 1] } },
+  { id: 'cups', minPlayers: 1, rules: { seconds: [8, 4, 20, 2], rounds: [6, 3, 12, 1] } },
+  /** `rounds`: quantas vezes a carta bate com a contagem. */
+  { id: 'slap', minPlayers: 2, rules: { rounds: [8, 4, 20, 2] } },
+  { id: 'snakes', minPlayers: 2, rules: { rounds: [3, 1, 7, 1] } },
+  { id: 'greed', minPlayers: 1, rules: { seconds: [40, 15, 90, 5], rounds: [6, 3, 12, 1] } },
+  /** `seconds`: tempo de cada palavra. */
+  {
+    id: 'letters',
+    minPlayers: 2,
+    humansOnly: true,
+    rules: { seconds: [15, 8, 40, 1], rounds: [2, 1, 5, 1] },
+  },
   { id: 'unique', minPlayers: 3, rules: { seconds: [12, 5, 30, 1], rounds: [8, 3, 15, 1] } },
   /** `seconds`: tempo para escolher. `rounds`: quantos campeonatos. */
   { id: 'rps', minPlayers: 2, rules: { seconds: [8, 5, 20, 1], rounds: [2, 1, 5, 1] } },
@@ -346,6 +384,11 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'briscola', minPlayers: 2, rules: { seconds: [15, 6, 60, 1], rounds: [1, 1, 4, 1] } },
   /** `rounds`: quantas vezes as cartas são dadas. */
   { id: 'hearts', minPlayers: 3, rules: { seconds: [15, 6, 60, 1], rounds: [2, 1, 6, 1] } },
+  { id: 'bids', minPlayers: 2, rules: { seconds: [15, 6, 60, 1], rounds: [4, 1, 8, 1] } },
+  { id: 'sevenhalf', minPlayers: 2, rules: { seconds: [25, 10, 60, 5], rounds: [5, 1, 15, 1] } },
+  /** `rounds`: quantas vezes as cartas são dadas. */
+  { id: 'trumps', minPlayers: 2, rules: { seconds: [20, 8, 60, 2], rounds: [2, 1, 6, 1] } },
+  { id: 'escopa', minPlayers: 2, rules: { seconds: [20, 8, 60, 2], rounds: [1, 1, 4, 1] } },
   { id: 'cheat', minPlayers: 3, rules: { seconds: [20, 8, 60, 2], rounds: [1, 1, 4, 1] } },
   { id: 'oldmaid', minPlayers: 3, rules: { seconds: [12, 5, 40, 1], rounds: [2, 1, 6, 1] } },
   /** `seconds`: tempo para comprar e, de novo, para descartar. */
@@ -363,6 +406,8 @@ export const GAMES: readonly GameInfo[] = [
   /** `rounds`: quantas mãos. */
   { id: 'poker', minPlayers: 2, rules: { seconds: [25, 10, 90, 5], rounds: [6, 2, 15, 1] } },
   /** `seconds`: tempo de cada lance. `rounds`: quantos adversários. */
+  { id: 'mines', minPlayers: 1, rules: { seconds: [20, 8, 60, 4] } },
+  { id: 'dots', minPlayers: 2, rules: { seconds: [20, 8, 60, 4] } },
   { id: 'chess', minPlayers: 2, rules: { seconds: [30, 10, 120, 5], rounds: [1, 1, 4, 1] } },
   { id: 'checkers', minPlayers: 2, rules: { seconds: [20, 8, 90, 2], rounds: [1, 1, 4, 1] } },
   { id: 'reversi', minPlayers: 2, rules: { seconds: [15, 6, 60, 1], rounds: [1, 1, 4, 1] } },
@@ -496,6 +541,10 @@ export const TAGS_OF: Readonly<Record<GameId, readonly [GameTag, ...GameTag[]]>>
   mimic: ['teams', 'casual'],
   whoami: ['teams', 'casual'],
   suns: ['quiz', 'versus'],
+  sudoku: ['quiz', 'versus'],
+  slide: ['quiz', 'versus', 'speed'],
+  pipes: ['quiz', 'versus'],
+  code: ['quiz', 'versus'],
   path: ['quiz', 'versus'],
   telephone: ['party', 'casual'],
   taboo: ['teams'],
@@ -530,6 +579,13 @@ export const TAGS_OF: Readonly<Record<GameId, readonly [GameTag, ...GameTag[]]>>
   rps: ['speed', 'versus', 'casual'],
   cave: ['party', 'versus', 'casual'],
   bridge: ['party', 'versus'],
+  chairs: ['party', 'speed', 'versus'],
+  statue: ['party', 'speed', 'versus'],
+  cups: ['party', 'versus', 'casual'],
+  slap: ['speed', 'party', 'versus'],
+  snakes: ['speed', 'versus', 'party'],
+  greed: ['party', 'versus', 'casual'],
+  letters: ['quiz', 'speed', 'party'],
   unique: ['party', 'versus', 'casual'],
   golf: ['board', 'versus', 'casual'],
   truco: ['board', 'teams', 'versus'],
@@ -545,6 +601,10 @@ export const TAGS_OF: Readonly<Record<GameId, readonly [GameTag, ...GameTag[]]>>
   pegs: ['board', 'casual'],
   briscola: ['board', 'versus'],
   hearts: ['board', 'versus'],
+  bids: ['board', 'versus'],
+  sevenhalf: ['party', 'versus', 'casual'],
+  trumps: ['party', 'versus', 'casual'],
+  escopa: ['board', 'versus'],
   cheat: ['party', 'versus', 'casual'],
   oldmaid: ['party', 'casual'],
   rummy: ['board', 'versus'],
@@ -553,6 +613,8 @@ export const TAGS_OF: Readonly<Record<GameId, readonly [GameTag, ...GameTag[]]>>
   yacht: ['board', 'versus', 'casual'],
   liar: ['party', 'versus', 'board'],
   sticks: ['party', 'versus', 'casual'],
+  mines: ['board', 'versus', 'casual'],
+  dots: ['board', 'versus', 'casual'],
   chess: ['board', 'versus'],
   checkers: ['board', 'versus'],
   reversi: ['board', 'versus'],
@@ -1331,6 +1393,62 @@ export interface BlackjackView extends GameViewBase {
   readonly hands: readonly BlackjackHand[];
 }
 
+export interface SevenHalfHand {
+  readonly playerId: string;
+  /** A primeira é nula para os outros até a rodada acabar ou a pessoa estourar. */
+  readonly cards: readonly (SuitCard | null)[];
+  readonly total: number | null;
+  readonly status: BlackjackHand['status'];
+  readonly points: number | null;
+}
+/** Sete e Meio: as ações são as do Vinte e Um. */
+export interface SevenHalfView extends GameViewBase {
+  readonly id: 'sevenhalf';
+  readonly phase: 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly hands: readonly SevenHalfHand[];
+}
+
+/**
+ * Os bichos do Super Trunfo: peso em kg, velocidade em km/h, vida em anos e tamanho em cm.
+ * Valores aproximados de um adulto grande. Os nomes ficam no cliente, na mesma ordem.
+ */
+// prettier-ignore
+export const ANIMALS: readonly (readonly [number, number, number, number])[] = [
+  [6000, 40, 70, 600], [190, 80, 14, 200], [220, 60, 15, 280], [60, 110, 12, 140], [90, 80, 14, 160],
+  [1200, 60, 25, 450], [1800, 30, 45, 400], [2300, 50, 45, 380], [450, 40, 25, 250], [300, 50, 25, 220],
+  [110, 30, 20, 160], [160, 40, 40, 170], [10, 30, 15, 75], [85, 70, 20, 150], [40, 60, 8, 140],
+  [6, 48, 5, 75], [500, 70, 28, 240], [350, 65, 20, 230], [500, 65, 45, 300], [50, 35, 10, 120],
+  [5, 0.3, 25, 60], [35, 50, 15, 200], [4.5, 48, 15, 46], [4, 70, 5, 60], [150000, 50, 90, 3000],
+  [5000, 55, 60, 800], [300, 35, 45, 300], [1100, 55, 70, 450], [50, 40, 4, 400], [150, 35, 70, 110],
+  [250, 0.3, 120, 120], [500, 30, 60, 450], [70, 20, 30, 260], [70, 8, 10, 500], [115, 70, 40, 210],
+  [30, 9, 20, 115], [7, 80, 30, 100], [1, 320, 15, 45], [3, 60, 40, 130], [1.2, 56, 50, 85],
+];
+
+/** Super Trunfo: `choose` com o atributo, de quem chama, e depois com a carta da mão, de todos. */
+export interface TrumpsView extends GameViewBase {
+  readonly id: 'trumps';
+  readonly phase: 'calling' | 'choosing' | 'showing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly step: number;
+  readonly callerId: string;
+  /** A coluna de `ANIMALS` em jogo. */
+  readonly stat: number | null;
+  readonly seats: readonly {
+    readonly playerId: string;
+    readonly cards: number;
+    readonly won: number;
+    readonly isReady: boolean;
+    readonly animal: number | null;
+    /** Levou a mesa ou, no fim, venceu a rodada. */
+    readonly isBest: boolean;
+  }[];
+  readonly yourHand: readonly number[];
+  readonly yourPick: number | null;
+}
+
 /** Pontos que vencem uma partida de Truco. */
 export const TRUCO_GOAL = 12;
 /** `option` da ação `choose` no Truco. De 0 a 2, é a carta da mão. */
@@ -1606,7 +1724,19 @@ export interface RummyView extends CardTableBase {
   readonly winnerMelds: readonly (readonly SuitCard[])[] | null;
 }
 
-export type CardTableView = HeartsView | CheatView | OldMaidView | RummyView;
+/** Vazas Contadas: `choose` com o número de vazas e, depois, com o índice da carta na mão. */
+export interface BidsView extends CardTableBase {
+  readonly id: 'bids';
+  readonly phase: 'bidding' | 'playing' | 'trick' | 'reveal';
+  readonly trump: SuitCard;
+  /** De quem já deu. Nulo: segredo até todos darem o seu. */
+  readonly bids: readonly { readonly playerId: string; readonly bid: number | null }[];
+  readonly trick: HeartsView['trick'];
+  readonly takerId: string | null;
+  readonly options: readonly number[];
+}
+
+export type CardTableView = BidsView | HeartsView | CheatView | OldMaidView | RummyView;
 
 /**
  * `option` da ação `choose` no General: até 31, joga de novo os dados fora da máscara; a partir de `score`,
@@ -2204,8 +2334,37 @@ export interface BriscolaView extends PairsView<BriscolaBoard> {
   /** Só o próprio jogador recebe. */
   readonly yourHand: readonly SuitCard[];
 }
+/** Quanto cada carta soma na Escopa: o ás vale 1, e J, Q e K valem 8, 9 e 10. */
+export const escopaWorth = ({ rank }: SuitCard) => (rank === 14 ? 1 : rank > 10 ? rank - 3 : rank);
+/** Uma carta da mão e as da mesa que ela leva. Sem nenhuma, a carta fica na mesa. */
+export interface EscopaPlay {
+  readonly card: number;
+  readonly takes: readonly number[];
+}
+/** Escopa. A jogada é a posição em `yourPlays`. */
+export interface EscopaBoard extends PairBoard {
+  readonly table: readonly SuitCard[];
+  /** Cartas no monte. */
+  readonly deck: number;
+  readonly taken: readonly [number, number];
+  readonly sweeps: readonly [number, number];
+  /** Os pontos se a partida acabasse agora. */
+  readonly points: readonly [number, number];
+  readonly last: {
+    readonly side: 0 | 1;
+    readonly card: SuitCard;
+    readonly taken: readonly SuitCard[];
+    readonly isSweep: boolean;
+  } | null;
+}
+export interface EscopaView extends PairsView<EscopaBoard> {
+  readonly id: 'escopa';
+  /** Só o próprio jogador recebe. */
+  readonly yourHand: readonly SuitCard[];
+  readonly yourPlays: readonly EscopaPlay[];
+}
 export type DuelBoardView =
-  FourView | UltimateView | TableView | MancalaView | MillView | BriscolaView;
+  FourView | UltimateView | TableView | MancalaView | MillView | BriscolaView | EscopaView;
 
 /** Os dez pinos, da frente para o fundo: `x` de -18 a 18 e `y` a distância do primeiro. A pista vai de -21 a 21. */
 export const BOWLING_PINS: readonly (readonly [number, number])[] = [0, 1, 2, 3].flatMap((row) =>
@@ -2608,6 +2767,232 @@ export interface BridgeView extends GameViewBase {
   readonly walkers: readonly BridgeWalker[];
   readonly decided: readonly string[];
   readonly yourChoice: 0 | 1 | 2 | null;
+}
+
+/** Lugares da sala na Dança das Cadeiras. Nem todos têm cadeira. */
+export const CHAIR_SPOTS = 12;
+
+/** Dança das Cadeiras: a música para, e quem não achar uma cadeira sai. */
+export interface ChairsView extends GameViewBase {
+  readonly id: 'chairs';
+  readonly phase: 'dancing' | 'sitting' | 'showing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `choose`, com o lugar em `option`. */
+  readonly step: number;
+  /** Quem ainda está no jogo. */
+  readonly alive: readonly string[];
+  readonly places: readonly { readonly playerId: string; readonly place: number }[];
+  /** Quantas cadeiras há desta vez. */
+  readonly count: number;
+  /** Vazio com a música tocando. */
+  readonly chairs: readonly { readonly spot: number; readonly playerId: string | null }[];
+  /** Quem tentou sentar com a música tocando. */
+  readonly early: readonly string[];
+}
+
+/** Quanto se anda na Batatinha Frita, em % do caminho por milissegundo. */
+export const STATUE_SPEED = 0.01;
+
+export interface StatueRunner {
+  readonly playerId: string;
+  /** De 0 a 100, no momento em que o servidor mandou o estado. */
+  readonly progress: number;
+  readonly running: boolean;
+  /** Pego nesta parada. */
+  readonly caught: boolean;
+  readonly place: number | null;
+}
+
+/** Batatinha Frita: correr só enquanto a boneca está de costas. `choose`: 1 corre e 0 para. */
+export interface StatueView extends GameViewBase {
+  readonly id: 'statue';
+  readonly phase: 'green' | 'turning' | 'red' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** O que falta da rodada inteira. */
+  readonly leftMs: number;
+  readonly runners: readonly StatueRunner[];
+}
+
+/** Que copo está em cada lugar depois das trocas. */
+export function mixCups(
+  cups: number,
+  swaps: readonly (readonly [number, number])[],
+): readonly number[] {
+  const spots = Array.from({ length: cups }, (_, cup) => cup);
+  for (const [first, second] of swaps)
+    [spots[first], spots[second]] = [spots[second]!, spots[first]!];
+  return spots;
+}
+
+/** Copo e Bolinha: seguir com os olhos o copo que tem a bolinha. */
+export interface CupsView extends GameViewBase {
+  readonly id: 'cups';
+  readonly phase: 'showing' | 'mixing' | 'choosing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly cups: number;
+  /** Onde a bolinha entrou. */
+  readonly start: number;
+  /** Os lugares que trocam de copo, um par por vez, a cada `stepMs`. */
+  readonly swaps: readonly (readonly [number, number])[];
+  readonly stepMs: number;
+  readonly answered: readonly string[];
+  readonly yourChoice: number | null;
+  /** Só no fim: onde a bolinha parou. */
+  readonly ball: number | null;
+  readonly picks: readonly (ScoreEntry & { readonly option: number })[] | null;
+}
+
+/** Tapão: bater quando a carta for igual à contagem. */
+export interface SlapView extends GameViewBase {
+  readonly id: 'slap';
+  readonly phase: 'playing' | 'showing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `tap`. Muda a cada carta. */
+  readonly step: number;
+  /** A contagem, com os valores de `SuitCard`. */
+  readonly count: number;
+  readonly card: SuitCard;
+  /** Cartas no monte. */
+  readonly pile: number;
+  readonly slapped: readonly string[];
+  readonly result: readonly (ScoreEntry & { readonly reactionMs: number })[] | null;
+  readonly totals: readonly ScoreEntry[];
+}
+
+/** Campo Minado. Em cada casa: `hidden`, de 0 a 8 minas em volta ou `found` mais o lugar de quem achou. */
+export const MINES = { side: 10, count: 21, hidden: -1, found: 9 } as const;
+
+/** As casas em volta de uma, sem sair do tabuleiro. */
+export function minesAround(cell: number): readonly number[] {
+  const { side } = MINES;
+  const [x, y] = [cell % side, Math.floor(cell / side)];
+  return [-1, 0, 1].flatMap((dy) =>
+    [-1, 0, 1].flatMap((dx) => {
+      const [column, row] = [x + dx, y + dy];
+      const isOut = column < 0 || row < 0 || column >= side || row >= side;
+      return isOut || (!dx && !dy) ? [] : [row * side + column];
+    }),
+  );
+}
+
+export interface BoardTotal {
+  readonly playerId: string;
+  readonly count: number;
+}
+
+export interface MinesView extends GameViewBase {
+  readonly id: 'mines';
+  readonly phase: 'playing' | 'reveal';
+  readonly turn: string | null;
+  /** Número a mandar de volta em `choose`, com a casa em `option`. */
+  readonly step: number;
+  readonly cells: readonly number[];
+  readonly last: { readonly playerId: string; readonly cell: number } | null;
+  /** Minas que faltam. */
+  readonly left: number;
+  readonly totals: readonly BoardTotal[];
+}
+
+/** Pontinhos: `side` quadrados de lado. As linhas deitadas vêm antes das em pé, de cima para baixo. */
+export const DOTS = { side: 5, lines: 60 } as const;
+const DOTS_FLAT = DOTS.lines / 2;
+
+/** As linhas de um quadrado: em cima, embaixo, à esquerda e à direita. */
+export function dotLines(box: number): readonly [number, number, number, number] {
+  const row = Math.floor(box / DOTS.side);
+  const left = DOTS_FLAT + box + row;
+  return [box, box + DOTS.side, left, left + 1];
+}
+
+/** Os quadrados, um ou dois, que uma linha toca. */
+export function dotBoxes(line: number): readonly number[] {
+  return Array.from({ length: DOTS.side ** 2 }, (_, box) => box).filter((box) =>
+    dotLines(box).includes(line),
+  );
+}
+
+export interface DotsView extends GameViewBase {
+  readonly id: 'dots';
+  readonly phase: 'playing' | 'reveal';
+  readonly turn: string | null;
+  /** Número a mandar de volta em `choose`, com a linha em `option`. */
+  readonly step: number;
+  /** Quem fez cada linha e quem fechou cada quadrado, pelo lugar em `players`. */
+  readonly lines: readonly (number | null)[];
+  readonly boxes: readonly (number | null)[];
+  readonly last: number | null;
+  readonly totals: readonly BoardTotal[];
+}
+
+/** A arena das Cobrinhas, em casas. */
+export const SNAKES = { width: 32, height: 18 } as const;
+
+export interface SnakeRunner {
+  readonly playerId: string;
+  /** O começo, as curvas e a cabeça, em casas da arena. */
+  readonly path: readonly number[];
+  /** 0 cima, 1 direita, 2 baixo e 3 esquerda. */
+  readonly heading: number;
+  readonly place: number | null;
+}
+
+/** Cobrinhas: `choose` com a direção em `option`. */
+export interface SnakesView extends GameViewBase {
+  readonly id: 'snakes';
+  readonly phase: 'waiting' | 'moving' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly snakes: readonly SnakeRunner[];
+}
+
+export interface GreedSeat {
+  readonly playerId: string;
+  /** A última rolagem e os dados dela que contam. */
+  readonly dice: readonly number[];
+  readonly kept: readonly boolean[];
+  /** O que juntou na rodada e ainda pode perder. */
+  readonly pot: number;
+  readonly state: 'rolling' | 'stopped' | 'bust';
+  readonly total: number;
+  /** Número a mandar de volta em `choose`: 1 joga de novo e 0 guarda. */
+  readonly step: number;
+}
+
+/** Ganância: jogar de novo ou parar antes de perder tudo. */
+export interface GreedView extends GameViewBase {
+  readonly id: 'greed';
+  readonly phase: 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly seats: readonly GreedSeat[];
+}
+
+/** Letra Queimada: uma palavra do tema por vez, sem repetir a primeira letra. */
+export interface LettersView extends GameViewBase {
+  readonly id: 'letters';
+  readonly phase: 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `choose` para recusar a última palavra. */
+  readonly step: number;
+  readonly topic: string;
+  readonly letters: readonly { readonly letter: string; readonly used: boolean }[];
+  readonly turn: string | null;
+  readonly alive: readonly string[];
+  readonly last: {
+    readonly playerId: string;
+    readonly word: string;
+    readonly letter: string;
+  } | null;
+  /** Quem recusou a última palavra e quantos são precisos. */
+  readonly vetoes: readonly string[];
+  readonly needed: number;
+  readonly canVeto: boolean;
+  readonly places: readonly { readonly playerId: string; readonly place: number }[];
 }
 
 export interface UniquePick {
@@ -3033,7 +3418,89 @@ export interface PathView extends PuzzleBase {
   readonly numbers: readonly number[];
 }
 
-export type PuzzleView = QueensView | SunsView | PathView;
+/** Sudoku de 1 a 6. Em `cells`, todas as casas: 0 vazia. */
+export interface SudokuView extends PuzzleBase {
+  readonly id: 'sudoku';
+  readonly size: number;
+  readonly total: number;
+  readonly given: readonly number[];
+}
+
+/** Deslize. Em `cells`, a peça de cada casa: 0 é o buraco. */
+export interface SlideView extends PuzzleBase {
+  readonly id: 'slide';
+  readonly size: number;
+  readonly total: number;
+  readonly given: readonly number[];
+}
+
+/** O tabuleiro depois de empurrar a peça de `cell`, e as que estiverem no caminho, para o buraco. */
+export function slideTile(size: number, tiles: readonly number[], cell: number): readonly number[] {
+  const hole = tiles.indexOf(0);
+  const isSameRow = Math.floor(hole / size) === Math.floor(cell / size);
+  if (cell === hole || (!isSameRow && hole % size !== cell % size)) return tiles;
+  const step = (isSameRow ? 1 : size) * Math.sign(cell - hole);
+  const next = [...tiles];
+  for (let at = hole; at !== cell; at += step) next[at] = next[at + step]!;
+  next[cell] = 0;
+  return next;
+}
+
+/** Canos. Em `cells`, os quartos de volta de cada um. */
+export interface PipesView extends PuzzleBase {
+  readonly id: 'pipes';
+  readonly size: number;
+  readonly total: number;
+  /** As bocas de cada cano antes de girar, com os bits de `PIPE_SIDES`. A água sai do meio. */
+  readonly pipes: readonly number[];
+}
+
+/** Os lados de um cano, no sentido do relógio. `back`: a boca que encaixa do outro lado. */
+export const PIPE_SIDES = [
+  { bit: 1, back: 4, dx: 0, dy: -1 },
+  { bit: 2, back: 8, dx: 1, dy: 0 },
+  { bit: 4, back: 1, dx: 0, dy: 1 },
+  { bit: 8, back: 2, dx: -1, dy: 0 },
+] as const;
+
+export const turnPipe = (pipe: number, turns: number): number => {
+  const by = turns % 4;
+  return ((pipe << by) | (pipe >> (4 - by))) & 15;
+};
+
+/** Aonde a água chega a partir do meio. */
+export function wetPipes(size: number, pipes: readonly number[]): readonly number[] {
+  const wet = [Math.floor((size * size) / 2)];
+  for (const cell of wet)
+    for (const { bit, back, dx, dy } of PIPE_SIDES) {
+      const [x, y] = [(cell % size) + dx, Math.floor(cell / size) + dy];
+      const next = y * size + x;
+      const isInside = x >= 0 && y >= 0 && x < size && y < size;
+      if (isInside && pipes[cell]! & bit && pipes[next]! & back && !wet.includes(next))
+        wet.push(next);
+    }
+  return wet;
+}
+
+/** Uma tentativa de senha. `exact`: no lugar certo. `near`: fora do lugar. */
+export interface CodeTry {
+  readonly values: readonly number[];
+  readonly exact: number;
+  readonly near: number;
+}
+
+/** Senha. `size` são as casas, `total`, as tentativas, e `count`, as já usadas. */
+export interface CodeView extends PuzzleBase {
+  readonly id: 'code';
+  readonly size: number;
+  readonly total: number;
+  readonly symbols: number;
+  readonly yourTries: readonly CodeTry[];
+}
+
+/** Os que se resolvem em um tabuleiro. */
+export type BoardPuzzleView = QueensView | SunsView | PathView | SudokuView | SlideView | PipesView;
+export type PuzzleView = BoardPuzzleView | CodeView;
 
 /** Telefone Desenhado: cada álbum passa de mão em mão, uma frase e um desenho por vez. */
 export interface TelephoneView extends GameViewBase {
@@ -3091,6 +3558,8 @@ export interface TabooView extends GameViewBase {
 }
 
 export type GameView =
+  | SevenHalfView
+  | TrumpsView
   | ShirtsView
   | TaleView
   | StopView
@@ -3098,6 +3567,10 @@ export type GameView =
   | QueensView
   | SunsView
   | PathView
+  | SudokuView
+  | SlideView
+  | PipesView
+  | CodeView
   | TelephoneView
   | TabooView
   | TycoonView
@@ -3112,6 +3585,15 @@ export type GameView =
   | RpsView
   | CaveView
   | BridgeView
+  | ChairsView
+  | StatueView
+  | CupsView
+  | SlapView
+  | MinesView
+  | DotsView
+  | SnakesView
+  | GreedView
+  | LettersView
   | UniqueView
   | SpiesView
   | ShipView
@@ -3136,6 +3618,7 @@ export type GameView =
   | BowlingView
   | PegsView
   | BriscolaView
+  | EscopaView
   | CardTableView
   | PresidentView
   | YachtView

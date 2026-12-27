@@ -11,6 +11,7 @@
     [cells]="game().solution ?? cells()"
     [marks]="game().solution ? [] : marks()"
     [wrong]="game().solution ? [] : wrong()"
+    [selected]="isPlaying() ? selected() : null"
     [playable]="isPlaying()"
     (pick)="tap($event)"
     (pointerdown)="down($event)"
@@ -22,7 +23,32 @@
     <h1 class="headline">{{ t.puzzles[game().id].title }}</h1>
     @if (isPlaying()) {
       <p class="lead">{{ t.puzzles[game().id].hint }} {{ t.puzzles[game().id].how }}</p>
-      <button type="button" class="option" (click)="clear()">{{ t.clearAll }}</button>
+      @if (game().id === 'sudoku') {
+        <div class="digits">
+          @for (digit of digits; track digit) {
+            <button
+              type="button"
+              class="option"
+              [disabled]="selected() === null"
+              (click)="write(digit)"
+            >
+              {{ digit }}
+            </button>
+          }
+          <button
+            type="button"
+            class="option"
+            [disabled]="selected() === null"
+            [attr.aria-label]="t.erase"
+            (click)="write(0)"
+          >
+            ×
+          </button>
+        </div>
+      }
+      <button type="button" class="option" (click)="clear()">
+        {{ game().id === 'slide' || game().id === 'pipes' ? t.startOver : t.clearAll }}
+      </button>
     } @else if (board(); as board) {
       <p class="secret">
         {{

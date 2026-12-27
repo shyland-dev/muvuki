@@ -1,0 +1,42 @@
+<!-- `pointerdown` e `pointerup`: corre enquanto o dedo estiver no botão. -->
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.statue.name }} {{ game().round }}/{{ game().rounds }}
+  @if (game().phase !== 'reveal') {
+    · <mv-countdown [remainingMs]="game().leftMs" /> s
+  }
+</p>
+@if (runner(); as runner) {
+  @if (runner.place) {
+    <p class="secret">{{ t.statueArrived }} {{ t.place(runner.place) }}</p>
+  } @else if (game().phase === 'reveal') {
+    <p class="secret">{{ t.statueOver }}</p>
+  } @else {
+    <button
+      type="button"
+      class="hold"
+      [class]="game().phase"
+      (pointerdown)="run($event)"
+      (contextmenu)="$event.preventDefault()"
+      (keydown.enter)="run($event)"
+      (keydown.space)="run($event)"
+      (keyup)="stop()"
+    >
+      <strong>{{
+        runner.caught
+          ? t.statueCaught
+          : game().phase === 'red'
+            ? t.statueFreeze
+            : game().phase === 'turning'
+              ? t.statueRelease
+              : runner.running
+                ? t.statueRunning
+                : t.statueHold
+      }}</strong>
+    </button>
+    <p class="lead">{{ t.statueHint }}</p>
+  }
+}
+@if (!socket.hasScreen() || runner()?.place || game().phase === 'reveal') {
+  <mv-statue-track [game]="game()" />
+}

@@ -15,3 +15,15 @@ mv-puzzle-board {
   touch-action: none;
   user-select: none;
 }
+.digits {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  column-gap: calc(var(--shy-responsive-unit) * 3);
+}
+.digits .option {
+  padding-right: 0;
+  padding-left: 0;
+  font-size: calc(var(--shy-responsive-unit) * 13);
+  font-weight: 700;
+  text-align: center;
+}

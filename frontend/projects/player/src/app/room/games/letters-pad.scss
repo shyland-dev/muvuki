@@ -1,0 +1,9 @@
+:host {
+  --muvuki-letter-size: calc(var(--shy-responsive-unit) * 17);
+  display: contents;
+}
+.last strong {
+  margin-left: calc(var(--shy-responsive-unit) * 4);
+  color: white;
+  font-size: calc(var(--shy-responsive-unit) * 13);
+}

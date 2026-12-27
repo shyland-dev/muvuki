@@ -78,6 +78,12 @@
         @case ('pegs') {
           <app-pegs-stage [game]="game" />
         }
+        @case ('sevenhalf') {
+          <app-blackjack-stage [game]="game" />
+        }
+        @case ('trumps') {
+          <app-trumps-stage [game]="game" />
+        }
         @case ('blackjack') {
           <app-blackjack-stage [game]="game" />
         }
@@ -120,6 +126,18 @@
         @case ('path') {
           <app-puzzle-stage [game]="game" />
         }
+        @case ('sudoku') {
+          <app-puzzle-stage [game]="game" />
+        }
+        @case ('slide') {
+          <app-puzzle-stage [game]="game" />
+        }
+        @case ('pipes') {
+          <app-puzzle-stage [game]="game" />
+        }
+        @case ('code') {
+          <app-puzzle-stage [game]="game" />
+        }
         @case ('telephone') {
           <app-telephone-stage [game]="game" />
         }
@@ -159,6 +177,9 @@
         @case ('silent') {
           <app-silent-stage [game]="game" />
         }
+        @case ('bids') {
+          <app-card-stage [game]="game" />
+        }
         @case ('hearts') {
           <app-card-stage [game]="game" />
         }
@@ -170,6 +191,9 @@
         }
         @case ('rummy') {
           <app-card-stage [game]="game" />
+        }
+        @case ('escopa') {
+          <app-pairs-stage [game]="game" />
         }
         @case ('briscola') {
           <app-pairs-stage [game]="game" />
@@ -206,6 +230,33 @@
         }
         @case ('bridge') {
           <app-bridge-stage [game]="game" />
+        }
+        @case ('chairs') {
+          <app-chairs-stage [game]="game" />
+        }
+        @case ('statue') {
+          <app-statue-stage [game]="game" />
+        }
+        @case ('cups') {
+          <app-cups-stage [game]="game" />
+        }
+        @case ('slap') {
+          <app-slap-stage [game]="game" />
+        }
+        @case ('mines') {
+          <app-mines-stage [game]="game" />
+        }
+        @case ('dots') {
+          <app-dots-stage [game]="game" />
+        }
+        @case ('snakes') {
+          <app-snakes-stage [game]="game" />
+        }
+        @case ('greed') {
+          <app-greed-stage [game]="game" />
+        }
+        @case ('letters') {
+          <app-letters-stage [game]="game" />
         }
         @case ('unique') {
           <app-unique-stage [game]="game" />

@@ -1,0 +1,22 @@
+:host {
+  --muvuki-chair-size: calc(var(--shy-responsive-unit) * 52);
+  --muvuki-chair-columns: 6;
+  display: contents;
+}
+.stop {
+  color: var(--shy-color-primary-text);
+}
+.dancers {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 18);
+
+  min-height: calc(var(--shy-responsive-unit) * 24);
+}
+.dancing mv-player {
+  display: inline-block;
+  animation-name: muvuki-pulse;
+  animation-duration: 500ms;
+  animation-iteration-count: infinite;
+}
+.dancing mv-player:nth-child(even) {
+  animation-delay: 250ms;
+}

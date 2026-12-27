@@ -1,0 +1,30 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.letters.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  @if (game().turn; as turn) {
+    <h1 class="huge">{{ game().topic }}</h1>
+    <mv-letter-ring [letters]="game().letters" />
+    <p class="lead">{{ t.turnOf }} <mv-player [playerId]="turn" /></p>
+  } @else {
+    <h1 class="headline">{{ t.lettersOver }}</h1>
+    @if (winner(); as id) {
+      <p class="lead"><mv-player [playerId]="id" /> {{ t.place(1) }}</p>
+    }
+  }
+  <p class="lead last">
+    @if (game().last; as last) {
+      <mv-player mini [playerId]="last.playerId" /> <strong>{{ last.word }}</strong>
+      @if (game().vetoes.length) {
+        · {{ t.lettersVetoes(game().vetoes.length, game().needed) }}
+      }
+    }
+  </p>
+  <p class="alive">
+    @for (id of game().players; track id) {
+      <mv-player mini [class.gone]="!game().alive.includes(id)" [playerId]="id" />
+    }
+  </p>
+</section>

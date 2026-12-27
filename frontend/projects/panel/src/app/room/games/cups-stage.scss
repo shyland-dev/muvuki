@@ -1,0 +1,18 @@
+:host {
+  --muvuki-cup-size: calc(var(--shy-responsive-unit) * 72);
+  display: contents;
+}
+mv-cups-table {
+  max-width: calc(var(--shy-responsive-unit) * 480);
+}
+.bets {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 16);
+
+  display: grid;
+  width: 100%;
+  max-width: calc(var(--shy-responsive-unit) * 480);
+  min-height: calc(var(--shy-responsive-unit) * 44);
+}
+.answered {
+  min-height: calc(var(--shy-responsive-unit) * 44);
+}

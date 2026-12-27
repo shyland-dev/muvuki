@@ -1,0 +1,22 @@
+@let t = i18n.text();
+<p class="lead">{{ t.games.chairs.name }} {{ game().round }}/{{ game().rounds }}</p>
+@if (place(); as place) {
+  <p class="secret">{{ place === 1 ? t.chairsSeated : t.chairsYouOut }} {{ t.place(place) }}</p>
+} @else {
+  <h1 class="secret" [class.stop]="game().phase === 'sitting' && !isSeated()">
+    {{ game().phase === 'dancing' ? t.chairsDance : isSeated() ? t.chairsSeated : t.chairsSit }}
+  </h1>
+}
+<mv-chairs-room [chairs]="game().chairs" [pickable]="canSit()" (pick)="sit($event)" />
+@if (isIn() && isEarly() && !isSeated()) {
+  <p class="lead">{{ t.chairsEarly }}</p>
+} @else if (game().phase === 'dancing') {
+  <p class="lead">{{ isIn() ? t.chairsWait : t.chairsLeft(game().count, game().alive.length) }}</p>
+}
+@if (!socket.hasScreen()) {
+  <p class="lead">
+    @for (id of game().alive; track id) {
+      <mv-player mini [playerId]="id" />
+    }
+  </p>
+}

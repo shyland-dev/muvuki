@@ -1,3 +1,20 @@
+import { EscopaGame } from './escopa.ts';
+import { TrumpsGame } from './trumps.ts';
+import { SevenHalfGame } from './seven-half.ts';
+import { BidsGame } from './bids.ts';
+import { LettersGame } from './letters.ts';
+import { GreedGame } from './greed.ts';
+import { SnakesGame } from './snakes.ts';
+import { DotsGame } from './dots.ts';
+import { MinesGame } from './mines.ts';
+import { SlapGame } from './slap.ts';
+import { CupsGame } from './cups.ts';
+import { StatueGame } from './statue.ts';
+import { ChairsGame } from './chairs.ts';
+import { CodeGame } from './code.ts';
+import { PipesGame } from './pipes.ts';
+import { SlideGame } from './slide.ts';
+import { SudokuGame } from './sudoku.ts';
 import type { GameId } from '@muvuki/shared';
 import { BlackjackGame } from './blackjack.ts';
 import { BluffGame } from './bluff.ts';
@@ -109,6 +126,10 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   mimic: (context, now) => new TabooGame(context, now, 'mimic'),
   whoami: (context, now) => new TabooGame(context, now, 'whoami'),
   suns: (context, now) => new SunsGame(context, now),
+  sudoku: (context, now) => new SudokuGame(context, now),
+  slide: (context, now) => new SlideGame(context, now),
+  pipes: (context, now) => new PipesGame(context, now),
+  code: (context, now) => new CodeGame(context, now),
   path: (context, now) => new PathGame(context, now),
   shirts: (context, now) => new ShirtsGame(context, now),
   tales: (context, now) => new TalesGame(context, now),
@@ -140,10 +161,16 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   pegs: (context, now) => new PegsGame(context, now),
   briscola: (context, now) => new BriscolaGame(context, now),
   hearts: (context, now) => new HeartsGame(context, now),
+  bids: (context, now) => new BidsGame(context, now),
+  sevenhalf: (context, now) => new SevenHalfGame(context, now),
+  trumps: (context, now) => new TrumpsGame(context, now),
+  escopa: (context, now) => new EscopaGame(context, now),
   cheat: (context, now) => new CheatGame(context, now),
   oldmaid: (context, now) => new OldMaidGame(context, now),
   rummy: (context, now) => new RummyGame(context, now),
   poker: (context, now) => new PokerGame(context, now),
+  mines: (context, now) => new MinesGame(context, now),
+  dots: (context, now) => new DotsGame(context, now),
   chess: (context, now) => new ChessGame(context, now),
   checkers: (context, now) => new CheckersGame(context, now),
   reversi: (context, now) => new ReversiGame(context, now),
@@ -162,6 +189,13 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   rps: (context, now) => new RpsGame(context, now),
   cave: (context, now) => new CaveGame(context, now),
   bridge: (context, now) => new BridgeGame(context, now),
+  chairs: (context, now) => new ChairsGame(context, now),
+  statue: (context, now) => new StatueGame(context, now),
+  cups: (context, now) => new CupsGame(context, now),
+  slap: (context, now) => new SlapGame(context, now),
+  snakes: (context, now) => new SnakesGame(context, now),
+  greed: (context, now) => new GreedGame(context, now),
+  letters: (context, now) => new LettersGame(context, now),
   unique: (context, now) => new UniqueGame(context, now),
   duel: (context, now) => new DuelGame(context, now),
   tug: (context, now) => new TugGame(context, now),

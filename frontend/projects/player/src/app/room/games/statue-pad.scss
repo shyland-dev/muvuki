@@ -1,0 +1,36 @@
+:host {
+  --muvuki-lane-height: calc(var(--shy-responsive-unit) * 10);
+  --muvuki-doll-size: calc(var(--shy-responsive-unit) * 34);
+  display: contents;
+}
+.hold {
+  min-height: calc(var(--shy-responsive-unit) * 120);
+  border-top-style: none;
+  border-right-style: none;
+  border-bottom-style: none;
+  border-left-style: none;
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 10);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 10);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 10);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 10);
+  background-color: #1fa35c;
+  color: white;
+  font-size: calc(var(--shy-responsive-unit) * 18);
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.turning {
+  background-color: #ffd23f;
+  color: #2a1500;
+}
+.red {
+  background-color: #c2183c;
+}
+@media (min-aspect-ratio: 18/10) {
+  .hold {
+    min-height: calc(var(--shy-responsive-unit) * 80);
+  }
+}

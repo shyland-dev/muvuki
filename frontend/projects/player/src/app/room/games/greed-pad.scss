@@ -1,0 +1,19 @@
+:host {
+  --muvuki-die-size: calc(var(--shy-responsive-unit) * 40);
+  display: contents;
+}
+.roll {
+  display: grid;
+  grid-template-columns: repeat(3, var(--muvuki-die-size));
+  justify-content: center;
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+  min-height: calc(var(--shy-responsive-unit) * 85);
+}
+.new {
+  animation-name: muvuki-pop;
+  animation-duration: 300ms;
+}
+mv-greed-table {
+  --muvuki-die-size: calc(var(--shy-responsive-unit) * 9);
+}

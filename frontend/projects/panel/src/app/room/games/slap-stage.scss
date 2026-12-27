@@ -1,0 +1,17 @@
+:host {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 110);
+  display: contents;
+}
+.table {
+  display: grid;
+  grid-template-columns: calc(var(--shy-responsive-unit) * 110) auto;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 40);
+}
+.count {
+  font-size: calc(var(--shy-responsive-unit) * 100);
+  animation-duration: 200ms;
+}
+.slapped {
+  min-height: calc(var(--shy-responsive-unit) * 20);
+}

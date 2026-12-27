@@ -1,0 +1,45 @@
+@let t = i18n.text();
+@let view = game();
+<p class="lead">
+  {{ t.games.trumps.name }} {{ view.round }}/{{ view.rounds }} ·
+  <mv-countdown [remainingMs]="view.remainingMs ?? 0" /> s
+</p>
+<h1 class="headline" role="status">
+  @if (view.phase === 'calling') {
+    @if (isCalling()) {
+      {{ t.trumpsCall }}
+    } @else {
+      <mv-player [playerId]="view.callerId" /> {{ t.trumpsCalls }}
+    }
+  } @else if (view.phase === 'choosing') {
+    {{ view.yourPick === null ? t.trumpsPlay(t.trumpsStats[view.stat!]!) : t.trumpsWait }}
+  } @else if (view.phase === 'showing') {
+    {{ t.trumpsBest(t.trumpsStats[view.stat!]!) }}
+  } @else {
+    {{ t.trumpsOver }}
+  }
+</h1>
+@if (isCalling()) {
+  <div class="stats">
+    @for (stat of t.trumpsStats; track $index) {
+      <button shyButton type="button" size="lg" (click)="choose($index)">{{ stat }}</button>
+    }
+  </div>
+}
+@if (view.phase === 'showing' || view.phase === 'reveal' || !view.participating) {
+  <mv-trumps-table [game]="view" />
+}
+@if (view.phase !== 'reveal') {
+  <div class="cards">
+    @for (animal of view.yourHand; track animal) {
+      <button
+        type="button"
+        [class.picked]="view.yourPick === $index"
+        [disabled]="view.phase !== 'choosing' || view.yourPick !== null"
+        (click)="choose($index)"
+      >
+        <mv-animal-card [animal]="animal" [stat]="view.phase === 'choosing' ? view.stat : null" />
+      </button>
+    }
+  </div>
+}

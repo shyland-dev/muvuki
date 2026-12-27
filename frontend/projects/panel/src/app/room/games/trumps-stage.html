@@ -1,0 +1,20 @@
+@let t = i18n.text();
+@let view = game();
+<header class="stage-header">
+  <span>{{ t.games.trumps.name }} {{ view.round }}/{{ view.rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="view.remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    @if (view.phase === 'calling') {
+      <mv-player [playerId]="view.callerId" /> {{ t.trumpsCalls }}
+    } @else if (view.phase === 'choosing') {
+      {{ t.trumpsPlay(t.trumpsStats[view.stat!]!) }}
+    } @else if (view.phase === 'showing') {
+      {{ t.trumpsBest(t.trumpsStats[view.stat!]!) }}
+    } @else {
+      {{ t.trumpsOver }}
+    }
+  </h1>
+  <mv-trumps-table [game]="view" />
+</section>

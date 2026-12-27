@@ -1895,7 +1895,7 @@ test('conquest: a right answer takes a touching cell, and the screen has no ques
 });
 
 test('duel: same questions for both, secret bets, and the winner stays', (context) => {
-  // Sorteio fixo: ao acaso, o primeiro pode errar tudo e o duelo empata.
+  // Sorteio fixo, para o resultado mudar o mínimo entre as rodadas de teste.
   let seed = 7;
   context.mock.method(
     Math,
@@ -1903,6 +1903,8 @@ test('duel: same questions for both, secret bets, and the winner stays', (contex
     () => (seed = (seed * 16_807) % 2_147_483_647) / 2_147_483_647,
   );
   const players = ['Ana', 'Bia', 'Caio', 'Duda'].map(join);
+  // Tempo de sobra: em 30 s, quem chuta às vezes não acerta nenhuma.
+  players[0]!.say({ type: 'host.rule', gameId: 'duel', key: 'seconds', value: 90 });
   play('duel', players);
   const view = (peer = screen) => peer.room.game as DuelView;
   const peerOf = (id: string) => players.find((peer) => peer.room.you === id)!;
