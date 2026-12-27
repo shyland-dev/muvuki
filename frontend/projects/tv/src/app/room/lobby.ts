@@ -7,8 +7,8 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { SpecialIcon, Logo, Elapsed, I18n, PlayerChip, buildQr } from '@muvuki/client';
-import { CHOICES, HOUSE, LIMITS, countPlayers, type RoomView } from '@muvuki/shared';
+import { GameIcon, Logo, Elapsed, I18n, PlayerChip, buildQr } from '@muvuki/client';
+import { CHOICES, GAMES, HOUSE, LIMITS, countPlayers, type RoomView } from '@muvuki/shared';
 import { CardComponent } from '@shyland-dev/ui';
 
 /** Jogos por página do mostruário: uma linha só, para a tela não crescer com o catálogo. */
@@ -17,7 +17,7 @@ const PAGE_MS = 5_000;
 
 @Component({
   selector: 'app-lobby',
-  imports: [SpecialIcon, Logo, CardComponent, Elapsed, PlayerChip],
+  imports: [GameIcon, Logo, CardComponent, Elapsed, PlayerChip],
   templateUrl: './lobby.html',
   styleUrl: './lobby.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,6 +25,7 @@ const PAGE_MS = 5_000;
 export class Lobby {
   readonly room = input.required<RoomView>();
   protected readonly i18n = inject(I18n);
+  protected readonly gameCount = GAMES.length;
   protected readonly maxPlayers = LIMITS.playersPerRoom;
   protected readonly address = `${location.host}/play`;
   private readonly code = computed(() => this.room().code);

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import {
+  GameIcon,
   Logo,
   Elapsed,
   I18n,
@@ -33,6 +34,7 @@ import { SettingsPanel } from './settings-panel';
 @Component({
   selector: 'app-lobby',
   imports: [
+    GameIcon,
     Logo,
     ButtonComponent,
     Elapsed,

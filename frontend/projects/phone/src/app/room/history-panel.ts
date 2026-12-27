@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { I18n, formatDuration } from '@muvuki/client';
+import { GameIcon, I18n, formatDuration } from '@muvuki/client';
 import type { RoomView } from '@muvuki/shared';
 
 /** Partidas anteriores e placares de outras formações da sala. */
 @Component({
   selector: 'app-history-panel',
+  imports: [GameIcon],
   templateUrl: './history-panel.html',
   styleUrl: './history-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

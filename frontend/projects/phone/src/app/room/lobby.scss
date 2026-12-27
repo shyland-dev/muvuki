@@ -102,6 +102,27 @@
   text-align: left;
 }
 
+/* Duas colunas no celular em pé, e mais quando a tela é mais larga. */
+.catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--shy-responsive-unit) * 66), 1fr));
+  row-gap: calc(var(--shy-responsive-unit) * 6);
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+}
+
+.playable {
+  --muvuki-icon-size: calc(var(--shy-responsive-unit) * 30);
+
+  grid-template-rows: auto auto 1fr auto;
+  align-items: start;
+}
+
+/* Sempre no pé do cartão. */
+.needs {
+  color: var(--muvuki-accent-400);
+  font-size: calc(var(--shy-responsive-unit) * 7);
+}
+
 /* Escolhas que não são jogos: lado a lado e em rosa, no topo. */
 .specials {
   display: grid;
@@ -139,6 +160,18 @@
 .text {
   grid-column-start: 1;
   grid-column-end: -1;
+}
+
+/* Em telas largas, as pessoas também ficam lado a lado, e as reações não se espalham. */
+.people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--shy-responsive-unit) * 135), 1fr));
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  column-gap: calc(var(--shy-responsive-unit) * 16);
+}
+
+app-reaction-bar {
+  max-width: calc(var(--shy-responsive-unit) * 260);
 }
 
 .row {

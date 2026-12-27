@@ -5,6 +5,7 @@ import {
   Countdown,
   Elapsed,
   GuideSteps,
+  GameIcon,
   Highlights,
   I18n,
   KeepAwake,
@@ -20,7 +21,7 @@ import {
   standings,
   teamStandings,
 } from '@muvuki/client';
-import { LIMITS, TOURNAMENT } from '@muvuki/shared';
+import { LIMITS, TOURNAMENT, type GameId } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { GuessStage } from './games/guess-stage';
 import { BlackjackStage } from './games/blackjack-stage';
@@ -71,6 +72,7 @@ function enterFullscreen(): void {
 @Component({
   selector: 'app-room',
   imports: [
+    GameIcon,
     Logo,
     ButtonComponent,
     BlackjackStage,
@@ -127,6 +129,11 @@ function enterFullscreen(): void {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RoomPage {
+  /** Endereço completo: dentro de uma variável de CSS, o relativo partiria do arquivo de estilos. */
+  protected iconOf(id: GameId): string {
+    return `url("${new URL(`games/${id}.svg`, document.baseURI).href}")`;
+  }
+
   protected readonly i18n = inject(I18n);
   protected readonly socket = inject(RoomSocket);
   protected readonly sound = inject(Sound);

@@ -13,6 +13,7 @@
 }
 
 .guide {
+  --muvuki-guide-columns: repeat(auto-fill, minmax(calc(var(--shy-responsive-unit) * 130), 1fr));
   --muvuki-art-unit: calc(var(--shy-responsive-unit) * 1.1);
 }
 
@@ -50,7 +51,14 @@ body {
   padding-left: calc(var(--shy-responsive-unit) * 10);
 }
 
+/* Listas em grade: em tablets e computadores, usam a largura da tela. */
+.sheet.wide {
+  max-width: calc(var(--shy-responsive-unit) * 560);
+}
+
 .headline {
+  --muvuki-icon-size: calc(var(--shy-responsive-unit) * 26);
+
   font-size: calc(var(--shy-responsive-unit) * 13);
   font-weight: 600;
   line-height: 1.25;

@@ -4,7 +4,7 @@
   <ol class="stack">
     @for (match of room().history; track $index) {
       <li class="match">
-        <strong>{{ t.games[match.gameId].name }}</strong>
+        <strong><mv-game-icon [game]="match.gameId" /> {{ t.games[match.gameId].name }}</strong>
         <span class="lead">{{ formatDuration(match.durationMs) }}</span>
         <span class="lead people">
           @for (score of match.scores; track score.name) {

@@ -74,10 +74,21 @@
   margin-bottom: 0;
   padding-left: 0;
   font-size: calc(var(--shy-responsive-unit) * 9);
+  /* Cabe até com nome em duas linhas e descrição em três, nas duas fileiras. */
+  line-height: 1.25;
   list-style-type: none;
 }
 
 .lineup li {
+  --muvuki-icon-size: calc(var(--shy-responsive-unit) * 24);
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  row-gap: calc(var(--shy-responsive-unit) * 1);
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+  text-align: left;
   animation-name: muvuki-rise;
   animation-duration: 400ms;
   animation-fill-mode: backwards;
@@ -103,6 +114,11 @@
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
   background-color: var(--shy-color-surface);
   color: var(--shy-color-text-muted);
+}
+
+.lineup mv-game-icon {
+  grid-row-start: 1;
+  grid-row-end: 3;
 }
 
 .lineup strong {

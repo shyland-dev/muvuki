@@ -10,6 +10,7 @@ import {
 import {
   Countdown,
   Elapsed,
+  GameIcon,
   GuideSteps,
   Highlights,
   I18n,
@@ -71,6 +72,7 @@ import { ReactionBar } from './reaction-bar';
 @Component({
   selector: 'app-room',
   imports: [
+    GameIcon,
     ButtonComponent,
     BlackjackPad,
     BluffPad,
