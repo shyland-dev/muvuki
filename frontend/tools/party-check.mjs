@@ -28,6 +28,7 @@ if (!t) throw new Error(`Unknown CHECK_LANGUAGE: ${language}`);
 const part = Number(process.env.CHECK_PART ?? 0);
 const isPart = (number) => !part || part === number;
 const PORT = 4390 + LANGUAGES.indexOf(language) + part * 10;
+const LONG_MESSAGE = 'mensagem bem comprida '.repeat(6).slice(0, 119);
 const DEVICE = { width: 360, height: 740, deviceScaleFactor: 2, mobile: true };
 const PANEL = { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false };
 /** Com e sem a barra do navegador, HD, 4K e 4:3. A última é a das capturas. */
@@ -137,9 +138,17 @@ try {
   const seen = [];
   const checkedPanels = new Set();
   const checkedControls = new Set();
+  let isChatChecked = false;
   /** Espera a etapa no painel e confere se tudo cabe nas duas telas. */
   const stage = async (name, timeout, deviceName = name) => {
     await panel.waitFor(`!!document.querySelector('[data-stage="${name}"]')`, timeout);
+    // Durante as partidas, o chat também aparece no painel e avisa em cada aparelho.
+    if (name.includes('-') && !isChatChecked) {
+      isChatChecked = true;
+      for (const bot of bots.slice(0, 2)) bot.send({ type: 'chat', text: LONG_MESSAGE });
+      await panel.waitFor(`document.querySelectorAll('app-chat-feed p').length === 2`);
+      await device.waitFor(`document.querySelectorAll('app-chat-notice p').length === 1`);
+    }
     // Nas capturas, espera as animações de entrada.
     await sleep(shots ? 900 : 150);
     const label = `${String(seen.length + 1).padStart(2, '0')}-${name}`;
@@ -469,8 +478,7 @@ try {
     await panel.waitFor(`!document.querySelector('mv-reactions div')`);
 
     // Chat: a mensagem mais longa cabe nas duas telas, e o contador some ao abrir
-    const longest = 'mensagem bem comprida '.repeat(6).slice(0, 119);
-    for (const bot of bots.slice(0, 3)) bot.send({ type: 'chat', text: longest });
+    for (const bot of bots.slice(0, 3)) bot.send({ type: 'chat', text: LONG_MESSAGE });
     await device.waitFor(`document.querySelector('[data-testid="chat"] b')?.innerText === '3'`);
     await panel.waitFor(`document.querySelectorAll('app-chat-feed p').length === 2`);
     await device.evaluate(`document.querySelector('[data-testid="chat"]').click()`);

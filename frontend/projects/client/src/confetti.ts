@@ -10,9 +10,10 @@ const SIZES = {
 } as const;
 const SHAPES = ['strip', 'square', 'dot'] as const;
 
-/** As cores de quem ganhou a rodada que acabou de fechar, ou nada se ninguém pontuou ou ela ainda corre. */
+/** As cores de quem ganhou a rodada que acabou de fechar. Nada se ela corre, ninguém pontuou ou o grupo perdeu. */
 export function roundWinners(room: RoomView | null): readonly number[] {
-  if (room?.game?.phase !== 'reveal') return [];
+  const game = room?.game;
+  if (!room || game?.phase !== 'reveal' || ('won' in game && game.won === false)) return [];
   const scores = room.match?.rounds.at(-1) ?? [];
   const best = Math.max(0, ...scores.map(({ points }) => points));
   if (!best) return [];

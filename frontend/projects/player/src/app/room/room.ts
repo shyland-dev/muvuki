@@ -36,6 +36,7 @@ import { SEAT_MS, TOURNAMENT, type EffectChoice, type OptionKey } from '@muvuki/
 import { Router } from '@angular/router';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { JoinForm } from '../join/join-form';
+import { ChatNotice } from './chat-notice';
 import { GuessPad } from './games/guess-pad';
 import { GolfPad } from './games/golf-pad';
 import { TrucoPad } from './games/truco-pad';
@@ -120,6 +121,7 @@ import { Watch } from './watch';
 @Component({
   selector: 'app-room',
   imports: [
+    ChatNotice,
     Confetti,
     LightNotice,
     GameIcon,
