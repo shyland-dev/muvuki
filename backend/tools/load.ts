@@ -1,10 +1,12 @@
-// Teste de carga: enche o servidor até o limite de salas, com todos jogando, e mede o atraso das respostas.
+// Teste de carga: enche o servidor até o limite de conexões, com salas cheias, com todos jogando, e mede o atraso das respostas.
 // Uso: node backend/tools/load.ts [url]. O servidor precisa de TRUST_PROXY=1, para cada sala ter um IP simulado.
 import { AVATARS, LIMITS, type ClientMessage, type ServerMessage } from '@muvuki/shared';
 import { WebSocket } from 'ws';
 
 const url = process.argv[2] ?? 'http://localhost:3000';
 const DURATION_MS = 20_000;
+/** Cada sala tem um painel e todas as vagas ocupadas. */
+const ROOMS = Math.floor(LIMITS.connections / (LIMITS.playersPerRoom + 1));
 const delays: number[] = [];
 let messages = 0;
 let failures = 0;
@@ -70,7 +72,7 @@ async function openRoom(index: number): Promise<void> {
   }
 }
 
-await Promise.all(Array.from({ length: LIMITS.rooms }, (_, index) => openRoom(index)));
+await Promise.all(Array.from({ length: ROOMS }, (_, index) => openRoom(index)));
 await new Promise((resolve) => setTimeout(resolve, DURATION_MS));
 const health = (await (await fetch(`${url}/api/health`)).json()) as object;
 finished = true;

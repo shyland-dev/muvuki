@@ -2,6 +2,19 @@
 <details>
   <summary>{{ t.settings }}</summary>
   <div class="stack">
+    <app-access-picker [(access)]="access" [(password)]="password" />
+    @if (canSaveAccess()) {
+      <button
+        shyButton
+        type="button"
+        size="sm"
+        block
+        data-testid="save-access"
+        (click)="saveAccess()"
+      >
+        {{ t.save }}
+      </button>
+    }
     @if (game(); as game) {
       <h2 class="lead">{{ t.rulesOf(t.games[game.id].name) }}</h2>
       @for (rule of rules(); track rule.key) {

@@ -155,9 +155,30 @@ ul {
 
 li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: center;
   column-gap: calc(var(--shy-responsive-unit) * 5);
+}
+
+.tag {
+  color: var(--shy-color-text-muted);
+  font-size: calc(var(--shy-responsive-unit) * 7);
+  font-weight: 400;
+}
+
+.mute {
+  padding-top: calc(var(--shy-responsive-unit) * 3);
+  padding-right: calc(var(--shy-responsive-unit) * 4);
+  padding-bottom: calc(var(--shy-responsive-unit) * 3);
+  padding-left: calc(var(--shy-responsive-unit) * 4);
+  border-top-style: none;
+  border-right-style: none;
+  border-bottom-style: none;
+  border-left-style: none;
+  background-color: transparent;
+  color: var(--shy-color-primary-text);
+  font-family: inherit;
+  font-size: calc(var(--shy-responsive-unit) * 7.5);
 }
 
 li .option {

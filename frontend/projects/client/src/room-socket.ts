@@ -71,6 +71,8 @@ export class RoomSocket {
   readonly chat = signal<readonly ChatMessage[]>([]);
   /** As que acabaram de chegar, para o painel mostrar por um instante. */
   readonly recentChat = signal<readonly ChatMessage[]>([]);
+  /** Pessoas que este aparelho silenciou no chat, enquanto durar a sala. */
+  readonly muted = signal<ReadonlySet<string>>(new Set());
   /** Sala que esta página só assiste, sem sessão guardada. */
   watched: string | null = null;
   readonly you = computed(
@@ -170,7 +172,11 @@ export class RoomSocket {
     const message =
       this.opening ??
       (this.watched
-        ? { type: 'screen.watch' as const, code: this.watched }
+        ? {
+            type: 'screen.watch' as const,
+            code: this.watched,
+            token: this.playerToken(this.watched),
+          }
         : session && this.resumeMessage(session));
     if (!message) return this.end();
 
@@ -185,6 +191,24 @@ export class RoomSocket {
       this.detach();
       this.retry();
     }, CONNECT_TIMEOUT_MS);
+  }
+
+  /** Quem assiste já está na sala: a sessão do aparelho dispensa a senha dela. */
+  private playerToken(code: string): string | undefined {
+    try {
+      const session = JSON.parse(localStorage.getItem('muvuki.player') ?? 'null') as Session | null;
+      return session?.code === code ? session.token : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  toggleMute(playerId: string): void {
+    this.muted.update((muted) => {
+      const next = new Set(muted);
+      if (!next.delete(playerId)) next.add(playerId);
+      return next;
+    });
   }
 
   private resumeMessage({ code, token }: Session): ClientMessage {
@@ -322,6 +346,7 @@ export class RoomSocket {
     this.detach();
     this.opening = null;
     if (!keepSession && !this.watched) this.store(null);
+    this.muted.set(new Set());
     this.room.set(null);
     this.status.set('idle');
   }
