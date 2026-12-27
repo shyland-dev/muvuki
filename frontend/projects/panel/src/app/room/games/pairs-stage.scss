@@ -2,6 +2,7 @@
   display: contents;
 }
 .boards {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 40);
   --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 12);
   display: grid;
   grid-auto-flow: column;
@@ -11,11 +12,13 @@
   font-size: calc(var(--shy-responsive-unit) * 10);
 }
 .boards.one {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 58);
   --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 18);
   grid-auto-columns: calc(var(--shy-responsive-unit) * 230);
   font-size: calc(var(--shy-responsive-unit) * 14);
 }
 .boards.many {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 25);
   --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 9);
   grid-auto-flow: row;
   grid-template-columns: repeat(3, calc(var(--shy-responsive-unit) * 110));

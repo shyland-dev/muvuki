@@ -568,6 +568,96 @@ export const SCENES: Record<GameId, readonly Scene[]> = {
       'Fuera del blanco no vale nada. Con cada dardo, la mira oscila más rápido.',
     ),
   ],
+  bowling: [
+    say(
+      [{ pins: [] }],
+      'A mira vai e volta. O primeiro toque trava o lado, e o segundo, a direção.',
+      'The aim swings back and forth. The first tap locks the side, the second one the direction.',
+      'La mira va y viene. El primer toque fija el lado, y el segundo, la dirección.',
+    ),
+    yes(
+      [{ pins: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }, '=', { text: '30' }],
+      'Derrubou os dez de uma vez? É strike, e vale 30 pontos.',
+      'All ten at once? That is a strike, worth 30 points.',
+      '¿Los diez de una vez? Es strike, y vale 30 puntos.',
+    ),
+    yes(
+      [{ pins: [0, 1, 2, 3, 4, 5, 7] }, '>', { pins: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }, '=', { text: '17' }], // prettier-ignore
+      'Sobrou pino? Jogue a segunda bola. O spare vale 10 mais os pinos da primeira.',
+      'Pins left? Roll the second ball. A spare is worth 10 plus the pins of the first one.',
+      '¿Quedaron bolos? Lanza la segunda bola. El spare vale 10 más los bolos de la primera.',
+    ),
+    say(
+      [{ pins: [0, 1, 2, 4] }],
+      'Mire um pouco ao lado do pino da frente: bem no meio, os do canto costumam ficar.',
+      'Aim slightly beside the front pin: dead center often leaves the corner ones.',
+      'Apunta un poco al lado del bolo de delante: justo al centro, los de la esquina suelen quedar.',
+    ),
+    no(
+      [{ pins: [] }, '=', { text: '0' }],
+      'Torto demais, a bola cai na canaleta.',
+      'Too crooked, and the ball goes into the gutter.',
+      'Demasiado torcida, la bola cae en la canaleta.',
+    ),
+  ],
+  pegs: [
+    say(
+      [{ pegs: [10, 17, 22, 23, 24, 25, 26, 31, 38] }],
+      'Toque em um pino e na casa vazia para onde ele vai pular.',
+      'Tap a peg, then the empty hole it will jump to.',
+      'Toca una ficha y luego la casilla vacía a la que va a saltar.',
+    ),
+    yes(
+      [{ pegs: [23, 24] }, '>', { pegs: [25] }],
+      'O pino pula por cima do vizinho, em linha reta, e o vizinho sai do tabuleiro.',
+      'A peg jumps over its neighbor in a straight line, and the neighbor leaves the board.',
+      'La ficha salta sobre su vecina, en línea recta, y la vecina sale del tablero.',
+    ),
+    say(
+      [{ pegs: [10, 24, 26] }],
+      'Travou? Desfaça quantas jogadas quiser ou toque em Terminei.',
+      'Stuck? Undo as many moves as you like, or tap I’m done.',
+      '¿Te trabaste? Deshaz las jugadas que quieras o toca Terminé.',
+    ),
+    yes(
+      [{ pegs: [24] }, '=', { text: '100' }],
+      'Quanto menos pinos sobrarem, mais pontos. Um só vale 100!',
+      'The fewer pegs left, the more points. A single one is worth 100!',
+      'Cuantas menos fichas queden, más puntos. ¡Una sola vale 100!',
+    ),
+  ],
+  briscola: [
+    say(
+      [suits([14, 3], [4, 0], [12, 1])],
+      'Um contra um, com três cartas na mão. Cada um joga uma, e quem vence leva as duas.',
+      'One on one, with three cards in hand. Each plays one, and the winner takes both.',
+      'Uno contra uno, con tres cartas en la mano. Cada uno juega una, y quien gana se lleva las dos.',
+    ),
+    say(
+      [suits([14, 0], [7, 0], [13, 0], [11, 0], [12, 0])],
+      'Ás vale 11 e sete vale 10. Depois vêm rei, valete e dama: 4, 3 e 2. O resto não vale nada.',
+      'Aces are worth 11 and sevens 10. Then king, jack and queen: 4, 3 and 2. The rest is worth nothing.',
+      'El as vale 11 y el siete, 10. Después, rey, jota y reina: 4, 3 y 2. El resto no vale nada.',
+    ),
+    yes(
+      [suits([14, 0], [2, 3])],
+      'O naipe virado é o trunfo. Até o dois de trunfo vence um ás de outro naipe!',
+      'The turned-up suit is the trump. Even a two of trumps beats an ace of another suit!',
+      'El palo descubierto es el triunfo. ¡Hasta el dos de triunfo le gana a un as de otro palo!',
+    ),
+    no(
+      [suits([5, 1], [14, 2])],
+      'Naipe diferente e sem trunfo? Perde para a primeira carta, por mais alta que seja.',
+      'Different suit and no trump? It loses to the first card, however high it is.',
+      '¿Otro palo y sin triunfo? Pierde contra la primera carta, por alta que sea.',
+    ),
+    yes(
+      [people(['74', '46'], 0)],
+      'São 120 pontos no baralho. Quem passar de 60 vence.',
+      'There are 120 points in the deck. Go over 60 to win.',
+      'Hay 120 puntos en la baraja. Gana quien pase de 60.',
+    ),
+  ],
   ludo: [
     say(
       [dice([6]), '>', grid('0...')],

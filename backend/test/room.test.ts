@@ -47,6 +47,9 @@ import type {
 } from '@muvuki/shared';
 import {
   type BingoView,
+  type BowlingView,
+  type BriscolaView,
+  type PegsView,
   type DartsView,
   type DonkeyView,
   type HangmanView,
@@ -60,6 +63,9 @@ import {
   openCells,
   type SeenQuestions,
 } from '@muvuki/shared';
+import { frameScore, knock, BowlingGame } from '../src/games/bowling.ts';
+import { beatsLead, BriscolaGame } from '../src/games/briscola.ts';
+import { jump, pegSteps, PEG_BOARDS, PegsGame } from '../src/games/pegs.ts';
 import { giveAwards } from '../src/awards.ts';
 import { GROUP_SETS } from '../src/games/group-sets.ts';
 import { createGroups, hasOneAnswer } from '../src/games/groups.ts';
@@ -3816,4 +3822,74 @@ test('darts: the rings of the board and three darts each', () => {
   assert.equal((game.view(null, 0) as DartsView).seats[0]!.darts.length, 3);
   playOut(game, context.players, () => {});
   assert.equal(game.history.length, 2);
+});
+
+test('bowling: gutters, strikes and two balls per round', () => {
+  const all = Array.from({ length: 10 }, (_, pin) => pin);
+  assert.deepEqual(knock(all, 0, 22), []);
+  assert.deepEqual(knock([9], 18, 18), [9]);
+  assert.ok([2, 2.5, 3, 3.5].some((to) => knock(all, 0, to).length === 10));
+  assert.ok(knock(all, 0, 14).length < 7);
+  assert.deepEqual([frameScore([10]), frameScore([7, 3]), frameScore([4, 2]), frameScore([])], [30, 17, 6, 0]); // prettier-ignore
+  const context = contextOf(4, 3);
+  const game = new BowlingGame(context, 0);
+  for (let ball = 0; ball < 3; ball++)
+    game.act('p0', { type: 'dart', round: 1, x: -100, y: -100 }, 0);
+  assert.deepEqual((game.view(null, 0) as BowlingView).seats[0]!.frames, [[0, 0]]);
+  playOut(game, context.players, () => {
+    for (const { frames } of (game.view(null, 0) as BowlingView).seats)
+      for (const frame of frames) assert.ok(frame.reduce((sum, pins) => sum + pins, 0) <= 10);
+  });
+  assert.equal(game.history.length, 3);
+});
+
+test('pegs: jumps, undo and a way to finish in the center', () => {
+  assert.deepEqual(PEG_BOARDS.map((cells) => cells.length), [9, 16, 32]); // prettier-ignore
+  assert.equal(pegSteps(new Set(PEG_BOARDS[2])).length, 4);
+  // Busca em profundidade nos dois menores: dá para acabar com um só, no meio.
+  for (const cells of PEG_BOARDS.slice(0, 2)) {
+    const seen = new Set<string>();
+    const solves = (now: ReadonlySet<number>): boolean => {
+      if (now.size === 1) return now.has(24);
+      const key = [...now].sort((a, b) => a - b).join();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return pegSteps(now).some((step) => solves(jump(now, step)));
+    };
+    assert.ok(solves(new Set(cells)));
+  }
+  const context = contextOf(3, 3);
+  const game = new PegsGame(context, 0);
+  const view = () => game.view('p0', 0) as PegsView;
+  const choose = (option: number) =>
+    game.act('p0', { type: 'choose', round: view().yourStep, option }, 0);
+  choose(100);
+  assert.equal(view().canUndo, false);
+  choose(0);
+  assert.equal(view().seats[0]!.cells.length, 8);
+  choose(100);
+  assert.deepEqual([view().seats[0]!.cells.length, view().canUndo], [9, false]);
+  assert.deepEqual((game.view(null, 0) as PegsView).yourSteps, []);
+  playOut(game, context.players, () => {});
+  assert.equal(game.history.length, 3);
+});
+
+test('briscola: trumps, secret hands and 120 points in every match', () => {
+  const card = (rank: number, suit: number) => ({ rank, suit });
+  assert.equal(beatsLead(card(7, 0), card(14, 0), 3), true);
+  assert.equal(beatsLead(card(13, 0), card(7, 0), 3), true);
+  assert.equal(beatsLead(card(2, 0), card(14, 1), 3), false);
+  assert.equal(beatsLead(card(14, 0), card(2, 3), 3), true);
+  for (const count of [2, 5, 12]) {
+    const context = contextOf(count, 1);
+    const game = new BriscolaGame(context, 0);
+    playOut(game, context.players, () => {
+      const view = game.view(null, 0) as BriscolaView;
+      assert.deepEqual(view.yourHand, []);
+      assert.ok(!JSON.stringify(view).includes('hands') && !JSON.stringify(view).includes('stock'));
+      for (const board of view.boards) {
+        if (board.result !== null) assert.equal(board.points[0] + board.points[1], 120);
+      }
+    });
+  }
 });

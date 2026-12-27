@@ -1,0 +1,45 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.bowling.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (seat(); as seat) {
+  <h1 class="headline" role="status">
+    @if (isRolling()) {
+      …
+    } @else if (canThrow()) {
+      {{ locked() === null ? t.bowlingSide : t.bowlingWay }}
+    } @else {
+      {{ result(seat.frames.at(-1) ?? []) }}
+    }
+  </h1>
+  <mv-bowling-lane
+    [balls]="seat.balls"
+    [aim]="aim()"
+    [color]="socket.colorOf(you())"
+    (pointerdown)="touch()"
+  />
+  <p class="frames">
+    @for (frame of seat.frames.slice(-5); track $index) {
+      <span>{{ marks(frame) || '·' }}</span>
+    }
+  </p>
+  @if (game().phase === 'throwing') {
+    <button shyButton type="button" size="lg" block [disabled]="!aim()" (click)="touch()">
+      {{ locked() === null ? t.dartsLock : t.bowlingThrow }}
+    </button>
+  }
+  <p class="lead">{{ t.points(seat.total) }}</p>
+}
+@if (!socket.hasScreen() || !seat()) {
+  <ul class="rivals">
+    @for (item of game().seats; track item.playerId) {
+      @if (item.playerId !== you()) {
+        <li>
+          <mv-player [playerId]="item.playerId" />
+          <strong>{{ marks(item.frames.at(-1) ?? []) }} · {{ item.total }}</strong>
+        </li>
+      }
+    }
+  </ul>
+}

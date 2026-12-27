@@ -218,6 +218,15 @@ export const es: Messages = {
     },
     mill: { name: 'Molino', description: 'Forma tríos, quita piezas y acorrala al rival.' },
     darts: { name: 'Dardos', description: 'Fija la mira en el momento justo y da en el centro.' },
+    bowling: {
+      name: 'Bolos',
+      description: 'Fija el lado y la dirección, y derriba los diez bolos.',
+    },
+    pegs: { name: 'Senku', description: 'Salta y quita fichas hasta que quede una sola.' },
+    briscola: {
+      name: 'Brisca',
+      description: 'Guarda el triunfo y llévate las cartas que más valen.',
+    },
     rps: {
       name: 'Piedra, Papel o Tijera',
       description: 'Eliminatoria: quien pierde se vuelve fan.',
@@ -631,6 +640,26 @@ export const es: Messages = {
   },
   millHands: (count) => `Piezas por colocar: ${count}`,
   millSpot: (spot) => `Punto ${spot}`,
+  // Boliche
+  bowlingSide: 'Elige el lado',
+  bowlingWay: 'Ahora, la dirección',
+  bowlingThrow: 'Lanzar la bola',
+  bowlingPins: (count) => plural(count, 'bolo', 'bolos'),
+  bowlingGutter: 'Ningún bolo…',
+  // Resta Um
+  pegsGoal: 'Deja una sola ficha',
+  pegsLeft: (count) => plural(count, 'ficha', 'fichas'),
+  pegsStuck: 'Sin saltos: deshaz o termina',
+  pegsWon: '¡Quedó una!',
+  pegsUndo: 'Deshacer',
+  pegsDone: 'Terminé',
+  pegSpot: (spot) => `Casilla ${spot}`,
+  // Bisca
+  briscolaTrump: 'Triunfo',
+  briscolaDeck: (count) => `Mazo: ${count}`,
+  briscolaLead: 'Abre con una carta',
+  briscolaReply: 'Responde con una carta',
+  briscolaHand: 'Tu mano',
   // Dardos
   dartsSide: 'Fija el lado',
   dartsHeight: 'Ahora, la altura',
@@ -1566,6 +1595,21 @@ export const es: Messages = {
       'Uno contra uno. Primero, cada uno coloca nueve piezas en el tablero. Después, las piezas se mueven.',
       'Tres en línea quitan una pieza del otro.',
       'Gana quien deje al rival con dos piezas o sin salida.',
+    ],
+    bowling: [
+      'Toca para fijar el lado y toca de nuevo para fijar la dirección.',
+      'Son dos bolas por ronda. Los diez de una vez son un strike.',
+      'El strike vale 30, el spare vale 10 más la primera bola, y el resto, los bolos.',
+    ],
+    pegs: [
+      'Cada uno tiene su tablero. Una ficha salta sobre otra.',
+      'La ficha saltada sale del tablero.',
+      'Cuantas menos fichas queden, más puntos. Una sola vale 100.',
+    ],
+    briscola: [
+      'Uno contra uno. Cada uno juega una carta, y la más fuerte del palo se lleva las dos.',
+      'El triunfo le gana a cualquier otro palo.',
+      'El as vale 11 y el siete, 10. Gana quien pase de 60 puntos.',
     ],
     darts: [
       'Toca para fijar el lado y toca de nuevo para fijar la altura.',

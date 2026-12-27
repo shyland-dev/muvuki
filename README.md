@@ -45,10 +45,10 @@ No aparelho de cada pessoa:
 
 <!-- jogos -->
 
-**76 jogos**, com nome e regras em três idiomas:
+**79 jogos**, com nome e regras em três idiomas:
 
 <details>
-<summary><b>Conversa e risada</b> (21)</summary>
+<summary><b>Conversa e risada</b> (22)</summary>
 
 |                                                                              | Jogo                    | Como é                                                   | Jogadores |
 | ---------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------- | --------- |
@@ -58,6 +58,7 @@ No aparelho de cada pessoa:
 | <img src="frontend/projects/client/games/donkey.svg" alt="" width="40" />    | **Burro**               | Junte quatro iguais e bata na mesa. O último é o burro!  | 3 ou mais |
 | <img src="frontend/projects/client/games/bingo.svg" alt="" width="40" />     | **Bingo**               | Marque a sua cartela e grite antes de todo mundo.        | 2 ou mais |
 | <img src="frontend/projects/client/games/darts.svg" alt="" width="40" />     | **Dardos**              | Trave a mira na hora certa e acerte o centro.            | 1 ou mais |
+| <img src="frontend/projects/client/games/bowling.svg" alt="" width="40" />   | **Boliche**             | Trave o lado e a direção, e derrube os dez pinos.        | 1 ou mais |
 | <img src="frontend/projects/client/games/penalty.svg" alt="" width="40" />   | **Pênaltis**            | Escolha o canto, pule no gol e saia para o abraço.       | 2 ou mais |
 | <img src="frontend/projects/client/games/liar.svg" alt="" width="40" />      | **Mentiroso**           | Aposte nos dados que ninguém vê. Ou duvide!              | 2 ou mais |
 | <img src="frontend/projects/client/games/sticks.svg" alt="" width="40" />    | **Porrinha**            | Quantos palitos há em todas as mãos?                     | 2 ou mais |
@@ -107,7 +108,7 @@ No aparelho de cada pessoa:
 </details>
 
 <details>
-<summary><b>Tabuleiro e cartas</b> (22)</summary>
+<summary><b>Tabuleiro e cartas</b> (24)</summary>
 
 |                                                                              | Jogo                    | Como é                                                        | Jogadores |
 | ---------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------- | --------- |
@@ -124,6 +125,8 @@ No aparelho de cada pessoa:
 | <img src="frontend/projects/client/games/golf.svg" alt="" width="40" />      | **Minigolfe**           | Mire, puxe e acerte em poucas tacadas.                        | 1 ou mais |
 | <img src="frontend/projects/client/games/truco.svg" alt="" width="40" />     | **Truco**               | Peça, blefe e corra. Truco paulista até 12.                   | 2 ou mais |
 | <img src="frontend/projects/client/games/mill.svg" alt="" width="40" />      | **Trilha**              | Forme trincas, tire peças e encurrale o rival.                | 2 ou mais |
+| <img src="frontend/projects/client/games/pegs.svg" alt="" width="40" />      | **Resta Um**            | Pule e tire os pinos até sobrar um só.                        | 1 ou mais |
+| <img src="frontend/projects/client/games/briscola.svg" alt="" width="40" />  | **Bisca**               | Guarde o trunfo e leve as cartas que valem mais.              | 2 ou mais |
 | <img src="frontend/projects/client/games/ludo.svg" alt="" width="40" />      | **Ludo**                | Jogue o dado, capture e leve suas peças ao centro.            | 2 ou mais |
 | <img src="frontend/projects/client/games/mancala.svg" alt="" width="40" />   | **Mancala**             | Semeie, capture e encha o seu depósito.                       | 2 ou mais |
 | <img src="frontend/projects/client/games/president.svg" alt="" width="40" /> | **Presidente**          | Livre-se das cartas e mande na próxima rodada.                | 3 ou mais |

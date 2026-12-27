@@ -67,6 +67,10 @@
           <app-hangman-pad [game]="game" />
         } @else if (game.id === 'darts') {
           <app-darts-pad [game]="game" />
+        } @else if (game.id === 'bowling') {
+          <app-bowling-pad [game]="game" />
+        } @else if (game.id === 'pegs') {
+          <app-pegs-pad [game]="game" />
         } @else if (game.id === 'blackjack') {
           <app-blackjack-pad [game]="game" />
         } @else if (game.id === 'choice') {
@@ -114,6 +118,7 @@
         } @else if (
           game.id === 'mancala' ||
           game.id === 'mill' ||
+          game.id === 'briscola' ||
           game.id === 'four' ||
           game.id === 'ultimate' ||
           game.id === 'chess' ||

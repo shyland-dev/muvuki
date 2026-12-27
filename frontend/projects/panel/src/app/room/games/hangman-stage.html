@@ -10,7 +10,7 @@
   } @else {
     <p class="word">{{ t.hangmanLetters(game().length) }}</p>
   }
-  <ul class="boards">
+  <ul class="boards" [class.few]="game().boards.length < 4">
     @for (board of game().boards; track board.playerId) {
       <li [class.out]="board.misses === maxMisses">
         <mv-gallows [misses]="board.misses" [color]="socket.colorOf(board.playerId)" />

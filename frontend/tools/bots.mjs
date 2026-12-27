@@ -101,6 +101,8 @@ export function createBots({ port, language, problems, bots }) {
         game.yours?.step,
         game.yours?.kick,
         game.yourPick,
+        game.yourStep,
+        game.seats?.find((seat) => seat.playerId === this.room.you)?.balls?.length,
         game.yourMarks?.length,
         game.balls?.length,
         game.yourLetters?.length,
@@ -145,6 +147,9 @@ export function createBots({ port, language, problems, bots }) {
                 'hangman',
                 'mill',
                 'darts',
+                'bowling',
+                'pegs',
+                'briscola',
                 'penalty',
                 'yacht',
                 'liar',
@@ -366,6 +371,22 @@ export function createBots({ port, language, problems, bots }) {
           if (this.waits || !board || board.result !== null) return null;
           if (board.players[board.turn] !== you) return null;
           return { type: 'choose', round: board.moves, option: board.moves % board.steps.length };
+        }
+        case 'briscola-playing': {
+          const board = game.boards.find((item) => item.players.includes(you));
+          if (this.waits || !board || board.result !== null) return null;
+          if (board.players[board.turn] !== you) return null;
+          return { type: 'choose', round: board.moves, option: 0 };
+        }
+        case 'pegs-playing': {
+          if (this.waits || game.seats.find((seat) => seat.playerId === you).isDone) return null;
+          return { type: 'choose', round: game.yourStep, option: game.yourSteps.length ? 0 : 101 };
+        }
+        case 'bowling-throwing': {
+          const own = game.seats.find((seat) => seat.playerId === you);
+          const pins = own.balls.reduce((sum, { fallen }) => sum + fallen.length, 0);
+          if (this.waits || own.balls.length === 2 || pins === 10) return null;
+          return { type: 'dart', round: game.round, x: 0, y: this.index * 9 - 40 };
         }
         case 'darts-throwing': {
           const own = game.seats.find((seat) => seat.playerId === you);

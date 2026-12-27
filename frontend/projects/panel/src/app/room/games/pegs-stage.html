@@ -1,0 +1,21 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.pegs.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <ul class="boards" [class.few]="game().seats.length < 4">
+    @for (seat of game().seats; track seat.playerId) {
+      <li>
+        <mv-pegs-board [cells]="seat.cells" [color]="socket.colorOf(seat.playerId)" />
+        <div>
+          <mv-player [playerId]="seat.playerId" />
+          <strong [class.right]="seat.isDone">
+            {{ seat.points === null ? seat.cells.length : '+' + seat.points }}
+          </strong>
+          <span>{{ t.pegsLeft(seat.cells.length) }}</span>
+        </div>
+      </li>
+    }
+  </ul>
+</section>

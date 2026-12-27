@@ -44,6 +44,8 @@ import { DonkeyStage } from './games/donkey-stage';
 import { BingoStage } from './games/bingo-stage';
 import { HangmanStage } from './games/hangman-stage';
 import { DartsStage } from './games/darts-stage';
+import { BowlingStage } from './games/bowling-stage';
+import { PegsStage } from './games/pegs-stage';
 import { BlackjackStage } from './games/blackjack-stage';
 import { ChoiceStage } from './games/choice-stage';
 import { LastCardStage } from './games/last-card-stage';
@@ -104,6 +106,8 @@ import { ShowRoom } from './show-room';
     BingoStage,
     HangmanStage,
     DartsStage,
+    BowlingStage,
+    PegsStage,
     LudoStage,
     PenaltyStage,
     PresidentStage,

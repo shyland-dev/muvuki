@@ -47,6 +47,8 @@ import { DonkeyPad } from './games/donkey-pad';
 import { BingoPad } from './games/bingo-pad';
 import { HangmanPad } from './games/hangman-pad';
 import { DartsPad } from './games/darts-pad';
+import { BowlingPad } from './games/bowling-pad';
+import { PegsPad } from './games/pegs-pad';
 import { BlackjackPad } from './games/blackjack-pad';
 import { ChoicePad } from './games/choice-pad';
 import { LastCardPad } from './games/last-card-pad';
@@ -109,6 +111,8 @@ import { Watch } from './watch';
     BingoPad,
     HangmanPad,
     DartsPad,
+    BowlingPad,
+    PegsPad,
     LudoPad,
     PenaltyPad,
     PresidentPad,

@@ -1,0 +1,66 @@
+:host {
+  display: contents;
+}
+
+.boards {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 10);
+
+  display: grid;
+  grid-template-columns: repeat(4, calc(var(--shy-responsive-unit) * 128));
+  row-gap: calc(var(--shy-responsive-unit) * 6);
+  column-gap: calc(var(--shy-responsive-unit) * 8);
+  justify-content: center;
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  font-size: calc(var(--shy-responsive-unit) * 9);
+  list-style-type: none;
+}
+
+/* Com pouca gente, uma linha só, no meio. */
+.boards.few {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: calc(var(--shy-responsive-unit) * 128);
+}
+
+.boards li {
+  display: grid;
+  grid-template-columns: calc(var(--shy-responsive-unit) * 66) minmax(0, 1fr);
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+  padding-top: calc(var(--shy-responsive-unit) * 4);
+  padding-right: calc(var(--shy-responsive-unit) * 5);
+  padding-bottom: calc(var(--shy-responsive-unit) * 4);
+  padding-left: calc(var(--shy-responsive-unit) * 5);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 6);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
+  background-color: var(--shy-neutral-900);
+  text-align: left;
+}
+
+.boards li > div {
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  justify-items: start;
+  min-width: 0;
+}
+
+.boards mv-player {
+  max-width: 100%;
+}
+
+.boards strong {
+  font-size: calc(var(--shy-responsive-unit) * 14);
+}
+
+.boards .right {
+  color: var(--muvuki-accent-400);
+}

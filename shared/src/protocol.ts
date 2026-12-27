@@ -142,6 +142,9 @@ export const GAME_IDS = [
   'hangman',
   'mill',
   'darts',
+  'bowling',
+  'pegs',
+  'briscola',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -275,6 +278,11 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'mill', minPlayers: 2, rules: { seconds: [20, 8, 90, 2], rounds: [1, 1, 4, 1] } },
   /** `seconds`: tempo para os três dardos. */
   { id: 'darts', minPlayers: 1, rules: { seconds: [30, 15, 90, 5], rounds: [3, 1, 8, 1] } },
+  /** `seconds`: tempo para as duas bolas. */
+  { id: 'bowling', minPlayers: 1, rules: { seconds: [25, 12, 60, 1], rounds: [5, 1, 10, 1] } },
+  /** `seconds`: tempo para o tabuleiro inteiro. */
+  { id: 'pegs', minPlayers: 1, rules: { seconds: [90, 30, 300, 15], rounds: [3, 1, 6, 1] } },
+  { id: 'briscola', minPlayers: 2, rules: { seconds: [15, 6, 60, 1], rounds: [1, 1, 4, 1] } },
   /** `seconds`: tempo para jogar o dado e para escolher a peça. */
   { id: 'ludo', minPlayers: 2, rules: { seconds: [15, 6, 45, 1] } },
   { id: 'penalty', minPlayers: 2, rules: { seconds: [15, 6, 45, 1], rounds: [5, 1, 12, 1] } },
@@ -466,6 +474,9 @@ export const TAGS_OF: Readonly<Record<GameId, readonly [GameTag, ...GameTag[]]>>
   hangman: ['quiz', 'casual'],
   mill: ['board', 'versus'],
   darts: ['party', 'versus', 'casual'],
+  bowling: ['party', 'versus', 'casual'],
+  pegs: ['board', 'casual'],
+  briscola: ['board', 'versus'],
   penalty: ['party', 'versus', 'casual'],
   president: ['board', 'versus'],
   yacht: ['board', 'versus', 'casual'],
@@ -671,7 +682,7 @@ export type GameAction =
       readonly angle: number;
       readonly power: number;
     }
-  /** Um dardo. O centro do alvo é 0, e a borda fica a 100. */
+  /** Uma mira dupla. Dardos: o centro do alvo é 0, e a borda fica a 100. Boliche: o lado e a direção, de -100 a 100. */
   | { readonly type: 'dart'; readonly round: number; readonly x: number; readonly y: number }
   /** Casas dos quebra-cabeças ou palavras do Quatro Grupos. */
   | { readonly type: 'cells'; readonly round: number; readonly values: readonly number[] }
@@ -1978,7 +1989,84 @@ export interface MillBoard extends PairBoard {
 export interface MillView extends PairsView<MillBoard> {
   readonly id: 'mill';
 }
-export type DuelBoardView = FourView | UltimateView | TableView | MancalaView | MillView;
+
+/** Bisca. O baralho não tem 8, 9 e 10. A jogada é a posição da carta na mão. */
+export interface BriscolaBoard extends PairBoard {
+  /** Fica embaixo do monte e é a última a ser comprada. */
+  readonly trump: SuitCard;
+  /** Cartas no monte, com o trunfo. */
+  readonly deck: number;
+  /** A carta à espera da resposta. */
+  readonly trick: { readonly side: 0 | 1; readonly card: SuitCard } | null;
+  /** A última vaza, com a carta de cada lado. */
+  readonly last: { readonly cards: readonly [SuitCard, SuitCard]; readonly winner: 0 | 1 } | null;
+  readonly points: readonly [number, number];
+}
+/** Quanto vale cada carta, da mais forte para a mais fraca do naipe. São 120 pontos no baralho. */
+export const BRISCOLA_VALUES: ReadonlyMap<number, number> = new Map([[14, 11], [7, 10], [13, 4], [11, 3], [12, 2], [6, 0], [5, 0], [4, 0], [3, 0], [2, 0]]); // prettier-ignore
+export interface BriscolaView extends PairsView<BriscolaBoard> {
+  readonly id: 'briscola';
+  /** Só o próprio jogador recebe. */
+  readonly yourHand: readonly SuitCard[];
+}
+export type DuelBoardView =
+  FourView | UltimateView | TableView | MancalaView | MillView | BriscolaView;
+
+/** Os dez pinos, da frente para o fundo: `x` de -18 a 18 e `y` a distância do primeiro. A pista vai de -21 a 21. */
+export const BOWLING_PINS: readonly (readonly [number, number])[] = [0, 1, 2, 3].flatMap((row) =>
+  Array.from({ length: row + 1 }, (_, index) => [(index - row / 2) * 12, row * 10.4] as const),
+);
+export const BOWLING = { edge: 21, side: 18 } as const;
+export interface BowlingBall {
+  /** Onde saiu e onde chegou aos pinos. */
+  readonly from: number;
+  readonly to: number;
+  /** Os pinos que caíram, pelo número em `BOWLING_PINS`. */
+  readonly fallen: readonly number[];
+}
+export interface BowlingView extends GameViewBase {
+  readonly id: 'bowling';
+  readonly phase: 'throwing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly seats: readonly {
+    readonly playerId: string;
+    /** As bolas desta rodada. */
+    readonly balls: readonly BowlingBall[];
+    /** Pinos derrubados por bola, em cada rodada. */
+    readonly frames: readonly (readonly number[])[];
+    readonly total: number;
+  }[];
+}
+
+/** `choose`: até 99, a jogada em `yourSteps`; `undo`, desfaz; `done`, encerra o tabuleiro. */
+export const PEGS = { side: 7, undo: 100, done: 101 } as const;
+/** As 33 casas da cruz, contadas de linha em linha em um quadrado de 7 × 7. */
+export const PEG_CELLS: readonly number[] = Array.from({ length: 49 }, (_, cell) => cell).filter(
+  (cell) => {
+    const isMiddle = (at: number) => at > 1 && at < 5;
+    return isMiddle(cell % 7) || isMiddle(Math.floor(cell / 7));
+  },
+);
+export interface PegsView extends GameViewBase {
+  readonly id: 'pegs';
+  readonly phase: 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly seats: readonly {
+    readonly playerId: string;
+    /** As casas com pino. */
+    readonly cells: readonly number[];
+    readonly isDone: boolean;
+    /** Só no fim da rodada. */
+    readonly points: number | null;
+  }[];
+  /** Como `saída * 49 + chegada`. Só o próprio jogador recebe. */
+  readonly yourSteps: readonly number[];
+  /** Número a mandar de volta em `choose`. */
+  readonly yourStep: number;
+  readonly canUndo: boolean;
+}
 
 /** `choose`: de 0 a 3, a carta a passar; `slam`, bater na mesa. */
 export const DONKEY = { slam: 4 } as const;
@@ -2850,6 +2938,9 @@ export type GameView =
   | BingoView
   | HangmanView
   | DartsView
+  | BowlingView
+  | PegsView
+  | BriscolaView
   | PresidentView
   | YachtView
   | LiarView

@@ -9,6 +9,7 @@ const DUEL_BOARDS: readonly string[] = [
   'reversi',
   'mancala',
   'mill',
+  'briscola',
 ];
 const isPairs = (game: GameView): game is DuelBoardView => DUEL_BOARDS.includes(game.id);
 
@@ -320,6 +321,18 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
       )
         ? ['flip']
         : [];
+    case 'bowling':
+      return grew((game) =>
+        game.id === 'bowling' ? game.seats.reduce((sum, { balls }) => sum + balls.length, 0) : 0,
+      )
+        ? ['flip']
+        : [];
+    case 'pegs':
+      return grew((game) =>
+        game.id === 'pegs' ? game.seats.filter(({ isDone }) => isDone).length : 0,
+      )
+        ? ['answer']
+        : [];
     case 'penalty':
       return grew((game) => (game.id === 'penalty' ? game.ready.length : 0)) ? ['answer'] : [];
     case 'yacht': {
@@ -370,6 +383,7 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
     case 'reversi':
     case 'mancala':
     case 'mill':
+    case 'briscola':
       if (grew((game) => (isPairs(game) ? game.boards.filter((b) => b.result !== null).length : 0)))
         return ['right'];
       return grew((game) =>
