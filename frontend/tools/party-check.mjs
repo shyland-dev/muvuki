@@ -17,6 +17,7 @@ import { es } from '../projects/client/src/i18n/es.ts';
 import { pt } from '../projects/client/src/i18n/pt.ts';
 import { BOT_NAMES, GUEST, createBots, solutionOf } from './bots.mjs';
 import { openBrowser, waitForOutput } from './browser.mjs';
+import { fillRanking } from './fill-ranking.mjs';
 
 const MESSAGES = { pt, en, es };
 const language = process.env.CHECK_LANGUAGE ?? 'pt';
@@ -85,6 +86,7 @@ const { Bot, Guest, secrets, secretWord, impostorId, words } = createBots({
   bots: () => bots,
 });
 const stateFolder = await mkdtemp(join(tmpdir(), 'muvuki-state-'));
+fillRanking(join(stateFolder, 'muvuki.db'));
 const RELEASE = 'v0.123';
 const startServer = async () => {
   const child = spawn(process.execPath, ['../backend/src/main.ts'], {
@@ -2319,6 +2321,24 @@ try {
       for (let turn = 0; turn < turns; turn++) await pressCell('pipes', cell);
     await finishPuzzle('pipes');
 
+    // Frascos: pega um, despeja no vazio e desfaz; o resto da solução vai direto pela conexão
+    await play('flasks');
+    await stage('flasks-playing');
+    const pickFlask = (flask) =>
+      device.evaluate(`document.querySelectorAll('mv-flasks-board button')[${flask}].click()`);
+    const undo = `[...document.querySelectorAll('button')].find((item) => item.innerText.trim() === ${JSON.stringify(t.undo)})`;
+    await pickFlask(0);
+    await device.waitFor(`!!document.querySelector('mv-flasks-board .selected')`);
+    await stage('flasks-playing', undefined, 'flasks-picked');
+    await pickFlask(4);
+    await device.waitFor(`!${undo}.disabled`);
+    await stage('flasks-playing', undefined, 'flasks-poured');
+    await device.evaluate(`${undo}.click()`);
+    await device.waitFor(`${undo}.disabled`);
+    await sleep(300);
+    await sendCells(solutionOf(bots[0].room.game));
+    await finishPuzzle('flasks');
+
     // Senha: uma tentativa montada na tela e a lista cheia
     await play('code');
     await stage('code-playing');
@@ -2938,6 +2958,8 @@ try {
       (await panel.evaluate('document.body.innerText')).includes(word),
       'the panel must show the word at the end',
     );
+    for (const page of [panel, device])
+      await page.waitFor(`document.querySelectorAll('mv-global-ranking .entry').length >= 3`);
     await stage('results');
     // Um torneio inteiro demora demais: o placar dele é este mesmo, com um torneio posto no estado.
     const games = ['quiz', 'rather', 'bluff', 'word', 'bomb', 'math', 'impostor'];

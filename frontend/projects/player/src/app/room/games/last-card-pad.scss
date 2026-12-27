@@ -19,6 +19,16 @@
   row-gap: calc(var(--shy-responsive-unit) * 2);
 }
 
+.seats {
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 2);
+}
+
+.seats.crowded {
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--shy-responsive-unit) * 24), 1fr));
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+}
+
 .seat {
   font-size: calc(var(--shy-responsive-unit) * 7);
 }

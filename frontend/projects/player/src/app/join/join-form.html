@@ -1,6 +1,6 @@
 @let t = i18n.text();
 <main class="sheet">
-  <h1 class="logo"><mv-logo /></h1>
+  <app-site-header [active]="isNew() ? 'new' : 'join'" />
   @if (notice(); as notice) {
     <p class="notice" role="alert">{{ notice }}</p>
   }
@@ -72,10 +72,6 @@
         {{ t.createNew }}
       </button>
       <p class="or">{{ t.createHereHint }}</p>
-      <p class="or">
-        <a routerLink="/">{{ t.enterRoom }}</a> · <a routerLink="/rooms">{{ t.openRooms }}</a> ·
-        <a routerLink="/ranking">{{ t.ranking }}</a>
-      </p>
     } @else {
       <button
         shyButton
@@ -88,29 +84,6 @@
       >
         {{ t.join }}
       </button>
-      @if (!code() || notice()) {
-        <a shyButton variant="outline" size="lg" block routerLink="/rooms" data-testid="rooms">
-          {{ t.openRooms }}
-        </a>
-        <p class="or">{{ t.or }}</p>
-        <button
-          shyButton
-          data-enter
-          type="button"
-          variant="soft"
-          size="lg"
-          block
-          data-testid="create"
-          [disabled]="!name().trim() || socket.status() !== 'idle'"
-          (click)="create()"
-        >
-          {{ t.createHere }}
-        </button>
-        <p class="or">{{ t.createHereHint }}</p>
-        <p class="or">
-          <a routerLink="/ranking">{{ t.ranking }}</a>
-        </p>
-      }
     }
   </form>
 </main>

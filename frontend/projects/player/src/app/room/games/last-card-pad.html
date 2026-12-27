@@ -19,11 +19,16 @@
   <mv-color-card [card]="game().top" />
   <div class="stack">
     <span><mv-ink [ink]="game().color" /> {{ i18n.inks()[game().color] }}</span>
-    @for (seat of game().seats; track seat.playerId) {
-      @if (seat.playerId !== you()) {
-        <span class="seat"><mv-player [playerId]="seat.playerId" /> {{ seat.cards }}</span>
+    <!-- Com muita gente, só os rostos: a mão precisa caber na tela. -->
+    <div class="seats" [class.crowded]="isCrowded()">
+      @for (seat of game().seats; track seat.playerId) {
+        @if (seat.playerId !== you()) {
+          <span class="seat">
+            <mv-player [mini]="isCrowded()" [playerId]="seat.playerId" /> {{ seat.cards }}
+          </span>
+        }
       }
-    }
+    </div>
   </div>
 </div>
 @if (!game().winnerId) {

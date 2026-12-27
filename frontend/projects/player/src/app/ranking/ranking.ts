@@ -6,8 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { I18n, Logo, adoptKey, buildQr, deviceKey, isKey } from '@muvuki/client';
+import { I18n, adoptKey, askApi, buildQr, deviceKey, isKey } from '@muvuki/client';
 import {
   RANKING,
   RANKING_PERIODS,
@@ -17,27 +16,15 @@ import {
 } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { savePerson } from '../join/person';
+import { SiteHeader } from '../site-header';
 
 /** Depois do `#`, a chave não sai do navegador: nem o servidor nem a prévia do link a recebem. */
 const LINK_KEY = '#key=';
 
-async function ask<T>(path: string, key?: string): Promise<T> {
-  const answer = await fetch(`/api/${path}`, {
-    cache: 'no-store',
-    ...(key && {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key }),
-    }),
-  });
-  if (!answer.ok) throw new Error(String(answer.status));
-  return (await answer.json()) as T;
-}
-
 /** Ranking de todas as salas e o perfil deste aparelho: levar para outro ou apagar. */
 @Component({
   selector: 'app-ranking',
-  imports: [ButtonComponent, Logo, RouterLink],
+  imports: [ButtonComponent, SiteHeader],
   templateUrl: './ranking.html',
   styleUrl: './ranking.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -106,7 +93,7 @@ export class RankingPage {
 
   protected async remove(): Promise<void> {
     try {
-      await ask('profile/delete', deviceKey());
+      await askApi('profile/delete', deviceKey());
       this.isDeleting.set(false);
       this.isLinkOpen.set(false);
       this.own.set(null);
@@ -127,7 +114,7 @@ export class RankingPage {
   private async load(): Promise<void> {
     const period = this.period();
     try {
-      const { entries } = await ask<{ entries: RankingEntry[] }>(`ranking?period=${period}`);
+      const { entries } = await askApi<{ entries: RankingEntry[] }>(`ranking?period=${period}`);
       // A resposta pode chegar depois de a pessoa trocar de aba.
       if (period === this.period()) this.entries.set(entries);
       this.isOffline.set(false);
@@ -138,7 +125,9 @@ export class RankingPage {
 
   private async loadOwn(): Promise<void> {
     try {
-      this.own.set((await ask<{ profile: OwnProfile | null }>('profile/own', deviceKey())).profile);
+      this.own.set(
+        (await askApi<{ profile: OwnProfile | null }>('profile/own', deviceKey())).profile,
+      );
     } catch {
       this.isOffline.set(true);
     }
@@ -149,7 +138,7 @@ export class RankingPage {
     if (key === deviceKey()) return;
     try {
       const { profile } = isKey(key)
-        ? await ask<{ profile: OwnProfile | null }>('profile/own', key)
+        ? await askApi<{ profile: OwnProfile | null }>('profile/own', key)
         : { profile: null };
       if (profile) this.offer.set({ key, profile });
       else this.isBadLink.set(true);

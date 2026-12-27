@@ -45,7 +45,7 @@ No aparelho de cada pessoa:
 
 <!-- jogos -->
 
-**100 jogos**, com nome e regras em três idiomas:
+**101 jogos**, com nome e regras em três idiomas:
 
 <details>
 <summary><b>Conversa e risada</b> (30)</summary>
@@ -154,7 +154,7 @@ No aparelho de cada pessoa:
 </details>
 
 <details>
-<summary><b>Perguntas e palavras</b> (18)</summary>
+<summary><b>Perguntas e palavras</b> (19)</summary>
 
 |                                                                            | Jogo                   | Como é                                                       | Jogadores |
 | -------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------ | --------- |
@@ -169,6 +169,7 @@ No aparelho de cada pessoa:
 | <img src="frontend/projects/client/games/sudoku.svg" alt="" width="40" />  | **Sudoku**             | O clássico dos números, em versão rápida de 1 a 6.           | 1 ou mais |
 | <img src="frontend/projects/client/games/slide.svg" alt="" width="40" />   | **Deslize**            | Empurre as peças até os números ficarem em ordem.            | 1 ou mais |
 | <img src="frontend/projects/client/games/pipes.svg" alt="" width="40" />   | **Encanamento**        | Gire os canos até a água chegar a todos.                     | 1 ou mais |
+| <img src="frontend/projects/client/games/flasks.svg" alt="" width="40" />  | **Frascos**            | Despeje os líquidos até separar todas as cores.              | 1 ou mais |
 | <img src="frontend/projects/client/games/code.svg" alt="" width="40" />    | **Senha**              | Descubra os quatro símbolos com as pistas de cada tentativa. | 1 ou mais |
 | <img src="frontend/projects/client/games/path.svg" alt="" width="40" />    | **Um Traço Só**        | Ligue os números e passe por todas as casas.                 | 1 ou mais |
 | <img src="frontend/projects/client/games/math.svg" alt="" width="40" />    | **Conta Rápida**       | Faça a conta de cabeça antes dos outros.                     | 1 ou mais |

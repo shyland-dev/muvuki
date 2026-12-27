@@ -12,6 +12,7 @@ import { CupsGame } from './cups.ts';
 import { StatueGame } from './statue.ts';
 import { ChairsGame } from './chairs.ts';
 import { CodeGame } from './code.ts';
+import { FlasksGame } from './flasks.ts';
 import { PipesGame } from './pipes.ts';
 import { SlideGame } from './slide.ts';
 import { SudokuGame } from './sudoku.ts';
@@ -129,6 +130,7 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   sudoku: (context, now) => new SudokuGame(context, now),
   slide: (context, now) => new SlideGame(context, now),
   pipes: (context, now) => new PipesGame(context, now),
+  flasks: (context, now) => new FlasksGame(context, now),
   code: (context, now) => new CodeGame(context, now),
   path: (context, now) => new PathGame(context, now),
   shirts: (context, now) => new ShirtsGame(context, now),

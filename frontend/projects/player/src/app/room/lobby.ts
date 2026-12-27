@@ -158,6 +158,14 @@ export class Lobby {
     this.socket.send({ type: 'host.awards' });
   }
 
+  /** Tocar no nome do projeto tira a pessoa da sala: antes, uma confirmação. */
+  protected readonly isLeaving = signal(false);
+
+  protected goHome(): void {
+    this.leave();
+    location.assign('/');
+  }
+
   protected leave(): void {
     this.socket.send({ type: 'player.leave' });
   }

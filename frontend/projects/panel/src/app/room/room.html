@@ -135,6 +135,9 @@
         @case ('pipes') {
           <app-puzzle-stage [game]="game" />
         }
+        @case ('flasks') {
+          <app-puzzle-stage [game]="game" />
+        }
         @case ('code') {
           <app-puzzle-stage [game]="game" />
         }
@@ -465,6 +468,7 @@
           {{ t.match }} {{ formatDuration(results.durationMs) }} · {{ t.party }}
           <mv-elapsed [ms]="room.elapsedMs ?? 0" />
         </span>
+        <mv-global-ranking compact />
       </footer>
     </main>
   } @else {
@@ -472,7 +476,9 @@
   }
 } @else if (!watched) {
   <main class="welcome" [attr.data-stage]="'home'">
-    <h1 class="logo"><mv-logo /></h1>
+    <h1 class="logo">
+      <a class="home" href="/" [attr.aria-label]="t.goHome"><mv-logo /></a>
+    </h1>
     <p class="headline">{{ t.slogan }}</p>
     @if (notice(); as notice) {
       <p class="notice" role="status">
