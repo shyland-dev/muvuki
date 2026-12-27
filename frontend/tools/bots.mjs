@@ -154,6 +154,19 @@ export function createBots({ port, language, problems, bots }) {
           return { type: 'choose', round: game.round, option: this.index % 2 };
         case 'duel-playing':
           return game.challenge && { type: 'choose', round: game.step, option: this.index % 4 };
+        case 'cave-choosing':
+          if (this.waits || !game.inside.includes(you)) return null;
+          return {
+            type: 'choose',
+            round: game.step,
+            option: game.path.length > 3 && this.index % 2 ? 1 : 0,
+          };
+        case 'bridge-choosing':
+          if (this.waits || game.walkers.find((item) => item.playerId === you)?.place) return null;
+          return { type: 'choose', round: game.step, option: (this.index + game.step) % 2 };
+        case 'unique-choosing':
+          if (this.waits) return null;
+          return { type: 'choose', round: game.round, option: 1 + (this.index % game.max) };
         case 'rps-choosing':
           if (this.waits || !game.pairs.some((pair) => pair.players.includes(you))) return null;
           return { type: 'choose', round: game.step, option: this.index % 3 };

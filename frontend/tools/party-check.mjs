@@ -728,6 +728,75 @@ try {
     }
     await stage('silent-reveal');
     await endGame();
+
+    // Três jogos de decisão: o estado mais cheio de cada um também precisa caber
+    const autoplay = (selector) =>
+      device.evaluate(
+        `window.autoplay = setInterval(() => document.querySelector('${selector}')?.click(), 200)`,
+      );
+    const showGame = async (game) => {
+      const { room } = bots[0];
+      await show(panel, { ...room, you: null, game: { ...game, participating: false } });
+      await show(device, {
+        ...room,
+        you: room.players.find((player) => player.host).id,
+        game: { ...game, participating: true },
+      });
+    };
+    const pause = async () => {
+      await device.evaluate('clearInterval(window.autoplay)');
+      for (const bot of bots) bot.waits = true;
+      while (bots[0].room.game.phase !== 'choosing') await sleep(50);
+      return bots[0].room.game;
+    };
+    const resume = async () => {
+      for (const bot of bots) bot.waits = false;
+      await endGame();
+    };
+
+    await play('cave');
+    await stage('cave-choosing');
+    await autoplay('.doors .option:not(:disabled)');
+    await stage('cave-showing');
+    const cave = await pause();
+    const gems = Array.from({ length: 15 }, (_, i) => ({ kind: 'gems', value: 20 + i, left: 1 }));
+    const traps = [0, 1, 2, 3, 4, 2].map((trap) => ({ kind: 'trap', trap }));
+    const banks = cave.players.map((playerId) => ({ playerId, gems: 188 }));
+    const path = [...gems, ...traps];
+    await showGame({ ...cave, phase: 'reveal', path, banks, cursed: true });
+    await stage('cave-reveal');
+    await resume();
+
+    await play('bridge');
+    await stage('bridge-choosing');
+    await autoplay('.panes .option:not(:disabled)');
+    await stage('bridge-showing');
+    const bridge = await pause();
+    const walkers = bridge.walkers.map((walker) => ({ ...walker, row: 3, side: 1, fell: true }));
+    await showGame({ ...bridge, phase: 'showing', walkers });
+    await stage('bridge-showing', undefined, 'bridge-crowded');
+    const arrived = bridge.walkers.map((walker, i) => ({
+      ...walker,
+      row: i < 3 ? 8 : i % 8,
+      place: i < 3 ? i + 1 : null,
+    }));
+    await showGame({ ...bridge, phase: 'reveal', walkers: arrived });
+    await stage('bridge-reveal');
+    await resume();
+
+    await play('unique');
+    await stage('unique-choosing');
+    await autoplay('.numbers .option:not(:disabled)');
+    await stage('unique-reveal');
+    const unique = await pause();
+    const picks = unique.players.map((id, i) => ({
+      number: unique.max - i,
+      players: [id],
+      points: 10 * (unique.max - i),
+    }));
+    await showGame({ ...unique, phase: 'reveal', picks, yourPick: unique.max });
+    await stage('unique-reveal', undefined, 'unique-full');
+    await resume();
   }
   if (isPart(2)) {
     // Quatro em Linha: todas as duplas ao mesmo tempo

@@ -15,6 +15,9 @@ import { RaceGame } from './race.ts';
 import { DominoGame } from './domino.ts';
 import { SpiesGame } from './spies.ts';
 import { RpsGame } from './rps.ts';
+import { CaveGame } from './cave.ts';
+import { BridgeGame } from './bridge.ts';
+import { UniqueGame } from './unique.ts';
 import { DuelGame } from './duel.ts';
 import { DefuseGame } from './defuse.ts';
 import { EscapeGame } from './escape.ts';
@@ -107,6 +110,9 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   domino: (context, now) => new DominoGame(context, now),
   spies: (context, now) => new SpiesGame(context, now),
   rps: (context, now) => new RpsGame(context, now),
+  cave: (context, now) => new CaveGame(context, now),
+  bridge: (context, now) => new BridgeGame(context, now),
+  unique: (context, now) => new UniqueGame(context, now),
   duel: (context, now) => new DuelGame(context, now),
   tug: (context, now) => new TugGame(context, now),
   boss: (context, now) => new BossGame(context, now),

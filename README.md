@@ -45,13 +45,16 @@ No aparelho de cada pessoa:
 
 <!-- jogos -->
 
-**55 jogos**, com nome e regras em três idiomas:
+**58 jogos**, com nome e regras em três idiomas:
 
 <details>
-<summary><b>Conversa e risada</b> (12)</summary>
+<summary><b>Conversa e risada</b> (15)</summary>
 
 |                                                                              | Jogo                    | Como é                                                   | Jogadores |
 | ---------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------- | --------- |
+| <img src="frontend/projects/client/games/cave.svg" alt="" width="40" />      | **Caverna Maldita**     | Siga pelo tesouro ou saia antes da maldição.             | 2 ou mais |
+| <img src="frontend/projects/client/games/bridge.svg" alt="" width="40" />    | **Ponte de Vidro**      | Só um vidro aguenta. Lembre onde quebrou.                | 2 ou mais |
+| <img src="frontend/projects/client/games/unique.svg" alt="" width="40" />    | **Só Eu!**              | Escolha um número que ninguém mais escolheu.             | 3 ou mais |
 | <img src="frontend/projects/client/games/telephone.svg" alt="" width="40" /> | **Telefone Desenhado**  | A frase vira desenho, que vira frase, que vira confusão. | 3 ou mais |
 | <img src="frontend/projects/client/games/draw.svg" alt="" width="40" />      | **Rabisco**             | Um desenha no aparelho, os outros adivinham.             | 3 ou mais |
 | <img src="frontend/projects/client/games/tune.svg" alt="" width="40" />      | **Sintonia**            | Uma dica, uma escala e um ponto secreto.                 | 3 ou mais |

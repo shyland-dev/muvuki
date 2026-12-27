@@ -203,6 +203,21 @@ export const GAME_PAGES = {
     'Team battleships: each side agrees on where to fire, and all the shots land at once. Whispering so the other team cannot hear the plan is part of the game.',
     'Batalla naval por equipos: cada lado acuerda dónde disparar, y todos los tiros caen a la vez. Planear en voz baja para que el otro equipo no escuche es parte del juego.',
   ],
+  cave: [
+    'Um jogo de coragem e ganância: todos exploram a mesma caverna e decidem em segredo, a cada passo, se seguem ou saem com o tesouro. Quem fica divide mais, até a maldição acordar.',
+    'A game of nerve and greed: everyone explores the same cave and secretly decides, step by step, whether to go deeper or leave with the treasure. Staying pays more, until the curse wakes up.',
+    'Un juego de valor y codicia: todos exploran la misma cueva y deciden en secreto, paso a paso, si siguen o salen con el tesoro. Quedarse paga más, hasta que despierta la maldición.',
+  ],
+  bridge: [
+    'Uma ponte de vidros iguais em que só metade aguenta o peso. Ir na frente rende pontos e tombos, e vir atrás exige boa memória, porque o vidro quebrado volta inteiro.',
+    'A bridge of identical glass panes where only half can take the weight. Going first earns points and falls, and following takes a good memory, because broken panes come back whole.',
+    'Un puente de cristales iguales en el que solo la mitad aguanta el peso. Ir delante da puntos y caídas, y seguir a los demás exige memoria, porque el cristal roto vuelve entero.',
+  ],
+  unique: [
+    'A regra cabe em uma frase: escolha um número que ninguém mais escolha. Números altos valem mais, e é por isso que todo mundo pensa neles. Ótimo para começar a festa.',
+    'The rule fits in one sentence: pick a number nobody else picks. High numbers are worth more, which is why everyone thinks of them. A great way to start the party.',
+    'La regla cabe en una frase: elige un número que nadie más elija. Los números altos valen más, y por eso todos piensan en ellos. Ideal para empezar la fiesta.',
+  ],
   rps: [
     'Um mata-mata de pedra, papel e tesoura com chave e torcida: quem perde passa a torcer por quem o venceu. Em poucos minutos a sala inteira está gritando por duas pessoas.',
     'A rock paper scissors knockout with a bracket and a crowd: losers start cheering for whoever beat them. Within minutes the whole room is shouting for two people.',

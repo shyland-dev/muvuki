@@ -1,0 +1,20 @@
+:host {
+  --muvuki-cave-size: calc(var(--shy-responsive-unit) * 22);
+  display: contents;
+}
+.doors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+}
+.option {
+  min-height: calc(var(--shy-responsive-unit) * 50);
+  font-size: calc(var(--shy-responsive-unit) * 13);
+  font-weight: 600;
+}
+.option:disabled {
+  opacity: 0.35;
+}
+.out {
+  opacity: 0.45;
+}

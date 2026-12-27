@@ -193,6 +193,21 @@ export const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { bubbles: ['3', '×', '5'], best: 2 },
     { bubbles: ['+100', '+50', '0'], best: 0 },
   ],
+  cave: [
+    { chest: 'closed' },
+    { bubbles: ['+7', '+7', '+7'] },
+    { bubbles: ['+60', '0', '0'], best: 0 },
+  ],
+  bridge: [
+    { grid: ['f...', 'p...'] },
+    { grid: ['.f.X', '..p.'] },
+    { bubbles: ['+100', '+75', '+50'], best: 0 },
+  ],
+  unique: [
+    { options: ['4', '5', '6', '7'], right: 2 },
+    { bubbles: ['7', '7', '6'], best: 2 },
+    { bubbles: ['0', '0', '+110'], best: 2 },
+  ],
   rps: [{ hands: [0, 1, 2] }, { hands: [1, 0] }, { bubbles: ['1', '2', '4'], best: 2 }],
   spies: [{ inks: [0, 0, 3, 1] }, { bubbles: ['?', '!', '!'], best: 0 }, { inks: [0, 0, 0, 0] }],
   ship: [

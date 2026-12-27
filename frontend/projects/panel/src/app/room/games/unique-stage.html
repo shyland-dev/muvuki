@@ -1,0 +1,32 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.unique.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  @if (game().picks; as picks) {
+    <h1 class="headline">{{ hasWinner() ? t.uniqueDone : t.uniqueNobody }}</h1>
+    <ul class="picks" [class.many]="picks.length > 6">
+      @for (pick of picks; track pick.number) {
+        <li [class.pending]="!pick.points">
+          <strong class="number">{{ pick.number }}</strong>
+          <span class="who">
+            @for (id of pick.players; track id) {
+              <mv-player [mini]="pick.players.length > 1" [playerId]="id" />
+            }
+          </span>
+          <strong class="points">{{ pick.points ? i18n.signed(pick.points) : '' }}</strong>
+        </li>
+      }
+    </ul>
+  } @else {
+    <h1 class="headline">{{ t.uniqueAsk }}</h1>
+    <p class="huge">1 – {{ game().max }}</p>
+    <p class="lead">{{ t.uniqueHint }}</p>
+    <ul class="people">
+      @for (id of game().players; track id) {
+        <li [class.pending]="!game().answered.includes(id)"><mv-player [playerId]="id" /></li>
+      }
+    </ul>
+  }
+</section>

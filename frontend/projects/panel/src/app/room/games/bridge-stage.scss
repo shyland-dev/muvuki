@@ -1,0 +1,9 @@
+:host {
+  --muvuki-bridge-avatar: calc(var(--shy-responsive-unit) * 13);
+  --muvuki-bridge-gap: calc(var(--shy-responsive-unit) * 4);
+  --muvuki-pane-height: calc(var(--shy-responsive-unit) * 70);
+  display: contents;
+}
+.decided {
+  min-height: calc(var(--shy-responsive-unit) * 20);
+}
