@@ -7,6 +7,8 @@ import type {
   ColorCard,
   GameId,
   Hand,
+  MancalaBoard,
+  PenaltyResult,
   Stroke,
   SuitCard,
   SunSign,
@@ -26,6 +28,8 @@ import { Drawing } from './drawing';
 import { Domino } from './domino-tile';
 import { Chest } from './chest';
 import { Die } from './die';
+import { Goal } from './goal';
+import { MancalaBoardView } from './mancala-board';
 import { StickHand } from './stick-hand';
 import { Glyph } from './glyph';
 import { UltimateBoardView } from './ultimate-board';
@@ -75,6 +79,14 @@ export type Art =
   | { readonly chest: 'open' | 'closed' }
   | { readonly terrains: readonly number[] }
   | { readonly dominoes: readonly DominoTile[] }
+  | { readonly mancala: MancalaBoard }
+  | {
+      readonly goal: {
+        readonly kick: number;
+        readonly dive: number;
+        readonly result: PenaltyResult;
+      };
+    }
   /** Dados. Zero: escondido. `lit`: os que contam. */
   | { readonly dice: readonly number[]; readonly lit?: readonly number[] }
   /** Mãos da Porrinha. Nula: fechada. */
@@ -104,6 +116,21 @@ export type Art =
       readonly side: number;
     };
 
+/** Um tabuleiro de Mancala: as sete casas de baixo e as sete de cima, na ordem do jogo. */
+export const mancalaArt = (cells: readonly number[], last: number | null = null): Art => ({
+  mancala: {
+    players: ['', ''],
+    cells,
+    turn: 0,
+    moves: 0,
+    remainingMs: 0,
+    result: null,
+    line: [],
+    last,
+    again: false,
+    captured: 0,
+  },
+});
 const suit = (rank: number, suit: number): SuitCard => ({ rank, suit });
 const card = (value: ColorCard['value'], color: number | null, id = 0): ColorCard => ({
   id,
@@ -370,6 +397,17 @@ export const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { suits: [suit(7, 2), suit(7, 1), suit(7, 0)] },
     { bubbles: ['1', '3', '6', '9', '12'], best: 4 },
   ],
+  ludo: [{ dice: [6] }, { grid: ['0..1...*'] }, { bubbles: ['1º', '2º', '3º'], best: 0 }],
+  mancala: [
+    mancalaArt([4, 4, 0, 5, 5, 5, 1, 4, 4, 4, 4, 4, 4, 0], 6),
+    mancalaArt([0, 1, 0, 3, 2, 0, 9, 2, 1, 4, 0, 5, 1, 8], 1),
+    { bubbles: ['26', '22'], best: 0 },
+  ],
+  penalty: [
+    { goal: { kick: 3, dive: 2, result: 'goal' } },
+    { goal: { kick: 5, dive: 2, result: 'saved' } },
+    { goal: { kick: 0, dive: 1, result: 'missed' } },
+  ],
   president: [
     { suits: [suit(3, 0), suit(9, 1), suit(13, 2), suit(14, 0), suit(2, 1)] },
     { suits: [suit(8, 0), suit(8, 1)] },
@@ -517,6 +555,8 @@ function widthOf(art: Art | string): number {
   if ('symbols' in art) return row(art.symbols.length, 32);
   if ('arrows' in art) return row(art.arrows.length, 26);
   if ('hands' in art) return row(art.hands.length, 34);
+  if ('mancala' in art) return 100;
+  if ('goal' in art) return 74;
   if ('dice' in art) return row(art.dice.length, 22);
   if ('sticks' in art) return row(art.sticks.length, 34);
   if ('dominoes' in art) return row(art.dominoes.length, 56);
@@ -541,6 +581,8 @@ const ROOM = 128;
     UltimateBoardView,
     Chest,
     Die,
+    Goal,
+    MancalaBoardView,
     StickHand,
     PathBoard,
     QueensBoard,
@@ -679,6 +721,10 @@ const ROOM = 128;
         @for (hand of art.hands; track $index) {
           <mv-hand [hand]="hand" />
         }
+      } @else if ('mancala' in art) {
+        <mv-mancala-board [board]="art.mancala" [colors]="inks" />
+      } @else if ('goal' in art) {
+        <mv-goal [kick]="art.goal.kick" [dive]="art.goal.dive" [result]="art.goal.result" />
       } @else if ('dice' in art) {
         @for (die of art.dice; track $index) {
           <mv-die [value]="die" [tone]="art.lit?.includes($index) ? 'lit' : 'plain'" />
@@ -721,6 +767,14 @@ const ROOM = 128;
   styles: `
     mv-rope {
       width: calc(var(--muvuki-piece) * 90);
+    }
+
+    mv-mancala-board {
+      width: calc(var(--muvuki-piece) * 100);
+    }
+
+    mv-goal {
+      width: calc(var(--muvuki-piece) * 74);
     }
 
     mv-table-board,

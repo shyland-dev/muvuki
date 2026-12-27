@@ -55,6 +55,10 @@
           <app-liar-pad [game]="game" />
         } @else if (game.id === 'sticks') {
           <app-sticks-pad [game]="game" />
+        } @else if (game.id === 'ludo') {
+          <app-ludo-pad [game]="game" />
+        } @else if (game.id === 'penalty') {
+          <app-penalty-pad [game]="game" />
         } @else if (game.id === 'blackjack') {
           <app-blackjack-pad [game]="game" />
         } @else if (game.id === 'choice') {
@@ -100,6 +104,7 @@
         } @else if (game.id === 'silent') {
           <app-silent-pad [game]="game" />
         } @else if (
+          game.id === 'mancala' ||
           game.id === 'four' ||
           game.id === 'ultimate' ||
           game.id === 'chess' ||

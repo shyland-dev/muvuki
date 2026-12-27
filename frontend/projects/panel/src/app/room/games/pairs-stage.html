@@ -5,7 +5,8 @@
 <section class="stage-center">
   <div
     class="boards"
-    [class.tall]="game().id !== 'four'"
+    [class.tall]="game().id !== 'four' && game().id !== 'mancala'"
+    [class.wide]="game().id === 'mancala'"
     [class.one]="game().boards.length === 1"
     [class.square]="game().boards.length === 4"
     [class.many]="game().boards.length > 3"
@@ -29,6 +30,8 @@
             <mv-ultimate-board [board]="board" />
           } @else if (isTable(board)) {
             <mv-table-board [game]="table()" [board]="board" />
+          } @else if (isMancala(board)) {
+            <mv-mancala-board [board]="board" />
           } @else {
             <mv-four-board [board]="board" />
           }
@@ -38,11 +41,17 @@
             <mv-countdown [remainingMs]="board.remainingMs" />
             @if (isTable(board) && board.alert) {
               {{ t.tableAlert[table()] }}
+            } @else if (isMancala(board)) {
+              @if (news(board); as text) {
+                · {{ text }}
+              }
             }
           } @else {
             {{ board.result === 'draw' ? t.fourDraw : t.fourWon }}
             @if (isTable(board)) {
               {{ t.tableTotals(board.totals[0], board.totals[1]) }}
+            } @else if (isMancala(board)) {
+              {{ t.tableTotals(board.cells[6]!, board.cells[13]!) }}
             }
           }
         </p>

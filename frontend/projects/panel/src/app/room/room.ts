@@ -38,6 +38,8 @@ import { PresidentStage } from './games/president-stage';
 import { YachtStage } from './games/yacht-stage';
 import { LiarStage } from './games/liar-stage';
 import { SticksStage } from './games/sticks-stage';
+import { LudoStage } from './games/ludo-stage';
+import { PenaltyStage } from './games/penalty-stage';
 import { BlackjackStage } from './games/blackjack-stage';
 import { ChoiceStage } from './games/choice-stage';
 import { LastCardStage } from './games/last-card-stage';
@@ -94,6 +96,8 @@ import { ShowRoom } from './show-room';
     Logo,
     ButtonComponent,
     BlackjackStage,
+    LudoStage,
+    PenaltyStage,
     PresidentStage,
     YachtStage,
     LiarStage,

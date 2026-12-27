@@ -99,6 +99,10 @@ export function createBots({ port, language, problems, bots }) {
         game.yourTries?.length,
         game.step,
         game.yours?.step,
+        game.yours?.kick,
+        game.tables?.find((table) =>
+          table.seats.some((seat) => (seat.playerId ?? seat) === this.room.you),
+        )?.step,
         game.cards?.map((card) => card.face),
         game.boards?.find((board) => board.players?.includes(this.room.you))?.moves,
         game.boards?.find((board) => board.playerId === this.room.you)?.lives,
@@ -128,6 +132,9 @@ export function createBots({ port, language, problems, bots }) {
                 'truco',
                 'poker',
                 'president',
+                'ludo',
+                'mancala',
+                'penalty',
                 'yacht',
                 'liar',
                 'sticks',
@@ -314,6 +321,26 @@ export function createBots({ port, language, problems, bots }) {
           if (table.turn !== you) return null;
           return choose(game.canRaise && table.step % 7 === 0 ? 3 : 0);
         }
+        case 'mancala-playing': {
+          const board = game.boards.find((item) => item.players.includes(you));
+          if (this.waits || !board || board.result !== null) return null;
+          if (board.players[board.turn] !== you) return null;
+          const open = [0, 1, 2, 3, 4, 5].filter((pit) => board.cells[board.turn * 7 + pit]);
+          return { type: 'choose', round: board.moves, option: open.at(-1) };
+        }
+        case 'ludo-playing': {
+          const table = game.tables.find(({ seats }) =>
+            seats.some((seat) => seat.playerId === you),
+          );
+          if (this.waits || !table || table.seats[table.turn].playerId !== you) return null;
+          if (table.phase === 'rolling') return { type: 'choose', round: table.step, option: 2 };
+          if (table.phase !== 'moving') return null;
+          return { type: 'choose', round: table.step, option: table.options[0] };
+        }
+        case 'penalty-choosing':
+          if (game.yours.kick === null)
+            return { type: 'choose', round: game.round, option: this.index % 6 };
+          return { type: 'choose', round: game.round, option: 6 + (this.index % 3) };
         case 'president-playing':
           if (this.waits || !game.options.length) return null;
           return { type: 'choose', round: game.step, option: game.options[0] };

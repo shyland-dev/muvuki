@@ -86,6 +86,9 @@ import { PresidentGame } from '../src/games/president.ts';
 import { YachtGame, worthOf } from '../src/games/yacht.ts';
 import { LiarGame, isHigher, countFace } from '../src/games/liar.ts';
 import { SticksGame } from '../src/games/sticks.ts';
+import { LudoGame, cellOf, seatsFor } from '../src/games/ludo.ts';
+import { MancalaGame, sow } from '../src/games/mancala.ts';
+import { PenaltyGame, outcomeOf } from '../src/games/penalty.ts';
 import { PokerGame, categoryOf, handScore, sharePot } from '../src/games/poker.ts';
 import { UltimateGame, place } from '../src/games/ultimate.ts';
 import { buildMaze } from '../src/games/maze.ts';
@@ -3573,5 +3576,100 @@ test('sticks: guesses never repeat, hands stay closed and the exact guess pays m
         assert.equal(points, Math.abs(guess! - total!) !== best ? 0 : best ? 50 : 100);
     });
     assert.equal(game.history.length, 4);
+  }
+});
+
+test('mancala: sowing skips the rival store, captures, repeats the turn and ends', () => {
+  const start = [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0];
+  assert.deepEqual(sow(start, 0, 2), {
+    cells: [4, 4, 0, 5, 5, 5, 1, 4, 4, 4, 4, 4, 4, 0],
+    last: 6,
+    again: true,
+    captured: 0,
+    result: null,
+  });
+  // Dá a volta sem pôr nada na casa 13, o depósito do outro, e captura na chegada.
+  const long = sow([0, 0, 0, 0, 0, 9, 0, 1, 1, 1, 1, 1, 1, 7], 0, 5);
+  assert.deepEqual(long.cells, [1, 0, 0, 0, 0, 0, 4, 2, 2, 2, 2, 0, 2, 7]);
+  // A última semente em uma casa vazia própria leva a da frente.
+  const capture = sow([1, 0, 0, 0, 0, 2, 0, 1, 0, 0, 0, 5, 0, 0], 0, 0);
+  assert.deepEqual([capture.captured, capture.cells[6], capture.cells[11]], [6, 6, 0]);
+  const end = sow([0, 0, 0, 0, 0, 1, 20, 3, 0, 0, 0, 0, 0, 24], 0, 5);
+  assert.deepEqual([end.result, end.again, end.cells[6], end.cells[13]], [1, false, 21, 27]);
+});
+
+test('mancala: seeds never appear or vanish and every match ends', () => {
+  const context = contextOf(12, 2);
+  const game = new MancalaGame(context, 0);
+  playOut(game, context.players, () => {
+    for (const { cells } of game.view(null, 0).boards)
+      assert.equal(cells.reduce((sum, count) => sum + count, 0), 48); // prettier-ignore
+  });
+  assert.equal(game.history.length, 2);
+});
+
+test('ludo: tables, corners and robots reaching the end', () => {
+  assert.deepEqual([2, 3, 4, 5, 7, 9, 12].map(seatsFor), [[2], [3], [4], [2, 3], [3, 4], [3, 3, 3], [4, 4, 4]]); // prettier-ignore
+  assert.deepEqual([cellOf(0, 0), cellOf(3, 15), cellOf(1, -1), cellOf(1, 40)], [0, 5, null, null]);
+  for (const count of [2, 5, 12]) {
+    const context = contextOf(count, 1);
+    const game = new LudoGame(context, 0);
+    playOut(game, context.players, () => {
+      for (const { seats, move } of game.view(null, 0).tables) {
+        assert.ok(seats.every(({ tokens }) => tokens.every((item) => item >= -1 && item <= 44)));
+        if (move) assert.ok(move.from < 0 ? move.to === 0 : move.to - move.from <= 6);
+      }
+    });
+    assert.equal(game.history.length, 1);
+    assert.ok(game.view(null, 0).tables.every(({ places }) => places!.length > 1));
+  }
+});
+
+test('ludo: a hit sends the rival home and gives another roll', () => {
+  let value = 0;
+  const context = { ...contextOf(2, 1), random: () => value };
+  const game = new LudoGame(context, 0);
+  const table = () => game.view(null, 0).tables[0]!;
+  const roll = (die: number) => {
+    value = (die - 0.5) / 6;
+    const { turn, seats, step } = table();
+    game.act(seats[turn]!.playerId, { type: 'choose', round: step, option: 2 }, 0);
+    game.advance(game.deadline);
+  };
+  // Os dois saem de cantos opostos, a 20 casas um do outro.
+  for (const die of [5, 1, 5, 1, 5, 1, 4]) roll(die);
+  assert.deepEqual(table().seats.map(({ tokens }) => tokens[0]), [19, 3]); // prettier-ignore
+  assert.equal(table().turn, 1);
+  roll(1);
+  value = 4.5 / 6;
+  const { seats, step } = table();
+  game.act(seats[0]!.playerId, { type: 'choose', round: step, option: 2 }, 0);
+  assert.deepEqual(table().move, { seat: 0, token: 0, from: 19, to: 24, hits: [{ seat: 1, token: 0, from: 4 }] }); // prettier-ignore
+  assert.deepEqual(table().seats[1]!.tokens, [-1, -1]);
+  game.advance(game.deadline);
+  assert.deepEqual([table().turn, table().phase], [0, 'rolling']);
+});
+
+test('penalty: results, a rival for everyone and secrets until the kick', () => {
+  assert.equal(outcomeOf(4, 1, false), 'saved');
+  assert.equal(outcomeOf(4, 0, true), 'goal');
+  assert.equal(outcomeOf(1, 1, false), 'goal');
+  assert.equal(outcomeOf(1, 1, true), 'missed');
+  for (const count of [2, 3, 12]) {
+    const context = contextOf(count, 5);
+    const game = new PenaltyGame(context, 0);
+    playOut(game, context.players, () => {
+      const { phase, shots, yours } = game.view(null, 0);
+      assert.equal(yours, null);
+      assert.equal(new Set(shots.map(({ keeperId }) => keeperId)).size, count);
+      for (const { kickerId, keeperId, kick, dive, result } of shots) {
+        assert.notEqual(kickerId, keeperId);
+        assert.equal([kick, dive, result].includes(null), phase === 'choosing');
+      }
+    });
+    assert.equal(game.history.length, 5);
+    const paid = game.history.flat().reduce((sum, { points }) => sum + points, 0);
+    const { totals } = game.view(null, 0);
+    assert.equal(paid, 50 * totals.reduce((sum, { goals, saves }) => sum + goals + saves, 0));
   }
 });

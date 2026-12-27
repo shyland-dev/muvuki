@@ -1,0 +1,35 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.penalty.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <ul
+    class="goals"
+    [class.few]="game().shots.length <= 4"
+    [class.some]="game().shots.length > 4 && game().shots.length <= 8"
+  >
+    @for (shot of game().shots; track shot.kickerId) {
+      <li>
+        <p
+          class="pair"
+          [class.pending]="game().phase === 'choosing' && !game().ready.includes(shot.kickerId)"
+        >
+          <mv-player [playerId]="shot.kickerId" /> <span>×</span>
+          <mv-player [playerId]="shot.keeperId" />
+        </p>
+        <mv-goal
+          [kick]="shot.kick"
+          [dive]="shot.dive"
+          [result]="shot.result"
+          [color]="socket.colorOf(shot.keeperId)"
+        />
+        @if (shot.result; as result) {
+          <strong class="result" [class.goal]="result === 'goal'">{{
+            t.penaltyResults[result]
+          }}</strong>
+        }
+      </li>
+    }
+  </ul>
+</section>

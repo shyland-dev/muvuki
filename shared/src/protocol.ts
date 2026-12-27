@@ -134,6 +134,9 @@ export const GAME_IDS = [
   'yacht',
   'liar',
   'sticks',
+  'ludo',
+  'mancala',
+  'penalty',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -259,6 +262,10 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'golf', minPlayers: 1, rules: { seconds: [20, 8, 60, 2], rounds: [3, 1, 9, 1] } },
   /** `seconds`: tempo de cada decisão. `rounds`: quantas partidas até 12. */
   { id: 'truco', minPlayers: 2, rules: { seconds: [25, 10, 60, 5], rounds: [1, 1, 3, 1] } },
+  /** `seconds`: tempo para jogar o dado e para escolher a peça. */
+  { id: 'ludo', minPlayers: 2, rules: { seconds: [15, 6, 45, 1] } },
+  { id: 'penalty', minPlayers: 2, rules: { seconds: [15, 6, 45, 1], rounds: [5, 1, 12, 1] } },
+  { id: 'mancala', minPlayers: 2, rules: { seconds: [20, 8, 90, 2], rounds: [1, 1, 4, 1] } },
   /** `rounds`: quantas vezes as cartas são dadas. */
   { id: 'president', minPlayers: 3, rules: { seconds: [20, 8, 60, 2], rounds: [3, 1, 8, 1] } },
   /** `seconds`: tempo de cada vez, com as três jogadas de dados. `rounds`: quantas vezes. */
@@ -439,6 +446,9 @@ export const TAGS_OF: Readonly<Record<GameId, readonly [GameTag, ...GameTag[]]>>
   golf: ['board', 'versus', 'casual'],
   truco: ['board', 'teams', 'versus'],
   poker: ['board', 'versus'],
+  ludo: ['board', 'versus', 'casual'],
+  mancala: ['board', 'versus'],
+  penalty: ['party', 'versus', 'casual'],
   president: ['board', 'versus'],
   yacht: ['board', 'versus', 'casual'],
   liar: ['party', 'versus', 'board'],
@@ -997,6 +1007,8 @@ export type PointReason =
   | 'money'
   | 'place'
   | 'dice'
+  | 'goal'
+  | 'save'
   | 'bonus'
   | 'wrong';
 
@@ -1466,6 +1478,80 @@ export interface SticksView extends GameViewBase {
   readonly yourSticks: number | null;
 }
 
+/**
+ * Ludo curto: duas peças por pessoa em uma volta de 40 casas. O progresso de uma peça vai de -1, na base, a `goal`;
+ * de `track` em diante, ela já está no caminho final. `option` da ação `choose`: a peça ou `roll`, jogar o dado.
+ */
+export const LUDO = { track: 40, goal: 44, tokens: 2, roll: 2 } as const;
+
+export interface LudoTable {
+  readonly seats: readonly {
+    readonly playerId: string;
+    /** O canto do tabuleiro, de 0 a 3. */
+    readonly corner: number;
+    readonly tokens: readonly number[];
+  }[];
+  /** Número a mandar de volta em `choose`. */
+  readonly step: number;
+  /** `moved`: a jogada aparece antes de a vez passar. */
+  readonly phase: 'rolling' | 'moving' | 'moved' | 'over';
+  readonly turn: number;
+  readonly die: number | null;
+  /** As peças que podem andar. */
+  readonly options: readonly number[];
+  readonly move: {
+    readonly seat: number;
+    readonly token: number;
+    readonly from: number;
+    readonly to: number;
+    /** Peças mandadas de volta para a base, e onde estavam. */
+    readonly hits: readonly {
+      readonly seat: number;
+      readonly token: number;
+      readonly from: number;
+    }[];
+  } | null;
+  /** Os lugares, do primeiro ao último. Nulo enquanto joga. */
+  readonly places: readonly number[] | null;
+  readonly remainingMs: number;
+}
+
+export interface LudoView extends GameViewBase {
+  readonly id: 'ludo';
+  readonly phase: 'playing' | 'reveal';
+  /** Mesas de duas a quatro pessoas. */
+  readonly tables: readonly LudoTable[];
+}
+
+/** Chutes: 0 a 2 altos e 3 a 5 baixos, da esquerda para a direita. `dive + coluna`: para onde o goleiro pula. */
+export const PENALTY = { dive: 6, columns: 3 } as const;
+export type PenaltyResult = 'goal' | 'saved' | 'missed';
+
+/** Pênaltis: todos chutam e defendem na mesma rodada, cada um contra uma pessoa diferente. */
+export interface PenaltyView extends GameViewBase {
+  readonly id: 'penalty';
+  readonly phase: 'choosing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Quem já chutou e já pulou. */
+  readonly ready: readonly string[];
+  /** Nulos enquanto são segredo. */
+  readonly shots: readonly {
+    readonly kickerId: string;
+    readonly keeperId: string;
+    readonly kick: number | null;
+    readonly dive: number | null;
+    readonly result: PenaltyResult | null;
+  }[];
+  readonly totals: readonly {
+    readonly playerId: string;
+    readonly goals: number;
+    readonly saves: number;
+  }[];
+  /** Só o próprio jogador recebe. */
+  readonly yours: { readonly kick: number | null; readonly dive: number | null } | null;
+}
+
 export interface SequenceView extends GameViewBase {
   readonly id: 'sequence';
   readonly phase: 'show' | 'input' | 'reveal';
@@ -1843,7 +1929,24 @@ export interface TableView extends PairsView<TableBoard> {
   readonly id: 'chess' | 'checkers' | 'reversi';
 }
 
-export type DuelBoardView = FourView | UltimateView | TableView;
+/**
+ * Mancala. As casas de 0 a 5 são do primeiro jogador e a 6 é o depósito dele; de 7 a 12 e 13, do segundo.
+ * A jogada é a casa, de 0 a 5, contada do lado de quem joga.
+ */
+export interface MancalaBoard extends PairBoard {
+  /** Onde caiu a última semente. */
+  readonly last: number | null;
+  /** Caiu no depósito: a mesma pessoa joga de novo. */
+  readonly again: boolean;
+  /** Quantas sementes a última jogada capturou. */
+  readonly captured: number;
+}
+
+export interface MancalaView extends PairsView<MancalaBoard> {
+  readonly id: 'mancala';
+}
+
+export type DuelBoardView = FourView | UltimateView | TableView | MancalaView;
 
 /** As casas em que a vez pode jogar no Super Jogo da Velha. */
 export function openCells({ cells, owners, target }: UltimateBoard): number[] {
@@ -2596,9 +2699,12 @@ export type GameView =
   | FourView
   | UltimateView
   | TableView
+  | MancalaView
   | TrucoView
   | GolfView
   | PokerView
+  | LudoView
+  | PenaltyView
   | PresidentView
   | YachtView
   | LiarView

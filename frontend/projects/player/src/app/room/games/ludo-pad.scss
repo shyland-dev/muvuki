@@ -1,0 +1,49 @@
+:host {
+  --muvuki-die-size: calc(var(--shy-responsive-unit) * 26);
+
+  display: contents;
+}
+
+mv-ludo-board {
+  max-width: calc(var(--shy-responsive-unit) * 230);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, auto);
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+  justify-content: center;
+  min-height: calc(var(--shy-responsive-unit) * 28);
+}
+
+.die {
+  animation-name: muvuki-pop;
+  animation-duration: 350ms;
+}
+
+/* Deitado, o tabuleiro fica inteiro ao lado do texto e dos botões. */
+@media (min-aspect-ratio: 18/10) {
+  :host(.beside) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto 1fr;
+    row-gap: calc(var(--shy-responsive-unit) * 6);
+    column-gap: calc(var(--shy-responsive-unit) * 10);
+  }
+  :host(.beside) mv-ludo-board {
+    grid-row-start: 1;
+    grid-row-end: 4;
+    grid-column-start: 2;
+    width: calc(var(--shy-dynamic-height-unit) * 86);
+    max-width: none;
+  }
+  :host(.beside) .actions {
+    grid-auto-flow: row;
+    align-content: start;
+    row-gap: calc(var(--shy-responsive-unit) * 5);
+  }
+}

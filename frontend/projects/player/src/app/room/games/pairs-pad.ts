@@ -3,21 +3,30 @@ import {
   Countdown,
   FourBoardView,
   I18n,
+  MancalaBoardView,
   PlayerChip,
   RoomSocket,
   TableBoardView,
   UltimateBoardView,
+  isMancala,
   isTable,
   isUltimate,
 } from '@muvuki/client';
-import type { DuelBoardView, PairBoard, TableView } from '@muvuki/shared';
+import type { DuelBoardView, MancalaBoard, PairBoard, TableView } from '@muvuki/shared';
 
 @Component({
   selector: 'app-pairs-pad',
-  imports: [Countdown, FourBoardView, PlayerChip, TableBoardView, UltimateBoardView],
+  imports: [
+    Countdown,
+    FourBoardView,
+    MancalaBoardView,
+    PlayerChip,
+    TableBoardView,
+    UltimateBoardView,
+  ],
   templateUrl: './pairs-pad.html',
   styleUrl: './pairs-pad.scss',
-  host: { '[class.tall]': "game().id !== 'four' && !!board()" },
+  host: { '[class.tall]': "game().id !== 'four' && game().id !== 'mancala' && !!board()" },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PairsPad {
@@ -27,6 +36,7 @@ export class PairsPad {
   protected readonly you = computed(() => this.socket.room()?.you ?? '');
   protected readonly isUltimate = isUltimate;
   protected readonly isTable = isTable;
+  protected readonly isMancala = isMancala;
   /** Só existe com um tabuleiro de Xadrez, Damas ou Reversi. */
   protected readonly table = computed(() => this.game().id as TableView['id']);
   protected readonly board = computed(() =>
@@ -44,5 +54,12 @@ export class PairsPad {
 
   protected play(option: number): void {
     this.socket.act({ type: 'choose', round: this.board()!.moves, option });
+  }
+
+  /** O que a última jogada de Mancala rendeu. */
+  protected news({ again, captured }: MancalaBoard): string {
+    const text = this.i18n.text();
+    if (again) return text.mancalaAgain;
+    return captured ? text.mancalaTook(captured) : '';
   }
 }

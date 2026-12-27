@@ -1,0 +1,19 @@
+:host {
+  display: contents;
+}
+
+mv-goal {
+  max-width: calc(var(--shy-responsive-unit) * 132);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.hint {
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+  color: var(--shy-color-text-muted);
+  font-size: calc(var(--shy-responsive-unit) * 8);
+  text-align: center;
+}
