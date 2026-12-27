@@ -17,8 +17,10 @@ export const LIMITS = {
   nameLength: 14,
   clueLength: 24,
   lieLength: 30,
+  quipLength: 50,
   questionLength: 70,
   answerLength: 26,
+  stopLength: 20,
   strokeNumbers: 160,
 } as const;
 
@@ -101,6 +103,11 @@ export const GAME_IDS = [
   'auction',
   'detective',
   'treasure',
+  'stop',
+  'quips',
+  'groups',
+  'queens',
+  'taboo',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -131,6 +138,10 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'blackjack', minPlayers: 1, rules: { seconds: [30, 10, 90, 5], rounds: [5, 1, 15, 1] } },
   { id: 'word', minPlayers: 1, rules: { seconds: [180, 60, 600, 30], rounds: [2, 1, 6, 1] } },
   { id: 'odd', minPlayers: 1, rules: { seconds: [12, 4, 60, 2], rounds: [10, 3, 20, 1] } },
+  /** `seconds`: tempo para achar os quatro grupos. */
+  { id: 'groups', minPlayers: 1, rules: { seconds: [180, 60, 420, 30], rounds: [2, 1, 5, 1] } },
+  /** `seconds`: tempo de cada tabuleiro. */
+  { id: 'queens', minPlayers: 1, rules: { seconds: [150, 60, 420, 30], rounds: [3, 1, 6, 1] } },
   { id: 'reflex', minPlayers: 1, rules: { rounds: [5, 3, 15, 1] } },
   { id: 'sequence', minPlayers: 1, rules: { rounds: [12, 5, 20, 1] } },
   { id: 'math', minPlayers: 1, rules: { seconds: [12, 4, 60, 2], rounds: [10, 3, 20, 1] } },
@@ -214,6 +225,13 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'tug', minPlayers: 2, rules: { seconds: [45, 20, 120, 5], rounds: [3, 1, 7, 2] } },
   /** `rounds`: quantos duelos. */
   { id: 'duel', minPlayers: 3, rules: { seconds: [30, 15, 90, 5], rounds: [6, 3, 15, 1] } },
+  /** `rounds`: quantas vezes, somando os dois times, alguém explica. */
+  {
+    id: 'taboo',
+    minPlayers: 4,
+    humansOnly: true,
+    rules: { seconds: [60, 30, 120, 10], rounds: [4, 2, 12, 2] },
+  },
   /** `seconds`: tempo da dica e de cada palpite. */
   {
     id: 'spies',
@@ -242,6 +260,20 @@ export const GAMES: readonly GameInfo[] = [
     rules: { seconds: [60, 20, 180, 10], rounds: [4, 2, 8, 1] },
   },
   { id: 'friends', minPlayers: 3, humansOnly: true, rules: { seconds: [20, 10, 60, 5] } },
+  /** `seconds`: tempo para escrever e, de novo, para votar. */
+  {
+    id: 'quips',
+    minPlayers: 3,
+    humansOnly: true,
+    rules: { seconds: [60, 20, 180, 10], rounds: [4, 2, 10, 1] },
+  },
+  /** `seconds`: tempo para escrever, se ninguém gritar "Stop!". */
+  {
+    id: 'stop',
+    minPlayers: 2,
+    humansOnly: true,
+    rules: { seconds: [90, 40, 240, 10], rounds: [3, 1, 6, 1] },
+  },
   {
     id: 'bluff',
     minPlayers: 3,
@@ -411,8 +443,17 @@ export type GameAction =
   | { readonly type: 'hit' }
   | { readonly type: 'stand' }
   | { readonly type: 'sequence'; readonly values: readonly number[] }
-  /** Resposta falsa do Blefe. */
+  /** Resposta falsa do Blefe ou a frase do Frase Premiada. */
   | { readonly type: 'lie'; readonly text: string }
+  /** As cinco respostas do Stop, vazias ou não. Sem `stop`, é só o rascunho. */
+  | {
+      readonly type: 'answers';
+      readonly round: number;
+      readonly values: readonly string[];
+      readonly stop: boolean;
+    }
+  /** Casas ou palavras escolhidas, em Rainhas e Quatro Grupos. */
+  | { readonly type: 'cells'; readonly round: number; readonly values: readonly number[] }
   | { readonly type: 'flip'; readonly card: number }
   /** Um pedaço do desenho. `isNew`: começa um traço; sem ele, continua o último. */
   | {
@@ -678,6 +719,7 @@ export const HIGHLIGHT_KINDS = [
   'emptyHand',
   'cardsLeft',
   'fooled',
+  'liked',
   'drawn',
   'known',
   'blocks',
@@ -928,8 +970,9 @@ export interface WordView extends GameViewBase {
   readonly word: string | null;
 }
 
+/** Blefe e Frase Premiada: a mesma sequência de escrever, votar e revelar. */
 export interface BluffView extends GameViewBase {
-  readonly id: 'bluff';
+  readonly id: 'bluff' | 'quips';
   readonly phase: 'writing' | 'voting' | 'reveal';
   readonly round: number;
   readonly rounds: number;
@@ -943,10 +986,11 @@ export interface BluffView extends GameViewBase {
   readonly yourOption: number | null;
   readonly yourChoice: number | null;
   readonly result: {
-    readonly correct: number;
+    /** A verdade ou, no Frase Premiada, as mais votadas. */
+    readonly right: readonly number[];
     /** Quem escreveu cada opção. Vazio na verdade e nas mentiras do banco. */
     readonly authors: readonly (readonly string[])[];
-    /** `fooled`: quantos caíram na mentira do jogador. */
+    /** `fooled`: quantos caíram na mentira do jogador ou, no Frase Premiada, votaram na frase dele. */
     readonly entries: readonly (ScoreEntry & {
       readonly choice: number | null;
       readonly fooled: number;
@@ -1621,7 +1665,102 @@ export interface TreasureView extends GameViewBase {
   readonly won: boolean | null;
 }
 
+export interface StopView extends GameViewBase {
+  readonly id: 'stop';
+  readonly phase: 'writing' | 'reviewing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly letter: string;
+  readonly topics: readonly string[];
+  /** Quem completou tudo primeiro. */
+  readonly stopperId: string | null;
+  /** Quem terminou de escrever ou de conferir. */
+  readonly done: readonly string[];
+  readonly yourAnswers: readonly string[];
+  /** Vazia enquanto escrevem. O índice vai em `choose` para rejeitar ou voltar atrás. */
+  readonly entries: readonly {
+    readonly topic: number;
+    readonly text: string;
+    readonly authors: readonly string[];
+    /** Começa com a letra sorteada. */
+    readonly fits: boolean;
+    readonly rejections: readonly string[];
+    readonly valid: boolean;
+  }[];
+  readonly scores: readonly ScoreEntry[] | null;
+}
+
+export interface WordGroup {
+  /** De 0 a 3: a cor. */
+  readonly group: number;
+  readonly name: string;
+  readonly cells: readonly number[];
+}
+
+export interface GroupsView extends GameViewBase {
+  readonly id: 'groups';
+  readonly phase: 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly words: readonly string[];
+  readonly boards: readonly {
+    readonly playerId: string;
+    readonly found: number;
+    readonly lives: number;
+    readonly timeMs: number | null;
+    readonly points: number | null;
+  }[];
+  readonly yourFound: readonly WordGroup[];
+  /** A última tentativa errada. `near`: três das quatro eram do mesmo grupo. */
+  readonly yourLast: 'near' | 'wrong' | null;
+  readonly solution: readonly WordGroup[] | null;
+}
+
+export interface QueensView extends GameViewBase {
+  readonly id: 'queens';
+  readonly phase: 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly size: number;
+  /** A região de cada casa. */
+  readonly regions: readonly number[];
+  readonly boards: readonly {
+    readonly playerId: string;
+    /** Rainhas no tabuleiro, certas ou não. */
+    readonly count: number;
+    readonly timeMs: number | null;
+    readonly points: number | null;
+  }[];
+  readonly yourCells: readonly number[];
+  readonly solution: readonly number[] | null;
+}
+
+export interface TabooView extends GameViewBase {
+  readonly id: 'taboo';
+  readonly phase: 'ready' | 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `choose`: 0 acertaram, 1 pular, 2 disse uma proibida. */
+  readonly step: number;
+  readonly language: Language;
+  readonly sides: readonly [readonly string[], readonly string[]];
+  readonly turn: Team;
+  readonly speakerId: string;
+  readonly hits: readonly [number, number];
+  /** As cartas desta vez, na ordem. */
+  readonly log: readonly {
+    readonly word: string;
+    readonly result: 'right' | 'skipped' | 'broken';
+  }[];
+  /** Só para quem explica e para o time rival. */
+  readonly card: { readonly word: string; readonly forbidden: readonly string[] } | null;
+}
+
 export type GameView =
+  | StopView
+  | GroupsView
+  | QueensView
+  | TabooView
   | TycoonView
   | AuctionView
   | DetectiveView

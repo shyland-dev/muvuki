@@ -31,7 +31,7 @@ const token = z.string().length(43);
 const playerId = z.string().min(1).max(8);
 
 /** Texto digitado por jogador: sem caracteres invisíveis e com espaços simples. */
-const text = (max: number) =>
+const optionalText = (max: number) =>
   z
     .string()
     .max(200)
@@ -41,7 +41,8 @@ const text = (max: number) =>
         .replace(/[\p{C}\p{Z}\s]+/gu, ' ')
         .trim(),
     )
-    .pipe(z.string().min(1).max(max));
+    .pipe(z.string().max(max));
+const text = (max: number) => optionalText(max).pipe(z.string().min(1));
 
 const action = z.discriminatedUnion('type', [
   z.object({ type: z.literal('guess'), value: z.number().min(-1e9).max(1e9) }),
@@ -87,7 +88,18 @@ const action = z.discriminatedUnion('type', [
     type: z.literal('sequence'),
     values: z.array(z.number().int().min(0).max(3)).max(20),
   }),
-  z.object({ type: z.literal('lie'), text: text(LIMITS.lieLength) }),
+  z.object({ type: z.literal('lie'), text: text(LIMITS.quipLength) }),
+  z.object({
+    type: z.literal('answers'),
+    round: z.number().int(),
+    values: z.array(optionalText(LIMITS.stopLength)).max(5),
+    stop: z.boolean(),
+  }),
+  z.object({
+    type: z.literal('cells'),
+    round: z.number().int(),
+    values: z.array(z.number().int().min(0).max(63)).max(8),
+  }),
   z.object({
     type: z.literal('flip'),
     card: z
