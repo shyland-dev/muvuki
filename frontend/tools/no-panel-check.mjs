@@ -174,7 +174,7 @@ async function playRoom(index) {
       await page.waitFor(`window.lastRoom.leadingVote === '${id}'`);
       await send({ type: 'host.start' });
       await page.waitFor(`window.lastRoom.phase === 'playing'`);
-      const deadline = Date.now() + (id === 'telephone' ? ALBUM_MS : GAME_MS);
+      const deadline = Date.now() + (id === 'telephone' || id === 'shirts' ? ALBUM_MS : GAME_MS);
       let isOver = false;
       while (!isOver && Date.now() < deadline) {
         host.room = await page.evaluate('window.lastRoom');
@@ -192,7 +192,7 @@ async function playRoom(index) {
         isOver = game.phase === 'reveal';
         host.play(game);
         // O traço não gera um estado novo: é o "pronto" que faz os outros continuarem.
-        if (game.task?.kind === 'draw')
+        if (game.task?.kind === 'draw' || `${id}-${game.phase}` === 'shirts-drawing')
           await send({ type: 'game.action', action: { type: 'seen' } });
         await sleep(100);
       }

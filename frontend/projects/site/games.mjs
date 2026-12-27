@@ -9,6 +9,12 @@ export const GAME_PAGES = {
     'The classic categories game, also known as Stop or City Country River, without pen and paper. Phones collect the answers, match the repeated ones and add up the points; arguing about what counts is still up to you.',
     'El Basta de toda la vida, también llamado Tutti Frutti o Stop, sin papel ni lápiz. El celular guarda las respuestas, junta las repetidas y suma los puntos; discutir qué vale sigue siendo cosa de ustedes.',
   ],
+  shirts: [
+    'party',
+    'Desenhos ruins e frases sem sentido viram camisetas, no estilo de Tee K.O. Ninguém combina as próprias criações, então o resultado surpreende até quem desenhou. O dedo na tela do celular basta para desenhar.',
+    'Bad drawings and nonsense lines become shirts, in the style of Tee K.O. Nobody combines their own creations, so the result surprises even the artist. A finger on the phone screen is all you need to draw.',
+    'Dibujos malos y frases sin sentido se vuelven camisetas, al estilo de Tee K.O. Nadie combina sus propias creaciones, así que el resultado sorprende hasta a quien dibujó. Para dibujar basta un dedo en la pantalla del celular.',
+  ],
   tales: [
     'party',
     'Um jogo de cartas ilustradas, no estilo de Dixit, com 72 desenhos feitos para o Muvuki. A graça está na pista: óbvia demais ou estranha demais, ela não vale nada. Cada pessoa guarda a própria mão no celular.',

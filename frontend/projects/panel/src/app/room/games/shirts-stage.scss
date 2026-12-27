@@ -1,0 +1,97 @@
+:host {
+  display: contents;
+}
+
+/* Duas camisetas grandes, a pergunta e doze jogadores na mesma tela. */
+.stage-center {
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+}
+
+.headline {
+  font-size: calc(var(--shy-responsive-unit) * 18);
+}
+
+.big {
+  font-size: calc(var(--shy-responsive-unit) * 26);
+}
+
+.duel {
+  --muvuki-shirt: calc(var(--shy-responsive-unit) * 178);
+
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  column-gap: calc(var(--shy-responsive-unit) * 34);
+}
+
+.side {
+  position: relative;
+  text-align: center;
+  animation-name: enter;
+  animation-duration: 400ms;
+  animation-fill-mode: backwards;
+}
+
+.lost {
+  opacity: 0.45;
+}
+
+.count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: var(--muvuki-accent-400);
+  font-size: calc(var(--shy-responsive-unit) * 34);
+  line-height: 1;
+}
+
+.voters {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 14);
+
+  display: block;
+  height: calc(var(--shy-responsive-unit) * 20);
+}
+
+.champion {
+  --muvuki-shirt: calc(var(--shy-responsive-unit) * 176);
+
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  column-gap: calc(var(--shy-responsive-unit) * 20);
+
+  mv-shirt {
+    animation-name: enter;
+    animation-duration: 600ms;
+    animation-fill-mode: backwards;
+  }
+}
+
+dl {
+  margin-top: 0;
+  margin-bottom: 0;
+  text-align: left;
+}
+
+dt {
+  color: var(--shy-neutral-300);
+  font-size: calc(var(--shy-responsive-unit) * 10);
+}
+
+dd {
+  margin-bottom: calc(var(--shy-responsive-unit) * 8);
+  margin-left: 0;
+}
+
+.points {
+  margin-left: calc(var(--shy-responsive-unit) * 3);
+  color: var(--muvuki-accent-400);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}

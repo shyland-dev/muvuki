@@ -1,0 +1,120 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.shirts.name }}
+  @if (game().phase === 'drawing') {
+    {{ game().step }}/{{ game().steps }}
+  }
+  @if (game().duel; as duel) {
+    · {{ t.shirtsDuel(duel.index, duel.count) }}
+  }
+  · <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (game().duel; as duel) {
+  <h1 class="headline">{{ t.shirtsVote }}</h1>
+  @if (game().yourOption !== null) {
+    <p class="lead">{{ t.shirtsYours }}</p>
+  }
+  <div class="duel">
+    @for (shirt of duel.shirts; track shirt.fabric; let index = $index) {
+      <button
+        type="button"
+        class="side"
+        [class.lost]="duel.winner !== null && duel.winner !== index"
+        [disabled]="!game().participating || game().yourOption !== null || duel.winner !== null"
+        [attr.aria-pressed]="game().yourChoice === index"
+        (click)="vote(index)"
+      >
+        <mv-shirt [shirt]="shirt" />
+        @if (shirt.credits; as credits) {
+          <strong>{{ duel.votes[index].length }}</strong>
+          <mv-player [playerId]="credits.playerId" />
+        }
+      </button>
+    }
+  </div>
+} @else if (game().result; as result) {
+  <h1 class="headline">{{ t.shirtsChampion }}</h1>
+  @if (entry(); as entry) {
+    <p class="secret">{{ t.points(entry.points) }}</p>
+  }
+  <mv-shirt class="large" [shirt]="result.shirt" />
+  @if (result.shirt.credits; as credits) {
+    <p class="lead">{{ t.shirtsMaker }}: <mv-player [playerId]="credits.playerId" /></p>
+    <p class="lead">{{ t.shirtsArtist }}: <mv-player [playerId]="credits.artistId" /></p>
+    @if (credits.writerId; as writerId) {
+      <p class="lead">{{ t.shirtsWriter }}: <mv-player [playerId]="writerId" /></p>
+    }
+  }
+} @else if (isDone() || !game().participating) {
+  <p class="secret">{{ t.telephoneSent }}</p>
+  <p class="lead">{{ t.waitingOthers }}</p>
+} @else if (game().phase === 'drawing') {
+  <h1 class="headline">{{ t.shirtsDraw }}</h1>
+  <app-sketch-pad [round]="game().step" [saved]="game().strokes" />
+  <button
+    shyButton
+    type="button"
+    size="lg"
+    block
+    [disabled]="!sketch()?.strokes()?.length"
+    (click)="finish()"
+  >
+    {{ t.ready }}
+  </button>
+} @else if (game().phase === 'writing') {
+  <h1 class="headline">{{ t.shirtsWrite }} {{ game().phrases.length + 1 }}/{{ maxPhrases }}</h1>
+  <form class="stack" (ngSubmit)="send()">
+    <shy-form-field [label]="t.yourQuip" [hint]="t.shirtsWriteHint">
+      <input
+        shyInput
+        name="line"
+        autocomplete="off"
+        [maxlength]="maxLength"
+        [ngModel]="line()"
+        (ngModelChange)="line.set($event)"
+      />
+    </shy-form-field>
+    <button shyButton type="submit" size="lg" block [disabled]="!line().trim()">
+      {{ t.send }}
+    </button>
+  </form>
+  @for (phrase of game().phrases; track $index) {
+    <p class="lead">“{{ phrase }}”</p>
+  }
+  @if (game().phrases.length) {
+    <button shyButton type="button" size="lg" variant="soft" block (click)="finish()">
+      {{ t.ready }}
+    </button>
+  }
+} @else if (game().hand; as hand) {
+  <h1 class="headline">{{ t.shirtsPair }}</h1>
+  @if (preview(); as preview) {
+    <mv-shirt [shirt]="preview" />
+  }
+  <div class="drawings">
+    @for (strokes of hand.drawings; track $index) {
+      <button
+        type="button"
+        class="choice"
+        [attr.aria-label]="t.shirtsDrawing($index + 1)"
+        [attr.aria-pressed]="drawing() === $index"
+        (click)="drawing.set($index)"
+      >
+        <mv-drawing [strokes]="strokes" />
+      </button>
+    }
+  </div>
+  <div class="stack">
+    @for (text of hand.phrases; track $index) {
+      <button
+        type="button"
+        class="option"
+        [attr.aria-pressed]="phrase() === $index"
+        (click)="phrase.set($index)"
+      >
+        {{ text }}
+      </button>
+    }
+  </div>
+  <button shyButton type="button" size="lg" block (click)="sew()">{{ t.send }}</button>
+}

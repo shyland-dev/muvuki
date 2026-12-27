@@ -90,6 +90,11 @@ const action = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('lie'), text: text(LIMITS.quipLength) }),
   z.object({
+    type: z.literal('shirt'),
+    drawing: z.number().int().min(0),
+    phrase: z.number().int().min(0),
+  }),
+  z.object({
     type: z.literal('tale'),
     round: z.number().int(),
     card: z.number().int().min(0),

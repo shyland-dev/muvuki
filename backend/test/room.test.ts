@@ -2762,6 +2762,92 @@ for (const id of ['mimic', 'whoami'] as const)
     );
   });
 
+test('shirts: secrets until the duel, makers do not vote and the winner stays', () => {
+  const players = crowd(4);
+  play('shirts', players);
+  const view = (peer: FakePeer) => gameOf(peer, 'shirts');
+  const stroke = (color: number) => ({ color, wide: false, points: [1, 2, 3, 4] });
+  for (const step of [1, 2])
+    for (const [color, player] of players.entries()) {
+      act(player, { type: 'seen' });
+      assert.ok(!view(screen).done.includes(player.room.you!), 'an empty drawing does not count');
+      act(player, { type: 'stroke', round: step, isNew: true, stroke: stroke(color) });
+      act(player, { type: 'seen' });
+    }
+  assert.equal(view(screen).phase, 'writing');
+  assert.deepEqual(view(screen).strokes, []);
+
+  for (const [index, player] of players.entries()) {
+    act(player, { type: 'seen' });
+    act(player, { type: 'lie', text: `frase ${index}` });
+    assert.ok(!view(screen).done.includes(player.room.you!), 'there is room for more lines');
+    assert.ok(!JSON.stringify(screen.room.game).includes('frase'));
+    act(player, { type: 'seen' });
+  }
+  assert.equal(view(screen).hand, null);
+  for (const [index, player] of players.entries()) {
+    const { drawings, phrases } = view(player).hand!;
+    assert.deepEqual([drawings.length, phrases.length], [3, 3]);
+    assert.ok(!phrases.includes(`frase ${index}`), 'your own lines go to others');
+    assert.ok(
+      drawings.every(([first]) => first!.color !== index),
+      'so do your drawings',
+    );
+    act(player, { type: 'shirt', drawing: 9, phrase: 0 });
+    assert.ok(!view(screen).done.includes(player.room.you!));
+    act(player, { type: 'shirt', drawing: 1, phrase: 2 });
+  }
+
+  let champion = '';
+  for (const index of [1, 2, 3]) {
+    const { duel } = view(screen);
+    assert.deepEqual([duel!.index, duel!.count, duel!.voters.length], [index, 3, 2]);
+    assert.ok(duel!.shirts.every(({ credits }) => credits === null));
+    for (const player of players) {
+      if (view(player).yourOption !== null) {
+        act(player, { type: 'choose', round: index, option: view(player).yourOption! });
+        assert.equal(view(player).yourChoice, null, 'makers do not vote');
+      }
+    }
+    for (const player of players)
+      if (view(player).yourOption === null)
+        act(player, { type: 'choose', round: index, option: 1 });
+    assert.equal(view(screen).phase, 'verdict');
+    const { shirts, winner, votes } = view(screen).duel!;
+    assert.deepEqual([winner, votes.map((ids) => ids.length)], [1, [0, 2]]);
+    champion = shirts[1]!.credits!.playerId;
+    mock.timers.tick(6_000);
+  }
+  assert.equal(view(screen).phase, 'reveal');
+  const { shirt, entries } = view(screen).result!;
+  assert.equal(shirt.credits!.playerId, champion);
+  // Três duelos, mais o prêmio da campeã: tudo dividido entre quem fez parte.
+  assert.equal(
+    entries.reduce((sum, { points }) => sum + points, 0),
+    3 * 100 + 200,
+  );
+  assert.ok(entries.find(({ playerId }) => playerId === champion)!.points >= 160);
+});
+
+test('shirts: nobody answering does not stall the match', () => {
+  const players = crowd(3);
+  play('shirts', players);
+  act(players[0]!, {
+    type: 'stroke',
+    round: 1,
+    isNew: true,
+    stroke: { color: 0, wide: false, points: [1, 2] },
+  });
+  mock.timers.tick(75_100);
+  mock.timers.tick(75_100);
+  mock.timers.tick(60_100);
+  assert.equal(gameOf(screen, 'shirts').phase, 'pairing');
+  mock.timers.tick(60_100);
+  assert.equal(gameOf(screen, 'shirts').phase, 'duel');
+  mock.timers.tick(25_100);
+  assert.equal(gameOf(screen, 'shirts').duel!.winner, 0);
+});
+
 test('telephone: albums change hands and end in likes', () => {
   const players = crowd(3);
   play('telephone', players);

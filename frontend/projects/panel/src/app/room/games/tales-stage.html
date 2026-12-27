@@ -53,7 +53,8 @@
     <ul class="people">
       @for (entry of result.entries; track entry.playerId) {
         <li>
-          <mv-player [playerId]="entry.playerId" />
+          <!-- Com muita gente, só os avatares: com os nomes, a lista passaria de duas linhas. -->
+          <mv-player [mini]="game().players.length > 8" [playerId]="entry.playerId" />
           <strong class="points">+{{ entry.points }}</strong>
         </li>
       }

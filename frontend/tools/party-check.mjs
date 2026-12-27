@@ -1326,6 +1326,20 @@ try {
     await device.evaluate('clearInterval(window.autoplay)');
     await endGame();
 
+    const scribble = async () => {
+      const paper = await device.evaluate(`(() => {
+        const paper = document.querySelector('.paper');
+        paper.scrollIntoView({ block: 'center' });
+        const { left, top } = paper.getBoundingClientRect();
+        return { left, top };
+      })()`);
+      for (const step of [1, 2, 3, 4])
+        await device.send('Input.dispatchTouchEvent', {
+          type: step > 1 ? 'touchMove' : 'touchStart',
+          touchPoints: [{ x: paper.left + 30 * step, y: paper.top + 20 * step }],
+        });
+      await device.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
     // Telefone Desenhado: escrever, desenhar, descrever e escolher no álbum
     await play('telephone');
     await stage('telephone-working');
@@ -1333,18 +1347,7 @@ try {
     await tap(t.send);
     await device.waitFor(`!!document.querySelector('app-sketch-pad')`);
     await stage('telephone-working');
-    const paper = await device.evaluate(`(() => {
-      const paper = document.querySelector('.paper');
-      paper.scrollIntoView({ block: 'center' });
-      const { left, top } = paper.getBoundingClientRect();
-      return { left, top };
-    })()`);
-    for (const step of [1, 2, 3, 4])
-      await device.send('Input.dispatchTouchEvent', {
-        type: step > 1 ? 'touchMove' : 'touchStart',
-        touchPoints: [{ x: paper.left + 30 * step, y: paper.top + 20 * step }],
-      });
-    await device.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await scribble();
     await tap(t.ready);
     await device.waitFor(`!!document.querySelector('mv-drawing.paper + form')`);
     await stage('telephone-working');
@@ -1384,6 +1387,55 @@ try {
       bot.play(bot.room.game);
     }
     await stage('telephone-reveal');
+    await endGame();
+
+    // Camiseta Campeã: desenhar, escrever, montar com o que é dos outros e votar até sobrar uma
+    await play('shirts');
+    const noSecrets = async () =>
+      assert(!(await panel.evaluate(`!!document.querySelector('mv-drawing')`)), 'a drawing leaked');
+    for (let drawing = 1; drawing <= 2; drawing++) {
+      await device.waitFor(`!!document.querySelector('app-sketch-pad')`);
+      await stage('shirts-drawing');
+      await scribble();
+      await noSecrets();
+      await tap(t.ready);
+      if (drawing === 1)
+        await device.waitFor(
+          `window.lastRoom?.game?.step === 2 || document.body.innerText.includes('2/2')`,
+        );
+    }
+    await device.waitFor(`!!document.querySelector('input[name="line"]')`);
+    for (const bot of bots) bot.waits = true;
+    await stage('shirts-writing');
+    for (const line of ['só mais cinco minutos', 'eu avisei', 'campeão de nada']) {
+      await type('line', line);
+      await tap(t.send);
+      await device.waitFor(`!document.querySelector('input[name="line"]')?.value`);
+    }
+    await stage('shirts-pairing');
+    await noSecrets();
+    await device.evaluate(`document.querySelectorAll('.choice')[1].click()`);
+    await device.evaluate(`document.querySelectorAll('.option')[2].click()`);
+    await device.waitFor(`!!document.querySelector('.choice:nth-child(2)[aria-pressed="true"]')`);
+    await stage('shirts-pairing', undefined, 'shirts-pairing-chosen');
+    await tap(t.send);
+    const releaseBots = () => {
+      for (const bot of bots) {
+        bot.waits = false;
+        bot.play(bot.room.game);
+      }
+    };
+    releaseBots();
+    for (const bot of bots) bot.waits = true;
+    await stage('shirts-duel');
+    await device.evaluate(`document.querySelector('.side:not(:disabled)')?.click()`);
+    releaseBots();
+    await stage('shirts-verdict');
+    await device.evaluate(
+      `window.autoplay = setInterval(() => document.querySelector('.side:not(:disabled):not([aria-pressed="true"])')?.click(), 700)`,
+    );
+    await stage('shirts-reveal', 120_000);
+    await device.evaluate('clearInterval(window.autoplay)');
     await endGame();
   }
   if (isPart(3)) {

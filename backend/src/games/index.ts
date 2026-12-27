@@ -26,6 +26,7 @@ import { GroupsGame } from './groups.ts';
 import { QueensGame } from './queens.ts';
 import { PathGame } from './path.ts';
 import { SunsGame } from './suns.ts';
+import { ShirtsGame } from './shirts.ts';
 import { TalesGame } from './tales.ts';
 import { TelephoneGame } from './telephone.ts';
 import { StopGame } from './stop.ts';
@@ -81,6 +82,7 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   whoami: (context, now) => new TabooGame(context, now, 'whoami'),
   suns: (context, now) => new SunsGame(context, now),
   path: (context, now) => new PathGame(context, now),
+  shirts: (context, now) => new ShirtsGame(context, now),
   tales: (context, now) => new TalesGame(context, now),
   telephone: (context, now) => new TelephoneGame(context, now),
   memory: (context, now) => new MemoryGame(context, now),

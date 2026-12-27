@@ -115,6 +115,7 @@ export const GAME_IDS = [
   'path',
   'telephone',
   'tales',
+  'shirts',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -291,6 +292,13 @@ export const GAMES: readonly GameInfo[] = [
     rules: { seconds: [60, 20, 180, 10], rounds: [4, 2, 8, 1] },
   },
   { id: 'friends', minPlayers: 3, humansOnly: true, rules: { seconds: [20, 10, 60, 5] } },
+  /** `seconds`: tempo de cada desenho. `rounds`: quantos desenhos cada pessoa faz. */
+  {
+    id: 'shirts',
+    minPlayers: 3,
+    humansOnly: true,
+    rules: { seconds: [75, 30, 180, 15], rounds: [2, 1, 4, 1] },
+  },
   /** `seconds`: tempo de cada etapa: contar, escolher a carta e votar. `rounds`: quantas histórias. */
   {
     id: 'tales',
@@ -483,6 +491,8 @@ export type GameAction =
   | { readonly type: 'sequence'; readonly values: readonly number[] }
   /** Resposta falsa do Blefe ou a frase do Frase Premiada. */
   | { readonly type: 'lie'; readonly text: string }
+  /** O desenho e a frase da mão que viram uma camiseta. */
+  | { readonly type: 'shirt'; readonly drawing: number; readonly phrase: number }
   /** Uma carta da mão no Mil Histórias. `clue`: só de quem conta. */
   | {
       readonly type: 'tale';
@@ -1079,6 +1089,54 @@ export interface BluffView extends GameViewBase {
       readonly fooled: number;
     })[];
   } | null;
+}
+
+/** Quantas frases cada pessoa pode escrever na Camiseta Campeã. */
+export const SHIRT_PHRASES = 3;
+
+export interface ShirtView {
+  readonly strokes: readonly Stroke[];
+  readonly text: string;
+  /** Cor do tecido, em ordem de chegada. */
+  readonly fabric: number;
+  /** Nulo até o fim da votação. `writerId` nulo: a frase veio do banco. */
+  readonly credits: {
+    readonly playerId: string;
+    readonly artistId: string;
+    readonly writerId: string | null;
+  } | null;
+}
+
+export interface ShirtsView extends GameViewBase {
+  readonly id: 'shirts';
+  readonly phase: 'drawing' | 'writing' | 'pairing' | 'duel' | 'verdict' | 'reveal';
+  /** Número a mandar de volta em `stroke`. */
+  readonly step: number;
+  readonly steps: number;
+  /** Quem já entregou ou, no duelo, quem já votou. */
+  readonly done: readonly string[];
+  /** O desenho e as frases do próprio jogador. */
+  readonly strokes: readonly Stroke[];
+  readonly phrases: readonly string[];
+  /** O que o próprio jogador tem para combinar. */
+  readonly hand: {
+    readonly drawings: readonly (readonly Stroke[])[];
+    readonly phrases: readonly string[];
+  } | null;
+  readonly duel: {
+    /** Número a mandar de volta em `choose`, com a camiseta em `option`. */
+    readonly index: number;
+    readonly count: number;
+    readonly shirts: readonly ShirtView[];
+    readonly voters: readonly string[];
+    /** Quem votou em cada uma. Vazio até o fim da votação. */
+    readonly votes: readonly (readonly string[])[];
+    readonly winner: 0 | 1 | null;
+  } | null;
+  /** A camiseta do duelo que o próprio jogador montou: ele não vota. */
+  readonly yourOption: number | null;
+  readonly yourChoice: number | null;
+  readonly result: { readonly shirt: ShirtView; readonly entries: readonly ScoreEntry[] } | null;
 }
 
 /** Quantas cartas ilustradas existem, de 0 em diante: `client/tales/<número>.svg`. */
@@ -1968,6 +2026,7 @@ export interface TabooView extends GameViewBase {
 }
 
 export type GameView =
+  | ShirtsView
   | TaleView
   | StopView
   | GroupsView

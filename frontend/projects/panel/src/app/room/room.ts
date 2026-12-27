@@ -40,6 +40,7 @@ import { ReflexStage } from './games/reflex-stage';
 import { StopStage } from './games/stop-stage';
 import { GroupsStage } from './games/groups-stage';
 import { PuzzleStage } from './games/puzzle-stage';
+import { ShirtsStage } from './games/shirts-stage';
 import { TalesStage } from './games/tales-stage';
 import { TelephoneStage } from './games/telephone-stage';
 import { TabooStage } from './games/taboo-stage';
@@ -84,6 +85,7 @@ import { ShowRoom } from './show-room';
     StopStage,
     GroupsStage,
     PuzzleStage,
+    ShirtsStage,
     TalesStage,
     TelephoneStage,
     TabooStage,

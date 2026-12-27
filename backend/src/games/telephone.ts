@@ -1,5 +1,6 @@
 import type { GameAction, Stroke, TelephoneView } from '@muvuki/shared';
 import { Game, type GameContext } from './game.ts';
+import { drawOn } from './strokes.ts';
 
 /** Para inventar a primeira frase. As etapas seguintes usam o tempo da regra. */
 const WRITE_MS = 45_000;
@@ -9,8 +10,6 @@ const PAGE_MS = 4_500;
 const LIKE_MS = 20_000;
 const REVEAL_MS = 4_000;
 const PER_LIKE = 50;
-/** Limite de cada desenho: um álbum inteiro vai para as telas de uma vez. */
-const MAX_NUMBERS = 3_000;
 
 interface Page {
   readonly playerId: string;
@@ -45,7 +44,10 @@ export class TelephoneGame extends Game {
     const draft = this.drafts.get(playerId);
     if (!draft || this.phase !== 'working' || this.done.has(playerId)) return;
     const isDrawing = this.taskOf(playerId) === 'draw';
-    if (isDrawing && action.type !== 'seen') return this.draw(draft, action);
+    if (isDrawing && action.type !== 'seen') {
+      draft.strokes = drawOn(draft.strokes, action, this.step + 1);
+      return 'silent';
+    }
     if (isDrawing ? !draft.strokes.length : action.type !== 'lie') return;
     if (action.type === 'lie') draft.text = action.text;
     this.done.add(playerId);
@@ -175,20 +177,5 @@ export class TelephoneGame extends Game {
     if (!page || page.playerId === playerId || !this.isPlaying(playerId)) return;
     this.likes.set(playerId, action.option);
     this.settle(now);
-  }
-
-  private draw(draft: Page, action: GameAction): 'silent' {
-    if (action.type === 'stroke.undo') draft.strokes = draft.strokes.slice(0, -1);
-    if (action.type === 'stroke.clear') draft.strokes = [];
-    if (action.type !== 'stroke' || action.round !== this.step + 1) return 'silent';
-    const { isNew, stroke } = action;
-    const size = draft.strokes.reduce((sum, { points }) => sum + points.length, 0);
-    if (size + stroke.points.length > MAX_NUMBERS) return 'silent';
-    const last = draft.strokes.at(-1);
-    draft.strokes =
-      isNew || !last
-        ? [...draft.strokes, stroke]
-        : [...draft.strokes.slice(0, -1), { ...last, points: [...last.points, ...stroke.points] }];
-    return 'silent';
   }
 }

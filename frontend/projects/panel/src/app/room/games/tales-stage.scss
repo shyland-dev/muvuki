@@ -46,7 +46,7 @@
 
 .two-rows {
   --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 10);
-  --muvuki-tale-width: calc(var(--shy-responsive-unit) * 62);
+  --muvuki-tale-width: calc(var(--shy-responsive-unit) * 52);
 }
 
 /* Embaixo, de quem é a carta ou o número dela. Em cima, quem votou. */
@@ -87,6 +87,7 @@
   color: var(--muvuki-accent-400);
 }
 
+/* Com muita gente os nomes encolhem, e sobra mais altura para as cartas. */
 :host-context(.crowd) .two-rows {
   --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 9);
   --muvuki-tale-width: calc(var(--shy-responsive-unit) * 58);

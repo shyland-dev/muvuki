@@ -131,6 +131,10 @@ export const es: Messages = {
     rather: { name: '¿Qué Prefieres?', description: 'Dos opciones. Intenta estar con la mayoría.' },
     bluff: { name: 'Farol', description: 'Inventa una mentira y encuentra la verdad.' },
     stop: { name: 'Basta', description: 'Una letra, cinco temas y poco tiempo para escribir.' },
+    shirts: {
+      name: 'Camiseta Campeona',
+      description: 'Dibujos y frases se vuelven camisetas que se enfrentan.',
+    },
     tales: {
       name: 'Mil Historias',
       description: 'Da una pista y esconde tu carta entre las demás.',
@@ -469,6 +473,22 @@ export const es: Messages = {
   lieHint: 'Corta y convincente. Todos la verán.',
   fooled: (count) => `engañó a ${count}`,
   liked: (count) => plural(count, 'voto', 'votos'),
+  // Camiseta Campeã
+  shirtsDraw: 'Dibuja lo que quieras para una camiseta',
+  shirtsDrawPanel: 'Dibujen en el dispositivo la estampa de una camiseta',
+  shirtsWrite: 'Escribe frases para estampar',
+  shirtsWriteHint: 'Un lema, un mal consejo, un chiste interno...',
+  shirtsWritePanel: 'Ahora escriban frases para las camisetas',
+  shirtsPair: 'Arma tu camiseta',
+  shirtsPairPanel: 'Cada uno arma una camiseta con lo que hicieron los demás',
+  shirtsVote: '¿Qué camiseta es mejor?',
+  shirtsYours: 'La tuya está en el duelo: votan los demás.',
+  shirtsChampion: '¡La camiseta campeona!',
+  shirtsArtist: 'Dibujo',
+  shirtsWriter: 'Frase',
+  shirtsMaker: 'Armado',
+  shirtsDuel: (index: number, count: number) => `Duelo ${index} de ${count}`,
+  shirtsDrawing: (number: number) => `Dibujo ${number}`,
   // Mil Histórias
   taleThinking: 'está eligiendo una carta y una pista',
   taleTell: 'Elige una carta y da una pista',
@@ -1034,6 +1054,11 @@ export const es: Messages = {
       'Aparece una letra y cinco temas. Escribe en el dispositivo una respuesta para cada uno.',
       '¿Completaste los cinco? ¡Grita Stop! A los demás les quedan pocos segundos.',
       'Revisen juntos. La respuesta que nadie repitió vale más.',
+    ],
+    shirts: [
+      'Cada persona dibuja lo que quiera y escribe frases para estampar.',
+      'Luego recibe dibujos y frases de los demás y arma una camiseta.',
+      'Las camisetas se enfrentan en duelos, y el grupo vota hasta que quede una.',
     ],
     tales: [
       'Quien cuenta elige una carta de su mano y da una pista: palabra, frase, canción, lo que quiera.',

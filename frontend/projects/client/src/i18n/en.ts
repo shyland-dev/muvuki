@@ -127,6 +127,10 @@ export const en: Messages = {
     },
     bluff: { name: 'Bluff', description: 'Make up a lie and find the truth.' },
     stop: { name: 'Stop', description: 'One letter, five topics and very little time to write.' },
+    shirts: {
+      name: 'Shirt Showdown',
+      description: 'Drawings and lines become shirts that face off.',
+    },
     tales: {
       name: 'Thousand Tales',
       description: 'Give a clue and hide your card among the others.',
@@ -462,6 +466,22 @@ export const en: Messages = {
   lieHint: 'Short and convincing. Everyone will see it.',
   fooled: (count) => `fooled ${count}`,
   liked: (count) => plural(count, 'vote', 'votes'),
+  // Camiseta Campeã
+  shirtsDraw: 'Draw anything you like for a shirt',
+  shirtsDrawPanel: 'On your device, draw something for a shirt',
+  shirtsWrite: 'Write lines to print',
+  shirtsWriteHint: 'A motto, bad advice, an inside joke...',
+  shirtsWritePanel: 'Now write lines for the shirts',
+  shirtsPair: 'Make your shirt',
+  shirtsPairPanel: 'Everyone is making a shirt from what the others created',
+  shirtsVote: 'Which shirt is better?',
+  shirtsYours: 'Yours is in this duel: the others vote.',
+  shirtsChampion: 'The champion shirt!',
+  shirtsArtist: 'Drawing',
+  shirtsWriter: 'Line',
+  shirtsMaker: 'Made by',
+  shirtsDuel: (index: number, count: number) => `Duel ${index} of ${count}`,
+  shirtsDrawing: (number: number) => `Drawing ${number}`,
   // Mil Histórias
   taleThinking: 'is choosing a card and a clue',
   taleTell: 'Choose a card and give a clue',
@@ -1021,6 +1041,11 @@ export const en: Messages = {
       'You get a letter and five topics. Write an answer for each one on your device.',
       'Got all five? Call Stop! The others only have a few seconds left.',
       'Check the answers together. One that nobody repeated is worth more.',
+    ],
+    shirts: [
+      'Everyone draws whatever they like and writes lines to print.',
+      'Then you get drawings and lines from the others and make a shirt.',
+      'The shirts face off in duels, and the group votes until one is left.',
     ],
     tales: [
       'The storyteller picks a card and gives a clue: a word, a line, a song, anything.',

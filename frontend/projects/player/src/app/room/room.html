@@ -55,6 +55,8 @@
           <app-groups-pad [game]="game" />
         } @else if (game.id === 'queens' || game.id === 'suns' || game.id === 'path') {
           <app-puzzle-pad [game]="game" />
+        } @else if (game.id === 'shirts') {
+          <app-shirts-pad [game]="game" />
         } @else if (game.id === 'tales') {
           <app-tales-pad [game]="game" />
         } @else if (game.id === 'telephone') {

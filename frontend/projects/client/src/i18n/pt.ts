@@ -148,6 +148,10 @@ export const pt = {
     },
     bluff: { name: 'Blefe', description: 'Invente uma mentira e ache a verdade.' },
     stop: { name: 'Stop', description: 'Uma letra, cinco temas e pouco tempo para escrever.' },
+    shirts: {
+      name: 'Camiseta Campeã',
+      description: 'Desenhos e frases viram camisetas que se enfrentam.',
+    },
     tales: {
       name: 'Mil Histórias',
       description: 'Dê uma pista e esconda a sua carta entre as outras.',
@@ -493,6 +497,22 @@ export const pt = {
   lieHint: 'Curta e convincente. Todos vão ver.',
   fooled: (count: number) => `enganou ${count}`,
   liked: (count: number) => plural(count, 'voto', 'votos'),
+  // Camiseta Campeã
+  shirtsDraw: 'Desenhe o que quiser para uma camiseta',
+  shirtsDrawPanel: 'Desenhem no aparelho a estampa de uma camiseta',
+  shirtsWrite: 'Escreva frases para estampar',
+  shirtsWriteHint: 'Vale lema, conselho ruim, piada interna...',
+  shirtsWritePanel: 'Agora escrevam frases para as camisetas',
+  shirtsPair: 'Monte a sua camiseta',
+  shirtsPairPanel: 'Cada um monta uma camiseta com o que os outros fizeram',
+  shirtsVote: 'Qual camiseta é melhor?',
+  shirtsYours: 'A sua está no duelo: os outros votam.',
+  shirtsChampion: 'A camiseta campeã!',
+  shirtsArtist: 'Desenho',
+  shirtsWriter: 'Frase',
+  shirtsMaker: 'Montagem',
+  shirtsDuel: (index: number, count: number) => `Duelo ${index} de ${count}`,
+  shirtsDrawing: (number: number) => `Desenho ${number}`,
   // Mil Histórias
   taleThinking: 'está escolhendo uma carta e uma pista',
   taleTell: 'Escolha uma carta e dê uma pista',
@@ -1063,6 +1083,11 @@ export const pt = {
       'Aparece uma letra e cinco temas. Escreva no aparelho uma resposta para cada um.',
       'Completou os cinco? Grite Stop! Os outros só têm mais alguns segundos.',
       'Confiram juntos. Resposta que ninguém repetiu vale mais.',
+    ],
+    shirts: [
+      'Cada pessoa desenha o que quiser e escreve frases para estampar.',
+      'Depois recebe desenhos e frases dos outros e monta uma camiseta.',
+      'As camisetas se enfrentam em duelos, e o grupo vota até sobrar uma.',
     ],
     tales: [
       'Quem conta escolhe uma carta da mão e dá uma pista: palavra, frase, música, o que quiser.',

@@ -76,6 +76,26 @@ export const SCENES: Record<GameId, readonly Scene[]> = {
       'Más de la mitad de los demás la rechazó: la respuesta cae.',
     ),
   ],
+  shirts: [
+    say(
+      [{ drawing: FISH }, { text: '“...”' }, '>', { shirt: '...' }],
+      'Você recebe desenhos e frases dos outros. A graça está na combinação.',
+      'You get drawings and lines made by others. The fun is in how you combine them.',
+      'Recibes dibujos y frases de los demás. La gracia está en la combinación.',
+    ),
+    say(
+      [people(['+60', '+20', '+20'], 0)],
+      'Cada duelo vale até 60 para quem montou e 20 para cada autor, conforme os votos.',
+      'Each duel is worth up to 60 to the maker and 20 to each author, depending on the votes.',
+      'Cada duelo vale hasta 60 para quien la armó y 20 para cada autor, según los votos.',
+    ),
+    say(
+      [{ shirt: '...' }, people(['+100'], 0)],
+      'Quem vence continua e enfrenta a próxima. A última de pé ganha 100, e os autores, 50 cada.',
+      'The winner stays and faces the next one. The last one standing earns 100, and its authors 50 each.',
+      'La que gana sigue y enfrenta a la próxima. La última en pie gana 100, y sus autores, 50 cada uno.',
+    ),
+  ],
   tales: [
     yes(
       [{ tales: [44] }, '>', people(['“Olá?”'])],

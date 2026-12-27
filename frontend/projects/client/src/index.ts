@@ -27,6 +27,7 @@ export * from './rope';
 export * from './special-icon';
 export * from './starting-bar';
 export * from './offline-players';
+export * from './shirt';
 export * from './tale-card';
 export * from './team-scores';
 export * from './tune-scale';
