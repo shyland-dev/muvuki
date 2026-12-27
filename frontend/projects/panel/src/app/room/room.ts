@@ -61,6 +61,9 @@ import { RaceStage } from './games/race-stage';
 import { SumoStage } from './games/sumo-stage';
 import { FleetStage } from './games/fleet-stage';
 import { DuelStage } from './games/duel-stage';
+import { CaveStage } from './games/cave-stage';
+import { BridgeStage } from './games/bridge-stage';
+import { UniqueStage } from './games/unique-stage';
 import { RpsStage } from './games/rps-stage';
 import { SpiesStage } from './games/spies-stage';
 import { ShipStage } from './games/ship-stage';
@@ -106,6 +109,9 @@ import { ShowRoom } from './show-room';
     SumoStage,
     FleetStage,
     DuelStage,
+    CaveStage,
+    BridgeStage,
+    UniqueStage,
     RpsStage,
     SpiesStage,
     ShipStage,

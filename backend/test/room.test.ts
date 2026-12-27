@@ -3,6 +3,8 @@ import { afterEach, beforeEach, mock, test } from 'node:test';
 import type {
   AuctionView,
   BossView,
+  BridgeView,
+  CaveView,
   ChoiceView,
   ClientMessage,
   CloseReason,
@@ -34,6 +36,7 @@ import type {
   TycoonView,
   UltimateBoard,
   UltimateView,
+  UniqueView,
   Vote,
 } from '@muvuki/shared';
 import {
@@ -3009,4 +3012,97 @@ test('a viewer sees what the screen sees, without counting as one', () => {
   const last = viewer.log.length;
   people[1]!.say({ type: 'ready', ready: true });
   assert.equal(viewer.log.length, last);
+});
+
+test('cave: leaving saves the gems, choices stay secret, and a repeated trap takes the rest', () => {
+  const people = ['Ana', 'Bia', 'Caio'].map(join);
+  const [ana, bia, caio] = people;
+  play('cave', people);
+  const view = (peer = screen) => peer.room.game as CaveView;
+  const choose = (peer: FakePeer, option: number) =>
+    peer.say({ type: 'game.action', action: { type: 'choose', round: view().step, option } });
+  // Todos seguem até haver o que salvar, ou a maldição.
+  for (let step = 0; step < 30 && !view().bag && !view().cursed; step++) {
+    for (const peer of people) choose(peer, 0);
+    mock.timers.tick(3_600);
+  }
+  if (view().bag) {
+    const { bag } = view();
+    choose(ana!, 1);
+    assert.deepEqual(view().decided, [ana!.room.you]);
+    assert.equal(view(ana).yourChoice, 1);
+    assert.equal(view(bia).yourChoice, null);
+    choose(bia!, 0);
+    choose(caio!, 0);
+    assert.deepEqual(view().leavers, [ana!.room.you]);
+    const saved = view().banks.find(({ playerId }) => playerId === ana!.room.you)!;
+    assert.ok(saved.gems >= bag);
+    mock.timers.tick(3_600);
+  }
+  // Quem não larga o tesouro sempre acaba amaldiçoado.
+  for (let step = 0; step < 30 && view().phase === 'choosing'; step++) {
+    choose(bia!, 0);
+    choose(caio!, 0);
+    mock.timers.tick(3_600);
+  }
+  assert.equal(view().phase, 'reveal');
+  assert.equal(view().cursed, true);
+  assert.equal(view().banks.find(({ playerId }) => playerId === bia!.room.you)!.gems, 0);
+});
+
+test('bridge: one side of each pair holds, a fall goes back, and waits run out', () => {
+  const [ana, bia] = [join('Ana'), join('Bia')];
+  play('bridge', [ana, bia]);
+  const view = (peer = screen) => peer.room.game as BridgeView;
+  const walker = (peer: FakePeer) =>
+    view().walkers.find(({ playerId }) => playerId === peer.room.you)!;
+  const choose = (peer: FakePeer, option: number) =>
+    peer.say({ type: 'game.action', action: { type: 'choose', round: view().step, option } });
+  // Uma tenta em cima, a outra embaixo: exatamente uma passa.
+  choose(ana, 0);
+  assert.deepEqual(view().decided, [ana.room.you]);
+  choose(bia, 1);
+  assert.equal(view().phase, 'showing');
+  assert.notEqual(walker(ana).fell, walker(bia).fell);
+  const isTop = !walker(ana).fell;
+  mock.timers.tick(2_600);
+  const [ahead, behind] = isTop ? [ana, bia] : [bia, ana];
+  assert.equal(walker(ahead).row, 0);
+  assert.equal(walker(behind).row, -1);
+  for (let wait = 0; wait < 3; wait++) {
+    for (const peer of [ana, bia]) choose(peer, 2);
+    mock.timers.tick(2_600);
+  }
+  choose(behind, 2);
+  assert.deepEqual(view().decided, []);
+  choose(behind, isTop ? 0 : 1);
+  choose(ahead, 0);
+  assert.equal(walker(behind).fell, false);
+  assert.equal(walker(behind).row, 0);
+});
+
+test('unique: only numbers picked alone score, and the highest earns the bonus', () => {
+  const people = ['Ana', 'Bia', 'Caio', 'Duda'].map(join);
+  play('unique', people);
+  const view = (peer = screen) => peer.room.game as UniqueView;
+  assert.equal(view().max, 6);
+  const picks = [6, 6, 4, 1];
+  people.forEach((peer, index) => {
+    if (index === 3) {
+      assert.equal(view().picks, null);
+      assert.equal(view().yourPick, null);
+    }
+    peer.say({
+      type: 'game.action',
+      action: { type: 'choose', round: view().round, option: picks[index]! },
+    });
+  });
+  assert.deepEqual(
+    view().picks?.map(({ number, points }) => [number, points]),
+    [
+      [6, 0],
+      [4, 90],
+      [1, 10],
+    ],
+  );
 });

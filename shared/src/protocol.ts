@@ -121,6 +121,9 @@ export const GAME_IDS = [
   'telephone',
   'tales',
   'shirts',
+  'cave',
+  'bridge',
+  'unique',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -232,6 +235,12 @@ export const GAMES: readonly GameInfo[] = [
   },
   /** `seconds`: tempo para mirar. */
   { id: 'fleet', minPlayers: 2, rules: { seconds: [15, 8, 60, 1], rounds: [1, 1, 3, 1] } },
+  /** `seconds`: tempo para decidir. `rounds`: quantas expedições. */
+  { id: 'cave', minPlayers: 2, rules: { seconds: [12, 6, 30, 2], rounds: [3, 1, 5, 1] } },
+  /** `seconds`: tempo de cada pulo. `rounds`: quantas pontes. */
+  { id: 'bridge', minPlayers: 2, rules: { seconds: [10, 5, 20, 1], rounds: [2, 1, 4, 1] } },
+  /** `seconds`: tempo para escolher o número. */
+  { id: 'unique', minPlayers: 3, rules: { seconds: [12, 5, 30, 1], rounds: [8, 3, 15, 1] } },
   /** `seconds`: tempo para escolher. `rounds`: quantos campeonatos. */
   { id: 'rps', minPlayers: 2, rules: { seconds: [8, 5, 20, 1], rounds: [2, 1, 5, 1] } },
   /** `seconds`: tempo de cada jogada. */
@@ -398,6 +407,9 @@ export const TAGS_OF: Readonly<Record<GameId, readonly [GameTag, ...GameTag[]]>>
   domino: ['board', 'versus'],
   fleet: ['teams', 'versus', 'board'],
   rps: ['speed', 'versus', 'casual'],
+  cave: ['party', 'versus', 'casual'],
+  bridge: ['party', 'versus'],
+  unique: ['party', 'versus', 'casual'],
   four: ['board', 'versus'],
   ultimate: ['board', 'versus'],
   conquest: ['teams', 'versus', 'board'],
@@ -1663,6 +1675,83 @@ export interface RpsView extends GameViewBase {
   readonly champion: string | null;
 }
 
+/** Cobra, aranha, fogo, pedras e morcego. */
+export type CaveTrap = 0 | 1 | 2 | 3 | 4;
+/** `left`: o que a divisão deixou no chão, para quem sair. */
+export type CaveCard =
+  | { readonly kind: 'gems'; readonly value: number; readonly left: number }
+  | { readonly kind: 'trap'; readonly trap: CaveTrap };
+
+/** Caverna Maldita: seguir divide o tesouro, e a segunda armadilha igual leva tudo de quem ficou. */
+export interface CaveView extends GameViewBase {
+  readonly id: 'cave';
+  readonly phase: 'choosing' | 'showing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `choose`: 0 segue e 1 sai. */
+  readonly step: number;
+  readonly path: readonly CaveCard[];
+  readonly inside: readonly string[];
+  /** Quem já decidiu, sem dizer o quê. */
+  readonly decided: readonly string[];
+  /** Quem saiu no último passo. */
+  readonly leavers: readonly string[];
+  /** Pedras que cada um lá dentro carrega. */
+  readonly bag: number;
+  /** Pedras salvas em todas as expedições. */
+  readonly banks: readonly { readonly playerId: string; readonly gems: number }[];
+  readonly cursed: boolean;
+  readonly yourChoice: 0 | 1 | null;
+}
+
+/** Vidros de cada ponte e esperas de cada pessoa por travessia. */
+export const BRIDGE = { length: 8, waits: 3 } as const;
+export type BridgeSide = 0 | 1;
+
+export interface BridgeWalker {
+  readonly playerId: string;
+  /** -1 no começo, `BRIDGE.length` do outro lado. */
+  readonly row: number;
+  readonly side: BridgeSide;
+  readonly fell: boolean;
+  readonly waits: number;
+  /** Ordem de chegada, a partir de 1. */
+  readonly place: number | null;
+}
+
+/** Ponte de Vidro: em cada par, só um vidro aguenta. O quebrado volta inteiro, e é preciso lembrar o lado. */
+export interface BridgeView extends GameViewBase {
+  readonly id: 'bridge';
+  readonly phase: 'choosing' | 'showing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `choose`: 0 em cima, 1 embaixo e 2 espera. */
+  readonly step: number;
+  readonly walkers: readonly BridgeWalker[];
+  readonly decided: readonly string[];
+  readonly yourChoice: 0 | 1 | 2 | null;
+}
+
+export interface UniquePick {
+  readonly number: number;
+  readonly players: readonly string[];
+  readonly points: number;
+}
+
+/** Só Eu: o número vale para quem o escolheu sozinho. */
+export interface UniqueView extends GameViewBase {
+  readonly id: 'unique';
+  readonly phase: 'choosing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Os números vão de 1 até aqui. */
+  readonly max: number;
+  readonly answered: readonly string[];
+  readonly yourPick: number | null;
+  /** Do maior para o menor, só na revelação. */
+  readonly picks: readonly UniquePick[] | null;
+}
+
 export const SPIES = { words: 16, stop: 16, maxCount: 4 } as const;
 export type SpyOwner = Team | 'neutral' | 'bomb';
 
@@ -2143,6 +2232,9 @@ export type GameView =
   | FleetView
   | DuelView
   | RpsView
+  | CaveView
+  | BridgeView
+  | UniqueView
   | SpiesView
   | ShipView
   | EscapeView

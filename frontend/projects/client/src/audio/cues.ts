@@ -221,6 +221,17 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
         after.hits[0] + after.hits[1] > before.hits[0] + before.hits[1]
         ? ['right']
         : [];
+    case 'cave':
+      if (before.id !== 'cave') return [];
+      if (after.path.length > before.path.length) return [after.cursed ? 'boom' : 'flip'];
+      return after.decided.length > before.decided.length ? ['answer'] : [];
+    case 'bridge':
+      if (before.id !== 'bridge') return [];
+      if (after.phase === 'showing' && before.phase === 'choosing')
+        return [after.walkers.some(({ fell }) => fell) ? 'wrong' : 'flip'];
+      return after.decided.length > before.decided.length ? ['answer'] : [];
+    case 'unique':
+      return grew((game) => (game.id === 'unique' ? game.answered.length : 0)) ? ['answer'] : [];
     case 'rps':
       return before.id === 'rps' && after.phase === 'showing' && before.phase === 'choosing'
         ? ['flip']
@@ -367,6 +378,10 @@ function outcome(game: GameView): Cue {
       return game.winner === null ? 'wrong' : 'right';
     case 'boss':
       return game.won ? 'right' : 'boom';
+    case 'cave':
+      return game.cursed ? 'wrong' : 'right';
+    case 'unique':
+      return game.picks?.some(({ points }) => points) ? 'right' : 'wrong';
     case 'auction':
       return game.result?.winner ? 'right' : 'wrong';
     case 'detective':

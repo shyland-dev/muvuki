@@ -59,3 +59,5 @@ export * from './boards/suns-board';
 export * from './boards/race-track';
 export * from './boards/sumo-ring';
 export * from './boards/tycoon-city';
+export * from './cave-path';
+export * from './glass-bridge';

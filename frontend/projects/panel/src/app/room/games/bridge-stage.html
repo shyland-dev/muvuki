@@ -1,0 +1,33 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.bridge.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    {{
+      game().phase === 'choosing'
+        ? t.bridgeAsk
+        : game().phase === 'showing'
+          ? t.bridgeJump
+          : t.bridgeOver
+    }}
+  </h1>
+  <mv-glass-bridge [walkers]="game().walkers" />
+  @if (game().phase === 'reveal') {
+    <p class="lead">
+      @for (walker of game().walkers; track walker.playerId) {
+        @if (walker.place) {
+          <mv-player [playerId]="walker.playerId" /> {{ t.place(walker.place) }}
+        }
+      }
+    </p>
+  } @else {
+    <p class="lead">{{ t.bridgeHint }}</p>
+    <p class="lead decided">
+      @for (id of game().decided; track id) {
+        <mv-player mini [playerId]="id" />
+      }
+    </p>
+  }
+</section>

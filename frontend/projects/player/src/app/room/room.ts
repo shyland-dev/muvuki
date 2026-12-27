@@ -65,6 +65,9 @@ import { RacePad } from './games/race-pad';
 import { SumoPad } from './games/sumo-pad';
 import { FleetPad } from './games/fleet-pad';
 import { DuelPad } from './games/duel-pad';
+import { CavePad } from './games/cave-pad';
+import { BridgePad } from './games/bridge-pad';
+import { UniquePad } from './games/unique-pad';
 import { RpsPad } from './games/rps-pad';
 import { SpiesPad } from './games/spies-pad';
 import { ShipPad } from './games/ship-pad';
@@ -111,6 +114,9 @@ import { Watch } from './watch';
     SumoPad,
     FleetPad,
     DuelPad,
+    CavePad,
+    BridgePad,
+    UniquePad,
     RpsPad,
     SpiesPad,
     ShipPad,

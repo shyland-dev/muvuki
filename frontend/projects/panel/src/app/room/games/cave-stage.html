@@ -1,0 +1,30 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.cave.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    {{
+      game().cursed
+        ? t.caveCursed
+        : !game().inside.length
+          ? t.caveAllOut
+          : game().phase === 'choosing'
+            ? t.caveAsk
+            : t.caveDeeper
+    }}
+  </h1>
+  <mv-cave-path [path]="game().path" />
+  <p class="lead">{{ game().cursed ? t.caveLost : t.caveBag(game().bag) }}</p>
+  <ul class="people">
+    @for (bank of game().banks; track bank.playerId) {
+      <li
+        [class.pending]="!game().inside.includes(bank.playerId)"
+        [class.decided]="game().decided.includes(bank.playerId)"
+      >
+        <mv-player [playerId]="bank.playerId" /> <strong>{{ bank.gems }}</strong>
+      </li>
+    }
+  </ul>
+</section>
