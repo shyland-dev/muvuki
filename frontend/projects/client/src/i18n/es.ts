@@ -185,6 +185,9 @@ export const es: Messages = {
       description: 'Solo un cristal aguanta. Recuerda cuál cayó.',
     },
     unique: { name: '¡Solo Yo!', description: 'Elige un número que nadie más eligió.' },
+    chess: { name: 'Ajedrez', description: 'El clásico, con todas las parejas a la vez.' },
+    checkers: { name: 'Damas', description: 'Salta, captura y corona. Damas voladoras.' },
+    reversi: { name: 'Reversi', description: 'Rodea las fichas del rival y dales la vuelta.' },
     rps: {
       name: 'Piedra, Papel o Tijera',
       description: 'Eliminatoria: quien pierde se vuelve fan.',
@@ -503,6 +506,10 @@ export const es: Messages = {
     quiz: 'Preguntas y lógica',
     speed: 'Rapidez',
   },
+  // Xadrez, Damas e Reversi
+  tableAlert: { chess: '¡Jaque!', checkers: 'Captura obligatoria', reversi: 'Pasó el turno' },
+  tableTotals: (first, second) => `${first} × ${second}`,
+  tableMove: (move) => `Jugada ${move} de 100`,
   // Caverna Maldita, Ponte de Vidro e Só Eu
   caveAsk: '¿Seguir o salir?',
   caveStay: 'Seguir',
@@ -1255,6 +1262,21 @@ export const es: Messages = {
       'Elige un número en secreto.',
       'Si alguien más lo eligió, no vale nada.',
       'Solo tuyo, vale 10 veces el número. ¡El más alto gana 50 más!',
+    ],
+    chess: [
+      'Cada uno se enfrenta a un rival. Toca la pieza y luego el destino.',
+      'Da jaque mate: ataca al rey sin dejarle salida.',
+      'La victoria vale 100 y el empate 50. Tras 100 jugadas, cuentan las piezas.',
+    ],
+    checkers: [
+      'Las piezas avanzan en diagonal, una casilla a la vez, por las oscuras.',
+      'Salta sobre el rival para capturar. Si puedes capturar, ¡es obligatorio!',
+      'Al otro lado, la pieza se corona dama y cruza el tablero.',
+    ],
+    reversi: [
+      'Coloca una ficha para encerrar en línea las del rival.',
+      'Todo lo que quede entre dos tuyas cambia a tu color.',
+      'Al final gana quien tiene más fichas. ¡Las esquinas valen oro!',
     ],
     rps: [
       'Todos juegan a la vez, cada uno con un rival.',

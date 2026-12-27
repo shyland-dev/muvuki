@@ -5,7 +5,7 @@
 <section class="stage-center">
   <div
     class="boards"
-    [class.tall]="game().id === 'ultimate'"
+    [class.tall]="game().id !== 'four'"
     [class.one]="game().boards.length === 1"
     [class.square]="game().boards.length === 4"
     [class.many]="game().boards.length > 3"
@@ -27,6 +27,8 @@
         <div class="table" [style.color]="colorOf(board)">
           @if (isUltimate(board)) {
             <mv-ultimate-board [board]="board" />
+          } @else if (isTable(board)) {
+            <mv-table-board [game]="table()" [board]="board" />
           } @else {
             <mv-four-board [board]="board" />
           }
@@ -34,8 +36,14 @@
         <p class="state">
           @if (board.result === null) {
             <mv-countdown [remainingMs]="board.remainingMs" />
+            @if (isTable(board) && board.alert) {
+              {{ t.tableAlert[table()] }}
+            }
           } @else {
             {{ board.result === 'draw' ? t.fourDraw : t.fourWon }}
+            @if (isTable(board)) {
+              {{ t.tableTotals(board.totals[0], board.totals[1]) }}
+            }
           }
         </p>
       </div>

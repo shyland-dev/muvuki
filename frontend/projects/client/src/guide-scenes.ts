@@ -1,5 +1,5 @@
 import type { ColorCard, GameId, Localized, Sea, SuitCard } from '@muvuki/shared';
-import { FISH, superBoard, type Art } from './guide-art';
+import { FISH, superBoard, tableArt, type Art } from './guide-art';
 
 /** Uma situação do jogo: as peças, da esquerda para a direita, e o que acontece. */
 export interface Scene {
@@ -928,6 +928,94 @@ export const SCENES: Record<GameId, readonly Scene[]> = {
       'Tabuleiro cheio sem linha: empate, 50 para cada um.',
       'Full board, no line: a tie, 50 each.',
       'Tablero lleno sin línea: empate, 50 para cada uno.',
+    ),
+  ],
+  chess: [
+    say(
+      [tableArt('chess', ['.n..', '....', 'P...', 'NBRQ'])],
+      'Toque na peça: os pontos mostram aonde ela pode ir. Toque no destino.',
+      'Tap a piece: the dots show where it can go. Then tap the target.',
+      'Toca una pieza: los puntos muestran adónde puede ir. Luego toca el destino.',
+    ),
+    no(
+      [tableArt('chess', ['.k..', '....', '.r..', '.K..'], [1, 9], true)],
+      'Rei vermelho é xeque: você só pode fazer lances que o salvem.',
+      'A red king is in check: you can only make moves that save it.',
+      'Rey rojo es jaque: solo puedes hacer jugadas que lo salven.',
+    ),
+    yes(
+      [
+        tableArt('chess', ['.Pk.', '....', '....', '..K.']),
+        '>',
+        tableArt('chess', ['.Qk.', '....', '....', '..K.']),
+      ],
+      'O peão que chega ao outro lado vira dama.',
+      'A pawn that reaches the other side becomes a queen.',
+      'El peón que llega al otro lado se convierte en dama.',
+    ),
+    yes(
+      [people(['24', '19'], 0)],
+      'Sem mate em 100 lances, vence quem tem mais pontos em peças: dama 9, torre 5, bispo e cavalo 3, peão 1.',
+      'No mate in 100 moves? Most piece points wins: queen 9, rook 5, bishop and knight 3, pawn 1.',
+      'Sin mate en 100 jugadas, gana quien tiene más puntos en piezas: dama 9, torre 5, alfil y caballo 3, peón 1.',
+    ),
+  ],
+  checkers: [
+    yes(
+      [
+        tableArt('checkers', ['....', '..o.', '.O..', '....']),
+        '>',
+        tableArt('checkers', ['...O', '....', '....', '....']),
+      ],
+      'Pule por cima para tomar. Vale para a frente e para trás.',
+      'Jump over to capture, forwards or backwards.',
+      'Salta por encima para capturar, hacia adelante o hacia atrás.',
+    ),
+    say(
+      [tableArt('checkers', ['...o', 'o...', '.o.o', 'O...'])],
+      'Tomar é obrigatório, e sempre pelo caminho que toma mais peças.',
+      'Capturing is mandatory, always along the path that takes the most.',
+      'Capturar es obligatorio, siempre por el camino que toma más piezas.',
+    ),
+    yes(
+      [
+        tableArt('checkers', ['....', '..O.', '....', '....']),
+        '>',
+        tableArt('checkers', ['...D', '....', '....', '....']),
+      ],
+      'Chegou ao outro lado? Vira dama e anda quantas casas quiser.',
+      'Reached the other side? It becomes a king and slides any distance.',
+      '¿Llegó al otro lado? Se convierte en dama y avanza cuanto quiera.',
+    ),
+    say(
+      [people(['5', '3'], 0)],
+      'Vence quem deixa o rival sem lances ou tem mais peças depois de 100.',
+      'Win by leaving your rival with no moves, or with more pieces after 100.',
+      'Gana quien deja al rival sin jugadas o tiene más piezas tras 100.',
+    ),
+  ],
+  reversi: [
+    yes(
+      [
+        tableArt('reversi', ['....', 'Ooo.', '....', '....']),
+        '>',
+        tableArt('reversi', ['....', 'OOOO', '....', '....'], [7, 7]),
+      ],
+      'Feche as peças do rival entre duas suas: elas viram suas.',
+      'Trap rival discs between two of yours: they turn into yours.',
+      'Encierra las fichas del rival entre dos tuyas: se vuelven tuyas.',
+    ),
+    say(
+      [tableArt('reversi', ['O..O', '....', '....', 'O..O'])],
+      'Um canto nunca mais vira. Lute por eles!',
+      'A corner can never be flipped. Fight for them!',
+      'Una esquina ya nunca cambia. ¡Lucha por ellas!',
+    ),
+    say(
+      [people(['...', '×'], 0)],
+      'Sem onde jogar, a vez passa sozinha para o rival.',
+      'With nowhere to play, your turn passes automatically.',
+      'Sin dónde jugar, el turno pasa solo al rival.',
     ),
   ],
   ultimate: [

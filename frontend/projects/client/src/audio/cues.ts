@@ -1,8 +1,8 @@
-import type { FleetView, GameView, RoomView, FourView, UltimateView } from '@muvuki/shared';
+import type { DuelBoardView, FleetView, GameView, RoomView } from '@muvuki/shared';
 import type { Scene } from './tunes';
 
-const isPairs = (game: GameView): game is FourView | UltimateView =>
-  game.id === 'four' || game.id === 'ultimate';
+const DUEL_BOARDS: readonly string[] = ['four', 'ultimate', 'chess', 'checkers', 'reversi'];
+const isPairs = (game: GameView): game is DuelBoardView => DUEL_BOARDS.includes(game.id);
 
 export type Cue =
   | 'join'
@@ -286,6 +286,9 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
       return after.pile.length && after.pile[0]!.value !== before.pile[0]?.value ? ['flip'] : [];
     case 'four':
     case 'ultimate':
+    case 'chess':
+    case 'checkers':
+    case 'reversi':
       if (grew((game) => (isPairs(game) ? game.boards.filter((b) => b.result !== null).length : 0)))
         return ['right'];
       return grew((game) =>
