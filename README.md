@@ -45,10 +45,10 @@ No aparelho de cada pessoa:
 
 <!-- jogos -->
 
-**54 jogos**, com nome e regras em três idiomas:
+**55 jogos**, com nome e regras em três idiomas:
 
 <details>
-<summary><b>Conversa e risada</b> (11)</summary>
+<summary><b>Conversa e risada</b> (12)</summary>
 
 |                                                                              | Jogo                    | Como é                                                   | Jogadores |
 | ---------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------- | --------- |
@@ -56,6 +56,7 @@ No aparelho de cada pessoa:
 | <img src="frontend/projects/client/games/draw.svg" alt="" width="40" />      | **Rabisco**             | Um desenha no aparelho, os outros adivinham.             | 3 ou mais |
 | <img src="frontend/projects/client/games/tune.svg" alt="" width="40" />      | **Sintonia**            | Uma dica, uma escala e um ponto secreto.                 | 3 ou mais |
 | <img src="frontend/projects/client/games/friends.svg" alt="" width="40" />   | **Quem Me Conhece?**    | Perguntas da turma sobre a turma.                        | 3 ou mais |
+| <img src="frontend/projects/client/games/shirts.svg" alt="" width="40" />    | **Camiseta Campeã**     | Desenhos e frases viram camisetas que se enfrentam.      | 3 ou mais |
 | <img src="frontend/projects/client/games/tales.svg" alt="" width="40" />     | **Mil Histórias**       | Dê uma pista e esconda a sua carta entre as outras.      | 3 ou mais |
 | <img src="frontend/projects/client/games/quips.svg" alt="" width="40" />     | **Frase Premiada**      | Complete a frase do jeito mais engraçado.                | 3 ou mais |
 | <img src="frontend/projects/client/games/stop.svg" alt="" width="40" />      | **Stop**                | Uma letra, cinco temas e pouco tempo para escrever.      | 2 ou mais |
