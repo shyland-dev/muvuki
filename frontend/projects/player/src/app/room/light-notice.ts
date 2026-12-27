@@ -22,9 +22,7 @@ import { ButtonComponent } from '@shyland-dev/ui';
   styles: `
     :host {
       display: grid;
-      grid-template-columns: 1fr 1fr;
       row-gap: calc(var(--shy-responsive-unit) * 5);
-      column-gap: calc(var(--shy-responsive-unit) * 5);
       padding-top: calc(var(--shy-responsive-unit) * 6);
       padding-right: calc(var(--shy-responsive-unit) * 6);
       padding-bottom: calc(var(--shy-responsive-unit) * 6);
@@ -38,8 +36,6 @@ import { ButtonComponent } from '@shyland-dev/ui';
     }
 
     p {
-      grid-column-start: 1;
-      grid-column-end: -1;
       margin-top: 0;
       margin-bottom: 0;
     }
