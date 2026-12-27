@@ -1,0 +1,27 @@
+:host {
+  display: contents;
+}
+
+.word {
+  color: var(--muvuki-accent-400);
+  text-transform: uppercase;
+}
+
+.blanks {
+  letter-spacing: calc(var(--shy-responsive-unit) * 3);
+}
+
+/* A proporção de `PAPER`. */
+.paper {
+  display: block;
+  /* Com o celular deitado, o papel inteiro ainda cabe na altura da tela. */
+  width: 100%;
+  max-width: calc(var(--shy-dynamic-height-unit) * 120);
+  margin-right: auto;
+  margin-left: auto;
+  aspect-ratio: 10 / 7;
+}
+
+.misses span {
+  margin-right: calc(var(--shy-responsive-unit) * 6);
+}

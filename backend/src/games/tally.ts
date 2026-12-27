@@ -31,7 +31,7 @@ const NOT_A_CONTEST = new Set<HighlightKind>([
 ]);
 /** Sempre aparecem: são o motivo principal dos pontos. */
 const MAIN = new Set<HighlightKind>(['place', 'gamesWon', 'right', 'majority']);
-/** Mais que isso não cabe na linha do placar da TV. */
+/** Mais que isso não cabe na linha do placar do painel. */
 const SHOWN = 3;
 
 export interface Mark {

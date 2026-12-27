@@ -40,7 +40,7 @@ jobs:
       matrix:
         language: [pt, en, es]
         part: [1, 2, 3, 4]
-        # 12 lota a sala, e a TV usa listas mais compactas.
+        # 12 lota a sala, e o painel usa listas mais compactas.
         include:
           - { language: pt, players: 12 }
           - { language: en, players: 8 }
@@ -58,8 +58,8 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/muvuki
-          key: chromium-68-${{ runner.os }}-${{ hashFiles('frontend/tools/tv-chromium.sh') }}
-      - run: ./frontend/tools/tv-chromium.sh
+          key: chromium-68-${{ runner.os }}-${{ hashFiles('frontend/tools/legacy-chromium.sh') }}
+      - run: ./frontend/tools/legacy-chromium.sh
       - run: npm run build
       - run: npm run check:party
         env:
@@ -67,9 +67,9 @@ jobs:
           CHECK_PLAYERS: ${{ matrix.players }}
           CHECK_PART: ${{ matrix.part }}
 
-  # Salas sem TV: cada jogo que cabe no celular, em um Chromium atual.
-  phones:
-    name: Phones in ${{ matrix.language }}
+  # Salas sem painel: cada jogo que cabe em um celular, em um Chromium atual.
+  no-panel:
+    name: No panel in ${{ matrix.language }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -85,21 +85,21 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npm run check:phones
+      - run: npm run check:no-panel
         env:
           CHECK_LANGUAGE: ${{ matrix.language }}
       - run: npm run check:site
         if: matrix.language == 'pt'
 
-  # Nome exigido pela proteção das branches: resume as festas e as salas de celular.
+  # Nome exigido pela proteção das branches: resume as festas e as salas sem painel.
   party:
     name: Party (Chromium 68)
     if: always()
-    needs: [party-language, phones]
+    needs: [party-language, no-panel]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - run: test "$PARTY $PHONES" = "success success"
+      - run: test "$PARTY $NO_PANEL" = "success success"
         env:
           PARTY: ${{ needs.party-language.result }}
-          PHONES: ${{ needs.phones.result }}
+          NO_PANEL: ${{ needs.no-panel.result }}

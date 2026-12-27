@@ -9,10 +9,13 @@ import type {
   Hand,
   Stroke,
   SuitCard,
+  SunSign,
   WordMark,
 } from '@muvuki/shared';
 import { Arrow } from './arrow';
+import { PathBoard } from './boards/path-board';
 import { QueensBoard } from './boards/queens-board';
+import { SunsBoard } from './boards/suns-board';
 import { BombIcon } from './bomb-icon';
 import { BossFace } from './boss-face';
 import { ColorCardFace, Ink, SuitCardFace } from './cards';
@@ -69,6 +72,18 @@ export type Art =
       readonly regions: readonly number[];
       readonly queens: readonly number[];
       readonly wrong?: readonly number[];
+    }
+  /** Um pedaço do Sol e Lua: 0 vazia, 1 sol e 2 lua. */
+  | {
+      readonly sky: readonly number[];
+      readonly signs?: readonly SunSign[];
+      readonly wrong?: readonly number[];
+    }
+  /** Um pedaço do Um Traço Só. */
+  | {
+      readonly route: readonly number[];
+      readonly numbers: readonly number[];
+      readonly side: number;
     };
 
 const suit = (rank: number, suit: number): SuitCard => ({ rank, suit });
@@ -77,7 +92,7 @@ const card = (value: ColorCard['value'], color: number | null, id = 0): ColorCar
   value,
   color,
 });
-const FISH: readonly Stroke[] = [
+export const FISH: readonly Stroke[] = [
   {
     color: 2,
     wide: true,
@@ -112,6 +127,37 @@ export const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { regions: REGIONS, queens: [] },
     { regions: REGIONS, queens: [1, 7, 8, 14] },
     { bubbles: ['+125', '+150', '0'], best: 1 },
+  ],
+  mimic: [
+    { bubbles: ['...', '?', '?'], best: 0 },
+    { bubbles: ['×', '!'], best: 1 },
+    { bubbles: ['+30', '+30'], best: 0 },
+  ],
+  whoami: [
+    { bubbles: ['?', '!', '!'], best: 0 },
+    { bubbles: ['?', '...'], best: 0 },
+    { bubbles: ['+30', '+30'], best: 0 },
+  ],
+  suns: [
+    { sky: [1, 2, 1, 2, 2, 1, 2, 1, 1, 2, 1, 2, 2, 1, 2, 1] },
+    {
+      sky: [1, 1, 2, 0],
+      signs: [
+        { cell: 0, isRight: true, isEqual: true },
+        { cell: 0, isRight: false, isEqual: false },
+      ],
+    },
+    { bubbles: ['+125', '+150', '0'], best: 1 },
+  ],
+  path: [
+    { side: 3, numbers: [0, 4, 6], route: [0, 1, 2, 5, 4] },
+    { side: 3, numbers: [0, 4, 6], route: [0, 1, 2, 5, 8, 7, 4, 3, 6] },
+    { bubbles: ['+125', '+150', '0'], best: 1 },
+  ],
+  telephone: [
+    { bubbles: ['...', '...', '...'] },
+    { drawing: FISH },
+    { bubbles: ['+50', '+100', '0'], best: 1 },
   ],
   taboo: [
     { bubbles: ['...', '?', '?'], best: 0 },
@@ -345,7 +391,9 @@ const ROOM = 128;
   selector: 'mv-guide-art',
   imports: [
     Chest,
+    PathBoard,
     QueensBoard,
+    SunsBoard,
     TerrainIcon,
     Domino,
     RaceMark,
@@ -396,6 +444,15 @@ const ROOM = 128;
           [queens]="art.queens"
           [wrong]="art.wrong ?? []"
         />
+      } @else if ('sky' in art) {
+        <mv-suns-board
+          [size]="sideOf(art.sky)"
+          [given]="art.sky"
+          [signs]="art.signs ?? []"
+          [wrong]="art.wrong ?? []"
+        />
+      } @else if ('route' in art) {
+        <mv-path-board [size]="art.side" [numbers]="art.numbers" [path]="art.route" />
       } @else if ('drawing' in art) {
         <mv-drawing class="drawing" [strokes]="art.drawing" />
       } @else if ('text' in art) {
@@ -432,7 +489,7 @@ const ROOM = 128;
           </span>
         }
       } @else if ('screen' in art) {
-        <span class="phone" [class.go]="art.screen === 'go'"></span>
+        <span class="device" [class.go]="art.screen === 'go'"></span>
       } @else if ('word' in art) {
         <strong class="text" [style.color]="'var(--muvuki-ink-' + art.ink + ')'">
           {{ i18n.inks()[art.word] }}
@@ -495,7 +552,9 @@ const ROOM = 128;
       width: calc(var(--muvuki-piece) * 90);
     }
 
-    mv-queens-board {
+    mv-queens-board,
+    mv-suns-board,
+    mv-path-board {
       width: calc(var(--muvuki-piece) * 50);
     }
 
@@ -504,7 +563,7 @@ const ROOM = 128;
       height: calc(var(--muvuki-piece) * 42);
     }
 
-    /* Tudo em função de --muvuki-art-unit: a TV e o celular só mudam o tamanho dela. As cenas largas encolhem. */
+    /* Tudo em função de --muvuki-art-unit: o painel e o aparelho só mudam o tamanho dela. As cenas largas encolhem. */
     :host {
       --muvuki-piece: calc(var(--muvuki-art-unit) * var(--muvuki-art-scale));
       --muvuki-card-width: calc(var(--muvuki-piece) * 24);
@@ -755,7 +814,7 @@ const ROOM = 128;
       color: var(--muvuki-on-player);
     }
 
-    .phone {
+    .device {
       width: calc(var(--muvuki-piece) * 28);
       height: calc(var(--muvuki-piece) * 50);
       border-top-left-radius: calc(var(--muvuki-piece) * 5);
@@ -766,7 +825,7 @@ const ROOM = 128;
       box-shadow: inset 0 0 0 calc(var(--muvuki-piece) * 2) var(--shy-neutral-400);
     }
 
-    .phone.go {
+    .device.go {
       background-color: var(--muvuki-accent-400);
     }
   `,

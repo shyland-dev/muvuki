@@ -25,7 +25,7 @@ interface Session {
 
 const SEEN_KEY = 'muvuki.seen';
 const HOUSE_KEY = 'muvuki.house';
-/** Quanto uma reação fica na TV, e quantas cabem ao mesmo tempo. */
+/** Quanto uma reação fica no painel, e quantas cabem ao mesmo tempo. */
 export const REACTION_MS = 3_500;
 const REACTIONS_SHOWN = 16;
 const RETRY_MS = [500, 1_000, 2_000, 4_000, 8_000];
@@ -52,7 +52,7 @@ export class RoomSocket {
   readonly status = signal<'idle' | 'connecting' | 'online' | 'reconnecting'>('idle');
   readonly error = signal<ClientError | null>(null);
   readonly closed = signal<CloseReason | null>(null);
-  /** A TV recebe ou, sem ela, os celulares. */
+  /** O painel recebe ou, sem ela, os aparelhos. */
   readonly reactions = signal<
     readonly { readonly id: number; readonly playerId: string; readonly reaction: Reaction }[]
   >([]);
@@ -61,7 +61,7 @@ export class RoomSocket {
     () => this.room()?.players.find((player) => player.id === this.room()?.you) ?? null,
   );
 
-  /** Sem TV na sala, o celular mostra também o que ficaria nela. */
+  /** Sem painel na sala, o aparelho mostra também o que ficaria nele. */
   readonly hasScreen = computed(() => this.room()?.hasScreen ?? true);
 
   /** Preenchido em vez de `you` para quem está na plateia. */
@@ -70,7 +70,7 @@ export class RoomSocket {
   );
 
   constructor() {
-    // Celular desbloqueado ou rede de volta: tenta na hora, sem esperar o intervalo.
+    // Aparelho desbloqueado ou rede de volta: tenta na hora, sem esperar o intervalo.
     const wake = () => {
       if (document.visibilityState !== 'visible' || !this.session()) return;
       if (this.status() === 'reconnecting') this.open();

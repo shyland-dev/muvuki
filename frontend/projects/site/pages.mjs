@@ -62,7 +62,7 @@ function layout({ key, title, description, pathOf, data, body, isMissing = false
     <meta property="og:description" content="${escape(description)}" />
     <meta property="og:url" content="${url}" />
     <meta property="og:locale" content="${{ pt: 'pt_BR', en: 'en_US', es: 'es_ES' }[key]}" />
-    <meta property="og:image" content="${ORIGIN}/images/share.png" />
+    <meta property="og:image" content="${ORIGIN}/images/${key}-share.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="${escape(site.title)}" />
@@ -96,8 +96,8 @@ ${body}
 }
 
 const buttons = (site) => `<p class="actions">
-          <a class="button phones" href="/play/">${escape(site.onPhones)}</a>
-          <a class="button tv" href="/tv/">${escape(site.onTv)}</a>
+          <a class="button devices" href="/play/">${escape(site.withoutPanel)}</a>
+          <a class="button screen" href="/panel/">${escape(site.onPanel)}</a>
         </p>`;
 
 const card = (key, id) => {
@@ -139,7 +139,7 @@ function home(key) {
         name: 'Muvuki',
         url: ORIGIN + homePath(key),
         description: site.description(count),
-        image: `${ORIGIN}/images/share.png`,
+        image: `${ORIGIN}/images/${key}-share.jpg`,
         applicationCategory: 'GameApplication',
         operatingSystem: 'Any',
         browserRequirements: 'HTML5',
@@ -183,7 +183,7 @@ function home(key) {
           <p><a href="/play/">${escape(site.haveCode)}</a></p>
         </div>
         <div class="shots">
-          ${shot('tv', 0, 1280, 720)}
+          ${shot('screen', 0, 1280, 720)}
           ${shot('race', 1, 540, 960)}
           ${shot('maze', 2, 540, 960)}
         </div>
@@ -265,7 +265,7 @@ function gamePage(key, game) {
         name,
         url: ORIGIN + pathOf(key),
         description: summary,
-        image: `${ORIGIN}/images/share.png`,
+        image: `${ORIGIN}/images/${key}-share.jpg`,
         genre: site.kinds[kind][0],
         gamePlatform: ['TV', 'Smartphone', 'Tablet', 'PC'],
         applicationCategory: 'GameApplication',
@@ -370,7 +370,8 @@ const llms = () => {
 - Address: ${ORIGIN}
 - Price: free, no sign-up, no ads, no purchases
 - Players: 1 to ${LIMITS.playersPerRoom} per room, plus ${LIMITS.audiencePerRoom} in the audience
-- Devices: any browser on TVs (2020 or newer), phones, tablets and computers
+- Panel (shared screen): the browser of a TV (2020 or newer), monitor, projector or computer
+- Players: the browser of a phone, tablet or computer
 - Languages: Portuguese, English and Spanish
 - Made by SHYLAND DEV
 

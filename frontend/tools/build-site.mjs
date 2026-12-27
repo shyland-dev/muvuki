@@ -4,7 +4,7 @@ import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { build, transform } from 'esbuild';
 import { renderSite } from '../projects/site/pages.mjs';
-import { lowerCss } from './tv-css.mjs';
+import { lowerCss } from './legacy-css.mjs';
 
 const out = '../dist/site';
 await rm(out, { recursive: true, force: true });

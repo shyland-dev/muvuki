@@ -1,0 +1,62 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games[game().id].name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+<p class="lead">
+  {{ t.tugYours }}
+  <strong [style.color]="'var(--muvuki-team-' + team() + ')'">{{ t.teams[team()] }}</strong>
+  · {{ game().hits[team()] }} × {{ game().hits[team() ? 0 : 1] }}
+</p>
+<h1 class="headline">
+  @if (game().phase === 'reveal') {
+    {{ t.roundOver }}
+  } @else if (isSpeaker()) {
+    {{ words().yours }}
+  } @else {
+    <mv-player [playerId]="game().speakerId" /> {{ words().speaks }}
+  }
+</h1>
+@if (game().phase === 'ready') {
+  @if (isSpeaker()) {
+    <button shyButton type="button" size="lg" block (click)="start()">{{ t.tabooStart }}</button>
+  } @else {
+    <p class="lead">{{ words().ready(t.teams[game().turn]) }}</p>
+  }
+} @else if (game().phase === 'playing') {
+  @if (game().card; as card) {
+    <div class="card">
+      <strong>{{ card.word }}</strong>
+      @for (word of card.forbidden; track word) {
+        <span>{{ word }}</span>
+      }
+    </div>
+    @if (isRival()) {
+      @if (words().broken; as broken) {
+        <button shyButton type="button" size="lg" block variant="outline" (click)="answer(2)">
+          {{ broken }}
+        </button>
+      }
+      <p class="lead">{{ words().rival }}</p>
+    } @else {
+      <div class="buttons">
+        <button shyButton type="button" size="lg" block (click)="answer(0)">
+          {{ t.tabooRight }}
+        </button>
+        <button type="button" class="option" (click)="answer(1)">{{ t.tabooSkip }}</button>
+      </div>
+      @if (!isSpeaker()) {
+        <p class="lead">{{ words().help }}</p>
+      }
+    }
+  } @else {
+    <p class="secret">{{ words().guess }}</p>
+  }
+}
+@if (game().phase === 'reveal' || !socket.hasScreen()) {
+  <div class="log">
+    @for (item of game().log.slice(-15); track $index) {
+      <span [class]="item.result">{{ item.word }}</span>
+    }
+  </div>
+}

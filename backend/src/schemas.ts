@@ -98,7 +98,7 @@ const action = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('cells'),
     round: z.number().int(),
-    values: z.array(z.number().int().min(0).max(63)).max(8),
+    values: z.array(z.number().int().min(0).max(63)).max(64),
   }),
   z.object({
     type: z.literal('flip'),

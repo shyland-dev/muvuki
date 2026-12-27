@@ -3,7 +3,7 @@ import type { MemoryView } from '@muvuki/shared';
 import { I18n } from './i18n/i18n';
 import { RoomSocket } from './room-socket';
 
-/** Mesa do jogo da Memória, igual na TV e no celular para a posição das cartas bater. */
+/** Mesa do jogo da Memória, igual no painel e no aparelho para a posição das cartas bater. */
 @Component({
   selector: 'mv-memory-board',
   template: `

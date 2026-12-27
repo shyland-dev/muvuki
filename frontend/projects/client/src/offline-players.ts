@@ -4,7 +4,7 @@ import { I18n } from './i18n/i18n';
 import { PlayerChip } from './player-chip';
 import { RoomSocket } from './room-socket';
 
-/** Quem caiu e quanto falta para perder a vaga, no topo da TV entre o título e o relógio. */
+/** Quem caiu e quanto falta para perder a vaga, no topo do painel entre o título e o relógio. */
 @Component({
   selector: 'mv-offline-players',
   imports: [Elapsed, PlayerChip],

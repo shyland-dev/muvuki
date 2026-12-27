@@ -19,7 +19,7 @@ const ARTICLES: Localized<RegExp> = {
 const answer = (text: string, language: Language) =>
   plain(text.trim().replace(ARTICLES[language], ''));
 
-/** Um desenha no celular, a TV mostra e os outros adivinham. */
+/** Um desenha no aparelho, o painel mostra e os outros adivinham. */
 export class DrawGame extends Game {
   private readonly order: string[];
   private readonly words: readonly (readonly string[])[];

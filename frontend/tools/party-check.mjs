@@ -1,8 +1,8 @@
-// Festa completa contra o servidor real: TV no Chromium 68, um celular em um Chromium atual e mais 7 ou 11 jogadores simulados.
-// Falha com erro de JS, tela da TV cortada, celular com rolagem lateral ou segredo aparecendo na TV.
+// Festa completa contra o servidor real: painel no Chromium 68, um aparelho em um Chromium atual e mais 7 ou 11 jogadores simulados.
+// Falha com erro de JS, tela do painel cortada, aparelho com rolagem lateral ou segredo aparecendo no painel.
 // CHECK_LANGUAGE=pt|en|es escolhe o idioma da partida (padrão: pt).
 // CHECK_PART=1|2|3 joga só uma das três partes, que somadas são a festa inteira.
-// SCREENSHOTS=<pasta> grava as telas e abre a TV com janela: o headless do Chromium 68 sobrepõe letras.
+// SCREENSHOTS=<pasta> grava as telas e abre o painel com janela: o headless do Chromium 68 sobrepõe letras.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
@@ -12,11 +12,10 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { AVATARS, AWARD_KINDS, CHOICES, LANGUAGES, LIMITS, REACTIONS } from '@muvuki/shared';
 import { LIKELY_PROMPTS } from '../../backend/src/games/likely-prompts.ts';
-import { solveQueens } from '../../backend/src/games/queens.ts';
 import { en } from '../projects/client/src/i18n/en.ts';
 import { es } from '../projects/client/src/i18n/es.ts';
 import { pt } from '../projects/client/src/i18n/pt.ts';
-import { BOT_NAMES, GUEST, createBots } from './bots.mjs';
+import { BOT_NAMES, GUEST, createBots, solutionOf } from './bots.mjs';
 import { openBrowser, waitForOutput } from './browser.mjs';
 
 const MESSAGES = { pt, en, es };
@@ -28,8 +27,8 @@ if (!t) throw new Error(`Unknown CHECK_LANGUAGE: ${language}`);
 const part = Number(process.env.CHECK_PART ?? 0);
 const isPart = (number) => !part || part === number;
 const PORT = 4390 + LANGUAGES.indexOf(language) + part * 10;
-const PHONE = { width: 360, height: 740, deviceScaleFactor: 2, mobile: true };
-const TV = { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false };
+const DEVICE = { width: 360, height: 740, deviceScaleFactor: 2, mobile: true };
+const PANEL = { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false };
 /** Com e sem a barra do navegador, HD, 4K e 4:3. A última é a das capturas. */
 const TV_SCREENS = [
   [1920, 940],
@@ -46,28 +45,28 @@ const PANELS = [
   [1180, 820],
   [820, 1180],
 ];
-/** O controle: celular pequeno, celular deitado, tablet nas duas posições e notebook. A última é a das capturas. */
+/** O controle: aparelho pequeno, aparelho deitado, tablet nas duas posições e notebook. A última é a das capturas. */
 const CONTROLS = [
   [320, 568],
   [740, 360],
   [820, 1180],
   [1180, 820],
   [1366, 768],
-  [PHONE.width, PHONE.height],
+  [DEVICE.width, DEVICE.height],
 ];
 const ORIGIN = `http://localhost:${PORT}`;
-/** Jogadores na sala, contando o celular. */
+/** Jogadores na sala, contando o aparelho. */
 const PLAYERS = Number(process.env.CHECK_PLAYERS ?? 8);
 const BOTS = BOT_NAMES.slice(0, PLAYERS - 1);
 const isFull = PLAYERS === LIMITS.playersPerRoom;
 const chromium68 = process.env.CHROMIUM_68 ?? join(homedir(), '.cache/muvuki/chromium-68');
 const libraries = { LD_LIBRARY_PATH: join(chromium68, 'libs/usr/lib/x86_64-linux-gnu') };
-const phoneBinary = [
+const deviceBinary = [
   process.env.CHROMIUM,
   '/usr/bin/google-chrome',
   ...globSync(join(homedir(), '.cache/ms-playwright/chromium-*/chrome-linux64/chrome')),
 ].find((path) => path && existsSync(path));
-if (!phoneBinary) throw new Error('No current Chromium found: set CHROMIUM');
+if (!deviceBinary) throw new Error('No current Chromium found: set CHROMIUM');
 const shots = process.env.SCREENSHOTS;
 /** Grava também os outros aparelhos: demora mais. */
 const devices = shots && process.env.DEVICES;
@@ -105,8 +104,8 @@ let server;
 const pages = [];
 try {
   server = await startServer();
-  const tv = await openBrowser({
-    name: 'tv',
+  const panel = await openBrowser({
+    name: 'panel',
     binary: join(chromium68, 'chrome-linux/chrome'),
     env: libraries,
     // Som só depois de um toque, como nos navegadores mais novos.
@@ -117,31 +116,31 @@ try {
     ],
     headless: !shots,
   });
-  pages.push(tv);
-  await tv.send('Emulation.setDeviceMetricsOverride', TV);
-  const phone = await openBrowser({
-    name: 'phone',
-    binary: phoneBinary,
+  pages.push(panel);
+  await panel.send('Emulation.setDeviceMetricsOverride', PANEL);
+  const device = await openBrowser({
+    name: 'device',
+    binary: deviceBinary,
     // O Chrome instalado no sistema já tem as bibliotecas dele.
-    env: phoneBinary.startsWith('/usr/') ? {} : libraries,
+    env: deviceBinary.startsWith('/usr/') ? {} : libraries,
   });
-  pages.push(phone);
-  await phone.send('Emulation.setDeviceMetricsOverride', PHONE);
-  await phone.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  pages.push(device);
+  await device.send('Emulation.setDeviceMetricsOverride', DEVICE);
+  await device.send('Emulation.setTouchEmulationEnabled', { enabled: true });
 
   const seen = [];
   const checkedPanels = new Set();
   const checkedControls = new Set();
-  /** Espera a etapa na TV e confere se tudo cabe nas duas telas. */
-  const stage = async (name, timeout, phoneName = name) => {
-    await tv.waitFor(`!!document.querySelector('[data-stage="${name}"]')`, timeout);
+  /** Espera a etapa no painel e confere se tudo cabe nas duas telas. */
+  const stage = async (name, timeout, deviceName = name) => {
+    await panel.waitFor(`!!document.querySelector('[data-stage="${name}"]')`, timeout);
     // Nas capturas, espera as animações de entrada.
     await sleep(shots ? 900 : 150);
     const label = `${String(seen.length + 1).padStart(2, '0')}-${name}`;
     seen.push(name);
-    // A fonte da LG não tem emojis: na TV, todo ícone precisa ser imagem.
-    const emoji = /\p{Emoji_Presentation}/u.exec(await tv.evaluate('document.body.innerText'));
-    if (emoji) problems.push(`emoji as text on the tv, ${name}: ${emoji[0]}`);
+    // A fonte da LG não tem emojis: no painel, todo ícone precisa ser imagem.
+    const emoji = /\p{Emoji_Presentation}/u.exec(await panel.evaluate('document.body.innerText'));
+    if (emoji) problems.push(`emoji as text on the panel, ${name}: ${emoji[0]}`);
     for (const page of pages) {
       await page.waitFor('[...document.images].every((image) => image.complete)');
       const broken = await page.evaluate(
@@ -150,28 +149,28 @@ try {
       problems.push(...broken.map((src) => `image not loaded on ${name}: ${src}`));
     }
     if (shots) {
-      await tv.screenshot(join(shots, `${label}-tv.png`));
-      await phone.screenshot(join(shots, `${label}-phone.png`));
+      await panel.screenshot(join(shots, `${label}-panel.png`));
+      await device.screenshot(join(shots, `${label}-device.png`));
     }
     for (const [screenWidth, screenHeight] of TV_SCREENS) {
-      await tv.send('Emulation.setDeviceMetricsOverride', {
-        ...TV,
+      await panel.send('Emulation.setDeviceMetricsOverride', {
+        ...PANEL,
         width: screenWidth,
         height: screenHeight,
       });
-      await tv.waitFor(`innerWidth === ${screenWidth} && innerHeight === ${screenHeight}`);
-      const [height, width] = await tv.evaluate(
+      await panel.waitFor(`innerWidth === ${screenWidth} && innerHeight === ${screenHeight}`);
+      const [height, width] = await panel.evaluate(
         '[document.documentElement.scrollHeight - innerHeight, document.documentElement.scrollWidth - innerWidth]',
       );
       if (height > 1 || width > 1)
         problems.push(
-          `tv ${screenWidth}x${screenHeight} overflows on ${name}: ${height}px, ${width}px`,
+          `panel ${screenWidth}x${screenHeight} overflows on ${name}: ${height}px, ${width}px`,
         );
     }
     // Os outros aparelhos, uma vez por etapa.
     const resize = async (page, base, [width, height]) => {
       await page.send('Emulation.setDeviceMetricsOverride', { ...base, width, height });
-      // No celular, `innerWidth` cresce junto com o que passa da tela: vale o tamanho do aparelho.
+      // No aparelho, `innerWidth` cresce junto com o que passa da tela: vale o tamanho do aparelho.
       const source = base.mobile ? 'screen.width' : 'innerWidth';
       await page.waitFor(`${source} === ${width}`);
       await sleep(60);
@@ -179,43 +178,43 @@ try {
         `[document.documentElement.scrollHeight - ${height}, document.documentElement.scrollWidth - ${width}]`,
       );
     };
-    const panels = checkedPanels.has(name) ? [] : [...PANELS, [TV.width, TV.height]];
+    const panels = checkedPanels.has(name) ? [] : [...PANELS, [PANEL.width, PANEL.height]];
     checkedPanels.add(name);
     // Gravar demora: nas etapas curtas, só mede.
     const saves = devices && !/^(sequence|reflex|taps|memory|bomb)/.test(name);
     for (const size of panels) {
-      const [height, width] = await resize(tv, TV, size);
+      const [height, width] = await resize(panel, PANEL, size);
       const isPortrait = size[1] > size[0];
       if (width > 1 || (height > 1 && !isPortrait))
         problems.push(`panel ${size.join('x')} overflows on ${name}: ${height}px, ${width}px`);
-      if (saves && size[0] !== TV.width)
-        await tv.screenshot(join(shots, `device-${name}-tv-${size.join('x')}.png`));
+      if (saves && size[0] !== PANEL.width)
+        await panel.screenshot(join(shots, `device-${name}-panel-${size.join('x')}.png`));
     }
-    // Antes de entrar na sala, o celular está em branco.
-    if (!bots.length || checkedControls.has(phoneName)) return;
-    checkedControls.add(phoneName);
+    // Antes de entrar na sala, o aparelho está em branco.
+    if (!bots.length || checkedControls.has(deviceName)) return;
+    checkedControls.add(deviceName);
     for (const size of CONTROLS) {
-      const [, width] = await resize(phone, PHONE, size);
+      const [, width] = await resize(device, DEVICE, size);
       if (width > 1)
-        problems.push(`control ${size.join('x')} overflows on ${phoneName}: ${width}px`);
+        problems.push(`control ${size.join('x')} overflows on ${deviceName}: ${width}px`);
       // No lobby, o que interessa é a grade de jogos, mais para baixo.
       if (saves && name === 'lobby')
-        await phone.evaluate(`document.querySelector('.catalog')?.scrollIntoView()`);
-      if (saves && size[0] !== PHONE.width)
-        await phone.screenshot(join(shots, `device-${phoneName}-phone-${size.join('x')}.png`));
+        await device.evaluate(`document.querySelector('.catalog')?.scrollIntoView()`);
+      if (saves && size[0] !== DEVICE.width)
+        await device.screenshot(join(shots, `device-${deviceName}-device-${size.join('x')}.png`));
     }
   };
   const button = (text) =>
     `[...document.querySelectorAll('button')].find((item) => !item.disabled && item.innerText.includes(${JSON.stringify(text)}))`;
   const tap = async (text) => {
     // Acha e toca de uma vez: a tela pode mudar entre um passo e outro.
-    await phone.waitFor(
+    await device.waitFor(
       `(() => { const item = ${button(text)}; item?.click(); return !!item; })()`,
     );
   };
   const type = async (field, value) => {
-    await phone.waitFor(`!!document.querySelector('input[name="${field}"]')`);
-    await phone.evaluate(`(() => {
+    await device.waitFor(`!!document.querySelector('input[name="${field}"]')`);
+    await device.evaluate(`(() => {
       const input = document.querySelector('input[name="${field}"]');
       input.value = ${JSON.stringify(value)};
       input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -245,79 +244,86 @@ try {
   }
 
   // Diagnóstico
-  await tv.goto(`${ORIGIN}/tv/compat`);
+  await panel.goto(`${ORIGIN}/panel/compat`);
   const text = (id) =>
     `document.querySelector('[data-testid="${id}"]')?.textContent`.replace('?.', '.');
-  await tv.waitFor(
+  await panel.waitFor(
     `!!document.querySelector('[data-testid="socket"]') && ${text('socket')} === 'ok'`,
   );
-  assert((await tv.evaluate(text('engine'))) === '68', 'the TV check must run on Chromium 68');
+  assert(
+    (await panel.evaluate(text('engine'))) === '68',
+    'the panel check must run on Chromium 68',
+  );
 
-  // Entrada: a tela lembra o último idioma. O celular começa em outro, e vale o da sala.
+  // Entrada: a tela lembra o último idioma. O aparelho começa em outro, e vale o da sala.
   const other = LANGUAGES.find((item) => item !== language);
-  await tv.evaluate(`localStorage.setItem('muvuki.language', '${language}')`);
-  await tv.goto(`${ORIGIN}/tv/`);
+  await panel.evaluate(`localStorage.setItem('muvuki.language', '${language}')`);
+  await panel.goto(`${ORIGIN}/panel/`);
   await stage('home');
-  await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(t.slogan)})`);
-  // O fundo já toca na tela inicial, para a TV não apagar antes de alguém criar a sala.
-  await tv.waitFor(`document.documentElement.dataset.awake === 'video'`);
-  await tv.waitFor(`document.querySelector('.awake-video').currentTime > 0.5`);
+  await panel.waitFor(`document.body.innerText.includes(${JSON.stringify(t.slogan)})`);
+  // O fundo já toca na tela inicial, para o painel não apagar antes de alguém criar a sala.
+  await panel.waitFor(`document.documentElement.dataset.awake === 'video'`);
+  await panel.waitFor(`document.querySelector('.awake-video').currentTime > 0.5`);
   await stage('home');
-  await tv.evaluate(`document.querySelector('[data-testid="create"]').click()`);
+  await panel.evaluate(`document.querySelector('[data-testid="create"]').click()`);
   await stage('lobby');
   // Mostruário: todas as páginas passam sozinhas e cabem na tela
   for (const { id } of CHOICES.filter((_, index) => index % 4 === 0)) {
-    await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(t.games[id].name)})`);
+    await panel.waitFor(`document.body.innerText.includes(${JSON.stringify(t.games[id].name)})`);
     await stage('lobby');
   }
-  const code = await tv.evaluate(`${text('code')}.trim()`);
+  const code = await panel.evaluate(`${text('code')}.trim()`);
   // O QR Code pode ser de outra sala: vale o código digitado, e a URL passa a ser o dele.
   const wrongCode = code === 'ABCDE' ? 'EDCBA' : 'ABCDE';
-  await phone.goto(`${ORIGIN}/play/${wrongCode}`);
-  await phone.evaluate(`localStorage.setItem('muvuki.language', '${other}')`);
-  await phone.goto(`${ORIGIN}/play/${wrongCode}`);
+  await device.goto(`${ORIGIN}/play/${wrongCode}`);
+  await device.evaluate(`localStorage.setItem('muvuki.language', '${other}')`);
+  await device.goto(`${ORIGIN}/play/${wrongCode}`);
   // Abaixo de 16 px, o Safari do iPhone dá zoom ao focar o campo.
   for (const width of [320, 375, 390, 430, 360]) {
-    await phone.send('Emulation.setDeviceMetricsOverride', { ...PHONE, width });
-    await phone.waitFor(`innerWidth === ${width} && !!document.querySelector('input')`);
-    const size = await phone.evaluate(
+    await device.send('Emulation.setDeviceMetricsOverride', { ...DEVICE, width });
+    await device.waitFor(`innerWidth === ${width} && !!document.querySelector('input')`);
+    const size = await device.evaluate(
       `Math.min(...[...document.querySelectorAll('input')].map((input) => parseFloat(getComputedStyle(input).fontSize)))`,
     );
-    assert(size >= 16, `input font is ${size}px at width ${width}: iPhone would zoom in`);
+    assert(size >= 16, `input font is ${size}px at width ${width}: iDevice would zoom in`);
   }
   await type('code', code);
   await type('name', 'Ana');
-  await phone.waitFor(
+  await device.waitFor(
     `document.querySelectorAll('.avatar img').length === ${AVATARS.length} && [...document.images].every((image) => image.naturalWidth)`,
   );
   // O avatar mais parecido com os robôs da sala: os dois têm de ser diferentes.
-  await phone.evaluate(`document.querySelector('.avatar img[src="avatars/robot.svg"]').click()`);
-  if (shots) await phone.screenshot(join(shots, '00-join-phone.png'));
+  await device.evaluate(`document.querySelector('.avatar img[src="avatars/robot.svg"]').click()`);
+  if (shots) await device.screenshot(join(shots, '00-join-device.png'));
   await tap(MESSAGES[other].join);
-  await phone.waitFor(`!!document.querySelector('app-lobby')`);
-  await phone.waitFor(`location.pathname === '/play/${code}'`);
+  await device.waitFor(`!!document.querySelector('app-lobby')`);
+  await device.waitFor(`location.pathname === '/play/${code}'`);
   // Dois robôs completam a sala e dão o lugar quando ela enche de gente.
-  await phone.evaluate(`document.querySelector('details').open = true`);
+  await device.evaluate(`document.querySelector('details').open = true`);
   for (const level of [0, 2]) {
-    await phone.waitFor(`document.querySelectorAll('.robots .option:not(:disabled)').length === 3`);
-    await phone.evaluate(`document.querySelectorAll('.robots .option')[${level}].click()`);
-    await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(t.robotLevels[level])})`);
+    await device.waitFor(
+      `document.querySelectorAll('.robots .option:not(:disabled)').length === 3`,
+    );
+    await device.evaluate(`document.querySelectorAll('.robots .option')[${level}].click()`);
+    await panel.waitFor(
+      `document.body.innerText.includes(${JSON.stringify(t.robotLevels[level])})`,
+    );
   }
-  await tv.waitFor(
+  await panel.waitFor(
     `document.querySelectorAll('.players .robot img[src="avatars/bot.svg"]').length === 2`,
   );
   await stage('lobby');
   bots = BOTS.map((_, index) => new Bot(code, index));
   if (!isFull) {
     // Sobra lugar, e os robôs ficam: o dono tira os dois.
-    await tv.waitFor(
+    await panel.waitFor(
       `document.querySelectorAll('app-lobby .players mv-player').length === ${PLAYERS + 2}`,
     );
     for (const { id, robot } of bots[0].room.players)
       if (robot !== null)
-        await phone.evaluate(`window.lastSocket.send('{"type":"host.kick","playerId":"${id}"}')`);
+        await device.evaluate(`window.lastSocket.send('{"type":"host.kick","playerId":"${id}"}')`);
   }
-  await tv.waitFor(
+  await panel.waitFor(
     `document.querySelectorAll('app-lobby mv-player:not([mini])').length === ${PLAYERS}`,
   );
   await stage('lobby');
@@ -325,10 +331,10 @@ try {
   if (isPart(1)) {
     // O dono troca o idioma e as duas telas mudam juntas. Termina no idioma da partida.
     for (const next of [...LANGUAGES.filter((item) => item !== language), language]) {
-      await phone.evaluate(`document.querySelector('.language[lang="${next}"]').click()`);
+      await device.evaluate(`document.querySelector('.language[lang="${next}"]').click()`);
       for (const [page, text] of [
-        [tv, MESSAGES[next].gamesTitle],
-        [phone, MESSAGES[next].voteTitle],
+        [panel, MESSAGES[next].gamesTitle],
+        [device, MESSAGES[next].voteTitle],
       ]) {
         await page.waitFor(`document.body.innerText.includes(${JSON.stringify(text)})`);
         await page.waitFor(`document.documentElement.lang === '${MESSAGES[next].locale}'`);
@@ -338,7 +344,7 @@ try {
   }
   const endGame = async () => {
     // A confirmação some quando a etapa muda: nesse caso, começa de novo.
-    await phone.waitFor(
+    await device.waitFor(
       `(() => { const sure = ${button(t.endGameConfirm)}; (sure ?? ${button(t.endGame)})?.click(); return !!sure; })()`,
     );
     await stage('lobby');
@@ -350,58 +356,65 @@ try {
       `window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(JSON.stringify({ type: 'state', room }))} }))`,
     );
 
-  const showOnPhone = (room) => show(phone, room);
-  // Som: só na TV, com a música do cenário, e só o dono desliga
+  const showOnDevice = (room) => show(device, room);
+  // Som: só no painel, com a música do cenário, e só o dono desliga
   const music = `document.documentElement.dataset.music`;
   const option = `[...document.querySelectorAll('.switch')].find((item) => item.textContent.includes(${JSON.stringify(t.options.music)}))`;
-  // O navegador só libera o som depois de um toque de verdade: até lá, a TV avisa.
-  await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(t.soundHint)})`);
+  // O navegador só libera o som depois de um toque de verdade: até lá, o painel avisa.
+  await panel.waitFor(`document.body.innerText.includes(${JSON.stringify(t.soundHint)})`);
   for (const type of ['mousePressed', 'mouseReleased'])
-    await tv.send('Input.dispatchMouseEvent', { type, x: 1, y: 1, button: 'left', clickCount: 1 });
-  await tv.waitFor(`${music} === 'lobby'`, 15_000);
-  await tv.waitFor(`!document.body.innerText.includes(${JSON.stringify(t.soundHint)})`);
-  assert(!(await phone.evaluate(music)), 'the phone must stay silent');
-  await phone.evaluate(`${option}.click()`);
-  await tv.waitFor(`!${music}`);
-  await phone.evaluate(`${option}.click()`);
-  await tv.waitFor(`${music} === 'lobby'`, 15_000);
+    await panel.send('Input.dispatchMouseEvent', {
+      type,
+      x: 1,
+      y: 1,
+      button: 'left',
+      clickCount: 1,
+    });
+  await panel.waitFor(`${music} === 'lobby'`, 15_000);
+  await panel.waitFor(`!document.body.innerText.includes(${JSON.stringify(t.soundHint)})`);
+  assert(!(await device.evaluate(music)), 'the device must stay silent');
+  await device.evaluate(`${option}.click()`);
+  await panel.waitFor(`!${music}`);
+  await device.evaluate(`${option}.click()`);
+  await panel.waitFor(`${music} === 'lobby'`, 15_000);
 
   if (isPart(1)) {
-    // Tela acesa: Wake Lock no celular e vídeo na TV, cujo navegador não tem o recurso
-    await tv.waitFor(`document.documentElement.dataset.awake === 'video'`);
-    await tv.waitFor(`document.querySelector('.awake-video').currentTime > 0.5`);
+    // Tela acesa: Wake Lock no aparelho e vídeo no painel, cujo navegador não tem o recurso
+    await panel.waitFor(`document.documentElement.dataset.awake === 'video'`);
+    await panel.waitFor(`document.querySelector('.awake-video').currentTime > 0.5`);
     assert(
-      (await tv.evaluate('getComputedStyle(document.body).backgroundColor')) === 'rgba(0, 0, 0, 0)',
+      (await panel.evaluate('getComputedStyle(document.body).backgroundColor')) ===
+        'rgba(0, 0, 0, 0)',
       'the page background must not cover the video',
     );
-    await phone.waitFor(`!!document.documentElement.dataset.awake`);
-    // Se a TV parar o vídeo, ele volta sozinho.
-    await tv.evaluate(`document.querySelector('.awake-video').pause()`);
-    await tv.waitFor(`!document.querySelector('.awake-video').paused`, 15_000);
+    await device.waitFor(`!!document.documentElement.dataset.awake`);
+    // Se o painel parar o vídeo, ele volta sozinho.
+    await panel.evaluate(`document.querySelector('.awake-video').pause()`);
+    await panel.waitFor(`!document.querySelector('.awake-video').paused`, 15_000);
 
     // Times: o dono liga, cada um escolhe o seu, e as cores aparecem nas duas telas
     const teams = `[...document.querySelectorAll('.switch')].find((item) => item.textContent.includes(${JSON.stringify(t.options.teams)}))`;
-    await phone.evaluate(`${teams}.click()`);
-    await phone.waitFor(`document.querySelectorAll('.team mv-player').length === ${PLAYERS}`);
-    await phone.evaluate(
+    await device.evaluate(`${teams}.click()`);
+    await device.waitFor(`document.querySelectorAll('.team mv-player').length === ${PLAYERS}`);
+    await device.evaluate(
       `[...document.querySelectorAll('.game.team')].find((item) => item.getAttribute('aria-pressed') === 'false').click()`,
     );
-    await phone.waitFor(
+    await device.waitFor(
       `document.querySelectorAll('.game.team')[1].querySelectorAll('mv-player').length === ${PLAYERS / 2 + 1}`,
     );
-    await tv.waitFor(`document.querySelectorAll('.chip.team').length >= ${PLAYERS}`);
+    await panel.waitFor(`document.querySelectorAll('.chip.team').length >= ${PLAYERS}`);
     await stage('lobby');
-    await phone.evaluate(`${teams}.click()`);
-    await tv.waitFor(`!document.querySelector('.chip.team')`);
+    await device.evaluate(`${teams}.click()`);
+    await panel.waitFor(`!document.querySelector('.chip.team')`);
 
-    // Reações: aparecem só na TV e somem sozinhas
-    await phone.evaluate(`document.querySelector('app-reaction-bar button').click()`);
+    // Reações: aparecem só no painel e somem sozinhas
+    await device.evaluate(`document.querySelector('app-reaction-bar button').click()`);
     for (const bot of bots) bot.send({ type: 'react', reaction: REACTIONS[bot.index % 6] });
-    await tv.waitFor(`document.querySelectorAll('mv-reactions img').length === ${PLAYERS} * 2`);
+    await panel.waitFor(`document.querySelectorAll('mv-reactions img').length === ${PLAYERS} * 2`);
     await stage('lobby');
-    await tv.waitFor(`!document.querySelector('mv-reactions div')`);
+    await panel.waitFor(`!document.querySelector('mv-reactions div')`);
 
-    // Jogos votados ficam fixos na TV: primeiro dois, depois um para cada jogador
+    // Jogos votados ficam fixos no painel: primeiro dois, depois um para cada jogador
     const pinned = async (ids) => {
       await tap(t.games[ids[0]].name);
       bots.forEach((bot, index) =>
@@ -409,11 +422,11 @@ try {
       );
       const names = JSON.stringify(ids.map((id) => t.games[id].name));
       const shown = `${names}.every((name) => [...document.querySelectorAll('.game-name')].slice(0, ${ids.length}).some((item) => item.innerText.trim() === name))`;
-      await tv.waitFor(shown);
+      await panel.waitFor(shown);
       await stage('lobby');
       // Passa uma troca de página do mostruário.
       await sleep(5_200);
-      assert(await tv.evaluate(shown), 'the voted games must stay on the TV');
+      assert(await panel.evaluate(shown), 'the voted games must stay on the panel');
     };
     await pinned(['quiz', 'rather']);
     await pinned(
@@ -441,7 +454,7 @@ try {
     // Com três quartos ou menos prontos, a contagem para.
     for (const bot of bots.slice(0, Math.ceil(PLAYERS / 4)))
       bot.send({ type: 'ready', ready: false });
-    await tv.waitFor(`!document.body.innerText.includes(${JSON.stringify(t.startsIn)})`);
+    await panel.waitFor(`!document.body.innerText.includes(${JSON.stringify(t.startsIn)})`);
     for (const bot of bots) bot.send({ type: 'ready', ready: false });
 
     // Jogo aleatório: sorteia um e mostra o guia dele
@@ -453,64 +466,66 @@ try {
     };
     await voteAll('random');
     await stage('guide');
-    await tv.waitFor(`${music} === 'guide'`, 15_000);
+    await panel.waitFor(`${music} === 'guide'`, 15_000);
     // Quem cai aparece com o tempo que falta para perder a vaga, e some ao voltar.
     const lost = [bots[5], bots[6]];
     for (const bot of lost) bot.socket.terminate();
-    await tv.waitFor(`document.querySelectorAll('mv-offline-players mv-elapsed').length === 2`);
-    await tv.waitFor(`/1:5\\d/.test(document.querySelector('mv-offline-players').innerText)`);
+    await panel.waitFor(`document.querySelectorAll('mv-offline-players mv-elapsed').length === 2`);
+    await panel.waitFor(`/1:5\\d/.test(document.querySelector('mv-offline-players').innerText)`);
     await stage('guide');
     await tap(t.back);
-    await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(t.leavesIn)})`);
+    await panel.waitFor(`document.body.innerText.includes(${JSON.stringify(t.leavesIn)})`);
     await stage('lobby');
     for (const bot of lost) bot.resume();
-    await tv.waitFor(`!document.body.innerText.includes(${JSON.stringify(t.leavesIn)})`);
+    await panel.waitFor(`!document.body.innerText.includes(${JSON.stringify(t.leavesIn)})`);
 
     // Torneio: sete jogos sorteados, guia do primeiro e volta ao salão
     await voteAll('tournament');
     await stage('lineup');
     await tap(t.gameCount(7));
-    await tv.waitFor(`document.querySelectorAll('.lineup li').length === 7`);
+    await panel.waitFor(`document.querySelectorAll('.lineup li').length === 7`);
     await stage('lineup');
     await tap(t.ready);
     for (const bot of bots) bot.send({ type: 'ready', ready: true });
     await stage('guide');
-    await tv.waitFor(
+    await panel.waitFor(
       `document.body.innerText.includes(${JSON.stringify(t.tournamentProgress(1, 7))})`,
     );
     await tap(t.endTournament);
     await stage('lobby');
 
-    // Chefão: a cor do ataque só aparece na TV
+    // Chefão: a cor do ataque só aparece no painel
     await play('boss');
     await stage('boss-fighting');
-    await phone.evaluate(`document.querySelector('.options .option').click()`);
+    await device.evaluate(`document.querySelector('.options .option').click()`);
     await stage('boss-defending', 30_000);
-    const attack = await tv.evaluate(`document.querySelector('.attack strong').innerText.trim()`);
-    assert(attack, 'the TV must show the color of the attack');
+    const attack = await panel.evaluate(
+      `document.querySelector('.attack strong').innerText.trim()`,
+    );
+    assert(attack, 'the panel must show the color of the attack');
     assert(
       bots.every((bot) => bot.room.game.attackColor === null),
-      'the attack leaked to a phone',
+      'the attack leaked to a device',
     );
-    await phone.evaluate(`document.querySelector('mv-color-pads .pad')?.click()`);
+    await device.evaluate(`document.querySelector('mv-color-pads .pad')?.click()`);
     await stage('boss-reveal', 60_000);
     await endGame();
 
-    // Plateia: quem chega com a sala cheia assiste e aposta. O celular mostra a tela dela com o estado recebido.
+    // Plateia: quem chega com a sala cheia assiste e aposta. O aparelho mostra a tela dela com o estado recebido.
     const guest = isFull ? new Guest(code, BOTS.length) : null;
     if (guest) {
-      await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(`${t.audience} 1`)})`);
-      await showOnPhone(guest.room);
-      await phone.waitFor(`!!document.querySelector('app-audience')`);
+      await panel.waitFor(`document.body.innerText.includes(${JSON.stringify(`${t.audience} 1`)})`);
+      await showOnDevice(guest.room);
+      await device.waitFor(`!!document.querySelector('app-audience')`);
       await stage('lobby', undefined, 'audience');
     }
-    // Qualquer mudança na sala devolve ao celular a tela dele.
-    const restorePhone = async () => {
+    // Qualquer mudança na sala devolve ao aparelho a tela dele.
+    const restoreDevice = async () => {
       bots[0].send({ type: 'vote', choice: 'tug' });
       guest?.send({ type: 'ready', ready: false });
-      await phone.waitFor(`!document.querySelector('app-audience')`);
+      await device.waitFor(`!document.querySelector('app-audience')`);
     };
-    if (guest) await restorePhone();
+    if (guest) await restoreDevice();
 
     // Cabo de Guerra, com a aposta da plateia no guia
     await tap(t.games.tug.name);
@@ -520,32 +535,39 @@ try {
     await stage('guide');
     if (guest) {
       guest.send({ type: 'audience.pick', playerId: 'p1' });
-      await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(t.audienceBets(1, 1))})`);
-      await showOnPhone(guest.room);
-      await phone.waitFor(
+      await panel.waitFor(
+        `document.body.innerText.includes(${JSON.stringify(t.audienceBets(1, 1))})`,
+      );
+      await showOnDevice(guest.room);
+      await device.waitFor(
         `document.querySelectorAll('app-audience .option').length === ${PLAYERS}`,
       );
       await stage('guide', undefined, 'audience-bets');
-      await restorePhone();
+      await restoreDevice();
     }
     await tap(t.gotIt);
     for (const bot of bots) bot.send({ type: 'ready', ready: true });
     await stage('tug-pulling');
-    await phone.evaluate(
+    await device.evaluate(
       `window.autoplay = setInterval(() => document.querySelector('.options .option:not(:disabled)')?.click(), 400)`,
     );
     await stage('tug-reveal', 60_000);
-    await phone.evaluate('clearInterval(window.autoplay)');
+    await device.evaluate('clearInterval(window.autoplay)');
     await endGame();
     if (guest) {
       guest.send({ type: 'player.leave' });
-      await tv.waitFor(`!document.body.innerText.includes(${JSON.stringify(`${t.audience} 1`)})`);
+      await panel.waitFor(
+        `!document.body.innerText.includes(${JSON.stringify(`${t.audience} 1`)})`,
+      );
     }
 
-    // Fuga: as pistas ficam só nos celulares. O teste passa por todos os cadeados chutando as opções.
+    // Fuga: as pistas ficam só nos aparelhos. O teste passa por todos os cadeados chutando as opções.
     await play('escape');
     await stage('escape-searching');
-    assert(!(await tv.evaluate(`!!document.querySelector('.clue')`)), 'a clue leaked to the TV');
+    assert(
+      !(await panel.evaluate(`!!document.querySelector('.clue')`)),
+      'a clue leaked to the panel',
+    );
     const escape = () => bots[0].room.game;
     const { game: escapeGame } = bots[0].room;
     // Cada tipo de cadeado, com o texto mais comprido possível em cada tela.
@@ -578,8 +600,8 @@ try {
       }[lock.kind];
       const lastTry = { playerId: bots[6].room.you, values };
       for (const [page, you] of [
-        [tv, null],
-        [phone, 'p1'],
+        [panel, null],
+        [device, 'p1'],
       ])
         await page.evaluate(
           `window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(
@@ -593,7 +615,7 @@ try {
             }),
           )} }))`,
         );
-      await phone.waitFor(`document.querySelectorAll('.clue').length === ${clues.length}`);
+      await device.waitFor(`document.querySelectorAll('.clue').length === ${clues.length}`);
       await stage('escape-searching', undefined, `escape-${lock.kind}`);
     }
     // Erra até acabar o tempo.
@@ -625,51 +647,51 @@ try {
       const option = way.get(position);
       const walker = bots.find((bot) => holders[option].includes(bot.room.you));
       if (walker) walker.send({ type: 'game.action', action: { type: 'choose', round, option } });
-      else await phone.evaluate(`document.querySelector('.cross .to${option}').click()`);
+      else await device.evaluate(`document.querySelector('.cross .to${option}').click()`);
       await sleep(130);
     }
     await stage('maze-reveal');
     await endGame();
 
-    // Sem Palavras: os números ficam só nos celulares. Alguém joga cedo demais, e o resto acaba junto.
+    // Sem Palavras: os números ficam só nos aparelhos. Alguém joga cedo demais, e o resto acaba junto.
     await play('silent');
     await stage('silent-playing');
     assert(
-      (await tv.evaluate(`document.querySelectorAll('.card').length`)) === 0,
-      'a number leaked to the TV',
+      (await panel.evaluate(`document.querySelectorAll('.card').length`)) === 0,
+      'a number leaked to the panel',
     );
     const numbers = [
       ...bots.map((bot) => ({ bot, value: bot.room.game.yourCards[0] })),
       {
         bot: null,
         value: Number(
-          await phone.evaluate(`document.querySelector('.play-card strong').innerText`),
+          await device.evaluate(`document.querySelector('.play-card strong').innerText`),
         ),
       },
     ].sort((a, b) => a.value - b.value);
     for (const { bot, value } of numbers.slice(-2)) {
       if (bot)
         bot.send({ type: 'game.action', action: { type: 'choose', round: 1, option: value } });
-      else await phone.evaluate(`document.querySelector('.play-card').click()`);
+      else await device.evaluate(`document.querySelector('.play-card').click()`);
       if (value === numbers.at(-1).value) break;
-      await tv.waitFor(`document.querySelectorAll('.card').length === 1`);
+      await panel.waitFor(`document.querySelectorAll('.card').length === 1`);
       await stage('silent-playing');
       // A mão mais cheia e a pilha inteira, como no fim do jogo.
       const { game } = bots[0].room;
       const pile = game.players.slice(0, 6).map((playerId, i) => ({ playerId, value: 100 - i }));
       const room = { ...bots[0].room, game: { ...game, round: 4, pile } };
-      await show(tv, { ...room, you: null });
-      await show(phone, {
+      await show(panel, { ...room, you: null });
+      await show(device, {
         ...room,
         you: 'p1',
         game: { ...room.game, yourCards: [97, 98, 99, 100] },
       });
-      await phone.waitFor(`!!document.querySelector('.rest')`);
+      await device.waitFor(`!!document.querySelector('.rest')`);
       await stage('silent-playing', undefined, 'silent-full');
-      // O celular volta para a mão de verdade.
+      // O aparelho volta para a mão de verdade.
       const last = numbers.at(-1);
       const yourCards = last.bot ? [] : [last.value];
-      await show(phone, { ...bots[0].room, you: 'p1', game: { ...game, yourCards } });
+      await show(device, { ...bots[0].room, you: 'p1', game: { ...game, yourCards } });
     }
     await stage('silent-reveal');
     await endGame();
@@ -683,30 +705,30 @@ try {
       bot.waits = false;
       bot.play(bot.room.game);
     }
-    await phone.evaluate(
+    await device.evaluate(
       `window.autoplay = setInterval(() => document.querySelector('mv-four-board button:not(:disabled)')?.click(), 300)`,
     );
     await stage('four-reveal', 90_000);
-    await phone.evaluate('clearInterval(window.autoplay)');
+    await device.evaluate('clearInterval(window.autoplay)');
     await endGame();
 
     // Conquista: quem acerta escolhe uma casa do mapa
     await play('conquest');
     await stage('conquest-playing');
-    await phone.evaluate(
+    await device.evaluate(
       `window.autoplay = setInterval(() => document.querySelector('.options .option:not(:disabled)')?.click(), 400)`,
     );
-    await phone.waitFor(`!!document.querySelector('mv-territory .target')`, 60_000);
-    await phone.evaluate('clearInterval(window.autoplay)');
+    await device.waitFor(`!!document.querySelector('mv-territory .target')`, 60_000);
+    await device.evaluate('clearInterval(window.autoplay)');
     await stage('conquest-playing', undefined, 'conquest-map');
-    await phone.evaluate(`document.querySelector('mv-territory .target').click()`);
-    await phone.waitFor(`!document.querySelector('mv-territory')`);
+    await device.evaluate(`document.querySelector('mv-territory .target').click()`);
+    await device.waitFor(`!document.querySelector('mv-territory')`);
     // Ninguém mais joga: a última jogada a caminho não pode trocar o estado montado.
     for (const bot of bots) bot.waits = true;
     await sleep(500 + Math.max(...bots.map((bot) => bot.room.game.lockedMs)));
     for (const [page, you] of [
-      [tv, null],
-      [phone, 'p1'],
+      [panel, null],
+      [device, 'p1'],
     ])
       await show(page, {
         ...bots[0].room,
@@ -724,13 +746,13 @@ try {
         if (!waits) bot.play(bot.room.game);
       }
     };
-    /** O mesmo estado nas duas telas, com o que só o celular recebe. */
+    /** O mesmo estado nas duas telas, com o que só o aparelho recebe. */
     const showBoth = async (game, yours) => {
-      await show(tv, { ...bots[0].room, you: null, game });
-      await show(phone, { ...bots[0].room, you: 'p1', game: { ...game, ...yours } });
+      await show(panel, { ...bots[0].room, you: null, game });
+      await show(device, { ...bots[0].room, you: 'p1', game: { ...game, ...yours } });
     };
 
-    // Duelo: o celular aposta ou duela, conforme o sorteio. As outras telas vêm de estados montados.
+    // Duelo: o aparelho aposta ou duela, conforme o sorteio. As outras telas vêm de estados montados.
     if (PLAYERS > 2) {
       hold(true);
       await play('duel');
@@ -738,7 +760,7 @@ try {
       const { game: duel } = bots[0].room;
       const rivals = duel.players.filter((id) => id !== 'p1');
       await showBoth({ ...duel, duelists: [rivals[0], rivals[1]] });
-      await phone.waitFor(`document.querySelectorAll('.stack .option').length === 2`);
+      await device.waitFor(`document.querySelectorAll('.stack .option').length === 2`);
       await stage('duel-betting', undefined, 'duel-bet');
       const bets = rivals.slice(2).map((playerId, i) => ({ playerId, on: i % 2 }));
       await showBoth({
@@ -760,11 +782,11 @@ try {
     await play('rps');
     await stage('rps-choosing');
     hold(false);
-    await phone.evaluate(
+    await device.evaluate(
       `window.autoplay = setInterval(() => document.querySelector('.hands .option:not(:disabled):nth-child(' + (1 + Math.floor(Math.random() * 3)) + ')')?.click(), 300)`,
     );
     await stage('rps-showing');
-    await phone.evaluate('clearInterval(window.autoplay)');
+    await device.evaluate('clearInterval(window.autoplay)');
     // Na jogada seguinte ninguém escolhe, e nada troca o estado montado.
     for (const bot of bots) bot.waits = true;
     while (bots[0].room.game.phase !== 'choosing') await sleep(50);
@@ -780,8 +802,8 @@ try {
       await play('spies');
       await stage('spies-clue');
       assert(
-        !(await tv.evaluate(`!!document.querySelector('.owner-bomb')`)),
-        'the colors leaked to the TV',
+        !(await panel.evaluate(`!!document.querySelector('.owner-bomb')`)),
+        'the colors leaked to the panel',
       );
       const spies = () => bots[0].room.game;
       const words = spies().words.map((word, i) => ({
@@ -798,7 +820,7 @@ try {
       const hidden = words.map((word) => ({ ...word, owner: null }));
       const clueView = { ...spies(), turn, captains: captainsWith('p1'), words: hidden };
       await showBoth(clueView, { words });
-      await phone.waitFor(`!!document.querySelector('.counts')`);
+      await device.waitFor(`!!document.querySelector('.counts')`);
       await stage('spies-clue', undefined, 'spies-captain');
       const votes = mates.map((playerId, i) => ({ playerId, option: i < 5 ? 0 : 16 }));
       await showBoth({
@@ -815,7 +837,7 @@ try {
           owner: i > 11 ? word.owner : null,
         })),
       });
-      await phone.waitFor(`!!document.querySelector('.word:not(:disabled)')`);
+      await device.waitFor(`!!document.querySelector('.word:not(:disabled)')`);
       await stage('spies-guessing');
       await showBoth({ ...spies(), phase: 'reveal', words, winner: 1 });
       await stage('spies-reveal');
@@ -825,21 +847,24 @@ try {
     // Pane na Nave: cada um lê a sua ordem, e o dono da peça cumpre
     await play('ship');
     await stage('ship-playing');
-    assert(!(await tv.evaluate(`!!document.querySelector('.order')`)), 'an order leaked to the TV');
+    assert(
+      !(await panel.evaluate(`!!document.querySelector('.order')`)),
+      'an order leaked to the panel',
+    );
     const ship = () => bots[0].room.game;
     /** Os bots cumprem o que está no painel deles, até o setor acabar. */
     const started = Date.now();
     while (ship().phase === 'playing' && Date.now() - started < 60_000) {
       const { round } = ship();
       const order = bots.map((bot) => bot.room.game.order).filter(Boolean);
-      const phoneOrder = await phone.evaluate(
+      const deviceOrder = await device.evaluate(
         `document.querySelector('.order strong')?.innerText ?? ''`,
       );
       for (const bot of bots)
         bot.room.game.controls.forEach((control, index) => {
           const asked = order.find((item) => item.name === control.name);
-          const level = [1, 2, 3, 4].find((item) => phoneOrder === t.shipSet(control.name, item));
-          const isAsked = asked || level || phoneOrder === t.shipPress(control.name);
+          const level = [1, 2, 3, 4].find((item) => deviceOrder === t.shipSet(control.name, item));
+          const isAsked = asked || level || deviceOrder === t.shipPress(control.name);
           if (!isAsked) return;
           const value = asked?.value ?? level ?? 0;
           if (value && value === control.value) return;
@@ -852,13 +877,13 @@ try {
     await stage('ship-reveal', undefined, 'ship-lost');
     await endGame();
 
-    // Dominó: a mesa na TV e a mão no celular
+    // Dominó: a mesa no painel e a mão no aparelho
     hold(true);
     await play('domino');
     await stage('domino-playing');
     assert(
-      !(await tv.evaluate(`!!document.querySelector('.hand')`)),
-      'the hand of someone leaked to the TV',
+      !(await panel.evaluate(`!!document.querySelector('.hand')`)),
+      'the hand of someone leaked to the panel',
     );
     const domino = bots[0].room.game;
     /** Uma fila que encaixa, com o maior tamanho possível. */
@@ -892,42 +917,42 @@ try {
       },
       { yourHand: hand },
     );
-    await phone.waitFor(`document.querySelectorAll('.tile.fits').length === 5`);
+    await device.waitFor(`document.querySelectorAll('.tile.fits').length === 5`);
     await stage('domino-playing', undefined, 'domino-full');
-    await phone.evaluate(`document.querySelector('.tile.fits').click()`);
-    await phone.waitFor(`document.querySelectorAll('.sides .option').length === 2`);
+    await device.evaluate(`document.querySelector('.tile.fits').click()`);
+    await device.waitFor(`document.querySelectorAll('.sides .option').length === 2`);
     await stage('domino-playing', undefined, 'domino-sides');
     await showBoth(
       { ...domino, chain, phase: 'reveal', winner: 'p1', blocked: true },
       { yourHand: [] },
     );
     await stage('domino-reveal');
-    // A partida de verdade: o celular joga a primeira peça que serve.
+    // A partida de verdade: o aparelho joga a primeira peça que serve.
     const { step: firstStep } = bots[0].room.game;
-    await phone.evaluate(
+    await device.evaluate(
       `window.autoplay = setInterval(() => (document.querySelector('.sides .option') ?? document.querySelector('.tile.fits'))?.click(), 200)`,
     );
-    await show(phone, { ...bots[0].room, you: 'p1' });
+    await show(device, { ...bots[0].room, you: 'p1' });
     hold(false);
     while (bots[0].room.game.step < firstStep + PLAYERS + 1) await sleep(50);
-    await phone.evaluate('clearInterval(window.autoplay)');
+    await device.evaluate('clearInterval(window.autoplay)');
     await endGame();
 
-    // Corrida Maluca: quem repete o número anda menos, e os bonecos andam na TV
+    // Corrida Maluca: quem repete o número anda menos, e os bonecos andam no painel
     hold(true);
     await play('race');
     await stage('race-choosing');
     const position = `[...document.querySelectorAll('.token')].map((item) => item.style.transform).join()`;
-    const atStart = await tv.evaluate(position);
-    await phone.evaluate(`document.querySelector('.numbers .option:nth-child(5)').click()`);
-    await phone.waitFor(`document.querySelectorAll('.numbers .option:disabled').length === 5`);
+    const atStart = await panel.evaluate(position);
+    await device.evaluate(`document.querySelector('.numbers .option:nth-child(5)').click()`);
+    await device.waitFor(`document.querySelectorAll('.numbers .option:disabled').length === 5`);
     assert(
-      !(await tv.evaluate(`!!document.querySelector('.picks strong')`)),
-      'a secret number leaked to the TV',
+      !(await panel.evaluate(`!!document.querySelector('.picks strong')`)),
+      'a secret number leaked to the panel',
     );
     hold(false);
     await stage('race-moving');
-    await tv.waitFor(`${position} !== ${JSON.stringify(atStart)}`);
+    await panel.waitFor(`${position} !== ${JSON.stringify(atStart)}`);
     for (const bot of bots) bot.waits = true;
     while (bots[0].room.game.phase !== 'choosing') await sleep(50);
     const { game: race } = bots[0].room;
@@ -937,14 +962,14 @@ try {
     await stage('race-reveal');
     await endGame();
 
-    // Sumô: três passos no celular, e a plataforma encolhe na TV
+    // Sumô: três passos no aparelho, e a plataforma encolhe no painel
     await play('sumo');
     await stage('sumo-planning');
-    await phone.evaluate(`document.querySelector('.to0').click()`);
-    await phone.evaluate(`document.querySelector('.to1').click()`);
+    await device.evaluate(`document.querySelector('.to0').click()`);
+    await device.evaluate(`document.querySelector('.to1').click()`);
     await stage('sumo-planning', undefined, 'sumo-half');
-    await phone.evaluate(`document.querySelector('.to4').click()`);
-    await phone.waitFor(`!document.querySelector('.cross')`);
+    await device.evaluate(`document.querySelector('.to4').click()`);
+    await device.waitFor(`!document.querySelector('.cross')`);
     hold(false);
     await stage('sumo-running');
     for (const bot of bots) bot.waits = true;
@@ -956,25 +981,25 @@ try {
     await stage('sumo-reveal');
     await endGame();
 
-    // Batalha Naval: a TV e o outro time não recebem os navios de pé
+    // Batalha Naval: o painel e o outro time não recebem os navios de pé
     await play('fleet');
     await stage('fleet-aiming');
     assert(
-      !(await tv.evaluate(`!!document.querySelector('mv-sea .ship')`)),
-      'a ship leaked to the TV',
+      !(await panel.evaluate(`!!document.querySelector('mv-sea .ship')`)),
+      'a ship leaked to the panel',
     );
     assert(
-      (await phone.evaluate(`document.querySelectorAll('mv-sea .ship').length`)) === 11,
-      'the phone must see only its own ships',
+      (await device.evaluate(`document.querySelectorAll('mv-sea .ship').length`)) === 11,
+      'the device must see only its own ships',
     );
-    await phone.evaluate(
+    await device.evaluate(
       `window.autoplay = setInterval(() => document.querySelector('mv-sea button:not(:disabled):last-child, mv-sea button:not(:disabled)')?.click(), 150)`,
     );
-    await phone.waitFor(`!document.querySelector('mv-sea button:not(:disabled)')`);
+    await device.waitFor(`!document.querySelector('mv-sea button:not(:disabled)')`);
     await stage('fleet-aiming', undefined, 'fleet-aimed');
     hold(false);
     await stage('fleet-showing');
-    await phone.evaluate('clearInterval(window.autoplay)');
+    await device.evaluate('clearInterval(window.autoplay)');
     for (const bot of bots) bot.waits = true;
     while (bots[0].room.game.phase !== 'aiming') await sleep(50);
     const { game: fleet } = bots[0].room;
@@ -992,12 +1017,12 @@ try {
     for (const bot of bots) bot.waits = false;
     await endGame();
 
-    // Magnata: a cidade na TV, e o dinheiro de cada um no celular
+    // Magnata: a cidade no painel, e o dinheiro de cada um no aparelho
     hold(true);
     await play('tycoon');
     await stage('tycoon-choosing');
-    await phone.evaluate(`document.querySelector('.steps .option').click()`);
-    await phone.waitFor(`document.querySelectorAll('.steps .option:disabled').length === 1`);
+    await device.evaluate(`document.querySelector('.steps .option').click()`);
+    await device.waitFor(`document.querySelectorAll('.steps .option:disabled').length === 1`);
     hold(false);
     await stage('tycoon-moving');
     for (const bot of bots) bot.waits = true;
@@ -1017,7 +1042,7 @@ try {
       { ...tycoon, phase: 'buying' },
       { yourOffer: { cell: 5, price: 80 }, yourMoney: 245, yourChange: -55 },
     );
-    await phone.waitFor(`!!document.querySelector('.steps .right')`);
+    await device.waitFor(`!!document.querySelector('.steps .right')`);
     await stage('tycoon-buying');
     await showBoth({ ...tycoon, phase: 'moving' }, { yourMoney: 305, yourChange: 60 });
     await stage('tycoon-moving', undefined, 'tycoon-rents');
@@ -1028,33 +1053,36 @@ try {
     // Leilão: a pista e o lance são secretos até o fim
     await play('auction');
     await stage('auction-bidding');
-    assert(!(await tv.evaluate(`!!document.querySelector('.secret')`)), 'a clue leaked to the TV');
-    await phone.evaluate(`document.querySelector('.changes .option:last-child').click()`);
-    await phone.waitFor(`document.querySelector('.bid').innerText.trim() === '25'`);
+    assert(
+      !(await panel.evaluate(`!!document.querySelector('.secret')`)),
+      'a clue leaked to the panel',
+    );
+    await device.evaluate(`document.querySelector('.changes .option:last-child').click()`);
+    await device.waitFor(`document.querySelector('.bid').innerText.trim() === '25'`);
     await stage('auction-bidding', undefined, 'auction-bid');
     await tap(t.auctionBid(25));
-    await phone.waitFor(`!document.querySelector('.bid')`);
+    await device.waitFor(`!document.querySelector('.bid')`);
     hold(false);
     await stage('auction-reveal');
     await endGame();
 
-    // Detetive: cada um risca as próprias cartas, e a TV só mostra as salas
+    // Detetive: cada um risca as próprias cartas, e o painel só mostra as salas
     hold(true);
     await play('detective');
     await stage('detective-choosing');
     assert(
-      (await phone.evaluate(`document.querySelectorAll('.known').length`)) === 3,
+      (await device.evaluate(`document.querySelectorAll('.known').length`)) === 3,
       'three cards',
     );
     await tap(t.detectiveAccuse);
     for (const column of [1, 2])
-      await phone.evaluate(
+      await device.evaluate(
         `document.querySelector('.column:nth-child(${column}) button:not(.known)').click()`,
       );
     await stage('detective-choosing', undefined, 'detective-accusing');
     await tap(t.detectiveCancel);
-    await phone.evaluate(`document.querySelector('.rooms .option').click()`);
-    await phone.waitFor(`!document.querySelector('.rooms')`);
+    await device.evaluate(`document.querySelector('.rooms .option').click()`);
+    await device.waitFor(`!document.querySelector('.rooms')`);
     hold(false);
     await stage('detective-moving');
     for (const bot of bots) bot.waits = true;
@@ -1071,17 +1099,20 @@ try {
     await stage('detective-reveal');
     await endGame();
 
-    // Caça ao Tesouro: as pistas só nos celulares, e a casa mais votada é cavada
+    // Caça ao Tesouro: as pistas só nos aparelhos, e a casa mais votada é cavada
     await play('treasure');
     await stage('treasure-searching');
-    assert(!(await tv.evaluate(`!!document.querySelector('.facts')`)), 'a clue leaked to the TV');
+    assert(
+      !(await panel.evaluate(`!!document.querySelector('.facts')`)),
+      'a clue leaked to the panel',
+    );
     const land = `[...document.querySelectorAll('mv-island button:not(:disabled)')]`;
-    await phone.evaluate(`${land}[0].click()`);
-    await phone.waitFor(`!!document.querySelector('mv-island .yours')`);
+    await device.evaluate(`${land}[0].click()`);
+    await device.waitFor(`!!document.querySelector('mv-island .yours')`);
     await stage('treasure-searching', undefined, 'treasure-voted');
     hold(false);
     // A casa cavada é a errada ou, com sorte, a do tesouro.
-    await tv.waitFor(
+    await panel.waitFor(
       `!!document.querySelector('[data-stage="treasure-reveal"]') || document.querySelector('.group strong').innerText.trim() === '2'`,
     );
     for (const bot of bots) bot.waits = true;
@@ -1109,19 +1140,19 @@ try {
     await type('lie', 'uma resposta que ninguém esperava ouvir');
     await tap(t.send);
     await stage('quips-voting');
-    await phone.waitFor(`document.querySelectorAll('.option:disabled').length === 1`);
-    await phone.evaluate(`document.querySelector('.option:not(:disabled)').click()`);
+    await device.waitFor(`document.querySelectorAll('.option:disabled').length === 1`);
+    await device.evaluate(`document.querySelector('.option:not(:disabled)').click()`);
     await stage('quips-reveal');
     await endGame();
 
-    // Stop: o rascunho do celular vale quando outra pessoa grita
+    // Stop: o rascunho do aparelho vale quando outra pessoa grita
     for (const bot of bots) bot.waits = true;
     await play('stop');
     await stage('stop-writing');
     const { letter, topics } = bots[0].room.game;
     for (const index of topics.keys())
       await type(`answer${index}`, `${index ? letter : letter === 'A' ? 'B' : 'A'}xepa ${index}`);
-    assert(await phone.evaluate(`!${button('Stop!')}`), 'a wrong letter must not stop the game');
+    assert(await device.evaluate(`!${button('Stop!')}`), 'a wrong letter must not stop the game');
     await sleep(500);
     bots[0].send({
       type: 'game.action',
@@ -1132,14 +1163,14 @@ try {
         stop: true,
       },
     });
-    await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(t.stopCalled)})`);
+    await panel.waitFor(`document.body.innerText.includes(${JSON.stringify(t.stopCalled)})`);
     await stage('stop-reviewing');
     assert(
-      (await tv.evaluate('document.body.innerText')).includes(`${letter}xepa 1`),
+      (await panel.evaluate('document.body.innerText')).includes(`${letter}xepa 1`),
       'the draft must count',
     );
-    await phone.evaluate(`document.querySelector('.option:not(:disabled)').click()`);
-    await tv.waitFor(`!!document.querySelector('.entry b')`);
+    await device.evaluate(`document.querySelector('.option:not(:disabled)').click()`);
+    await panel.waitFor(`!!document.querySelector('.entry b')`);
     await tap(t.stopDone);
     for (const bot of bots) bot.send({ type: 'game.action', action: { type: 'seen' } });
     await stage('stop-reveal');
@@ -1148,15 +1179,18 @@ try {
     // Quatro Grupos: escolher, errar e acabar as chances
     await play('groups');
     await stage('groups-playing');
-    const pickWords = (from) =>
-      phone.evaluate(`(() => {
+    // Um grupo pode sair por sorte: tenta até as chances acabarem.
+    for (let attempt = 0; attempt < 12; attempt++) {
+      if (!(await device.evaluate(`!!document.querySelector('.words .option')`))) break;
+      await device.evaluate(`(() => {
         for (const item of document.querySelectorAll('.words [aria-pressed="true"]')) item.click();
         const items = document.querySelectorAll('.words .option');
-        for (const index of [0, 5, 10, ${from}]) items[index]?.click();
+        for (const index of [0, 1, 2, 3 + ${attempt}]) items[index % items.length]?.click();
       })()`);
-    for (const from of [12, 13, 14, 15]) {
-      await pickWords(from);
-      await tap(t.groupsCheck);
+      await sleep(80);
+      await device.evaluate(
+        `document.querySelector('app-groups-pad button[shybutton]:not(:disabled)')?.click()`,
+      );
       await sleep(150);
     }
     for (const bot of bots) {
@@ -1170,16 +1204,15 @@ try {
     for (const bot of bots) bot.waits = true;
     await play('queens');
     await stage('queens-playing');
-    const { size, regions } = bots[0].room.game;
-    const right = solveQueens(size, regions)[0].map((column, row) => row * size + column);
+    const right = solutionOf(bots[0].room.game);
     const tapCell = (cell) =>
-      phone.evaluate(`document.querySelectorAll('mv-queens-board button')[${cell}].click()`);
+      device.evaluate(`document.querySelectorAll('mv-queens-board button')[${cell}].click()`);
     for (const cell of [0, 1]) for (const _ of [1, 2]) await tapCell(cell);
-    await phone.waitFor(`document.querySelectorAll('mv-queens-board .wrong').length === 2`);
+    await device.waitFor(`document.querySelectorAll('mv-queens-board .wrong').length === 2`);
     await stage('queens-playing');
     await tap(t.clearAll);
     for (const cell of right) for (const _ of [1, 2]) await tapCell(cell);
-    await phone.waitFor(`!${button(t.clearAll)}`);
+    await device.waitFor(`!${button(t.clearAll)}`);
     for (const bot of bots) {
       bot.waits = false;
       bot.play(bot.room.game);
@@ -1187,45 +1220,174 @@ try {
     await stage('queens-reveal');
     await endGame();
 
-    // Palavra Proibida: a carta nunca chega à TV nem a quem adivinha
+    // Palavra Proibida: a carta nunca chega ao painel nem a quem adivinha
     await play('taboo');
-    await phone.evaluate(
+    await device.evaluate(
       `window.speaking = setInterval(() => ${button(t.tabooStart)}?.click(), 200)`,
     );
     await stage('taboo-playing');
-    await phone.evaluate('clearInterval(window.speaking)');
+    await device.evaluate('clearInterval(window.speaking)');
     const cards = bots.map((bot) => bot.room.game.card);
     const card = cards.find(Boolean);
     assert(card && cards.some((item) => !item), 'only the rivals and the speaker see the card');
     assert(
-      !(await tv.evaluate('document.documentElement.outerHTML')).includes(`>${card.word}<`),
-      'the card leaked to the TV',
+      !(await panel.evaluate('document.documentElement.outerHTML')).includes(`>${card.word}<`),
+      'the card leaked to the panel',
     );
+    await endGame();
+
+    // Quem Sou Eu?: o painel nunca mostra o nome, porque quem adivinha olha para ela
+    for (const id of ['mimic', 'whoami']) {
+      await play(id);
+      await device.evaluate(
+        `window.speaking = setInterval(() => ${button(t.tabooStart)}?.click(), 200)`,
+      );
+      await stage(`${id}-playing`);
+      await device.evaluate('clearInterval(window.speaking)');
+      const { word } = bots.map((bot) => bot.room.game.card).find(Boolean);
+      const speaker = bots.find((bot) => bot.room.you === bot.room.game.speakerId);
+      if (speaker && id === 'whoami') assert(!speaker.room.game.card, 'the guesser saw the name');
+      assert(
+        !(await panel.evaluate('document.documentElement.outerHTML')).includes(`>${word}<`),
+        `the card of ${id} leaked to the panel`,
+      );
+      await endGame();
+    }
+
+    // Sol e Lua: toques até a resposta, com as três seguidas marcadas em vermelho
+    for (const bot of bots) bot.waits = true;
+    const finishPuzzle = async (id) => {
+      await device.waitFor(`!${button(t.clearAll)}`);
+      for (const bot of bots) {
+        bot.waits = false;
+        bot.play(bot.room.game);
+      }
+      await stage(`${id}-reveal`);
+      await endGame();
+      for (const bot of bots) bot.waits = true;
+    };
+    await play('suns');
+    await stage('suns-playing');
+    const sky = solutionOf(bots[0].room.game);
+    const cells = `[...document.querySelectorAll('mv-suns-board button')]`;
+    await device.evaluate(`for (const cell of ${cells}) cell.click()`);
+    await device.waitFor(`!!document.querySelector('mv-suns-board .wrong')`);
+    await stage('suns-playing');
+    await tap(t.clearAll);
+    await device.evaluate(
+      `${JSON.stringify(sky)}.forEach((value, index) => {
+        for (let tap = 0; tap < value; tap++) ${cells}[index].click();
+      })`,
+    );
+    await finishPuzzle('suns');
+
+    // Um Traço Só: um arraste só, de verdade, pela tela
+    await play('path');
+    await stage('path-playing');
+    const { size } = bots[0].room.game;
+    const route = solutionOf(bots[0].room.game);
+    const box = await device.evaluate(`(() => {
+      const board = document.querySelector('mv-puzzle-board');
+      board.scrollIntoView({ block: 'center' });
+      const { left, top, width } = board.getBoundingClientRect();
+      return { left, top, width };
+    })()`);
+    const pointOf = (cell) => ({
+      x: box.left + (((cell % size) + 0.5) * box.width) / size,
+      y: box.top + ((Math.floor(cell / size) + 0.5) * box.width) / size,
+    });
+    for (const [index, cell] of route.entries())
+      await device.send('Input.dispatchTouchEvent', {
+        type: index ? 'touchMove' : 'touchStart',
+        touchPoints: [pointOf(cell)],
+      });
+    await device.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await finishPuzzle('path');
+    for (const bot of bots) bot.waits = false;
+
+    // Telefone Desenhado: escrever, desenhar, descrever e escolher no álbum
+    await play('telephone');
+    await stage('telephone-working');
+    await type('line', 'um gato astronauta com medo de altura');
+    await tap(t.send);
+    await device.waitFor(`!!document.querySelector('app-sketch-pad')`);
+    await stage('telephone-working');
+    const paper = await device.evaluate(`(() => {
+      const paper = document.querySelector('.paper');
+      paper.scrollIntoView({ block: 'center' });
+      const { left, top } = paper.getBoundingClientRect();
+      return { left, top };
+    })()`);
+    for (const step of [1, 2, 3, 4])
+      await device.send('Input.dispatchTouchEvent', {
+        type: step > 1 ? 'touchMove' : 'touchStart',
+        touchPoints: [{ x: paper.left + 30 * step, y: paper.top + 20 * step }],
+      });
+    await device.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await tap(t.ready);
+    await device.waitFor(`!!document.querySelector('mv-drawing.paper + form')`);
+    await stage('telephone-working');
+    assert(
+      !(await panel.evaluate(`!!document.querySelector('mv-drawing')`)),
+      'the drawings stay secret until the end',
+    );
+    // As etapas que faltam se repetem: só o álbum interessa.
+    const { steps } = bots[0].room.game;
+    // O número da etapa é lido a cada vez: com o de antes, o servidor recusa o desenho, e o álbum perde uma página.
+    while (bots[0].room.game.phase === 'working') {
+      const { step } = bots[0].room.game;
+      const stroke = { color: 1, wide: true, points: [200, 200, 800, 500] };
+      const draw = [{ type: 'stroke', round: step, isNew: true, stroke }, { type: 'seen' }].map(
+        (action) => JSON.stringify({ type: 'game.action', action }),
+      );
+      await device.evaluate(`(() => {
+        const field = document.querySelector('input[name="line"]');
+        if (field) {
+          field.value = 'outra coisa';
+          field.dispatchEvent(new Event('input', { bubbles: true }));
+          setTimeout(() => document.querySelector('form button')?.click(), 50);
+        } else if (document.querySelector('app-sketch-pad'))
+          for (const message of ${JSON.stringify(draw)}) window.lastSocket.send(message);
+      })()`);
+      await sleep(600);
+    }
+    // Ninguém vota antes de o álbum inteiro ser conferido.
+    for (const bot of bots) bot.waits = true;
+    await stage('telephone-album');
+    await panel.waitFor(`document.querySelectorAll('.pages li').length === ${steps}`, 40_000);
+    await stage('telephone-album');
+    await device.evaluate(`document.querySelector('.page:not(:disabled)').click()`);
+    await device.waitFor(`!!document.querySelector('.page[aria-pressed="true"]')`);
+    for (const bot of bots) {
+      bot.waits = false;
+      bot.play(bot.room.game);
+    }
+    await stage('telephone-reveal');
     await endGame();
   }
   if (isPart(3)) {
-    // Desarme a Bomba: a TV não recebe o manual, e o grupo junta os pedaços para acertar
+    // Desarme a Bomba: o painel não recebe o manual, e o grupo junta os pedaços para acertar
     await play('defuse');
     await stage('defuse-playing');
     assert(
-      !(await tv.evaluate(`!!document.querySelector('.manual')`)),
-      'the manual leaked to the TV',
+      !(await panel.evaluate(`!!document.querySelector('.manual')`)),
+      'the manual leaked to the panel',
     );
     assert(
-      (await phone.evaluate(`document.querySelectorAll('.manual .line').length`)) >= 1,
-      'the phone must have its piece of the manual',
+      (await device.evaluate(`document.querySelectorAll('.manual .line').length`)) >= 1,
+      'the device must have its piece of the manual',
     );
     const defuse = () => bots[0].room.game;
     while (defuse().phase === 'playing') {
       const { operatorId, step } = defuse();
-      // Tenta em ordem: o que falta para acertar pode estar só no celular, que o teste não lê.
+      // Tenta em ordem: o que falta para acertar pode estar só no aparelho, que o teste não lê.
       const operator = bots.find((bot) => bot.room.you === operatorId);
       for (let option = 0; option < 6 && defuse().step === step; option++) {
         if (defuse().phase !== 'playing') break;
         if (operator)
           operator.send({ type: 'game.action', action: { type: 'choose', round: step, option } });
         else
-          await phone.evaluate(
+          await device.evaluate(
             `document.querySelectorAll('mv-color-pads .pad, .numbers .option')[${option}]?.click()`,
           );
         await sleep(120);
@@ -1236,16 +1398,16 @@ try {
 
     // Sintonia: o ponto secreto só vai para quem dá a dica
     await play('tune');
-    await tv.waitFor(`!!document.querySelector('app-tune-stage')`);
+    await panel.waitFor(`!!document.querySelector('app-tune-stage')`);
     if (bots[0].room.game.guideId === 'p1') {
       await stage('tune-clue');
-      assert(!(await tv.evaluate(`!!document.querySelector('.target')`)), 'the target leaked');
+      assert(!(await panel.evaluate(`!!document.querySelector('.target')`)), 'the target leaked');
       await type('clue', 'sorvete');
       await tap(t.send);
     }
     await stage('tune-guessing');
     if (bots[0].room.game.guideId !== 'p1') {
-      await phone.evaluate(`(() => {
+      await device.evaluate(`(() => {
       const slider = document.querySelector('.slider');
       slider.value = '70';
       slider.dispatchEvent(new Event('change', { bubbles: true }));
@@ -1258,10 +1420,10 @@ try {
     // Palpite
     await play('guess');
     await stage('guess-answering');
-    await tv.waitFor(`${music} === 'game'`, 15_000);
+    await panel.waitFor(`${music} === 'game'`, 15_000);
     await type('guess', '42,5');
     await tap(t.send);
-    await tv.waitFor(`['answer', 'right'].includes(document.documentElement.dataset.sound)`);
+    await panel.waitFor(`['answer', 'right'].includes(document.documentElement.dataset.sound)`);
     await stage('guess-reveal');
     await endGame();
 
@@ -1269,13 +1431,13 @@ try {
     for (const id of ['quiz', 'math', 'colors', 'likely', 'truth', 'odd', 'rather']) {
       await play(id);
       await stage(`${id}-answering`);
-      await phone.waitFor(`!!document.querySelector('.option:not(:disabled)')`);
+      await device.waitFor(`!!document.querySelector('.option:not(:disabled)')`);
       if (id === 'truth')
-        await phone.evaluate(`document.querySelectorAll('.bets .option')[2].click()`);
-      await phone.evaluate(`document.querySelector('.stack .option').click()`);
+        await device.evaluate(`document.querySelectorAll('.bets .option')[2].click()`);
+      await device.evaluate(`document.querySelector('.stack .option').click()`);
       if (id === 'likely') {
         // A frase é sorteada: a tela tem de caber com a mais comprida.
-        await tv.waitFor(`!!document.querySelector('[data-stage="likely-reveal"]')`);
+        await panel.waitFor(`!!document.querySelector('[data-stage="likely-reveal"]')`);
         const [prompt] = LIKELY_PROMPTS.map((item) => item[language]).sort(
           (a, b) => b.length - a.length,
         );
@@ -1284,17 +1446,17 @@ try {
           type: 'state',
           room: { ...room, you: null, game: { ...room.game, prompt } },
         };
-        await tv.evaluate(
+        await panel.evaluate(
           `window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(JSON.stringify(state))} }))`,
         );
-        await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(prompt)})`);
+        await panel.waitFor(`document.body.innerText.includes(${JSON.stringify(prompt)})`);
       }
       await stage(`${id}-reveal`);
       await endGame();
     }
 
-    // Perguntas da casa: o dono escreve, a TV guarda e nunca mostra as respostas antes da hora
-    await phone.evaluate(
+    // Perguntas da casa: o dono escreve, o painel guarda e nunca mostra as respostas antes da hora
+    await device.evaluate(
       `document.querySelectorAll('details').forEach((item) => (item.open = true))`,
     );
     for (const index of [1, 2, 3]) {
@@ -1307,21 +1469,21 @@ try {
       await type('house-wrong2', 'Para a chapada');
       await type('house-wrong3', 'Para o sítio do avô');
       await tap(t.houseAdd);
-      await phone.waitFor(
+      await device.waitFor(
         `document.body.innerText.includes(${JSON.stringify(t.houseTitle(index))})`,
       );
     }
     assert(
-      JSON.parse(await tv.evaluate(`localStorage.getItem('muvuki.house')`)).length === 3,
-      'the TV must keep the house questions',
+      JSON.parse(await panel.evaluate(`localStorage.getItem('muvuki.house')`)).length === 3,
+      'the panel must keep the house questions',
     );
     assert(bots[0].room.house === null, 'the answers leaked to a player');
-    await phone.evaluate(`document.querySelector('app-house-panel').scrollIntoView()`);
+    await device.evaluate(`document.querySelector('app-house-panel').scrollIntoView()`);
     await stage('lobby', undefined, 'lobby-house');
     bots[0].waits = true;
     await play('house');
     await stage('house-answering');
-    await phone.waitFor(`document.body.innerText.includes(${JSON.stringify(t.housePresenter)})`);
+    await device.waitFor(`document.body.innerText.includes(${JSON.stringify(t.housePresenter)})`);
     bots[0].waits = false;
     bots[0].play(bots[0].room.game);
     await stage('house-reveal');
@@ -1330,26 +1492,26 @@ try {
     // Vinte e Um: com 21 de saída não há botão e a rodada vira sozinha, por isso o clique se repete
     await play('blackjack');
     await stage('blackjack-playing');
-    await phone.evaluate(`window.autoplay = setInterval(() => ${button(t.stand)}?.click(), 150)`);
+    await device.evaluate(`window.autoplay = setInterval(() => ${button(t.stand)}?.click(), 150)`);
     await stage('blackjack-reveal');
-    await phone.evaluate('clearInterval(window.autoplay)');
+    await device.evaluate('clearInterval(window.autoplay)');
     await endGame();
 
     // Sequência
     await play('sequence');
     await stage('sequence-show');
-    await tv.waitFor(`document.querySelectorAll('mv-color-pads .pad:not(.dim)').length === 1`);
+    await panel.waitFor(`document.querySelectorAll('mv-color-pads .pad:not(.dim)').length === 1`);
     await stage('sequence-input');
     for (const value of bots[0].sequence)
-      await phone.evaluate(`document.querySelectorAll('mv-color-pads .pad')[${value}].click()`);
+      await device.evaluate(`document.querySelectorAll('mv-color-pads .pad')[${value}].click()`);
     await stage('sequence-reveal');
     assert(
-      (await phone.evaluate('document.body.innerText')).includes(t.youStay),
-      'the right sequence must keep the phone in the game',
+      (await device.evaluate('document.body.innerText')).includes(t.youStay),
+      'the right sequence must keep the device in the game',
     );
     await endGame();
 
-    // Palavra Secreta: as letras dos outros não aparecem na TV
+    // Palavra Secreta: as letras dos outros não aparecem no painel
     bots[0].waits = true;
     await play('word');
     await stage('word-answering');
@@ -1359,17 +1521,17 @@ try {
     bots[0].play(bots[0].room.game);
     await sleep(500);
     assert(
-      (await phone.evaluate(`document.querySelector('input[name="word"]').value`)) === 'zebra',
+      (await device.evaluate(`document.querySelector('input[name="word"]').value`)) === 'zebra',
       'typing must survive the moves of the others and stop at five letters',
     );
     // Palavra que não existe: avisa, não gasta a tentativa e deixa o texto para corrigir.
     await type('word', 'xzxzx');
     await tap(t.tryWord);
-    await phone.waitFor(
+    await device.waitFor(
       `document.body.innerText.includes(${JSON.stringify(t.errors.unknown_word)})`,
     );
     assert(
-      await phone.evaluate(
+      await device.evaluate(
         `!document.querySelector('.tile') && document.querySelector('input[name="word"]').value === 'xzxzx'`,
       ),
       'an unknown word must not spend a try',
@@ -1378,15 +1540,15 @@ try {
     for (let index = 1; index <= 6; index++) {
       await type('word', words[0]);
       await tap(t.tryWord);
-      await phone.waitFor(
+      await device.waitFor(
         `document.querySelectorAll('.tile').length === ${index * 5} || !document.querySelector('input')`,
       );
-      if (index === 1)
-        assert(
-          !(await tv.evaluate('document.body.innerText')).includes(words[0]),
-          'a try leaked to the TV',
-        );
-      if (!(await phone.evaluate(`!!document.querySelector('input')`))) break;
+      // Se o palpite for a própria palavra secreta, a rodada acaba, e o painel mostra a resposta.
+      if (index === 1) {
+        const isShown = (await panel.evaluate('document.body.innerText')).includes(words[0]);
+        assert(!isShown || bots[0].room.game.phase === 'reveal', 'a try leaked to the panel');
+      }
+      if (!(await device.evaluate(`!!document.querySelector('input')`))) break;
     }
     await stage('word-reveal');
     await endGame();
@@ -1394,7 +1556,7 @@ try {
     // Última Carta, até alguém ganhar
     await play('lastcard');
     await stage('lastcard-playing');
-    await phone.evaluate(`window.autoplay = setInterval(() => {
+    await device.evaluate(`window.autoplay = setInterval(() => {
     const next =
       document.querySelector('.colors .option') ??
       document.querySelector('.hand-card:not(:disabled)') ??
@@ -1403,71 +1565,71 @@ try {
     if (next) next.click();
   }, 150)`);
     await stage('lastcard-reveal', 90_000);
-    await phone.evaluate('clearInterval(window.autoplay)');
+    await device.evaluate('clearInterval(window.autoplay)');
     await endGame();
 
-    // Blefe: a TV só mostra as mentiras na votação
+    // Blefe: o painel só mostra as mentiras na votação
     await play('bluff');
     await stage('bluff-writing');
     await type('lie', 'minha mentira');
     await tap(t.send);
     await stage('bluff-voting');
     assert(
-      (await tv.evaluate('document.body.innerText')).includes('MINHA MENTIRA'),
+      (await panel.evaluate('document.body.innerText')).includes('MINHA MENTIRA'),
       'the lie must be among the options',
     );
-    await phone.waitFor(`document.querySelectorAll('.option:disabled').length === 1`);
-    await phone.evaluate(`document.querySelector('.option:not(:disabled)').click()`);
+    await device.waitFor(`document.querySelectorAll('.option:disabled').length === 1`);
+    await device.evaluate(`document.querySelector('.option:not(:disabled)').click()`);
     await stage('bluff-reveal');
     await endGame();
 
-    // Rabisco: a TV mostra o desenho e nunca a palavra. O celular é conferido nos dois papéis:
+    // Rabisco: o painel mostra o desenho e nunca a palavra. O aparelho é conferido nos dois papéis:
     // o que o sorteio não der é posto no estado.
     await play('draw');
     await stage('draw-drawing');
     const { game: drawGame } = bots[0].room;
     const isArtist = drawGame.artistId === 'p1';
     const drawnWord = isArtist
-      ? await phone.evaluate(`document.querySelector('.word').textContent`)
+      ? await device.evaluate(`document.querySelector('.word').textContent`)
       : bots.find((bot) => bot.room.you === drawGame.artistId).room.game.word;
     assert(drawnWord, 'the artist did not receive the word');
     const drawLine = async () => {
-      const [x, y] = await phone.evaluate(`(() => {
+      const [x, y] = await device.evaluate(`(() => {
       document.querySelector('.paper').scrollIntoView({ block: 'center' });
       const box = document.querySelector('.paper').getBoundingClientRect();
       return [box.left, box.top];
     })()`);
       const touch = (type, step) =>
-        phone.send('Input.dispatchTouchEvent', {
+        device.send('Input.dispatchTouchEvent', {
           type,
           touchPoints: step ? [{ x: x + 30 * step, y: y + 20 * step }] : [],
         });
-      const before = await phone.evaluate(`document.querySelectorAll('.paper polyline').length`);
+      const before = await device.evaluate(`document.querySelectorAll('.paper polyline').length`);
       await touch('touchStart', 1);
       for (let step = 2; step <= 6; step++) await touch('touchMove', step);
       await touch('touchEnd');
-      await phone.waitFor(`document.querySelectorAll('.paper polyline').length === ${before + 1}`);
-      const points = await phone.evaluate(
+      await device.waitFor(`document.querySelectorAll('.paper polyline').length === ${before + 1}`);
+      const points = await device.evaluate(
         `[...document.querySelectorAll('.paper polyline')].pop().getAttribute('points').split(' ').length`,
       );
       assert(points >= 8, `the finger line lost points: ${points}`);
     };
-    const guessOnPhone = async () => {
+    const guessOnDevice = async () => {
       await type('word', 'um palpite errado');
       await tap(t.send);
     };
     if (isArtist) await drawLine();
     else {
-      await guessOnPhone();
-      await tv.waitFor(`document.body.innerText.includes('um palpite errado')`);
+      await guessOnDevice();
+      await panel.waitFor(`document.body.innerText.includes('um palpite errado')`);
     }
-    await tv.waitFor(`document.querySelectorAll('.paper polyline').length === 1`);
+    await panel.waitFor(`document.querySelectorAll('.paper polyline').length === 1`);
     assert(
-      !(await tv.evaluate('document.documentElement.outerHTML')).includes(`>${drawnWord}<`),
-      'the word leaked to the TV',
+      !(await panel.evaluate('document.documentElement.outerHTML')).includes(`>${drawnWord}<`),
+      'the word leaked to the panel',
     );
     await stage('draw-drawing');
-    await phone.evaluate(
+    await device.evaluate(
       `window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(
         JSON.stringify({
           type: 'state',
@@ -1481,18 +1643,18 @@ try {
         }),
       )} }))`,
     );
-    // O servidor não conhece este papel: o que o celular mandar agora não sai daqui.
-    await phone.evaluate('window.lastSocket.send = () => {}');
-    await phone.waitFor(`!!document.querySelector('${isArtist ? 'input' : '.paper'}')`);
+    // O servidor não conhece este papel: o que o aparelho mandar agora não sai daqui.
+    await device.evaluate('window.lastSocket.send = () => {}');
+    await device.waitFor(`!!document.querySelector('${isArtist ? 'input' : '.paper'}')`);
     if (!isArtist) await drawLine();
     await stage('draw-drawing');
-    await phone.evaluate('delete window.lastSocket.send');
-    // Todos acertam menos o celular, e a rodada termina pelo tempo ou pelo palpite dele.
+    await device.evaluate('delete window.lastSocket.send');
+    // Todos acertam menos o aparelho, e a rodada termina pelo tempo ou pelo palpite dele.
     for (const bot of bots)
       if (bot.room.you !== drawGame.artistId)
         bot.send({ type: 'game.action', action: { type: 'word', word: drawnWord } });
     if (!isArtist) {
-      await tv.waitFor(
+      await panel.waitFor(
         `document.querySelectorAll('.side .list mv-player').length === ${PLAYERS - 2}`,
       );
       await type('word', drawnWord);
@@ -1500,8 +1662,8 @@ try {
     }
     await stage('draw-reveal');
     assert(
-      (await tv.evaluate(`document.querySelector('.word').textContent`)) === drawnWord,
-      'the TV must show the word at the end',
+      (await panel.evaluate(`document.querySelector('.word').textContent`)) === drawnWord,
+      'the panel must show the word at the end',
     );
     await endGame();
 
@@ -1513,7 +1675,7 @@ try {
     await type('wrong1', 'cuscuz!');
     await type('wrong2', 'Pizza');
     await tap(t.send);
-    await phone.waitFor(
+    await device.waitFor(
       `document.body.innerText.includes(${JSON.stringify(t.errors.answers_repeat)})`,
     );
     await type('wrong1', 'Feijoada');
@@ -1523,69 +1685,69 @@ try {
     assert(authorId, 'the question must have an author');
     if (authorId === 'p1')
       assert(
-        await phone.evaluate(`!document.querySelector('.stack .option:not(:disabled)')`),
+        await device.evaluate(`!document.querySelector('.stack .option:not(:disabled)')`),
         'the author must not answer',
       );
-    else await phone.evaluate(`document.querySelector('.stack .option').click()`);
+    else await device.evaluate(`document.querySelector('.stack .option').click()`);
     await stage('friends-reveal');
     await endGame();
 
-    // Memória: o celular vira duas cartas na vez dele
+    // Memória: o aparelho vira duas cartas na vez dele
     await play('memory');
     await stage('memory-playing');
-    await phone.waitFor(
+    await device.waitFor(
       `!!document.querySelector('mv-memory-board button:not(:disabled)')`,
       60_000,
     );
-    await phone.evaluate(`window.autoplay = setInterval(() => {
+    await device.evaluate(`window.autoplay = setInterval(() => {
     const cards = document.querySelectorAll('mv-memory-board button:not(:disabled)');
     cards[Math.floor(Math.random() * cards.length)]?.click();
   }, 150)`);
-    await tv.waitFor(`document.querySelectorAll('mv-memory-board .up').length >= 2`);
+    await panel.waitFor(`document.querySelectorAll('mv-memory-board .up').length >= 2`);
     await stage('memory-showing', 30_000);
-    await phone.evaluate('clearInterval(window.autoplay)');
+    await device.evaluate('clearInterval(window.autoplay)');
     await endGame();
 
     // Dedo Nervoso: conta cada toque
     await play('taps');
     await stage('taps-waiting');
-    await phone.waitFor(`!!document.querySelector('.pad.go')`);
+    await device.waitFor(`!!document.querySelector('.pad.go')`);
     for (let index = 1; index <= 12; index++) {
-      await phone.send('Input.dispatchTouchEvent', {
+      await device.send('Input.dispatchTouchEvent', {
         type: 'touchStart',
         touchPoints: [{ x: 100 + index * 10, y: 400 }],
       });
-      await phone.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await device.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     }
-    await phone.waitFor(`document.querySelector('.pad strong').innerText === '12'`);
+    await device.waitFor(`document.querySelector('.pad strong').innerText === '12'`);
     await stage('taps-go');
     await stage('taps-reveal', 20_000);
-    await phone.waitFor(`document.body.innerText.includes(${JSON.stringify(t.taps(12))})`);
+    await device.waitFor(`document.body.innerText.includes(${JSON.stringify(t.taps(12))})`);
     await endGame();
 
     // Bomba-Relógio: explode sozinha
     await play('bomb');
     await stage('bomb-playing');
-    await phone.evaluate(
+    await device.evaluate(
       `window.autoplay = setInterval(() => document.querySelector('.option')?.click(), 400)`,
     );
     await stage('bomb-reveal', 45_000);
-    await phone.evaluate('clearInterval(window.autoplay)');
+    await device.evaluate('clearInterval(window.autoplay)');
     await endGame();
 
-    // Impostor: o segredo não pode aparecer na TV antes do fim
+    // Impostor: o segredo não pode aparecer no painel antes do fim
     await play('impostor');
     await stage('impostor-secret');
     const word = secretWord();
     assert(word, 'no player received the secret word');
     const assertHidden = async () => {
-      const html = await tv.evaluate('document.documentElement.outerHTML');
-      assert(!html.includes(word), 'the secret word leaked to the TV');
+      const html = await panel.evaluate('document.documentElement.outerHTML');
+      assert(!html.includes(word), 'the secret word leaked to the panel');
     };
     await assertHidden();
     await tap(t.revealSecret);
     const impostor = impostorId() === 'p1';
-    await phone.waitFor(
+    await device.waitFor(
       `document.querySelector('.card').innerText.includes(${JSON.stringify(impostor ? t.youAreImpostor : word)})`,
     );
     await tap(t.seen);
@@ -1597,19 +1759,19 @@ try {
     await tap(t.readyToVote);
     await stage('impostor-voting');
     await assertHidden();
-    const target = await phone.evaluate(`document.querySelectorAll('.option').length`);
+    const target = await device.evaluate(`document.querySelectorAll('.option').length`);
     assert(target === PLAYERS - 1, `expected ${PLAYERS - 1} accusation options, got ${target}`);
     const suspect = bots.find((bot) => bot.room.you === impostorId()) ?? bots[0];
     await tap(BOTS[suspect.index]);
     if (impostor) {
       await stage('impostor-lastChance');
       await assertHidden();
-      await phone.evaluate(`document.querySelector('.stack button').click()`);
+      await device.evaluate(`document.querySelector('.stack button').click()`);
     }
     await stage('impostor-reveal');
     assert(
-      (await tv.evaluate('document.body.innerText')).includes(word),
-      'the TV must show the word at the end',
+      (await panel.evaluate('document.body.innerText')).includes(word),
+      'the panel must show the word at the end',
     );
     await stage('results');
     // Um torneio inteiro demora demais: o placar dele é este mesmo, com um torneio posto no estado.
@@ -1649,8 +1811,8 @@ try {
         tournament: { games, index, scores, rounds, highlights },
       };
       for (const [page, you] of [
-        [tv, null],
-        [phone, 'p1'],
+        [panel, null],
+        [device, 'p1'],
       ])
         await page.evaluate(
           `window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(JSON.stringify({ type: 'state', room: { ...state, you } }))} }))`,
@@ -1667,8 +1829,8 @@ try {
         await page.waitFor(`!!document.querySelector('mv-team-scores p') === ${hasTeams}`);
       await stage(name);
       assert(
-        await phone.evaluate('document.documentElement.scrollWidth <= innerWidth'),
-        'the scores must fit the phone width',
+        await device.evaluate('document.documentElement.scrollWidth <= innerWidth'),
+        'the scores must fit the device width',
       );
     }
     // O próximo estado do servidor traz o placar de verdade.
@@ -1680,8 +1842,8 @@ try {
     await endGame();
     // Prêmios da festa: um para cada jogador
     await tap(t.awards);
-    await tv.waitFor(`document.querySelectorAll('.awards li').length === ${PLAYERS}`);
-    await phone.waitFor(`document.body.innerText.includes(${JSON.stringify(t.yourAward)})`);
+    await panel.waitFor(`document.querySelectorAll('.awards li').length === ${PLAYERS}`);
+    await device.waitFor(`document.body.innerText.includes(${JSON.stringify(t.yourAward)})`);
     // Os cartões entram um de cada vez.
     await sleep(4_500);
     await stage('awards');
@@ -1697,7 +1859,7 @@ try {
       playerId: id,
       kind: kinds[index][0],
     }));
-    await tv.evaluate(
+    await panel.evaluate(
       `window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(JSON.stringify({ type: 'state', room: { ...awardsRoom, you: null, awards } }))} }))`,
     );
     await stage('awards');
@@ -1705,54 +1867,54 @@ try {
     await stage('lobby');
     // O dono muda as regras do jogo em que votou
     await tap(t.games.impostor.name);
-    await phone.evaluate(
+    await device.evaluate(
       `document.querySelectorAll('details').forEach((item) => (item.open = true))`,
     );
-    await phone.waitFor(
+    await device.waitFor(
       `document.body.innerText.includes(${JSON.stringify(t.rulesOf(t.games.impostor.name))})`,
     );
-    await phone.evaluate(`document.querySelectorAll('.step')[1].click()`);
-    await phone.waitFor(`document.querySelector('.rule strong').innerText === '40 s'`);
+    await device.evaluate(`document.querySelectorAll('.step')[1].click()`);
+    await device.waitFor(`document.querySelector('.rule strong').innerText === '40 s'`);
     await stage('lobby');
     if (shots) {
-      await phone.send('Emulation.setDeviceMetricsOverride', { ...PHONE, height: 2600 });
-      await phone.screenshot(join(shots, '99-settings-phone.png'));
-      await phone.send('Emulation.setDeviceMetricsOverride', PHONE);
+      await device.send('Emulation.setDeviceMetricsOverride', { ...DEVICE, height: 2600 });
+      await device.screenshot(join(shots, '99-settings-device.png'));
+      await device.send('Emulation.setDeviceMetricsOverride', DEVICE);
     }
     await tap(t.defaults);
 
-    // Celular recarregado volta para a mesma vaga
-    await phone.goto(`${ORIGIN}/play/${code}`);
-    await phone.waitFor(`!!document.querySelector('app-lobby')`);
-    await tv.waitFor(
+    // Aparelho recarregado volta para a mesma vaga
+    await device.goto(`${ORIGIN}/play/${code}`);
+    await device.waitFor(`!!document.querySelector('app-lobby')`);
+    await panel.waitFor(
       `document.querySelectorAll('app-lobby mv-player:not([mini])').length === ${PLAYERS}`,
     );
 
     // Reflexo
     await play('reflex');
     await stage('reflex-waiting');
-    await phone.waitFor(`!!document.querySelector('.pad.go')`);
+    await device.waitFor(`!!document.querySelector('.pad.go')`);
     await sleep(150);
-    await phone.send('Input.dispatchTouchEvent', {
+    await device.send('Input.dispatchTouchEvent', {
       type: 'touchStart',
       touchPoints: [{ x: 180, y: 400 }],
     });
-    await phone.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await device.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await stage('reflex-reveal');
-    const reaction = await phone.evaluate(`document.querySelector('.pad strong').innerText`);
-    assert(/^\d+ ms$/.test(reaction), `unexpected reaction on the phone: ${reaction}`);
+    const reaction = await device.evaluate(`document.querySelector('.pad strong').innerText`);
+    assert(/^\d+ ms$/.test(reaction), `unexpected reaction on the device: ${reaction}`);
 
-    // A TV guarda as perguntas que já saíram.
-    const saved = await tv.evaluate(`localStorage.getItem('muvuki.seen')`);
-    assert(JSON.parse(saved ?? '{}').quiz, `the tv did not save the questions: ${saved}`);
+    // O painel guarda as perguntas que já saíram.
+    const saved = await panel.evaluate(`localStorage.getItem('muvuki.seen')`);
+    assert(JSON.parse(saved ?? '{}').quiz, `the panel did not save the questions: ${saved}`);
 
     // Versão nova no meio da partida: as telas avisam, a partida segue e, depois dela, o servidor é trocado
     const shows = (text) => `document.body.innerText.includes(${JSON.stringify(text)})`;
     server.kill('SIGUSR2');
-    for (const page of [tv, phone]) await page.waitFor(shows(t.updateLater));
+    for (const page of [panel, device]) await page.waitFor(shows(t.updateLater));
     await stage('reflex-reveal');
-    // O controle do Reflexo ocupa o celular inteiro, sem o botão de encerrar.
-    await phone.evaluate(`window.lastSocket.send('{"type":"host.lobby"}')`);
+    // O controle do Reflexo ocupa o aparelho inteiro, sem o botão de encerrar.
+    await device.evaluate(`window.lastSocket.send('{"type":"host.lobby"}')`);
     await stage('lobby');
     for (const page of pages) {
       await page.waitFor(shows(t.updateNow));
@@ -1773,7 +1935,7 @@ try {
     // A sala restaurada já mostra todos os jogadores: espera a conexão de cada um antes de jogar.
     for (const bot of bots) bot.resume();
     await Promise.all(bots.map((bot) => once(bot.socket, 'open')));
-    await tv.waitFor(
+    await panel.waitFor(
       `document.querySelectorAll('app-lobby mv-player:not([mini])').length === ${PLAYERS}`,
     );
     // E a festa continua.
@@ -1783,7 +1945,7 @@ try {
   for (const page of pages) problems.push(...page.errors);
   assert(!problems.length, `${problems.length} problems`);
   console.log(
-    `Party ok in ${language}${part ? ` (part ${part})` : ''} on Chromium 68 and phone: ${seen.length} stages`,
+    `Party ok in ${language}${part ? ` (part ${part})` : ''} on Chromium 68 and device: ${seen.length} stages`,
   );
 } finally {
   // Aparecem mesmo que a festa pare no meio.

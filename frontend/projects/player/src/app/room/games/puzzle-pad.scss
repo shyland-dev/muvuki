@@ -1,0 +1,17 @@
+:host {
+  display: contents;
+}
+mv-puzzle-board {
+  max-width: calc(var(--shy-responsive-unit) * 200);
+  margin-right: auto;
+  margin-left: auto;
+}
+@media (min-aspect-ratio: 18/10) {
+  mv-puzzle-board {
+    max-width: calc(var(--shy-responsive-unit) * 150);
+  }
+}
+.drag {
+  touch-action: none;
+  user-select: none;
+}

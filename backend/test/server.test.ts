@@ -95,22 +95,23 @@ test('rooms survive a server update', async () => {
     const { token } = player.welcome;
     const back = await next.open({ type: 'player.resume', code, token });
     assert.equal(back.welcome.type, 'welcome');
-    const tv = await next.open({ type: 'screen.join', code, token: screen.welcome.token });
-    assert.equal(tv.welcome.type, 'welcome');
+    const panel = await next.open({ type: 'screen.join', code, token: screen.welcome.token });
+    assert.equal(panel.welcome.type, 'welcome');
     await next.app.close();
   } finally {
     await rm(folder, { recursive: true });
   }
 });
 
-test('serves the site, the TV app and the phone app', async () => {
+test('serves the site, the panel and the player app', async () => {
   const clientDir = await mkdtemp(join(tmpdir(), 'muvuki-client-'));
   const files = {
-    'tv/index.html': 'tv app',
-    'tv/main.js': 'tv code',
-    'phone/index.html': 'phone app',
+    'panel/index.html': 'panel app',
+    'panel/main.js': 'panel code',
+    'player/index.html': 'player app',
     'site/index.html': 'home',
     'site/404.html': 'not found',
+    'site/share.html': '<meta property="og:image" content="https://muvuki.party/a.jpg" />',
     'site/site.css': 'css',
     'site/en/index.html': 'english home',
     'site/jogos/domino.html': 'dominoes',
@@ -132,7 +133,7 @@ test('serves the site, the TV app and the phone app', async () => {
     const lg = 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 Chrome/68.0.3440.106';
 
     assert.deepEqual(await get('/'), [200, 'home', undefined]);
-    assert.deepEqual(await get('/', { 'user-agent': lg }), [302, '/tv/', undefined]);
+    assert.deepEqual(await get('/', { 'user-agent': lg }), [302, '/panel/', undefined]);
     assert.deepEqual(await get('/jogos/domino', { 'user-agent': lg }), [
       200,
       'dominoes',
@@ -146,11 +147,17 @@ test('serves the site, the TV app and the phone app', async () => {
     assert.equal((await get('/nada.js'))[0], 404);
 
     // Salas ficam fora das buscas, e o endereço de teste também.
-    assert.deepEqual(await get('/tv'), [302, '/tv/', undefined]);
-    assert.deepEqual(await get('/tv/'), [200, 'tv app', 'noindex']);
-    assert.deepEqual(await get('/tv/main.js'), [200, 'tv code', 'noindex']);
-    assert.deepEqual(await get('/play/ABCDE'), [200, 'phone app', 'noindex']);
+    assert.deepEqual(await get('/tv'), [301, '/panel/', undefined]);
+    assert.deepEqual(await get('/tv/compat'), [301, '/panel/compat', undefined]);
+    assert.deepEqual(await get('/panel'), [302, '/panel/', undefined]);
+    assert.deepEqual(await get('/panel/'), [200, 'panel app', 'noindex']);
+    assert.deepEqual(await get('/panel/main.js'), [200, 'panel code', 'noindex']);
+    assert.deepEqual(await get('/play/ABCDE'), [200, 'player app', 'noindex']);
     assert.deepEqual(await get('/', { host: 'staging.muvuki.party' }), [200, 'home', 'noindex']);
+    // A prévia do link usa a imagem do endereço compartilhado, e nada além de um endereço entra no HTML.
+    const image = async (host: string) => String((await get('/share', { host }))[1]);
+    assert.match(await image('staging.muvuki.party'), /"https:\/\/staging\.muvuki\.party\/a\.jpg"/);
+    assert.match(await image('"><script>'), /"https:\/\/muvuki\.party\/a\.jpg"/);
   } finally {
     await server.app.close();
     await rm(clientDir, { recursive: true });

@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "tv": {
+    "panel": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -35,15 +35,15 @@
           "skipTests": true
         }
       },
-      "root": "projects/tv",
-      "sourceRoot": "projects/tv/src",
+      "root": "projects/panel",
+      "sourceRoot": "projects/panel/src",
       "prefix": "app",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "browser": "projects/tv/src/main.ts",
-            "tsConfig": "projects/tv/tsconfig.app.json",
+            "browser": "projects/panel/src/main.ts",
+            "tsConfig": "projects/panel/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               {
@@ -74,14 +74,14 @@
             "styles": [
               "@shyland-dev/ui/styles/index.css",
               "projects/brand/theme.css",
-              "projects/tv/src/styles.scss"
+              "projects/panel/src/styles.scss"
             ],
-            "polyfills": ["projects/tv/src/polyfills.ts"],
+            "polyfills": ["projects/panel/src/polyfills.ts"],
             "outputPath": {
-              "base": "../dist/tv",
+              "base": "../dist/panel",
               "browser": ""
             },
-            "baseHref": "/tv/"
+            "baseHref": "/panel/"
           },
           "configurations": {
             "production": {
@@ -119,10 +119,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "tv:build:production"
+              "buildTarget": "panel:build:production"
             },
             "development": {
-              "buildTarget": "tv:build:development"
+              "buildTarget": "panel:build:development"
             }
           },
           "defaultConfiguration": "development",
@@ -132,7 +132,7 @@
         }
       }
     },
-    "phone": {
+    "player": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -161,15 +161,15 @@
           "skipTests": true
         }
       },
-      "root": "projects/phone",
-      "sourceRoot": "projects/phone/src",
+      "root": "projects/player",
+      "sourceRoot": "projects/player/src",
       "prefix": "app",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "browser": "projects/phone/src/main.ts",
-            "tsConfig": "projects/phone/tsconfig.app.json",
+            "browser": "projects/player/src/main.ts",
+            "tsConfig": "projects/player/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               {
@@ -205,10 +205,10 @@
             "styles": [
               "@shyland-dev/ui/styles/index.css",
               "projects/brand/theme.css",
-              "projects/phone/src/styles.scss"
+              "projects/player/src/styles.scss"
             ],
             "outputPath": {
-              "base": "../dist/phone",
+              "base": "../dist/player",
               "browser": ""
             },
             "baseHref": "/play/"
@@ -249,10 +249,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "phone:build:production"
+              "buildTarget": "player:build:production"
             },
             "development": {
-              "buildTarget": "phone:build:development"
+              "buildTarget": "player:build:development"
             }
           },
           "defaultConfiguration": "development",

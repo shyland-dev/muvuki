@@ -27,6 +27,36 @@ export const GAME_PAGES = {
     'Pure logic, no guessing: every board is made on the spot, has exactly one solution and grows each round. Play it alone and in silence, or as a race with the whole room.',
     'Lógica pura, sin adivinar: cada tablero nace al momento, tiene una sola solución y crece en cada ronda. Sirve para jugar a solas y en silencio o en una carrera con toda la sala.',
   ],
+  mimic: [
+    'teams',
+    'A mímica de sempre, com cartas novas no celular e um cronômetro que ninguém precisa segurar. O time rival também vê a carta e entrega quem abrir a boca.',
+    'Classic charades with fresh cards on your phone and a timer nobody has to hold. The other team also sees the card and calls out anyone who opens their mouth.',
+    'La mímica de siempre, con cartas nuevas en el celular y un cronómetro que nadie tiene que sostener. El equipo rival también ve la carta y delata a quien abra la boca.',
+  ],
+  whoami: [
+    'teams',
+    'O jogo do papel na testa, sem papel e sem testa: o nome aparece no celular de todos, menos no seu. Também funciona à distância, por chamada de voz.',
+    'The sticky note on the forehead game, without the note or the forehead: the name shows on every phone but yours. It works remotely too, over a voice call.',
+    'El juego del papel en la frente, sin papel ni frente: el nombre aparece en todos los celulares menos en el tuyo. También funciona a distancia, por llamada de voz.',
+  ],
+  suns: [
+    'quiz',
+    'Um quebra-cabeça binário com sóis e luas. As regras cabem em uma frase, cada céu tem uma única solução, e todo mundo resolve o mesmo ao mesmo tempo.',
+    'A binary logic puzzle with suns and moons. The rules fit in one sentence, every sky has a single solution, and everyone solves the same one at the same time.',
+    'Un rompecabezas binario con soles y lunas. Las reglas caben en una frase, cada cielo tiene una única solución y todos resuelven el mismo a la vez.',
+  ],
+  path: [
+    'quiz',
+    'Um quebra-cabeça de ligar números com o dedo, sem deixar casa vazia. É rápido de aprender, bom para jogar a sós e tenso quando a sala inteira corre junto.',
+    'A connect the numbers puzzle where no square can stay empty. Quick to learn, relaxing on your own and tense when the whole room is racing.',
+    'Un rompecabezas de unir números con el dedo sin dejar casillas vacías. Se aprende rápido, relaja a solas y se vuelve tenso cuando corre toda la sala.',
+  ],
+  telephone: [
+    'party',
+    'O telefone sem fio com desenhos: ninguém precisa desenhar bem, e quanto pior, melhor. O álbum no fim mostra, passo a passo, onde a frase original se perdeu.',
+    'The telephone game with drawings: nobody needs to draw well, and the worse, the better. The album at the end shows, step by step, where the original line got lost.',
+    'El teléfono descompuesto con dibujos: nadie necesita dibujar bien, y cuanto peor, mejor. El álbum del final muestra, paso a paso, dónde se perdió la frase original.',
+  ],
   taboo: [
     'teams',
     'Um jogo de adivinhar palavras em times, com pressa e em voz alta. O time rival vê a carta e fiscaliza, e por isso todo mundo joga o tempo todo, mesmo fora da própria vez.',
@@ -47,9 +77,9 @@ export const GAME_PAGES = {
   ],
   quiz: [
     'quiz',
-    'O quiz clássico de conhecimentos gerais, com quatro alternativas e bônus para quem responde antes. A TV mostra a pergunta, e cada celular vira o botão de resposta.',
-    'The classic general knowledge quiz, with four options and a bonus for answering first. The TV shows the question and every phone becomes a buzzer.',
-    'El clásico quiz de cultura general, con cuatro opciones y un bono para quien responde antes. La TV muestra la pregunta y cada celular se vuelve un pulsador.',
+    'O quiz clássico de conhecimentos gerais, com quatro alternativas e bônus para quem responde antes. A tela grande mostra a pergunta, e cada celular vira o botão de resposta.',
+    'The classic general knowledge quiz, with four options and a bonus for answering first. The big screen shows the question and every phone becomes a buzzer.',
+    'El clásico quiz de cultura general, con cuatro opciones y un bono para quien responde antes. La pantalla grande muestra la pregunta y cada celular se vuelve un pulsador.',
   ],
   truth: [
     'quiz',
@@ -185,9 +215,9 @@ export const GAME_PAGES = {
   ],
   sumo: [
     'board',
-    'Três passos programados em segredo e revelados ao mesmo tempo, em uma plataforma que encolhe. Metade estratégia, metade desastre, com gargalhada garantida na TV.',
-    'Three steps planned in secret and revealed at the same time, on a shrinking platform. Half strategy, half disaster, and always good for a laugh on the TV.',
-    'Tres pasos programados en secreto y revelados al mismo tiempo, en una plataforma que se encoge. Mitad estrategia, mitad desastre, con risas aseguradas en la TV.',
+    'Três passos programados em segredo e revelados ao mesmo tempo, em uma plataforma que encolhe. Metade estratégia, metade desastre, com gargalhada garantida na tela grande.',
+    'Three steps planned in secret and revealed at the same time, on a shrinking platform. Half strategy, half disaster, and always good for a laugh on the big screen.',
+    'Tres pasos programados en secreto y revelados al mismo tiempo, en una plataforma que se encoge. Mitad estrategia, mitad desastre, con risas aseguradas en la pantalla grande.',
   ],
   domino: [
     'board',

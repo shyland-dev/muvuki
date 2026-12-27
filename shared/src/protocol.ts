@@ -1,8 +1,8 @@
-// Contrato entre servidor, TV e celular. Só tipos e constantes: os clientes não carregam o validador.
+// Contrato entre servidor, painel e jogadores. Só tipos e constantes: os clientes não carregam o validador.
 
 export const LIMITS = {
   playersPerRoom: 12,
-  /** Acima disso, a TV usa listas mais compactas. */
+  /** Acima disso, o painel usa listas mais compactas. */
   crowd: 8,
   /** Quem chega com a sala cheia. */
   audiencePerRoom: 20,
@@ -24,7 +24,7 @@ export const LIMITS = {
   strokeNumbers: 160,
 } as const;
 
-/** Vaga guardada para quem caiu ou bloqueou o celular. */
+/** Vaga guardada para quem caiu ou bloqueou o aparelho. */
 export const SEAT_MS = 120_000;
 
 /** Idiomas da sala. */
@@ -33,7 +33,7 @@ export type Language = (typeof LANGUAGES)[number];
 /** O mesmo conteúdo em todos os idiomas: faltando um, não compila. */
 export type Localized<T> = Readonly<Record<Language, T>>;
 
-/** Sem I, O, 0 e 1, que se confundem na TV. */
+/** Sem I, O, 0 e 1, que se confundem na tela. */
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const CODE_LENGTH = 5;
 
@@ -108,6 +108,11 @@ export const GAME_IDS = [
   'groups',
   'queens',
   'taboo',
+  'mimic',
+  'whoami',
+  'suns',
+  'path',
+  'telephone',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -142,6 +147,8 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'groups', minPlayers: 1, rules: { seconds: [180, 60, 420, 30], rounds: [2, 1, 5, 1] } },
   /** `seconds`: tempo de cada tabuleiro. */
   { id: 'queens', minPlayers: 1, rules: { seconds: [150, 60, 420, 30], rounds: [3, 1, 6, 1] } },
+  { id: 'suns', minPlayers: 1, rules: { seconds: [180, 60, 420, 30], rounds: [3, 1, 6, 1] } },
+  { id: 'path', minPlayers: 1, rules: { seconds: [120, 60, 420, 30], rounds: [3, 1, 6, 1] } },
   { id: 'reflex', minPlayers: 1, rules: { rounds: [5, 3, 15, 1] } },
   { id: 'sequence', minPlayers: 1, rules: { rounds: [12, 5, 20, 1] } },
   { id: 'math', minPlayers: 1, rules: { seconds: [12, 4, 60, 2], rounds: [10, 3, 20, 1] } },
@@ -232,6 +239,27 @@ export const GAMES: readonly GameInfo[] = [
     humansOnly: true,
     rules: { seconds: [60, 30, 120, 10], rounds: [4, 2, 12, 2] },
   },
+  /** `rounds`: quantas vezes, somando os dois times, alguém explica. */
+  {
+    id: 'mimic',
+    minPlayers: 4,
+    humansOnly: true,
+    rules: { seconds: [60, 30, 120, 10], rounds: [4, 2, 12, 2] },
+  },
+  /** `rounds`: quantas vezes, somando os dois times, alguém explica. */
+  {
+    id: 'whoami',
+    minPlayers: 4,
+    humansOnly: true,
+    rules: { seconds: [60, 30, 120, 10], rounds: [4, 2, 12, 2] },
+  },
+  /** `seconds`: tempo de cada desenho ou descrição. `rounds`: por quantas mãos cada álbum passa. */
+  {
+    id: 'telephone',
+    minPlayers: 3,
+    humansOnly: true,
+    rules: { seconds: [75, 30, 180, 15], rounds: [5, 3, 8, 1] },
+  },
   /** `seconds`: tempo da dica e de cada palpite. */
   {
     id: 'spies',
@@ -319,7 +347,7 @@ export const TOURNAMENT = {
   firstPlace: 1_000,
 } as const;
 
-/** Reações que passam pela TV. Cada uma é um SVG em `frontend/projects/client/reactions`. */
+/** Reações que passam pelo painel. Cada uma é um SVG em `frontend/projects/client/reactions`. */
 export const REACTIONS = ['laugh', 'love', 'wow', 'cry', 'fire', 'like'] as const;
 export type Reaction = (typeof REACTIONS)[number];
 /** Intervalo mínimo entre as reações de um jogador. */
@@ -333,7 +361,7 @@ export type Team = (typeof TEAMS)[number];
 export const ROBOT_LEVELS = [0, 1, 2] as const;
 export type RobotLevel = (typeof ROBOT_LEVELS)[number];
 
-/** Ajustes da sala. `teams`: dois times, com a média dos pontos. `guide`: explica cada jogo antes de começar. `music` e `sounds`: música e efeitos na TV. `resetScores`: placar novo quando alguém entra ou sai. */
+/** Ajustes da sala. `teams`: dois times, com a média dos pontos. `guide`: explica cada jogo antes de começar. `music` e `sounds`: música e efeitos no painel. `resetScores`: placar novo quando alguém entra ou sai. */
 export const OPTION_KEYS = [
   'teams',
   'guide',
@@ -427,7 +455,7 @@ export type GameAction =
   | { readonly type: 'clue'; readonly text: string; readonly count?: number | undefined }
   | { readonly type: 'accuse'; readonly playerId: string }
   | { readonly type: 'word'; readonly word: string }
-  /** `reactionMs` nulo: tocou antes da hora. O tempo é medido no celular, para a internet não decidir. */
+  /** `reactionMs` nulo: tocou antes da hora. O tempo é medido no aparelho, para a internet não decidir. */
   | { readonly type: 'tap'; readonly round: number; readonly reactionMs: number | null }
   /** `bet`: índice em `TRUTH_BETS`, só no Verdade ou Mentira. */
   | {
@@ -452,7 +480,7 @@ export type GameAction =
       readonly values: readonly string[];
       readonly stop: boolean;
     }
-  /** Casas ou palavras escolhidas, em Rainhas e Quatro Grupos. */
+  /** Casas dos quebra-cabeças ou palavras do Quatro Grupos. */
   | { readonly type: 'cells'; readonly round: number; readonly values: readonly number[] }
   | { readonly type: 'flip'; readonly card: number }
   /** Um pedaço do desenho. `isNew`: começa um traço; sem ele, continua o último. */
@@ -482,7 +510,7 @@ export type ClientMessage =
       readonly seen?: SeenQuestions | undefined;
       readonly house?: readonly HouseQuestion[] | undefined;
     }
-  /** Sala sem TV: quem cria já entra, como dono. */
+  /** Sala sem painel: quem cria já entra, como dono. */
   | {
       readonly type: 'room.create';
       readonly name: string;
@@ -561,14 +589,14 @@ export type ServerMessage =
       readonly version?: string;
     }
   | { readonly type: 'state'; readonly room: RoomView }
-  /** Só para as telas, ou para os celulares de uma sala sem elas: o pedaço novo do desenho. */
+  /** Só para as telas, ou para os aparelhos de uma sala sem elas: o pedaço novo do desenho. */
   | {
       readonly type: 'stroke';
       readonly round: number;
       readonly isNew: boolean;
       readonly stroke: Stroke;
     }
-  /** Só para as telas, ou para os celulares de uma sala sem elas. Não muda o estado da sala. */
+  /** Só para as telas, ou para os aparelhos de uma sala sem elas. Não muda o estado da sala. */
   | { readonly type: 'reaction'; readonly playerId: string; readonly reaction: Reaction }
   /** Só para as telas, ou para o dono sem elas, e fora da partida: entregaria o que ela sorteou. */
   | { readonly type: 'seen'; readonly seen: SeenQuestions }
@@ -596,7 +624,7 @@ export interface PlayerView {
   readonly robot: RobotLevel | null;
 }
 
-/** Quem assiste pelo celular: reage e aposta em quem ganha. */
+/** Quem assiste pelo aparelho: reage e aposta em quem ganha. */
 export interface AudienceView {
   readonly id: string;
   readonly name: string;
@@ -637,7 +665,7 @@ export interface Award {
 export interface RoomView {
   readonly code: string;
   readonly language: Language;
-  /** Falso nas salas só de celulares: cada um vê no próprio aparelho o que ficaria na TV. */
+  /** Falso nas salas sem painel: cada um vê no próprio aparelho o que ficaria no painel. */
   readonly hasScreen: boolean;
   /** Há versão nova: a partida termina, nenhuma outra começa e a sala volta sozinha depois da troca. */
   readonly updating: boolean;
@@ -658,7 +686,7 @@ export interface RoomView {
   /** Tempo até a partida começar sozinha. Nulo fora do guia e da lista do torneio. */
   readonly guideMs: number | null;
   readonly players: readonly PlayerView[];
-  /** Nulo na TV. */
+  /** Nulo no painel. */
   readonly you: string | null;
   /** A escolha que está ganhando a votação. Nula fora do salão. */
   readonly leadingVote: Vote | null;
@@ -792,7 +820,7 @@ export interface TimedEntry extends ScoreEntry {
 }
 
 interface GameViewBase {
-  /** Falso na TV e para quem entrou com o jogo em andamento. */
+  /** Falso no painel e para quem entrou com o jogo em andamento. */
   readonly participating: boolean;
   readonly players: readonly string[];
   /** Tempo até a próxima etapa. Nulo quando revelá-lo estragaria o jogo. */
@@ -818,7 +846,7 @@ export interface ImpostorView extends GameViewBase {
   readonly id: 'impostor';
   readonly phase: 'secret' | 'clues' | 'discussion' | 'voting' | 'lastChance' | 'reveal';
   readonly category: string;
-  /** Só o próprio jogador recebe. Na TV é sempre nulo. */
+  /** Só o próprio jogador recebe. No painel é sempre nulo. */
   readonly secret: { readonly impostor: boolean; readonly word: string | null } | null;
   readonly done: readonly string[];
   readonly turn: string | null;
@@ -849,7 +877,7 @@ export interface ReflexView extends GameViewBase {
     | null;
 }
 
-/** Pergunta escrita pelo dono. Fica guardada só na TV dele. */
+/** Pergunta escrita pelo dono. Fica guardada só no painel dele. */
 export interface HouseQuestion {
   readonly question: string;
   readonly right: string;
@@ -911,7 +939,7 @@ export interface LastCardView extends GameViewBase {
   readonly color: number;
   /** As últimas jogadas, da mais recente para a mais antiga. */
   readonly moves: readonly CardMove[];
-  /** Só o próprio jogador recebe. Na TV é sempre vazia. */
+  /** Só o próprio jogador recebe. No painel é sempre vazia. */
   readonly hand: readonly (ColorCard & { readonly playable: boolean })[];
   readonly canDraw: boolean;
   readonly canPass: boolean;
@@ -1050,7 +1078,7 @@ export interface DrawView extends GameViewBase {
   readonly word: string | null;
   /** A palavra com um traço no lugar de cada letra. */
   readonly blanks: string;
-  /** Só para a TV e para quem desenha. Sem TV, para todos. */
+  /** Só para o painel e para quem desenha. Sem painel, para todos. */
   readonly strokes: readonly Stroke[];
   /** Quem acertou, na ordem. */
   readonly solved: readonly string[];
@@ -1077,7 +1105,7 @@ export interface BossView extends GameViewBase {
   readonly maxLife: number;
   /** Energia do grupo, de 0 a 100. */
   readonly energy: number;
-  /** Durante a defesa. Com uma TV na sala, só ela recebe. */
+  /** Durante a defesa. Com um painel na sala, só ele recebe. */
   readonly attackColor: number | null;
   /** Quem já se defendeu. */
   readonly defended: readonly string[];
@@ -1128,7 +1156,7 @@ export interface TugView extends GameViewBase {
   readonly lockedMs: number;
 }
 
-/** Labirinto: todos movem o mesmo boneco, e cada celular só tem algumas direções. */
+/** Labirinto: todos movem o mesmo boneco, e cada aparelho só tem algumas direções. */
 export interface MazeView extends GameViewBase {
   readonly id: 'maze';
   readonly phase: 'playing' | 'reveal';
@@ -1213,7 +1241,7 @@ export interface ConquestView extends GameViewBase {
   readonly lockedMs: number;
 }
 
-/** O que a TV mostra de cada cadeado da Fuga. `combo` são sempre números, a partir de zero. */
+/** O que o painel mostra de cada cadeado da Fuga. `combo` são sempre números, a partir de zero. */
 export type EscapeLock =
   /** Quatro algarismos. */
   | { readonly kind: 'code' }
@@ -1238,7 +1266,7 @@ export type EscapeClue =
   | { readonly kind: 'notSymbol'; readonly symbol: number }
   | { readonly kind: 'worth'; readonly symbol: number; readonly value: number };
 
-/** Fuga: cadeados em sequência, com as pistas espalhadas pelos celulares e um relógio só. */
+/** Fuga: cadeados em sequência, com as pistas espalhadas pelos aparelhos e um relógio só. */
 export interface EscapeView extends GameViewBase {
   readonly id: 'escape';
   readonly phase: 'searching' | 'reveal';
@@ -1249,7 +1277,7 @@ export interface EscapeView extends GameViewBase {
   readonly opened: number;
   readonly locks: number;
   readonly lock: EscapeLock;
-  /** Só as de quem recebe: vazio na TV. */
+  /** Só as de quem recebe: vazio no painel. */
   readonly clues: readonly EscapeClue[];
   /** Última tentativa errada neste cadeado. */
   readonly lastTry: { readonly playerId: string; readonly values: readonly number[] } | null;
@@ -1269,7 +1297,7 @@ export type DefuseStep =
   | { readonly kind: 'color' | 'code'; readonly symbol: number }
   | { readonly kind: 'wires'; readonly wires: readonly number[] };
 
-/** Desarme a Bomba: a TV mostra o problema, e os celulares, pedaços do manual. */
+/** Desarme a Bomba: o painel mostra o problema, e os aparelhos, pedaços do manual. */
 export interface DefuseView extends GameViewBase {
   readonly id: 'defuse';
   readonly phase: 'playing' | 'reveal';
@@ -1283,7 +1311,7 @@ export interface DefuseView extends GameViewBase {
   /** Só ele aperta os botões, e nunca tem a resposta no próprio manual. */
   readonly operatorId: string;
   readonly current: DefuseStep;
-  /** Vazio na TV. */
+  /** Vazio no painel. */
   readonly manual: readonly DefuseRow[];
   readonly won: boolean | null;
 }
@@ -1401,7 +1429,7 @@ export interface ShipControl {
 
 export const SHIP = { controls: 4, levels: 4 } as const;
 
-/** Pane na Nave: cada celular tem uma parte do painel e recebe ordens para o painel dos outros. */
+/** Pane na Nave: cada aparelho tem uma parte do painel e recebe ordens para o painel dos outros. */
 export interface ShipView extends GameViewBase {
   readonly id: 'ship';
   readonly phase: 'playing' | 'reveal';
@@ -1428,7 +1456,7 @@ export interface DominoTile {
   readonly b: number;
 }
 
-/** Dominó: a mesa na TV e a mão no celular. Quem não pode jogar compra sozinho ou passa. */
+/** Dominó: a mesa no painel e a mão no aparelho. Quem não pode jogar compra sozinho ou passa. */
 export interface DominoView extends GameViewBase {
   readonly id: 'domino';
   readonly phase: 'playing' | 'reveal';
@@ -1523,7 +1551,7 @@ export interface FleetView extends GameViewBase {
   readonly sides: readonly [readonly string[], readonly string[]];
   /** O mar de cada time. Um time atira no do outro. */
   readonly seas: readonly [Sea, Sea];
-  /** As miras do seu time. Vazio na TV. */
+  /** As miras do seu time. Vazio no painel. */
   readonly aims: readonly { readonly playerId: string; readonly cell: number }[];
   /** Quem já gastou os tiros. */
   readonly ready: readonly string[];
@@ -1553,7 +1581,7 @@ export interface TycoonCell {
   readonly level: number;
 }
 
-/** Magnata: todos andam pela cidade ao mesmo tempo. O dinheiro de cada um só aparece no celular dele. */
+/** Magnata: todos andam pela cidade ao mesmo tempo. O dinheiro de cada um só aparece no aparelho dele. */
 export interface TycoonView extends GameViewBase {
   readonly id: 'tycoon';
   readonly phase: 'choosing' | 'moving' | 'buying' | 'reveal';
@@ -1647,7 +1675,7 @@ export type TreasureFact =
   | { readonly kind: 'half'; readonly side: number }
   | { readonly kind: 'distance'; readonly landmark: number; readonly steps: number };
 
-/** Caça ao Tesouro: cada celular tem um pedaço das pistas, e juntas elas só servem em uma casa. */
+/** Caça ao Tesouro: cada aparelho tem um pedaço das pistas, e juntas elas só servem em uma casa. */
 export interface TreasureView extends GameViewBase {
   readonly id: 'treasure';
   readonly phase: 'searching' | 'reveal';
@@ -1716,17 +1744,14 @@ export interface GroupsView extends GameViewBase {
   readonly solution: readonly WordGroup[] | null;
 }
 
-export interface QueensView extends GameViewBase {
-  readonly id: 'queens';
+/** O que os quebra-cabeças têm em comum. */
+export interface PuzzleBase extends GameViewBase {
   readonly phase: 'playing' | 'reveal';
   readonly round: number;
   readonly rounds: number;
-  readonly size: number;
-  /** A região de cada casa. */
-  readonly regions: readonly number[];
   readonly boards: readonly {
     readonly playerId: string;
-    /** Rainhas no tabuleiro, certas ou não. */
+    /** Quanto já preencheu, certo ou não. */
     readonly count: number;
     readonly timeMs: number | null;
     readonly points: number | null;
@@ -1735,8 +1760,79 @@ export interface QueensView extends GameViewBase {
   readonly solution: readonly number[] | null;
 }
 
+/** Em `cells`, as casas das rainhas. */
+export interface QueensView extends PuzzleBase {
+  readonly id: 'queens';
+  readonly size: number;
+  /** Quanto `count` precisa ter para o tabuleiro estar cheio. */
+  readonly total: number;
+  /** A região de cada casa. */
+  readonly regions: readonly number[];
+}
+
+/** Um sinal entre a casa e a da direita, ou a de baixo. */
+export interface SunSign {
+  readonly cell: number;
+  readonly isRight: boolean;
+  readonly isEqual: boolean;
+}
+
+/** Sol e Lua. Em `cells`, todas as casas: 0 vazia, 1 sol e 2 lua. */
+export interface SunsView extends PuzzleBase {
+  readonly id: 'suns';
+  readonly size: number;
+  readonly total: number;
+  readonly given: readonly number[];
+  readonly signs: readonly SunSign[];
+}
+
+/** Caminho. Em `cells`, as casas do traço, em ordem. */
+export interface PathView extends PuzzleBase {
+  readonly id: 'path';
+  readonly size: number;
+  readonly total: number;
+  /** A casa de cada número. */
+  readonly numbers: readonly number[];
+}
+
+export type PuzzleView = QueensView | SunsView | PathView;
+
+/** Telefone Desenhado: cada álbum passa de mão em mão, uma frase e um desenho por vez. */
+export interface TelephoneView extends GameViewBase {
+  readonly id: 'telephone';
+  readonly phase: 'working' | 'album' | 'reveal';
+  /** Número a mandar de volta em `stroke`. */
+  readonly step: number;
+  readonly steps: number;
+  /** Quem já entregou ou, no álbum, quem já escolheu. */
+  readonly done: readonly string[];
+  /** Só para o próprio jogador. `strokes`: o desenho a descrever ou, em `draw`, o que já fez. */
+  readonly task: {
+    readonly kind: 'write' | 'draw' | 'describe';
+    readonly text: string | null;
+    readonly strokes: readonly Stroke[];
+  } | null;
+  readonly album: {
+    /** Número a mandar de volta em `choose`, com o passo preferido em `option`. */
+    readonly index: number;
+    readonly count: number;
+    /** Quantos passos o álbum tem. `pages` traz os que já apareceram. */
+    readonly total: number;
+    readonly isComplete: boolean;
+    readonly pages: readonly {
+      readonly playerId: string;
+      readonly text: string | null;
+      readonly strokes: readonly Stroke[];
+      /** Só no fim. */
+      readonly likes: readonly string[];
+    }[];
+  } | null;
+  readonly yourLike: number | null;
+}
+
 export interface TabooView extends GameViewBase {
-  readonly id: 'taboo';
+  /** `mimic`: sem palavras proibidas. `whoami`: todos veem a carta, menos `speakerId`. */
+  readonly id: 'taboo' | 'mimic' | 'whoami';
   readonly phase: 'ready' | 'playing' | 'reveal';
   readonly round: number;
   readonly rounds: number;
@@ -1752,7 +1848,7 @@ export interface TabooView extends GameViewBase {
     readonly word: string;
     readonly result: 'right' | 'skipped' | 'broken';
   }[];
-  /** Só para quem explica e para o time rival. */
+  /** Só para quem pode ver. Nunca no painel. */
   readonly card: { readonly word: string; readonly forbidden: readonly string[] } | null;
 }
 
@@ -1760,6 +1856,9 @@ export type GameView =
   | StopView
   | GroupsView
   | QueensView
+  | SunsView
+  | PathView
+  | TelephoneView
   | TabooView
   | TycoonView
   | AuctionView

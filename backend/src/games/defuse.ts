@@ -26,7 +26,7 @@ interface Plan {
   readonly answer: number;
 }
 
-/** A TV mostra a bomba, e o manual está repartido entre os celulares: só conversando se desarma. */
+/** O painel mostra a bomba, e o manual está repartido entre os aparelhos: só conversando se desarma. */
 export class DefuseGame extends Game {
   private round = 0;
   private phase: DefuseView['phase'] = 'playing';
@@ -94,7 +94,7 @@ export class DefuseGame extends Game {
       mistakes: this.mistakes,
       operatorId: this.operatorId,
       current: this.plan.step,
-      // Cada um só recebe as próprias linhas, e a TV, nenhuma.
+      // Cada um só recebe as próprias linhas, e o painel, nenhuma.
       manual: [...this.manual].filter(([, id]) => id === viewer).map(([row]) => row),
       won: this.won,
     };

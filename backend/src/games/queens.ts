@@ -1,8 +1,7 @@
-import type { GameAction, QueensView } from '@muvuki/shared';
-import { Game, shuffle, type GameContext, type RobotMove } from './game.ts';
+import type { QueensView } from '@muvuki/shared';
+import { shuffle } from './game.ts';
+import { PuzzleGame } from './puzzle.ts';
 
-const REVEAL_MS = 9_000;
-const SOLVED = 100;
 /** Lado do tabuleiro em cada rodada. As seguintes repetem o último. */
 const SIZES = [6, 7, 8] as const;
 
@@ -96,100 +95,32 @@ export function createQueens(size: number, random: () => number): QueensPuzzle {
   }
 }
 
-/** Uma rainha por linha, coluna e região, sem encostar. Todos resolvem o mesmo tabuleiro ao mesmo tempo. */
-export class QueensGame extends Game {
-  private round = 0;
-  private phase: QueensView['phase'] = 'playing';
-  private puzzle!: QueensPuzzle;
-  private readonly placed = new Map<string, readonly number[]>();
-  private readonly solved = new Set<string>();
-  private readonly earned = new Map<string, number>();
-
-  constructor(context: GameContext, now: number) {
-    super(context);
-    this.start(now);
+/** Uma rainha por linha, coluna e região, sem encostar. */
+export class QueensGame extends PuzzleGame<QueensPuzzle> {
+  protected override create(round: number): QueensPuzzle {
+    return createQueens(SIZES[Math.min(round, SIZES.length - 1)]!, this.context.random);
   }
 
-  override act(playerId: string, action: GameAction, now: number): void {
-    if (action.type !== 'cells' || action.round !== this.round + 1) return;
-    if (this.phase !== 'playing' || this.solved.has(playerId)) return;
+  protected override fits(values: readonly number[]): boolean {
+    const { size } = this.puzzle;
+    return values.length <= size && values.every((cell) => cell < size * size);
+  }
+
+  protected override isSolved(values: readonly number[]): boolean {
     const { size, solution } = this.puzzle;
-    if (action.values.length > size || action.values.some((cell) => cell >= size * size)) return;
-    this.placed.set(playerId, action.values);
-    if (action.values.length !== size || !solution.every((cell) => action.values.includes(cell)))
-      return;
-    this.solved.add(playerId);
-    this.register(playerId, now);
-    this.settle(now);
+    return values.length === size && solution.every((cell) => values.includes(cell));
   }
 
-  override robotMove(id: string, skill: number): RobotMove | null {
-    if (this.phase !== 'playing' || this.placed.has(id)) return null;
-    return {
-      key: `${this.round}`,
-      delayMs: this.think(skill, 25_000, 60_000),
-      action: () => ({
-        type: 'cells',
-        round: this.round + 1,
-        values: this.puzzle.solution.slice(this.chance(skill) ? 0 : 2),
-      }),
-    };
+  protected override count(values: readonly number[]): number {
+    return values.length;
   }
 
-  override settle(now: number): void {
-    if (this.phase === 'playing' && this.everyoneIn(this.solved)) this.advance(now);
-  }
-
-  override advance(now: number): void {
-    if (this.phase === 'playing') {
-      const isRight = (id: string) => this.solved.has(id);
-      const bonuses = this.speedBonus(isRight);
-      this.noteAnswers(isRight);
-      for (const id of this.solved) {
-        const points = SOLVED + (bonuses.get(id) ?? 0);
-        this.earned.set(id, points);
-        this.award(id, points);
-      }
-      this.endRound();
-      this.phase = 'reveal';
-      this.deadline = now + REVEAL_MS;
-    } else if (this.round + 1 === this.rounds) this.finished = true;
-    else {
-      this.round++;
-      this.start(now);
-    }
+  protected override unfinished(): readonly number[] {
+    return this.puzzle.solution.slice(2);
   }
 
   override view(viewer: string | null, now: number): QueensView {
-    const participating = this.isPlaying(viewer);
-    return {
-      id: 'queens',
-      phase: this.phase,
-      participating,
-      players: this.context.players,
-      remainingMs: this.remaining(now),
-      round: this.round + 1,
-      rounds: this.rounds,
-      size: this.puzzle.size,
-      regions: this.puzzle.regions,
-      boards: this.context.players.map((playerId) => ({
-        playerId,
-        count: this.placed.get(playerId)?.length ?? 0,
-        timeMs: this.timeOf(playerId),
-        points: this.phase === 'reveal' ? (this.earned.get(playerId) ?? 0) : null,
-      })),
-      yourCells: participating ? (this.placed.get(viewer) ?? []) : [],
-      solution: this.phase === 'reveal' ? this.puzzle.solution : null,
-    };
-  }
-
-  private start(now: number): void {
-    this.puzzle = createQueens(SIZES[Math.min(this.round, SIZES.length - 1)]!, this.context.random);
-    this.placed.clear();
-    this.solved.clear();
-    this.earned.clear();
-    this.phase = 'playing';
-    this.openAnswers(now);
-    this.deadline = now + this.answerMs;
+    const { size, regions } = this.puzzle;
+    return { ...this.base(viewer, now), id: 'queens', size, total: size, regions };
   }
 }

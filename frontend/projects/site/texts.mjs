@@ -10,14 +10,14 @@ export const SITE = {
     label: 'Português',
     path: '',
     games: 'jogos',
-    title: 'Muvuki: jogos de festa grátis na TV e no celular',
+    title: 'Muvuki: jogos de festa grátis para jogar com amigos',
     description: (count) =>
-      `${count} minigames de festa grátis para jogar com amigos no navegador. Use a TV como painel e os celulares como controle, ou jogue só nos celulares. Sem cadastro e sem instalar nada.`,
-    h1: 'Jogos de festa para jogar com os amigos, na TV ou só nos celulares',
+      `${count} minigames de festa grátis para jogar com amigos no navegador. Use uma tela grande como painel (TV, monitor ou computador) e os celulares como controle, ou jogue só nos celulares. Sem cadastro e sem instalar nada.`,
+    h1: 'Jogos de festa para jogar com os amigos, na tela grande ou só nos celulares',
     lead: (count) =>
       `${count} minigames grátis, de 1 a 12 pessoas, direto no navegador. Sem cadastro, sem aplicativo e sem controle: cada um usa o próprio celular.`,
-    onTv: 'Abrir o painel na TV',
-    onPhones: 'Jogar só nos celulares',
+    onPanel: 'Abrir o painel nesta tela',
+    withoutPanel: 'Jogar sem painel',
     haveCode: 'Já tenho o código de uma sala',
     nav: ['Como funciona', 'Jogos', 'Perguntas'],
     languages: 'Idiomas',
@@ -25,19 +25,19 @@ export const SITE = {
     howTitle: 'Dois jeitos de jogar',
     how: [
       [
-        'Com a TV',
+        'Com uma tela grande',
         [
-          'Abra muvuki.party no navegador da TV, em um monitor ou no computador e crie a sala.',
+          'Abra muvuki.party em uma TV, um monitor, um projetor ou um computador e crie a sala no painel.',
           'Cada pessoa aponta a câmera do celular para o QR Code e escolhe nome e avatar.',
-          'Votem em um jogo. A TV vira o tabuleiro e os celulares, os controles. O que é segredo só aparece no seu celular.',
+          'Votem em um jogo. A tela grande vira o tabuleiro e os celulares, os controles. O que é segredo só aparece no seu aparelho.',
         ],
       ],
       [
-        'Só com celulares',
+        'Sem painel',
         [
           'Crie a sala no seu celular, tablet ou computador.',
           'Mande o link para os amigos, na mesma sala ou em outra cidade.',
-          'Votem e joguem: cada aparelho mostra o jogo inteiro. Se quiserem, uma TV entra depois com o código.',
+          'Votem e joguem: cada aparelho mostra o jogo inteiro. Se quiserem, uma tela grande entra depois com o código.',
         ],
       ],
     ],
@@ -91,20 +91,20 @@ export const SITE = {
         'Não. O Muvuki roda no navegador da TV, do celular, do tablet e do computador.',
       ],
       [
-        'Dá para jogar sem TV?',
-        'Sim. Crie a sala em um celular e mande o link: cada aparelho mostra o jogo inteiro. Uma TV pode entrar depois com o código da sala.',
+        'Dá para jogar sem uma tela grande?',
+        'Sim. Crie a sala em um celular e mande o link: cada aparelho mostra o jogo inteiro. Uma tela grande pode entrar depois com o código da sala.',
       ],
       [
         'Dá para jogar à distância?',
-        'Sim. Na sala só de celulares, cada pessoa joga de onde estiver. Para os jogos de conversa, liguem uma chamada de voz junto.',
+        'Sim. Na sala sem painel, cada pessoa joga de onde estiver. Para os jogos de conversa, liguem uma chamada de voz junto.',
       ],
       [
         'Quantas pessoas podem jogar?',
         'De 1 a 12 por sala, e mais 20 na plateia. Vários jogos funcionam com uma pessoa só ou contra robôs.',
       ],
       [
-        'Como abro o Muvuki na TV?',
-        'Abra o navegador da TV e digite muvuki.party. Também funciona em um computador ligado à TV por cabo HDMI.',
+        'Onde posso abrir o painel?',
+        'Em qualquer tela com navegador: computador, notebook, monitor, projetor ou TV. Na TV, abra o navegador e digite muvuki.party, ou ligue um computador por cabo HDMI.',
       ],
       [
         'Quais jogos servem para muita gente que não se conhece?',
@@ -121,7 +121,7 @@ export const SITE = {
     turn: 'Tempo de cada etapa',
     rounds: 'Rodadas',
     where: 'Onde jogar',
-    whereValue: 'TV com celulares ou só celulares',
+    whereValue: 'Com ou sem uma tela grande',
     price: 'Preço',
     free: 'Grátis',
     playersValue: (min) => `${min} a 12`,
@@ -142,7 +142,7 @@ export const SITE = {
     footer: 'Um projeto da SHYLAND DEV.',
     source: 'Código no GitHub',
     shots: [
-      'Sumô na TV: a plataforma com os avatares dos jogadores',
+      'Sumô no painel: a plataforma com os avatares dos jogadores',
       'Corrida Maluca no celular: a pista e os números para escolher',
       'Labirinto no celular: o mapa e as setas de cada jogador',
     ],
@@ -153,14 +153,14 @@ export const SITE = {
     label: 'English',
     path: 'en/',
     games: 'games',
-    title: 'Muvuki: free party games on your TV and phones',
+    title: 'Muvuki: free party games to play with friends',
     description: (count) =>
-      `${count} free party minigames to play with friends in the browser. Use the TV as the board and your phones as controllers, or play on phones only. No sign-up, nothing to install.`,
-    h1: 'Party games to play with friends, on the TV or just on your phones',
+      `${count} free party minigames to play with friends in the browser. Use a big screen as the board (TV, monitor or computer) and your phones as controllers, or play on phones only. No sign-up, nothing to install.`,
+    h1: 'Party games to play with friends, on a big screen or just on your phones',
     lead: (count) =>
       `${count} free minigames for 1 to 12 people, right in the browser. No sign-up, no app and no controllers: everyone uses their own phone.`,
-    onTv: 'Open the board on a TV',
-    onPhones: 'Play on phones only',
+    onPanel: 'Open the board on this screen',
+    withoutPanel: 'Play without a big screen',
     haveCode: 'I already have a room code',
     nav: ['How it works', 'Games', 'Questions'],
     languages: 'Languages',
@@ -168,19 +168,19 @@ export const SITE = {
     howTitle: 'Two ways to play',
     how: [
       [
-        'With a TV',
+        'With a big screen',
         [
-          'Open muvuki.party in the browser of a TV, monitor or computer and create a room.',
+          'Open muvuki.party on a TV, monitor, projector or computer and create a room on the board.',
           'Everyone points their phone camera at the QR code and picks a name and an avatar.',
-          'Vote for a game. The TV becomes the board and the phones become the controllers. Secrets only show up on your own phone.',
+          'Vote for a game. The big screen becomes the board and the phones become the controllers. Secrets only show up on your own device.',
         ],
       ],
       [
-        'Phones only',
+        'Without a big screen',
         [
           'Create the room on your phone, tablet or computer.',
           'Send the link to your friends, in the same room or in another city.',
-          'Vote and play: every device shows the whole game. If you like, a TV can join later with the code.',
+          'Vote and play: every device shows the whole game. If you like, a big screen can join later with the code.',
         ],
       ],
     ],
@@ -234,20 +234,20 @@ export const SITE = {
         'No. Muvuki runs in the browser of your TV, phone, tablet or computer.',
       ],
       [
-        'Can we play without a TV?',
-        'Yes. Create the room on a phone and send the link: every device shows the whole game. A TV can join later with the room code.',
+        'Can we play without a big screen?',
+        'Yes. Create the room on a phone and send the link: every device shows the whole game. A big screen can join later with the room code.',
       ],
       [
         'Can we play remotely?',
-        'Yes. In a phones-only room everyone plays from wherever they are. For the talking games, start a voice call as well.',
+        'Yes. In a room without a big screen everyone plays from wherever they are. For the talking games, start a voice call as well.',
       ],
       [
         'How many people can play?',
         'From 1 to 12 per room, plus 20 in the audience. Several games work with one person or against robots.',
       ],
       [
-        'How do I open Muvuki on a TV?',
-        'Open the TV browser and type muvuki.party. It also works on a computer connected to the TV with an HDMI cable.',
+        'Where can I open the board?',
+        'On any screen with a browser: computer, laptop, monitor, projector or TV. On a TV, open the browser and type muvuki.party, or connect a computer with an HDMI cable.',
       ],
       [
         'Which games are good icebreakers?',
@@ -264,7 +264,7 @@ export const SITE = {
     turn: 'Time per step',
     rounds: 'Rounds',
     where: 'Where to play',
-    whereValue: 'TV with phones, or phones only',
+    whereValue: 'With or without a big screen',
     price: 'Price',
     free: 'Free',
     playersValue: (min) => `${min} to 12`,
@@ -285,7 +285,7 @@ export const SITE = {
     footer: 'A SHYLAND DEV project.',
     source: 'Code on GitHub',
     shots: [
-      'Sumo on the TV: the platform with the players’ avatars',
+      'Sumo on the board: the platform with the players’ avatars',
       'The board race on a phone: the track and the numbers to pick',
       'The maze on a phone: the map and each player’s arrows',
     ],
@@ -296,14 +296,14 @@ export const SITE = {
     label: 'Español',
     path: 'es/',
     games: 'juegos',
-    title: 'Muvuki: juegos de fiesta gratis en la TV y el celular',
+    title: 'Muvuki: juegos de fiesta gratis para jugar con amigos',
     description: (count) =>
-      `${count} minijuegos de fiesta gratis para jugar con amigos en el navegador. Usa la TV como tablero y los celulares como control, o juega solo con celulares. Sin registro y sin instalar nada.`,
-    h1: 'Juegos de fiesta para jugar con amigos, en la TV o solo con celulares',
+      `${count} minijuegos de fiesta gratis para jugar con amigos en el navegador. Usa una pantalla grande como tablero (TV, monitor o computadora) y los celulares como control, o juega solo con celulares. Sin registro y sin instalar nada.`,
+    h1: 'Juegos de fiesta para jugar con amigos, en una pantalla grande o solo con celulares',
     lead: (count) =>
       `${count} minijuegos gratis, de 1 a 12 personas, directo en el navegador. Sin registro, sin aplicación y sin mandos: cada uno usa su propio celular.`,
-    onTv: 'Abrir el tablero en la TV',
-    onPhones: 'Jugar solo con celulares',
+    onPanel: 'Abrir el tablero en esta pantalla',
+    withoutPanel: 'Jugar sin pantalla grande',
     haveCode: 'Ya tengo el código de una sala',
     nav: ['Cómo funciona', 'Juegos', 'Preguntas'],
     languages: 'Idiomas',
@@ -311,19 +311,19 @@ export const SITE = {
     howTitle: 'Dos formas de jugar',
     how: [
       [
-        'Con la TV',
+        'Con una pantalla grande',
         [
-          'Abre muvuki.party en el navegador de la TV, de un monitor o de la computadora y crea la sala.',
+          'Abre muvuki.party en una TV, un monitor, un proyector o una computadora y crea la sala en el tablero.',
           'Cada persona apunta la cámara del celular al código QR y elige nombre y avatar.',
-          'Voten por un juego. La TV se vuelve el tablero y los celulares, los controles. Lo secreto solo aparece en tu celular.',
+          'Voten por un juego. La pantalla grande se vuelve el tablero y los celulares, los controles. Lo secreto solo aparece en tu dispositivo.',
         ],
       ],
       [
-        'Solo con celulares',
+        'Sin pantalla grande',
         [
           'Crea la sala en tu celular, tableta o computadora.',
           'Manda el enlace a tus amigos, en la misma sala o en otra ciudad.',
-          'Voten y jueguen: cada aparato muestra el juego completo. Si quieren, una TV puede entrar después con el código.',
+          'Voten y jueguen: cada aparato muestra el juego completo. Si quieren, una pantalla grande puede entrar después con el código.',
         ],
       ],
     ],
@@ -371,20 +371,20 @@ export const SITE = {
         'No. Muvuki funciona en el navegador de la TV, del celular, de la tableta y de la computadora.',
       ],
       [
-        '¿Se puede jugar sin TV?',
-        'Sí. Crea la sala en un celular y manda el enlace: cada aparato muestra el juego completo. Una TV puede entrar después con el código de la sala.',
+        '¿Se puede jugar sin una pantalla grande?',
+        'Sí. Crea la sala en un celular y manda el enlace: cada aparato muestra el juego completo. Una pantalla grande puede entrar después con el código de la sala.',
       ],
       [
         '¿Se puede jugar a distancia?',
-        'Sí. En la sala solo de celulares cada persona juega desde donde esté. Para los juegos de conversación, hagan también una llamada de voz.',
+        'Sí. En la sala sin pantalla grande cada persona juega desde donde esté. Para los juegos de conversación, hagan también una llamada de voz.',
       ],
       [
         '¿Cuántas personas pueden jugar?',
         'De 1 a 12 por sala, y 20 más en el público. Varios juegos funcionan con una sola persona o contra robots.',
       ],
       [
-        '¿Cómo abro Muvuki en la TV?',
-        'Abre el navegador de la TV y escribe muvuki.party. También funciona en una computadora conectada a la TV por HDMI.',
+        '¿Dónde puedo abrir el tablero?',
+        'En cualquier pantalla con navegador: computadora, portátil, monitor, proyector o TV. En la TV, abre el navegador y escribe muvuki.party, o conecta una computadora por HDMI.',
       ],
       [
         '¿Qué juegos sirven para romper el hielo?',
@@ -401,7 +401,7 @@ export const SITE = {
     turn: 'Tiempo de cada etapa',
     rounds: 'Rondas',
     where: 'Dónde jugar',
-    whereValue: 'TV con celulares o solo celulares',
+    whereValue: 'Con o sin pantalla grande',
     price: 'Precio',
     free: 'Gratis',
     playersValue: (min) => `${min} a 12`,
@@ -422,7 +422,7 @@ export const SITE = {
     footer: 'Un proyecto de SHYLAND DEV.',
     source: 'Código en GitHub',
     shots: [
-      'Sumo en la TV: la plataforma con los avatares de los jugadores',
+      'Sumo en el tablero: la plataforma con los avatares de los jugadores',
       'La carrera en el celular: la pista y los números para elegir',
       'El laberinto en el celular: el mapa y las flechas de cada jugador',
     ],

@@ -47,6 +47,9 @@ import { giveAwards } from '../src/awards.ts';
 import { GROUP_SETS } from '../src/games/group-sets.ts';
 import { createGroups, hasOneAnswer } from '../src/games/groups.ts';
 import { createQueens, solveQueens } from '../src/games/queens.ts';
+import { createSuns, isSunsSolved, solveSuns } from '../src/games/suns.ts';
+import { createPath, isPathSolved } from '../src/games/path.ts';
+import { MIMIC_CARDS, WHO_CARDS } from '../src/games/act-cards.ts';
 import { TABOO_CARDS } from '../src/games/taboo-cards.ts';
 import { handTotal } from '../src/games/blackjack.ts';
 import { BLUFF_QUESTIONS } from '../src/games/bluff-questions.ts';
@@ -266,7 +269,7 @@ test('reflex: early taps score nothing and the wait time is not revealed', () =>
 
 const impostorGame = (peer: FakePeer) => peer.room.game as ImpostorView;
 
-test('impostor: the word never reaches the TV or the impostor before the end', () => {
+test('impostor: the word never reaches the panel or the impostor before the end', () => {
   const players = [join('Ana'), join('Bia'), join('Caio')];
   play('impostor', players);
   const crew = players.filter((player) => !impostorGame(player).secret?.impostor);
@@ -923,7 +926,7 @@ test('tournament position points: ties share the place and zero earns nothing', 
   vote(players, 'tournament');
   getReady(players);
   let found = false;
-  for (let draw = 0; draw < 200 && !found; draw++) {
+  for (let draw = 0; draw < 5_000 && !found; draw++) {
     players[0]!.say({ type: 'host.lineup', size: 3 });
     found = screen.room.tournament!.games[0] === 'taps';
   }
@@ -954,7 +957,7 @@ test('tournament swaps a game that no longer fits when players leave', () => {
   getReady(players);
   let found = false;
   const needsThree = (id: GameId) => GAMES.find((game) => game.id === id)!.minPlayers === 3;
-  for (let draw = 0; draw < 200 && !found; draw++) {
+  for (let draw = 0; draw < 5_000 && !found; draw++) {
     players[0]!.say({ type: 'host.lineup', size: 3 });
     found = needsThree(screen.room.tournament!.games[0]!);
   }
@@ -1179,16 +1182,16 @@ test('truth: a surer answer pays more and a mistake costs points', () => {
 test('a screen carries the seen questions to its next party', () => {
   const seenBy = (peer: FakePeer) =>
     peer.log.flatMap((message) => (message.type === 'seen' ? [message.seen] : [])).at(-1);
-  const playQuiz = (tv: FakePeer): string[] => {
-    screen = tv;
+  const playQuiz = (panel: FakePeer): string[] => {
+    screen = panel;
     const ana = join('Ana');
     play('quiz', [ana]);
-    const before = seenBy(tv);
+    const before = seenBy(panel);
     const prompts: string[] = [];
     while (ana.room.phase === 'playing') {
-      prompts.push(gameOf(tv, 'choice').prompt);
+      prompts.push(gameOf(panel, 'choice').prompt);
       // Durante a partida, nada sai do servidor.
-      assert.equal(seenBy(tv), before);
+      assert.equal(seenBy(panel), before);
       act(ana, { type: 'choose', round: prompts.length, option: 0 });
       mock.timers.tick(6_000);
     }
@@ -1199,10 +1202,10 @@ test('a screen carries the seen questions to its next party', () => {
   let seen: SeenQuestions | undefined;
   // O banco inteiro sai antes da primeira repetição.
   for (let party = 0; party < Math.floor(QUIZ_QUESTIONS.length / 8); party++) {
-    const tv = new FakePeer(hub, `tv${party}`);
-    assert.equal(tv.say({ type: 'screen.create', seen }), null);
-    all.push(...playQuiz(tv));
-    seen = seenBy(tv);
+    const panel = new FakePeer(hub, `panel${party}`);
+    assert.equal(panel.say({ type: 'screen.create', seen }), null);
+    all.push(...playQuiz(panel));
+    seen = seenBy(panel);
   }
   assert.equal(new Set(all).size, all.length);
 });
@@ -1333,7 +1336,7 @@ test('boss: the attack color is only on the screen, and the team wins or loses t
   assert.ok(boss(ana).energy < 100);
   const { step } = boss(ana);
   answer(ana);
-  assert.equal(boss(ana).step, step, 'a wrong answer must lock the phone');
+  assert.equal(boss(ana).step, step, 'a wrong answer must lock the device');
 
   while (boss(screen).phase === 'fighting') mock.timers.tick(1_000);
   assert.equal(boss(screen).phase, 'defending');
@@ -1521,7 +1524,7 @@ test('maze: every cell is reachable', () => {
   }
 });
 
-test('maze: each phone only walks its own directions, and the exit is worth points to all', () => {
+test('maze: each device only walks its own directions, and the exit is worth points to all', () => {
   const players = ['Ana', 'Bia', 'Caio'].map(join);
   play('maze', players);
   const view = () => screen.room.game as MazeView;
@@ -1859,7 +1862,7 @@ test('awards follow what each one did, without repeating a winner', () => {
   );
 });
 
-test('escape: each clue is on one phone, and the clues together open every lock', () => {
+test('escape: each clue is on one device, and the clues together open every lock', () => {
   const players = ['Ana', 'Bia', 'Caio'].map(join);
   play('escape', players);
   const view = (peer: FakePeer) => peer.room.game as EscapeView;
@@ -1941,7 +1944,7 @@ test('house questions: only the host writes and reads them, and the screen keeps
   const saved = screen.log.findLast((item) => item.type === 'house')!;
   assert.equal(saved.type === 'house' && saved.questions.length, 3);
 
-  // Outra festa na mesma TV começa com elas.
+  // Outra festa no mesmo painel começa com elas.
   const other = new FakePeer(hub);
   other.say({ type: 'screen.create', house: [question(0)] });
   assert.equal(other.room.houseCount, 1);
@@ -2208,7 +2211,7 @@ test('treasure: the clues only fit one place, whatever the number of players', (
     }
 });
 
-test('treasure: the clues are split between the phones, and the group digs together', () => {
+test('treasure: the clues are split between the devices, and the group digs together', () => {
   const players = ['Ana', 'Bia', 'Caio'].map(join);
   play('treasure', players);
   const view = (peer = screen) => peer.room.game as TreasureView;
@@ -2228,7 +2231,7 @@ test('treasure: the clues are split between the phones, and the group digs toget
   assert.equal(view().treasure, treasure);
 });
 
-test('sala só de celulares: o dono cria, joga e os celulares recebem o que ficaria na TV', () => {
+test('sala sem painel: o dono cria, joga e os aparelhos recebem o que ficaria nele', () => {
   const host = new FakePeer(hub);
   assert.equal(host.say({ type: 'room.create', name: 'Ana', avatar: 'fox', language: 'en' }), null);
   const guests = ['Bia', 'Caio'].map((name) => {
@@ -2260,15 +2263,15 @@ test('sala só de celulares: o dono cria, joga e os celulares recebem o que fica
   others[0]!.say({ type: 'react', reaction: REACTIONS[0]! });
   assert.equal(artist.log.at(-1)!.type, 'reaction');
 
-  // Uma TV que entra devolve os celulares ao papel de controle.
-  const tv = new FakePeer(hub);
-  assert.equal(tv.say({ type: 'screen.join', code: host.code }), null);
+  // Um painel que entra devolve os aparelhos ao papel de controle.
+  const panel = new FakePeer(hub);
+  assert.equal(panel.say({ type: 'screen.join', code: host.code }), null);
   assert.equal(host.room.hasScreen, true);
   assert.deepEqual((others[0]!.room.game as DrawView).strokes, []);
-  assert.deepEqual((tv.room.game as DrawView).strokes, [stroke]);
+  assert.deepEqual((panel.room.game as DrawView).strokes, [stroke]);
 });
 
-test('chefão: sem TV, a cor do ataque aparece nos celulares', () => {
+test('chefão: sem painel, a cor do ataque aparece nos aparelhos', () => {
   const host = new FakePeer(hub);
   host.say({ type: 'room.create', name: 'Ana', avatar: 'fox' });
   host.say({ type: 'vote', choice: 'boss' });
@@ -2501,4 +2504,155 @@ test('taboo: the word reaches only the speaker and the rivals', () => {
   mock.timers.tick(60_100);
   mock.timers.tick(9_100);
   assert.equal(gameOf(screen, 'taboo').turn, 1);
+});
+
+test('suns: every board has one answer', () => {
+  const started = performance.now();
+  let given = 0;
+  for (const signs of [14, 11, 8])
+    for (let index = 0; index < 20; index++) {
+      const puzzle = createSuns(signs, Math.random);
+      assert.deepEqual(solveSuns(puzzle.given, puzzle.signs), [puzzle.solution]);
+      assert.ok(isSunsSolved(puzzle.solution, puzzle));
+      given += puzzle.given.filter(Boolean).length;
+    }
+  assert.ok(given / 60 < 14, 'most cells start empty');
+  assert.ok((performance.now() - started) / 60 < 50, 'a board must not hold the server');
+
+  const players = ['Ana', 'Bia'].map(join);
+  const [ana, bia] = players as [FakePeer, FakePeer];
+  play('suns', players);
+  const game = gameOf(ana, 'suns');
+  const [right] = solveSuns(game.given, game.signs) as [number[]];
+  act(ana, { type: 'cells', round: 1, values: right.map((value, cell) => (cell ? value : 0)) });
+  act(ana, { type: 'cells', round: 1, values: right.map(() => 3) });
+  assert.equal(gameOf(screen, 'suns').boards[0]!.timeMs, null);
+  act(bia, { type: 'cells', round: 1, values: right });
+  act(ana, { type: 'cells', round: 1, values: right });
+  assert.deepEqual(
+    gameOf(screen, 'suns').boards.map(({ points }) => points),
+    [125, 150],
+  );
+});
+
+test('path: any line through every cell and the numbers in order counts', () => {
+  for (const [size, count] of [
+    [5, 6],
+    [6, 8],
+    [7, 10],
+  ] as const)
+    for (let index = 0; index < 100; index++) {
+      const puzzle = createPath(size, count, Math.random);
+      assert.ok(isPathSolved(puzzle.solution, puzzle));
+      assert.equal(new Set(puzzle.numbers).size, count);
+      assert.ok(!isPathSolved([...puzzle.solution].reverse(), puzzle));
+      assert.ok(!isPathSolved(puzzle.solution.slice(0, -1), puzzle));
+    }
+  // Outro caminho, diferente do sorteado, também vale.
+  const other = { size: 2, numbers: [0, 2], solution: [] };
+  assert.ok(isPathSolved([0, 1, 3, 2], other));
+  assert.ok(!isPathSolved([0, 3, 1, 2], other), 'no diagonals');
+
+  const players = ['Ana', 'Bia'].map(join);
+  play('path', players);
+  act(players[0]!, { type: 'cells', round: 1, values: [gameOf(screen, 'path').numbers[0]!] });
+  assert.equal(gameOf(screen, 'path').boards[0]!.count, 1);
+  assert.deepEqual(gameOf(players[1]!, 'path').yourCells, []);
+});
+
+test('mimic and whoami: short cards, never repeated', () => {
+  for (const bank of [MIMIC_CARDS, WHO_CARDS])
+    for (const language of LANGUAGES) {
+      const words = bank.map((card) => card[language]);
+      assert.ok(words.every((word) => word && word.length <= 34));
+      assert.equal(new Set(words).size, words.length);
+    }
+});
+
+for (const id of ['mimic', 'whoami'] as const)
+  test(`${id}: who sees the card and who judges`, () => {
+    const players = crowd(4);
+    play(id, players);
+    const view = (peer: FakePeer) => gameOf(peer, id);
+    const { sides, speakerId, step } = view(screen);
+    const peerOf = (playerId: string) => players.find((player) => player.room.you === playerId)!;
+    const speaker = peerOf(speakerId);
+    const mate = peerOf(sides[0].find((playerId) => playerId !== speakerId)!);
+    const rival = peerOf(sides[1][0]!);
+    act(speaker, { type: 'seen' });
+    const isMimic = id === 'mimic';
+    assert.equal(view(speaker).card !== null, isMimic);
+    assert.equal(view(mate).card !== null, !isMimic);
+    assert.ok(view(rival).card);
+    assert.equal(view(screen).card, null, 'the panel never shows it');
+    const press = (peer: FakePeer, round: number, option: number) =>
+      act(peer, { type: 'choose', round, option });
+    press(isMimic ? mate : speaker, step, 0);
+    press(rival, step, 0);
+    assert.equal(view(screen).log.length, 0);
+    press(isMimic ? speaker : mate, step, 0);
+    press(rival, step + 1, 2);
+    assert.deepEqual(
+      view(screen).log.map(({ result }) => result),
+      isMimic ? ['right', 'broken'] : ['right'],
+    );
+  });
+
+test('telephone: albums change hands and end in likes', () => {
+  const players = crowd(3);
+  play('telephone', players);
+  const view = (peer: FakePeer) => gameOf(peer, 'telephone');
+  const stroke = { color: 0, wide: false, points: [1, 2, 3, 4] };
+  assert.equal(view(screen).steps, 3, 'nobody gets the same album twice');
+  players.forEach((player, index) => act(player, { type: 'lie', text: `frase ${index}` }));
+
+  assert.equal(view(screen).step, 2);
+  for (const [index, player] of players.entries()) {
+    const { kind, text } = view(player).task!;
+    assert.equal(kind, 'draw');
+    assert.notEqual(text, `frase ${index}`);
+    act(player, { type: 'seen' });
+    assert.ok(!view(screen).done.includes(player.room.you!), 'an empty drawing does not count');
+    if (index === 2) continue;
+    act(player, { type: 'stroke', round: 2, isNew: true, stroke });
+    act(player, { type: 'stroke', round: 2, isNew: false, stroke });
+    act(player, { type: 'seen' });
+  }
+  assert.equal(view(screen).task, null, 'the panel does not see the tasks');
+  // A última pessoa não desenhou: quem recebe o álbum dela desenha a mesma frase.
+  mock.timers.tick(75_100);
+  assert.deepEqual(players.map((player) => view(player).task!.kind).sort(), [
+    'describe',
+    'describe',
+    'draw',
+  ]);
+  const describer = players.find((player) => view(player).task!.kind === 'describe')!;
+  assert.equal(view(describer).task!.strokes[0]!.points.length, 8);
+  for (const player of players) act(player, { type: 'lie', text: 'virou outra coisa' });
+  mock.timers.tick(75_100);
+
+  assert.equal(view(screen).phase, 'album');
+  assert.equal(view(screen).album!.pages.length, 1);
+  let liked = 0;
+  for (let step = 0; step < 40 && screen.room.phase === 'playing'; step++) {
+    const { phase, album } = view(screen);
+    if (phase === 'album' && album!.isComplete) {
+      for (const player of players) {
+        const own = album!.pages.findIndex(({ playerId }) => playerId === player.room.you);
+        const choose = (option: number) =>
+          act(player, { type: 'choose', round: album!.index, option });
+        if (own >= 0) choose(own);
+        assert.equal(view(player).yourLike, null, 'no likes for yourself');
+        choose(own === 0 ? 1 : 0);
+        liked++;
+      }
+      assert.equal(view(screen).phase, 'reveal');
+      const likes = view(screen).album!.pages.flatMap((page) => page.likes);
+      assert.equal(likes.length, 3);
+    }
+    mock.timers.tick(5_000);
+  }
+  assert.ok(liked >= 6);
+  const points = screen.room.results!.scores.reduce((sum, score) => sum + score.points, 0);
+  assert.equal(points, liked * 50);
 });

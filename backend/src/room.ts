@@ -40,7 +40,7 @@ export const TIMES = {
   seat: SEAT_MS,
   /** O dono que cai passa o cargo depois disso. */
   host: 15_000,
-  /** Sala sem ninguém conectado no celular. */
+  /** Sala sem ninguém conectado no aparelho. */
   empty: 600_000,
   results: 60_000,
   /** De quanto em quanto a sala confere se a troca de versão já passou. */
@@ -349,7 +349,7 @@ export class Room {
     return null;
   }
 
-  /** A conexão caiu: a TV sai na hora e o jogador fica com a vaga guardada. */
+  /** A conexão caiu: o painel sai na hora e o jogador fica com a vaga guardada. */
   disconnect(peer: Peer): void {
     if (this.closed) return;
     for (const [token, screen] of this.screens) if (screen === peer) this.screens.delete(token);
@@ -642,7 +642,7 @@ export class Room {
         this.promote(watcher);
         break;
       case 'ready':
-        // O celular desbloqueado manda isto para saber se a conexão ainda vale.
+        // O aparelho desbloqueado manda isto para saber se a conexão ainda vale.
         break;
       default:
         return 'invalid_message';
@@ -655,7 +655,7 @@ export class Room {
     return this.screens.size > 0;
   }
 
-  /** Quem mostra a sala: as telas ou, sem nenhuma, os celulares. */
+  /** Quem mostra a sala: as telas ou, sem nenhuma, os aparelhos. */
   private toViewers(message: ServerMessage, exceptId?: string): void {
     if (this.hasScreen) for (const screen of this.screens.values()) screen.send(message);
     else
@@ -685,7 +685,7 @@ export class Room {
     watcher.peer?.close(reason);
   }
 
-  /** Da plateia para uma vaga livre. A sessão do celular continua a mesma. */
+  /** Da plateia para uma vaga livre. A sessão do aparelho continua a mesma. */
   private promote(watcher: Watcher): void {
     if (this.phase !== 'lobby' || this.players.length >= LIMITS.playersPerRoom) return;
     this.audience = this.audience.filter((item) => item !== watcher);

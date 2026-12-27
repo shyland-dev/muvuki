@@ -54,7 +54,7 @@ export function buildMaze(width: number, height: number, random: () => number): 
   return maze;
 }
 
-/** Um boneco só, e cada celular com uma parte das direções. */
+/** Um boneco só, e cada aparelho com uma parte das direções. */
 export class MazeGame extends Game {
   private round = 0;
   private phase: MazeView['phase'] = 'playing';
