@@ -1,0 +1,40 @@
+:host {
+  display: contents;
+}
+
+mv-golf-course {
+  width: calc(var(--shy-responsive-unit) * 420);
+}
+
+.scores {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 15);
+
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: calc(var(--shy-responsive-unit) * 11);
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  font-size: calc(var(--shy-responsive-unit) * 14);
+  list-style-type: none;
+}
+
+li {
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: calc(var(--shy-responsive-unit) * 2);
+  align-items: center;
+}
+
+.pending {
+  opacity: 0.5;
+}
+
+.in {
+  color: var(--muvuki-accent-400);
+}

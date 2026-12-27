@@ -31,6 +31,9 @@ import { GuideSteps } from '@muvuki/client/guide';
 import { LIMITS, TOURNAMENT, type GameId } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { GuessStage } from './games/guess-stage';
+import { GolfStage } from './games/golf-stage';
+import { TrucoStage } from './games/truco-stage';
+import { PokerStage } from './games/poker-stage';
 import { BlackjackStage } from './games/blackjack-stage';
 import { ChoiceStage } from './games/choice-stage';
 import { LastCardStage } from './games/last-card-stage';
@@ -87,6 +90,9 @@ import { ShowRoom } from './show-room';
     Logo,
     ButtonComponent,
     BlackjackStage,
+    TrucoStage,
+    GolfStage,
+    PokerStage,
     BluffStage,
     StopStage,
     GroupsStage,

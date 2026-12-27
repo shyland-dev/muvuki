@@ -1,0 +1,65 @@
+@let t = i18n.text();
+<p class="lead">{{ t.games.truco.name }} {{ game().round }}/{{ game().rounds }}</p>
+@if (table(); as table) {
+  <h1 class="headline" role="status">
+    @if (table.phase === 'over') {
+      {{ table.score[team()] > table.score[1 - team()] ? t.fourYouWon : t.fourYouLost }}
+    } @else if (isYourTurn()) {
+      {{ t.fourYourTurn }} <mv-countdown [remainingMs]="table.remainingMs" /> s
+    } @else if (isAnswering()) {
+      {{ table.raise ? t.trucoCalls[table.raise] : t.trucoEleven }}
+      <mv-countdown [remainingMs]="table.remainingMs" /> s
+    } @else if (table.turn) {
+      <mv-player [playerId]="table.turn" /> {{ t.dominoTurn }}
+    } @else if (table.waiting !== null) {
+      {{ t.trucoWaiting }}
+    } @else {
+      {{ table.score[team()] }} × {{ table.score[1 - team()] }}
+    }
+  </h1>
+  <mv-truco-table [table]="table" />
+  @if (isAnswering()) {
+    <div class="answers">
+      <button shyButton type="button" size="lg" block (click)="choose(moves.accept)">
+        {{ table.raise ? t.trucoAccept : t.trucoPlay }}
+      </button>
+      <button shyButton type="button" variant="outline" size="lg" block (click)="choose(moves.run)">
+        {{ t.trucoRun }}
+      </button>
+    </div>
+  }
+  @if (table.phase !== 'over') {
+    <div class="hand">
+      @for (card of game().yourHand; track $index) {
+        <button
+          type="button"
+          class="card"
+          [class.strong]="card?.rank === table.manilha"
+          [class.ready]="isYourTurn()"
+          [disabled]="!isYourTurn()"
+          (click)="choose($index)"
+        >
+          <mv-suit-card [card]="card" />
+        </button>
+      }
+    </div>
+  }
+  @if (game().canRaise; as value) {
+    <button shyButton type="button" variant="outline" size="lg" block (click)="choose(moves.raise)">
+      {{ t.trucoAsk(value) }}
+    </button>
+  }
+  @if (game().partnerHand.length) {
+    <p class="lead">{{ t.trucoPartner }}</p>
+    <div class="hand small">
+      @for (card of game().partnerHand; track $index) {
+        <mv-suit-card [card]="card" />
+      }
+    </div>
+  }
+} @else {
+  <p class="secret">{{ t.fourYouRest }}</p>
+  @for (table of game().tables; track table.seats[0]) {
+    <mv-truco-table [table]="table" />
+  }
+}

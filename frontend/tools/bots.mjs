@@ -119,7 +119,7 @@ export function createBots({ port, language, problems, bots }) {
         ? game.lockedMs + 300
         : ['taboo', 'mimic', 'whoami'].includes(game.id)
           ? 1_500
-          : ['ultimate', 'chess', 'checkers', 'reversi'].includes(game.id)
+          : ['ultimate', 'chess', 'checkers', 'reversi', 'truco', 'poker'].includes(game.id)
             ? 150
             : 0;
       setTimeout(() => this.send({ type: 'game.action', action }), delay);
@@ -286,6 +286,25 @@ export function createBots({ port, language, problems, bots }) {
           if (card) return { type: 'card.play', cardId: card.id, color: this.index % 4 };
           return { type: game.canDraw ? 'card.draw' : 'card.pass' };
         }
+        case 'golf-aiming': {
+          const ball = game.balls.find(({ playerId }) => playerId === you);
+          if (this.waits || ball.isIn || ball.strokes === 6 || game.ready.includes(you))
+            return null;
+          const angle = (this.index * 31 + game.step * 17) % 360;
+          return { type: 'putt', round: game.step, angle, power: 0.6 };
+        }
+        case 'truco-playing': {
+          const table = game.tables.find(({ seats }) => seats.includes(you));
+          if (this.waits || !table) return null;
+          const team = table.seats.indexOf(you) % 2;
+          const choose = (option) => ({ type: 'choose', round: table.step, option });
+          if (table.waiting === team) return choose(this.index % 3 ? 4 : 5);
+          if (table.turn !== you) return null;
+          return choose(game.canRaise && table.step % 7 === 0 ? 3 : 0);
+        }
+        case 'poker-playing':
+          if (this.waits || !game.options) return null;
+          return { type: 'choose', round: game.step, option: game.step % 5 ? 1 : 2 };
         case 'blackjack-playing':
           return { type: this.hand(game).total < 17 ? 'hit' : 'stand' };
         case 'sequence-input':

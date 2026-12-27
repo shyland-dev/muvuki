@@ -1,0 +1,49 @@
+:host {
+  display: contents;
+}
+
+.tables {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 32);
+  --muvuki-news-size: calc(var(--shy-responsive-unit) * 14);
+
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  column-gap: calc(var(--shy-responsive-unit) * 14);
+  width: 100%;
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  list-style-type: none;
+}
+
+li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+}
+
+.alone {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 52);
+  --muvuki-news-size: calc(var(--shy-responsive-unit) * 20);
+
+  width: 70%;
+}
+
+.many {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 20);
+  --muvuki-news-size: calc(var(--shy-responsive-unit) * 11);
+
+  column-gap: calc(var(--shy-responsive-unit) * 9);
+}
+
+.clock {
+  min-height: calc(var(--shy-responsive-unit) * 20);
+  font-size: calc(var(--shy-responsive-unit) * 16);
+  line-height: 1.2;
+}

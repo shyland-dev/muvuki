@@ -34,6 +34,9 @@ import { Router } from '@angular/router';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { JoinForm } from '../join/join-form';
 import { GuessPad } from './games/guess-pad';
+import { GolfPad } from './games/golf-pad';
+import { TrucoPad } from './games/truco-pad';
+import { PokerPad } from './games/poker-pad';
 import { BlackjackPad } from './games/blackjack-pad';
 import { ChoicePad } from './games/choice-pad';
 import { LastCardPad } from './games/last-card-pad';
@@ -92,6 +95,9 @@ import { Watch } from './watch';
     GameIcon,
     ButtonComponent,
     BlackjackPad,
+    TrucoPad,
+    GolfPad,
+    PokerPad,
     BluffPad,
     StopPad,
     GroupsPad,

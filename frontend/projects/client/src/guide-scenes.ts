@@ -20,6 +20,9 @@ const no = (...scene: Parameters<typeof say>): Scene => ({ ...say(...scene), ok:
 const hand = (...ranks: number[]): Art => ({
   suits: ranks.map((rank, index): SuitCard => ({ rank, suit: index % 4 })),
 });
+const suits = (...cards: readonly (readonly [number, number] | null)[]): Art => ({
+  suits: cards.map((item) => item && { rank: item[0], suit: item[1] }),
+});
 const card = (value: ColorCard['value'], color: number | null): Art => ({
   cards: [{ id: 0, value, color }],
 });
@@ -353,6 +356,102 @@ export const SCENES: Record<GameId, readonly Scene[]> = {
       'Curinga: entra em qualquer carta, e você escolhe a cor.',
       'Wild: goes on any card, and you pick the color.',
       'Comodín: va sobre cualquier carta, y tú eliges el color.',
+    ),
+  ],
+  golf: [
+    say(
+      [people(['←']), '>', people(['→'])],
+      'Como um estilingue: arraste para trás, e a bola vai para a frente. Quanto mais longe, mais forte.',
+      'Like a slingshot: drag back and the ball goes forward. The farther, the harder.',
+      'Como una resortera: arrastra hacia atrás y la bola va hacia adelante. Cuanto más lejos, más fuerte.',
+    ),
+    yes(
+      [people(['1', '2', '3', '4', '5', '6'], 0)],
+      'Você tem 6 tacadas por buraco. Acertar em 1 vale 150 pontos, e em 6, 20.',
+      'You get 6 strokes per hole. In 1 is worth 150 points, in 6, 20.',
+      'Tienes 6 golpes por hoyo. En 1 vale 150 puntos, y en 6, 20.',
+    ),
+    no(
+      [people(['+1'])],
+      'Na água, a bola volta e custa mais uma tacada. Na areia, ela quase para.',
+      'In the water, the ball goes back and costs an extra stroke. Sand nearly stops it.',
+      'En el agua, la bola vuelve y cuesta un golpe más. En la arena casi se detiene.',
+    ),
+    say(
+      [people(['!'])],
+      'Os pinos rosa devolvem a bola com força. Forte demais, ela passa por cima do buraco!',
+      'Pink bumpers fling the ball back. Too fast, and it skips over the hole!',
+      'Los topes rosa devuelven la bola con fuerza. Si va muy rápido, ¡pasa por encima del hoyo!',
+    ),
+  ],
+  truco: [
+    say(
+      [suits([3, 1], [2, 0], [14, 3], [13, 2], [11, 1])],
+      'Da mais forte para a mais fraca: 3, 2, A, K, J, Q, 7, 6, 5, 4.',
+      'From strongest to weakest: 3, 2, A, K, J, Q, 7, 6, 5, 4.',
+      'De la más fuerte a la más débil: 3, 2, A, K, J, Q, 7, 6, 5, 4.',
+    ),
+    yes(
+      [suits([6, 0]), '>', suits([7, 2])],
+      'A vira manda: a carta seguinte é a manilha, a mais forte de todas. Virou 6? Manilha é o 7.',
+      'The turned card rules: the next rank is the manilha, the strongest of all. A 6 turned? 7 is the manilha.',
+      'La carta volteada manda: la siguiente es la manilha, la más fuerte. ¿Salió un 6? La manilha es el 7.',
+    ),
+    say(
+      [suits([7, 2]), '>', suits([7, 1]), '>', suits([7, 0]), '>', suits([7, 3])],
+      'Entre manilhas: paus, copas, espadas e ouros.',
+      'Between manilhas: clubs, hearts, spades, diamonds.',
+      'Entre manilhas: tréboles, corazones, picas y diamantes.',
+    ),
+    yes(
+      [people(['1', '3', '6', '9', '12'], 1)],
+      'Pediu truco: a mão passa de 1 para 3. A outra dupla aceita, corre ou pede 6!',
+      'Call truco: the hand goes from 1 to 3. The rivals accept, run or call 6!',
+      'Pides truco: la mano pasa de 1 a 3. La otra pareja acepta, huye o ¡pide 6!',
+    ),
+    say(
+      [suits([4, 1], null, null), '=', '?'],
+      'Blefe à vontade: ninguém sabe se a sua mão é boa.',
+      'Bluff away: nobody knows if your hand is any good.',
+      'Farolea: nadie sabe si tu mano es buena.',
+    ),
+    no(
+      [people(['11', '7'], 0)],
+      'Com 11 pontos, vocês veem as cartas um do outro e escolhem jogar valendo 3 ou correr. Sem truco!',
+      'At 11 points you see each other’s cards and choose to play for 3 or run. No truco!',
+      'Con 11 puntos ven las cartas de su pareja y eligen jugar por 3 o huir. ¡Sin truco!',
+    ),
+  ],
+  poker: [
+    say(
+      [suits([14, 0], [14, 1]), '+', suits([9, 2], [9, 3], [4, 0])],
+      'Você tem 2 cartas secretas e a mesa abre 5. Vale a melhor mão de 5 cartas.',
+      'You hold 2 secret cards and the table opens 5. The best 5-card hand counts.',
+      'Tienes 2 cartas secretas y la mesa abre 5. Vale la mejor mano de 5 cartas.',
+    ),
+    yes(
+      [suits([9, 0], [9, 1]), '>', suits([9, 0], [9, 1], [9, 2])],
+      'Par, dois pares, trinca, sequência, cinco do mesmo naipe, trinca com par, quadra e sequência de naipe.',
+      'Pair, two pair, three of a kind, straight, flush, full house, four of a kind, straight flush.',
+      'Par, doble par, trío, escalera, color, full, póker y escalera de color.',
+    ),
+    say(
+      [people(['100', '100', '…'], 1)],
+      'Pague para seguir, aumente para pressionar ou desista e guarde as fichas.',
+      'Call to stay in, raise to add pressure, or fold and keep your chips.',
+      'Iguala para seguir, sube para presionar o retírate y guarda tus fichas.',
+    ),
+    yes(
+      [suits([7, 0], [2, 1]), '>', '+300'],
+      'Todos desistiram? O pote é seu, mesmo sem nada na mão.',
+      'Everyone folded? The pot is yours, even with nothing.',
+      '¿Todos se retiraron? El bote es tuyo, aunque no tengas nada.',
+    ),
+    say(
+      [people(['1000', '+500', '−500'])],
+      'As fichas são de mentira. Quem zera recebe 500, que descontam no fim. Cada 10 fichas valem 1 ponto.',
+      'Chips are pretend. Go broke and you get 500, taken off at the end. Every 10 chips are worth 1 point.',
+      'Las fichas son de mentira. Quien se queda sin nada recibe 500, que se descuentan al final. Cada 10 fichas valen 1 punto.',
     ),
   ],
   blackjack: [

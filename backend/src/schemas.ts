@@ -82,6 +82,12 @@ const action = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('card.draw') }),
   z.object({ type: z.literal('card.pass') }),
+  z.object({
+    type: z.literal('putt'),
+    round: z.number().int(),
+    angle: z.number().min(0).max(360),
+    power: z.number().min(0).max(1),
+  }),
   z.object({ type: z.literal('hit') }),
   z.object({ type: z.literal('stand') }),
   z.object({

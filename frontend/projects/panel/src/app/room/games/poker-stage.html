@@ -1,0 +1,11 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>
+    {{ t.games.poker.name }} {{ game().round }}/{{ game().rounds }} ·
+    {{ t.pokerBlinds(game().blind / 2, game().blind) }}
+  </span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <mv-poker-table [game]="game()" />
+</section>

@@ -1,4 +1,4 @@
-import type { DuelBoardView, FleetView, GameView, RoomView } from '@muvuki/shared';
+import type { DuelBoardView, FleetView, GameView, GolfView, RoomView } from '@muvuki/shared';
 import type { Scene } from './tunes';
 
 const DUEL_BOARDS: readonly string[] = ['four', 'ultimate', 'chess', 'checkers', 'reversi'];
@@ -258,6 +258,25 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
     case 'treasure':
       if (grew((game) => (game.id === 'treasure' ? game.dug.length : 0))) return ['wrong'];
       return grew((game) => (game.id === 'treasure' ? game.votes.length : 0)) ? ['vote'] : [];
+    case 'golf': {
+      if (before.id !== 'golf') return [];
+      if (after.phase === 'rolling' && before.phase === 'aiming') {
+        const holed = (game: GolfView) => game.balls.filter(({ isIn }) => isIn).length;
+        return [holed(after) > holed(before) ? 'right' : 'go'];
+      }
+      return after.ready.length > before.ready.length ? ['answer'] : [];
+    }
+    case 'truco': {
+      if (before.id !== 'truco') return [];
+      const moved = after.tables.filter((table, i) => table.step !== before.tables[i]?.step);
+      if (moved.some(({ phase }) => phase === 'raised')) return ['boom'];
+      if (moved.some(({ phase }) => phase === 'hand')) return ['right'];
+      return moved.length ? ['flip'] : [];
+    }
+    case 'poker':
+      if (before.id !== 'poker' || after.step === before.step) return [];
+      if (after.community.length > before.community.length) return ['flip'];
+      return [after.seats.some(({ move }) => move === 'allin') ? 'boom' : 'answer'];
     case 'domino':
       if (before.id !== 'domino' || after.step === before.step) return [];
       return [after.events.some(({ passed }) => passed) ? 'foul' : 'flip'];

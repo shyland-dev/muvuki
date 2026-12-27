@@ -26,6 +26,9 @@ import { UltimateGame } from './ultimate.ts';
 import { ChessGame } from './chess.ts';
 import { CheckersGame } from './checkers.ts';
 import { ReversiGame } from './reversi.ts';
+import { TrucoGame } from './truco.ts';
+import { GolfGame } from './golf.ts';
+import { PokerGame } from './poker.ts';
 import { MazeGame } from './maze.ts';
 import { SilentGame } from './silent.ts';
 import { GroupsGame } from './groups.ts';
@@ -100,6 +103,9 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   maze: (context, now) => new MazeGame(context, now),
   silent: (context, now) => new SilentGame(context, now),
   four: (context, now) => new FourGame(context, now),
+  golf: (context, now) => new GolfGame(context, now),
+  truco: (context, now) => new TrucoGame(context, now),
+  poker: (context, now) => new PokerGame(context, now),
   chess: (context, now) => new ChessGame(context, now),
   checkers: (context, now) => new CheckersGame(context, now),
   reversi: (context, now) => new ReversiGame(context, now),
