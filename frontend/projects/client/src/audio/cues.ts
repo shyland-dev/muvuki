@@ -178,6 +178,7 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
     case 'sudoku':
     case 'slide':
     case 'pipes':
+    case 'flasks':
     case 'code':
     case 'path': {
       const solved = (game: GameView) =>
@@ -597,6 +598,7 @@ function outcome(game: GameView): Cue {
     case 'sudoku':
     case 'slide':
     case 'pipes':
+    case 'flasks':
     case 'code':
     case 'path':
       return game.boards.some((board) => board.points) ? 'right' : 'wrong';

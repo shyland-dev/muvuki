@@ -18,7 +18,13 @@ import {
   wrongSudoku,
   wrongSuns,
 } from '@muvuki/client';
-import { slideTile, type BoardPuzzleView } from '@muvuki/shared';
+import {
+  FLASK_LEVELS,
+  isFlaskDone,
+  pourFlask,
+  slideTile,
+  type BoardPuzzleView,
+} from '@muvuki/shared';
 
 /** Um traço rápido passa por muitas casas: mandar uma por uma passaria do limite de mensagens. */
 const SEND_MS = 200;
@@ -57,10 +63,19 @@ export class PuzzlePad {
     if (game.id === 'sudoku') return wrongSudoku(game, this.cells());
     return game.id === 'suns' ? wrongSuns(game, this.cells()) : [];
   });
-  /** A casa do Sudoku que recebe o próximo número. */
+  /** A casa do Sudoku que recebe o próximo número, ou o frasco que vai despejar. */
   protected readonly selected = resetOn<number | null>(
     () => this.game().round,
     () => null,
+  );
+  /** Os Frascos antes de cada despejo, para desfazer. */
+  protected readonly past = resetOn<readonly (readonly number[])[]>(
+    () => this.game().round,
+    () => [],
+  );
+  /** Nestes, o tabuleiro volta ao começo em vez de esvaziar. */
+  protected readonly restarts = computed(() =>
+    ['slide', 'pipes', 'flasks'].includes(this.game().id),
   );
   protected readonly digits = [1, 2, 3, 4, 5, 6];
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -77,6 +92,7 @@ export class PuzzlePad {
     const cells = this.cells();
     if (game.id === 'sudoku') return this.selected.set(cell);
     if (game.id === 'slide') return this.place(slideTile(game.size, cells, cell));
+    if (game.id === 'flasks') return this.tapFlask(cell);
     if (game.id === 'pipes')
       return this.place(cells.map((turns, index) => (index === cell ? (turns + 1) % 4 : turns)));
     const without = (list: readonly number[]) => list.filter((item) => item !== cell);
@@ -87,6 +103,13 @@ export class PuzzlePad {
     if (!this.marks().includes(cell)) return this.marks.update((marks) => [...marks, cell]);
     this.marks.update(without);
     if (cells.length < this.game().size) this.place([...cells, cell]);
+  }
+
+  protected undo(): void {
+    const past = this.past();
+    this.past.set(past.slice(0, -1));
+    this.selected.set(null);
+    this.place(past.at(-1)!);
   }
 
   protected write(digit: number): void {
@@ -121,12 +144,29 @@ export class PuzzlePad {
 
   protected clear(): void {
     this.marks.set([]);
+    this.past.set([]);
+    if (this.game().id === 'flasks') this.selected.set(null);
     this.place(this.start());
+  }
+
+  /** O primeiro toque pega o frasco, e o segundo despeja. Se não couber, pega o outro. */
+  private tapFlask(flask: number): void {
+    const [cells, from] = [this.cells(), this.selected()];
+    const next = from === null ? cells : pourFlask(cells, from, flask);
+    if (next !== cells) {
+      this.past.update((past) => [...past, cells]);
+      this.selected.set(null);
+      return this.place(next);
+    }
+    const levels = cells.slice(flask * FLASK_LEVELS, (flask + 1) * FLASK_LEVELS);
+    const canPour = !!levels[0] && !isFlaskDone(levels);
+    this.selected.set(canPour && flask !== from ? flask : null);
   }
 
   private start(): readonly number[] {
     const game = this.game();
-    if (game.id === 'suns' || game.id === 'sudoku' || game.id === 'slide') return game.given;
+    if (game.id === 'suns' || game.id === 'sudoku') return game.given;
+    if (game.id === 'slide' || game.id === 'flasks') return game.given;
     if (game.id === 'pipes') return game.pipes.map(() => 0);
     return game.id === 'path' ? game.numbers.slice(0, 1) : [];
   }

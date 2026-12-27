@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   effect,
   inject,
@@ -8,11 +9,11 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { Logo, I18n, RoomSocket, deviceKey } from '@muvuki/client';
+import { I18n, RoomSocket, deviceKey } from '@muvuki/client';
 import { AVATARS, CODE_LENGTH, LIMITS, type Avatar, type RoomAccess } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 
+import { SiteHeader } from '../site-header';
 import { AccessPicker, isAccessReady } from './access-picker';
 import { loadPerson, savePerson } from './person';
 
@@ -20,12 +21,11 @@ import { loadPerson, savePerson } from './person';
   selector: 'app-join-form',
   imports: [
     AccessPicker,
-    Logo,
     ButtonComponent,
     FormFieldComponent,
     FormsModule,
     InputComponent,
-    RouterLink,
+    SiteHeader,
   ],
   templateUrl: './join-form.html',
   styleUrl: './join-form.scss',
@@ -56,7 +56,7 @@ export class JoinForm {
       isAccessReady(this.isLocked() ? 'password' : 'code', this.password()),
   );
   protected readonly canCreate = computed(
-    () => !!this.name().trim() && (!this.isNew() || isAccessReady(this.access(), this.password())),
+    () => !!this.name().trim() && isAccessReady(this.access(), this.password()),
   );
   protected readonly notice = computed(() => {
     const error = this.socket.error();
@@ -75,6 +75,11 @@ export class JoinForm {
       this.name.set(person.name);
       this.avatar.set(person.avatar);
     }
+    // Trocar de página pelo menu não apaga o que a pessoa já escolheu.
+    inject(DestroyRef).onDestroy(() => {
+      const name = this.name().trim();
+      if (name) savePerson({ name, avatar: this.avatar() });
+    });
   }
 
   protected join(): void {
@@ -86,7 +91,7 @@ export class JoinForm {
 
   protected create(): void {
     if (!this.canCreate()) return;
-    const access = this.isNew() ? this.access() : 'code';
+    const access = this.access();
     this.socket.connect({
       type: 'room.create',
       ...this.saveProfile(),

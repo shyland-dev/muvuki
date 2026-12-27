@@ -58,3 +58,7 @@
     text-align: center;
   }
 }
+
+.lineup mv-game-icon {
+  margin-right: calc(var(--shy-responsive-unit) * 4);
+}

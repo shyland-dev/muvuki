@@ -55,10 +55,14 @@ export const en: Messages = {
   nickname: 'Your nickname',
   avatar: 'Your avatar',
   join: 'Join',
-  createHere: 'Create a room without a big screen',
   createNew: 'Create room',
+  goHome: 'Muvuki home',
+  menu: 'Menu',
+  pages: { join: 'Join', rooms: 'Rooms', new: 'Create', ranking: 'Ranking' },
+  goHomeSure: 'Going home takes you out of the room.',
+  stayInRoom: 'Stay in the room',
+  globalRanking: 'Global ranking',
   createHereHint: 'Everyone plays on their own device, together or far apart.',
-  or: 'or',
   invite: 'Invite friends',
   inviteHint: 'Send the link or show the QR code. Everyone plays on their own device.',
   inviteCopied: 'Link copied!',
@@ -149,6 +153,7 @@ export const en: Messages = {
     sudoku: { name: 'Sudoku', description: 'The number classic, in a quick 1 to 6 version.' },
     slide: { name: 'Slide It', description: 'Push the tiles until the numbers are in order.' },
     pipes: { name: 'Plumbing', description: 'Turn the pipes until water reaches them all.' },
+    flasks: { name: 'Color Flasks', description: 'Pour the liquids until every color is sorted.' },
     code: {
       name: 'Code Breaker',
       description: 'Crack the four symbols using the clues from each try.',
@@ -519,6 +524,8 @@ export const en: Messages = {
   eraser: 'Eraser',
   wideStroke: 'Thick line',
   undo: 'Undo',
+  flaskLabel: (flask, liquids) =>
+    `Flask ${flask}: ${liquids.length ? `bottom to top, ${liquids.join(', ')}` : 'empty'}`,
   clearAll: 'Clear all',
   drawRule: 'Draw without writing letters or numbers.',
   drawGuess: 'What is the drawing?',
@@ -1092,6 +1099,11 @@ export const en: Messages = {
       hint: 'Water flows from the middle, and no end can be left loose.',
       how: 'Each tap turns a pipe.',
     },
+    flasks: {
+      title: 'One color in each flask',
+      hint: 'Liquid only goes into an empty flask or on top of the same color.',
+      how: 'Tap a flask to pick it up, then another to pour.',
+    },
     code: {
       title: 'Crack the code of four symbols',
       hint: 'Filled dot: right place. Hollow dot: wrong place.',
@@ -1653,6 +1665,11 @@ export const en: Messages = {
       'Water flows from the middle, but the pipes are turned around.',
       'Each tap turns a pipe. The ones with water turn blue.',
       'Bring water to all of them with no loose ends. Finish first to earn more.',
+    ],
+    flasks: [
+      'The colors are mixed up, and two flasks are empty.',
+      'Tap a flask, then another: the top color pours over, if it fits.',
+      'Leave a single color in each flask. Made a mistake? Undo it. Finish first to earn more.',
     ],
     code: [
       'The code has four symbols, and they can repeat.',

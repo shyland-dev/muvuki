@@ -2,7 +2,16 @@
 @if (socket.you(); as you) {
   <main class="sheet wide">
     <header class="header">
-      <mv-logo />
+      <button
+        type="button"
+        class="home"
+        data-testid="home"
+        [attr.aria-label]="t.goHome"
+        [attr.aria-expanded]="isLeaving()"
+        (click)="isLeaving.set(!isLeaving())"
+      >
+        <mv-logo />
+      </button>
       <span class="you">
         <mv-player [playerId]="you.id" />
         @if (you.tag; as tag) {
@@ -13,6 +22,15 @@
         <span class="lead">{{ t.party }} <mv-elapsed [ms]="elapsed" /></span>
       }
     </header>
+    @if (isLeaving()) {
+      <div class="going" role="alertdialog" [attr.aria-label]="t.goHomeSure">
+        <p>{{ t.goHomeSure }}</p>
+        <button shyButton type="button" block (click)="goHome()">{{ t.leaveRoom }}</button>
+        <button shyButton type="button" variant="outline" block (click)="isLeaving.set(false)">
+          {{ t.stayInRoom }}
+        </button>
+      </div>
+    }
     @if (!room().hasScreen) {
       <app-invite-panel [code]="room().code" [access]="room().access" />
     }

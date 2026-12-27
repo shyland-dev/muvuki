@@ -46,8 +46,13 @@
           </button>
         </div>
       }
+      @if (game().id === 'flasks') {
+        <button type="button" class="option" [disabled]="!past().length" (click)="undo()">
+          {{ t.undo }}
+        </button>
+      }
       <button type="button" class="option" (click)="clear()">
-        {{ game().id === 'slide' || game().id === 'pipes' ? t.startOver : t.clearAll }}
+        {{ restarts() ? t.startOver : t.clearAll }}
       </button>
     } @else if (board(); as board) {
       <p class="secret">

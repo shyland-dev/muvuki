@@ -4,8 +4,9 @@
   display: contents;
 }
 .maze {
+  /* Sem a largura, o desenho encolheria até o tamanho natural dele. */
+  width: 100%;
   height: calc(var(--shy-responsive-unit) * 222);
-  max-width: 100%;
 }
 .maze.done {
   height: calc(var(--shy-responsive-unit) * 186);

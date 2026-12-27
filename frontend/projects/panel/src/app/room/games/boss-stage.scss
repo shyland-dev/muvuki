@@ -59,3 +59,19 @@
     font-size: calc(var(--shy-responsive-unit) * 30);
   }
 }
+
+/* O nome e os acertos ficam na mesma linha, mesmo com nome comprido. */
+.people li {
+  white-space: nowrap;
+}
+
+/* Quatro por linha mesmo com a sala cheia: o texto ao lado do nome ocupa espaço. */
+ul.people {
+  grid-template-columns: repeat(4, auto);
+}
+
+@media (max-aspect-ratio: 4/5) {
+  ul.people {
+    grid-template-columns: repeat(3, auto);
+  }
+}

@@ -1,6 +1,6 @@
 @let t = i18n.text();
 <main class="sheet wide">
-  <h1 class="logo"><mv-logo /></h1>
+  <app-site-header active="rooms" />
   <h2 class="headline">{{ t.openRooms }}</h2>
   @if (isOffline()) {
     <p class="notice" role="alert">{{ t.errors.unreachable }}</p>
@@ -48,8 +48,5 @@
     }
   }
   <a shyButton size="lg" block routerLink="/new">{{ t.createNew }}</a>
-  <p class="or">
-    <a routerLink="/">{{ t.enterRoom }}</a> · <a routerLink="/ranking">{{ t.ranking }}</a>
-  </p>
   <p class="or">{{ t.strangersHint }}</p>
 </main>

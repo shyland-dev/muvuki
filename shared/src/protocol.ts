@@ -177,6 +177,7 @@ export const GAME_IDS = [
   'sudoku',
   'slide',
   'pipes',
+  'flasks',
   'code',
   'path',
   'telephone',
@@ -261,6 +262,7 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'sudoku', minPlayers: 1, rules: { seconds: [240, 90, 600, 30], rounds: [2, 1, 6, 1] } },
   { id: 'slide', minPlayers: 1, rules: { seconds: [150, 60, 600, 30], rounds: [2, 1, 6, 1] } },
   { id: 'pipes', minPlayers: 1, rules: { seconds: [120, 60, 420, 30], rounds: [3, 1, 6, 1] } },
+  { id: 'flasks', minPlayers: 1, rules: { seconds: [150, 60, 600, 30], rounds: [3, 1, 6, 1] } },
   /** `seconds`: tempo para as oito tentativas. */
   { id: 'code', minPlayers: 1, rules: { seconds: [180, 60, 600, 30], rounds: [2, 1, 6, 1] } },
   { id: 'path', minPlayers: 1, rules: { seconds: [120, 60, 420, 30], rounds: [3, 1, 6, 1] } },
@@ -544,6 +546,7 @@ export const TAGS_OF: Readonly<Record<GameId, readonly [GameTag, ...GameTag[]]>>
   sudoku: ['quiz', 'versus'],
   slide: ['quiz', 'versus', 'speed'],
   pipes: ['quiz', 'versus'],
+  flasks: ['quiz', 'versus', 'casual'],
   code: ['quiz', 'versus'],
   path: ['quiz', 'versus'],
   telephone: ['party', 'casual'],
@@ -3446,6 +3449,44 @@ export function slideTile(size: number, tiles: readonly number[], cell: number):
   return next;
 }
 
+/** Quantos níveis de líquido cabem em um frasco. */
+export const FLASK_LEVELS = 4;
+
+/** Frascos. Em `cells`, a cor de cada nível, de baixo para cima, frasco por frasco: 0 é vazio. */
+export interface FlasksView extends PuzzleBase {
+  readonly id: 'flasks';
+  /** Quantas cores. */
+  readonly size: number;
+  readonly total: number;
+  readonly given: readonly number[];
+}
+
+/** Cheio e de uma cor só. */
+export const isFlaskDone = (flask: readonly number[]): boolean =>
+  !!flask[0] && flask.every((color) => color === flask[0]);
+
+/**
+ * Os frascos depois de despejar `from` em `to`: vai junto tudo o que for da cor de cima, até encher.
+ * Só entra em um frasco vazio ou sobre a mesma cor. Se não puder, volta o mesmo `cells`.
+ */
+export function pourFlask(cells: readonly number[], from: number, to: number): readonly number[] {
+  const levelsOf = (flask: number) => cells.slice(flask * FLASK_LEVELS, (flask + 1) * FLASK_LEVELS);
+  const heightOf = (flask: number) => levelsOf(flask).filter(Boolean).length;
+  const [source, target] = [heightOf(from), heightOf(to)];
+  if (from === to || !source || target === FLASK_LEVELS || isFlaskDone(levelsOf(from)))
+    return cells;
+  const color = levelsOf(from)[source - 1]!;
+  if (target && levelsOf(to)[target - 1] !== color) return cells;
+  const next = [...cells];
+  for (let moved = 0; moved < source && target + moved < FLASK_LEVELS; moved++) {
+    const at = from * FLASK_LEVELS + source - 1 - moved;
+    if (next[at] !== color) break;
+    next[at] = 0;
+    next[to * FLASK_LEVELS + target + moved] = color;
+  }
+  return next;
+}
+
 /** Canos. Em `cells`, os quartos de volta de cada um. */
 export interface PipesView extends PuzzleBase {
   readonly id: 'pipes';
@@ -3499,7 +3540,8 @@ export interface CodeView extends PuzzleBase {
 }
 
 /** Os que se resolvem em um tabuleiro. */
-export type BoardPuzzleView = QueensView | SunsView | PathView | SudokuView | SlideView | PipesView;
+export type BoardPuzzleView =
+  QueensView | SunsView | PathView | SudokuView | SlideView | PipesView | FlasksView;
 export type PuzzleView = BoardPuzzleView | CodeView;
 
 /** Telefone Desenhado: cada álbum passa de mão em mão, uma frase e um desenho por vez. */
@@ -3569,6 +3611,7 @@ export type GameView =
   | PathView
   | SudokuView
   | SlideView
+  | FlasksView
   | PipesView
   | CodeView
   | TelephoneView

@@ -22,6 +22,7 @@ import { MINES, OLD_MAID } from '@muvuki/shared';
 import { Arrow } from './arrow';
 import { CodeRow } from './boards/code-row';
 import { PathBoard } from './boards/path-board';
+import { FlasksBoard } from './boards/flasks-board';
 import { PipesBoard } from './boards/pipes-board';
 import { SlideBoard } from './boards/slide-board';
 import { SudokuBoard } from './boards/sudoku-board';
@@ -139,6 +140,7 @@ export type Art =
   | { readonly digits: readonly number[]; readonly wrong?: readonly number[] }
   | { readonly slide: readonly number[] }
   | { readonly pipes: readonly number[] }
+  | { readonly flasks: readonly number[]; readonly from?: number }
   /** Lugares com ou sem cadeira. */
   | { readonly chairs: readonly boolean[] }
   /** A boneca da Batatinha Frita, olhando ou de costas. */
@@ -297,6 +299,11 @@ export const ART: Record<GameId, readonly [Art, Art, Art]> = {
   pipes: [
     { pipes: [2, 12, 4, 2, 15, 9, 1, 3, 8] },
     { pipes: [2, 12, 4, 2, 15, 9, 2, 11, 8] },
+    { bubbles: ['+125', '+150', '0'], best: 1 },
+  ],
+  flasks: [
+    { flasks: [1, 2, 2, 0, 4, 1, 4, 0, 2, 2, 0, 0] },
+    { flasks: [1, 2, 2, 0, 4, 1, 4, 0, 2, 2, 0, 0], from: 0 },
     { bubbles: ['+125', '+150', '0'], best: 1 },
   ],
   code: [
@@ -752,6 +759,7 @@ function widthOf(art: Art | string): number {
   if ('point' in art) return 120;
   if ('rope' in art) return 90;
   if ('regions' in art || 'digits' in art || 'slide' in art || 'pipes' in art) return 50;
+  if ('flasks' in art) return 64;
   if ('code' in art) return 96;
   if ('chairs' in art) return row(art.chairs.length, 30);
   if ('animals' in art) return row(art.animals.length, 74);
@@ -795,6 +803,7 @@ const ROOM = 128;
     CodeRow,
     PathBoard,
     PipesBoard,
+    FlasksBoard,
     SlideBoard,
     SudokuBoard,
     QueensBoard,
@@ -857,6 +866,8 @@ const ROOM = 128;
         <mv-slide-board [size]="3" [tiles]="art.slide" />
       } @else if ('pipes' in art) {
         <mv-pipes-board [size]="3" [pipes]="art.pipes" />
+      } @else if ('flasks' in art) {
+        <mv-flasks-board [cells]="art.flasks" [selected]="art.from ?? null" />
       } @else if ('code' in art) {
         <mv-code-row
           [values]="art.code"
@@ -1108,6 +1119,10 @@ const ROOM = 128;
     mv-pipes-board,
     mv-path-board {
       width: calc(var(--muvuki-piece) * 50);
+    }
+
+    mv-flasks-board {
+      width: calc(var(--muvuki-piece) * 64);
     }
 
     mv-code-row {

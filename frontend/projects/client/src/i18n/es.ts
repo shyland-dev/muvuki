@@ -55,10 +55,14 @@ export const es: Messages = {
   nickname: 'Tu apodo',
   avatar: 'Tu avatar',
   join: 'Entrar',
-  createHere: 'Crear sala sin pantalla grande',
   createNew: 'Crear sala',
+  goHome: 'Inicio de Muvuki',
+  menu: 'Menú',
+  pages: { join: 'Entrar', rooms: 'Salas', new: 'Crear', ranking: 'Ranking' },
+  goHomeSure: 'Volver al inicio te saca de la sala.',
+  stayInRoom: 'Quedarse en la sala',
+  globalRanking: 'Ranking global',
   createHereHint: 'Cada uno juega en su dispositivo, juntos o a distancia.',
-  or: 'o',
   invite: 'Invitar amigos',
   inviteHint: 'Manda el enlace o muestra el código QR. Cada uno juega en su aparato.',
   inviteCopied: '¡Enlace copiado!',
@@ -156,6 +160,10 @@ export const es: Messages = {
     },
     slide: { name: 'Desliza', description: 'Empuja las fichas hasta ordenar los números.' },
     pipes: { name: 'Cañerías', description: 'Gira los caños hasta que el agua llegue a todos.' },
+    flasks: {
+      name: 'Frascos',
+      description: 'Vierte los líquidos hasta separar todos los colores.',
+    },
     code: {
       name: 'Clave',
       description: 'Descubre los cuatro símbolos con las pistas de cada intento.',
@@ -544,6 +552,8 @@ export const es: Messages = {
   eraser: 'Borrador',
   wideStroke: 'Trazo grueso',
   undo: 'Deshacer',
+  flaskLabel: (flask, liquids) =>
+    `Frasco ${flask}: ${liquids.length ? `de abajo hacia arriba, ${liquids.join(', ')}` : 'vacío'}`,
   clearAll: 'Borrar todo',
   drawRule: 'Dibuja sin escribir letras ni números.',
   drawGuess: '¿Qué es el dibujo?',
@@ -1127,6 +1137,11 @@ export const es: Messages = {
       hint: 'El agua sale del medio, y ninguna punta puede quedar suelta.',
       how: 'Cada toque gira un caño.',
     },
+    flasks: {
+      title: 'Un solo color en cada frasco',
+      hint: 'El líquido solo cae en un frasco vacío o sobre el mismo color.',
+      how: 'Toca un frasco para tomarlo y otro para verter.',
+    },
     code: {
       title: 'Descubre la clave de cuatro símbolos',
       hint: 'Punto lleno: en su lugar. Punto vacío: fuera de lugar.',
@@ -1694,6 +1709,11 @@ export const es: Messages = {
       'El agua sale del medio, pero los caños están girados.',
       'Cada toque gira un caño. Los que tienen agua se ponen azules.',
       'Lleva agua a todos sin dejar puntas sueltas. Quien termina antes gana más.',
+    ],
+    flasks: [
+      'Los colores están mezclados y dos frascos están vacíos.',
+      'Toca un frasco y luego otro: el color de arriba pasa allí, si cabe.',
+      'Deja un solo color en cada frasco. ¿Te equivocaste? Se puede deshacer. Quien termina antes gana más.',
     ],
     code: [
       'La clave tiene cuatro símbolos, que pueden repetirse.',
