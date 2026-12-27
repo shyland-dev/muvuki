@@ -1,0 +1,291 @@
+// Jogadores simulados das checagens: respondem sozinhos a cada etapa de cada jogo.
+import { AVATARS } from '@muvuki/shared';
+import { WebSocket } from 'ws';
+
+/** Chega com a sala cheia. */
+export const GUEST = 'Helena';
+export const BOT_NAMES = [
+  'Bia',
+  'Caio',
+  'Duda',
+  'Enzo',
+  'Fernandinha',
+  'Gui',
+  'Maria Eduarda',
+  'Isa',
+  'João Pedro',
+  'Karol',
+  'Leo',
+];
+
+/** Palavras que existem no idioma da partida. */
+const ALL_WORDS = {
+  pt: ['CARTA', 'LIVRO', 'PEDRA', 'NOITE'],
+  en: ['HOUSE', 'RIVER', 'BREAD', 'NIGHT'],
+  es: ['CARTA', 'LIBRO', 'PERRO', 'NOCHE'],
+};
+
+/** `bots`: os simulados da sala, para saber quem é o impostor. */
+export function createBots({ port, language, problems, bots }) {
+  const WORDS = ALL_WORDS[language];
+  const PORT = port;
+  const ORIGIN = `http://localhost:${port}`;
+  const BOTS = BOT_NAMES;
+
+  /** Jogador simulado: responde sozinho a cada etapa do jogo. */
+  class Bot {
+    room = null;
+    answered = '';
+    /** Segura a resposta, para a tela não passar antes da captura. */
+    waits = false;
+    sequence = [];
+
+    constructor(code, index) {
+      this.code = code;
+      this.index = index;
+      this.connect({
+        type: 'player.join',
+        code,
+        name: BOTS[index] ?? GUEST,
+        avatar: AVATARS[(index * 2 + 1) % AVATARS.length],
+      });
+    }
+
+    connect(opening) {
+      this.socket = new WebSocket(`ws://localhost:${PORT}/ws`, { origin: ORIGIN });
+      this.socket.on('open', () => this.send(opening));
+      this.socket.on('error', (error) => problems.push(`${BOTS[this.index]}: ${error.message}`));
+      this.socket.on('message', (data) => {
+        const message = JSON.parse(data);
+        if (message.type === 'error') throw new Error(`${BOTS[this.index]}: ${message.code}`);
+        if (message.type === 'welcome') this.token = message.token;
+        if (message.type === 'state') {
+          this.room = message.room;
+          this.play(message.room.game);
+        }
+      });
+    }
+
+    resume() {
+      this.connect({ type: 'player.resume', code: this.code, token: this.token });
+    }
+
+    send(message) {
+      this.socket.send(JSON.stringify(message));
+    }
+
+    play(game) {
+      if (!game) return;
+      if (game.sequence) this.sequence = game.sequence;
+      // Nos jogos com várias jogadas por etapa, cada jogada muda a mão ou as tentativas.
+      const moves = [
+        game.hand?.length,
+        game.canPass,
+        game.yourTries?.length,
+        game.step,
+        game.cards?.map((card) => card.face),
+        game.boards?.find((board) => board.players?.includes(this.room.you))?.moves,
+        this.hand(game)?.cards?.length,
+      ];
+      const step = [this.room.selectedGame, game.phase, game.round, game.turn, ...moves].join('-');
+      if (this.answered === step) return;
+      const action = this.actionFor(game);
+      if (!action) return;
+      this.answered = step;
+      // Na bomba, responde no ritmo de uma pessoa: o servidor derruba quem manda mensagens demais.
+      const delay = ['bomb', 'boss', 'conquest', 'duel', 'tug'].includes(game.id)
+        ? game.lockedMs + 300
+        : 0;
+      setTimeout(() => this.send({ type: 'game.action', action }), delay);
+    }
+
+    hand(game) {
+      return game.hands?.find((hand) => hand.playerId === this.room.you);
+    }
+
+    actionFor(game) {
+      const { you } = this.room;
+      switch (`${game.id}-${game.phase}`) {
+        case 'guess-answering':
+          return { type: 'guess', value: 100 * (this.index + 1) };
+        case 'tune-clue':
+          return game.guideId === you ? { type: 'clue', text: 'dica bem comprida mesmo' } : null;
+        case 'tune-guessing':
+          if (game.guideId === you) return null;
+          this.send({ type: 'game.action', action: { type: 'guess', value: 14 * this.index } });
+          return { type: 'seen' };
+        case 'boss-fighting':
+          // Espera o primeiro ataque. Depois erra de propósito, para a luta acabar logo.
+          if (game.round === 1 && game.step > 1 && !this.hasDefended) return null;
+          return { type: 'choose', round: game.step, option: 0 };
+        case 'boss-defending':
+          this.hasDefended = true;
+          return { type: 'choose', round: game.step, option: 0 };
+        case 'tug-pulling':
+          return { type: 'choose', round: game.step, option: this.index % 4 };
+        case 'duel-betting':
+          if (this.waits || game.duelists.includes(you)) return null;
+          return { type: 'choose', round: game.round, option: this.index % 2 };
+        case 'duel-playing':
+          return game.challenge && { type: 'choose', round: game.step, option: this.index % 4 };
+        case 'rps-choosing':
+          if (this.waits || !game.pairs.some((pair) => pair.players.includes(you))) return null;
+          return { type: 'choose', round: game.step, option: this.index % 3 };
+        case 'tycoon-choosing':
+          return this.waits ? null : { type: 'choose', round: game.step, option: this.index % 2 };
+        case 'tycoon-buying':
+          if (this.waits || !game.yourOffer) return null;
+          return { type: 'choose', round: game.step, option: 1 };
+        case 'auction-bidding':
+          if (this.waits) return null;
+          return {
+            type: 'choose',
+            round: game.round,
+            option: 10 * (1 + Math.floor(this.index / 2)),
+          };
+        case 'detective-choosing':
+          if (this.waits || game.yourChoice !== null) return null;
+          return { type: 'choose', round: game.step, option: this.index % 3 };
+        case 'treasure-searching': {
+          if (this.waits) return null;
+          const option = game.terrain.findIndex(
+            (kind, cell) => kind !== 3 && !game.dug.includes(cell),
+          );
+          return { type: 'choose', round: game.step, option };
+        }
+        case 'domino-playing': {
+          const index = game.yourHand.findIndex((tile) => tile.left || tile.right);
+          if (this.waits || game.turn !== you || index < 0) return null;
+          const side = game.yourHand[index].left ? 0 : 1;
+          return { type: 'choose', round: game.step, option: index * 2 + side };
+        }
+        case 'race-choosing':
+          return this.waits
+            ? null
+            : { type: 'choose', round: game.step, option: 1 + (this.index % 6) };
+        case 'sumo-planning':
+          if (this.waits || !game.alive.includes(you)) return null;
+          return {
+            type: 'combo',
+            round: game.step,
+            values: [this.index % 4, (this.index + 1) % 4, this.index % 5],
+          };
+        case 'fleet-aiming': {
+          if (this.waits) return null;
+          const team = game.sides[1].includes(you) ? 1 : 0;
+          const shot = game.seas[1 - team].shots.map((item) => item.cell);
+          const free = Array.from({ length: 48 }, (_, cell) => cell).filter(
+            (cell) => !shot.includes(cell),
+          );
+          // Cada um do time mira em casas diferentes.
+          const seat = game.sides[team].indexOf(you);
+          const aims = Array.from({ length: game.yourShots }, (_, shotIndex) => ({
+            type: 'choose',
+            round: game.step,
+            option: free[seat + shotIndex * game.sides[team].length],
+          }));
+          for (const aim of aims.slice(1)) this.send({ type: 'game.action', action: aim });
+          return aims[0];
+        }
+        case 'conquest-playing':
+          if (this.waits) return null;
+          return { type: 'choose', round: game.step, option: game.targets[0] ?? this.index % 4 };
+        case 'four-playing': {
+          const board = game.boards.find((item) => item.players.includes(you));
+          if (this.waits || !board || board.result !== null) return null;
+          if (board.players[board.turn] !== you) return null;
+          const open = [0, 1, 2, 3, 4, 5, 6].filter((column) => !board.cells[column]);
+          return {
+            type: 'choose',
+            round: board.moves,
+            option: open.includes(this.index % 7) ? this.index % 7 : open[0],
+          };
+        }
+        case 'reflex-go':
+          return { type: 'tap', round: game.round, reactionMs: 200 + this.index * 40 };
+        case 'impostor-secret':
+        case 'impostor-discussion':
+          return { type: 'seen' };
+        case 'impostor-clues':
+          return game.turn === you
+            ? { type: 'clue', text: `dica bem comprida ${this.index}` }
+            : null;
+        case 'impostor-voting':
+          return {
+            type: 'accuse',
+            playerId: impostorId() === you ? game.players[0] : impostorId(),
+          };
+        case 'impostor-lastChance':
+          return game.options && { type: 'word', word: game.options[0] };
+        case 'choice-answering':
+          if (game.authorId === you || this.waits) return null;
+          return {
+            type: 'choose',
+            round: game.round,
+            option: this.index % game.options.length,
+            bet: game.gameId === 'truth' ? this.index % 3 : undefined,
+          };
+        case 'lastcard-playing': {
+          if (game.turn !== you) return null;
+          const card = game.hand.find((item) => item.playable);
+          if (card) return { type: 'card.play', cardId: card.id, color: this.index % 4 };
+          return { type: game.canDraw ? 'card.draw' : 'card.pass' };
+        }
+        case 'blackjack-playing':
+          return { type: this.hand(game).total < 17 ? 'hit' : 'stand' };
+        case 'sequence-input':
+          return { type: 'sequence', values: this.index % 2 ? this.sequence : [] };
+        case 'draw-drawing':
+          if (game.artistId !== you)
+            return { type: 'word', word: `palpite comprido ${this.index}` };
+          return {
+            type: 'stroke',
+            round: game.round,
+            isNew: true,
+            stroke: { color: 1, wide: true, points: [200, 200, 800, 500, 200, 500] },
+          };
+        case 'friends-writing':
+          return {
+            type: 'about',
+            question: `Qual destas coisas ${BOTS[this.index]} levaria para uma ilha bem deserta?`,
+            right: 'Um violão velho e cordas',
+            wrong: ['Uma caixa de chocolates', 'Um livro de mil páginas'],
+          };
+        case 'bluff-writing':
+          return { type: 'lie', text: `mentira bem comprida demais ${this.index}` };
+        case 'bluff-voting':
+          return {
+            type: 'choose',
+            round: game.round,
+            option: (game.yourOption + 1) % game.options.length,
+          };
+        case 'memory-playing': {
+          if (game.turn !== you) return null;
+          const hidden = game.cards.flatMap((card, index) => (card.face ? [] : [index]));
+          return { type: 'flip', card: hidden[Math.floor(Math.random() * hidden.length)] };
+        }
+        case 'taps-go':
+          return { type: 'taps', round: game.round, count: 10 + this.index };
+        case 'bomb-playing':
+          if (game.holder !== you) return null;
+          return { type: 'choose', round: game.step, option: 0 };
+        case 'word-answering':
+          if (this.waits) return null;
+          return { type: 'word', word: WORDS[this.index % WORDS.length] };
+      }
+      return null;
+    }
+  }
+
+  /** Alguém da plateia: não joga. */
+  class Guest extends Bot {
+    play() {}
+  }
+
+  const secrets = () => bots().map((bot) => ({ id: bot.room.you, ...bot.room.game?.secret }));
+  const secretWord = () => secrets().find((secret) => secret.word)?.word;
+  /** Se nenhum simulado é o impostor, é o celular, que entrou primeiro. */
+  const impostorId = () => secrets().find((secret) => secret.impostor)?.id ?? 'p1';
+
+  return { Bot, Guest, secrets, secretWord, impostorId, words: WORDS };
+}

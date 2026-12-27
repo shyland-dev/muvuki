@@ -40,3 +40,4 @@ export * from './sea-map';
 export * from './chest';
 export * from './island-map';
 export * from './terrain-icon';
+export * from './reactions';

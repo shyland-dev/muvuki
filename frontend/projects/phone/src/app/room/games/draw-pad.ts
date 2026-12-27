@@ -20,7 +20,7 @@ import {
 import { DRAW_COLORS, LIMITS, PAPER, type DrawView, type Stroke } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 
-/** De quanto em quanto o traço vai para a TV: menos que isso passaria do limite de mensagens. */
+/** De quanto em quanto o traço vai para quem assiste: menos que isso passaria do limite de mensagens. */
 const SEND_MS = 180;
 /** Movimentos menores que isto, no papel, não mudam o desenho. */
 const MIN_STEP = 5;
@@ -43,7 +43,7 @@ const MIN_STEP = 5;
 export class DrawPad {
   readonly game = input.required<DrawView>();
   protected readonly i18n = inject(I18n);
-  private readonly socket = inject(RoomSocket);
+  protected readonly socket = inject(RoomSocket);
   private readonly you = computed(() => this.socket.room()?.you ?? '');
   protected readonly isArtist = computed(() => this.game().artistId === this.you());
   protected readonly isSolved = computed(() => this.game().solved.includes(this.you()));

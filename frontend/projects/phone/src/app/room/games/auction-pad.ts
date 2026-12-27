@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Countdown, I18n, RoomSocket, resetOn } from '@muvuki/client';
+import { Countdown, I18n, PlayerChip, RoomSocket, resetOn } from '@muvuki/client';
 import { AUCTION, type AuctionView } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 
 @Component({
   selector: 'app-auction-pad',
-  imports: [ButtonComponent, Countdown],
+  imports: [ButtonComponent, Countdown, PlayerChip],
   templateUrl: './auction-pad.html',
   styleUrl: './auction-pad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -13,7 +13,7 @@ import { ButtonComponent } from '@shyland-dev/ui';
 export class AuctionPad {
   readonly game = input.required<AuctionView>();
   protected readonly i18n = inject(I18n);
-  private readonly socket = inject(RoomSocket);
+  protected readonly socket = inject(RoomSocket);
   protected readonly you = computed(() => this.socket.room()?.you ?? '');
   protected readonly changes = [-25, -AUCTION.step, AUCTION.step, 25];
   protected readonly money = computed(

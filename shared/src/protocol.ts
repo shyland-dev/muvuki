@@ -7,8 +7,9 @@ export const LIMITS = {
   /** Quem chega com a sala cheia. */
   audiencePerRoom: 20,
   screensPerRoom: 4,
-  rooms: 25,
-  roomsPerIp: 3,
+  rooms: 50,
+  /** Na rede do celular, muita gente sai pelo mesmo endereço. */
+  roomsPerIp: 6,
   connections: 300,
   connectionsPerIp: 40,
   messagesPerSecond: 10,
@@ -114,6 +115,8 @@ export interface GameInfo {
   readonly minPlayers: number;
   /** Depende de conversa, criatividade ou opinião: os robôs só assistem e não contam no mínimo. */
   readonly humansOnly?: true;
+  /** O tabuleiro só cabe na TV: some das salas que só têm celulares. */
+  readonly screenOnly?: true;
   readonly rules: { readonly [Key in RuleKey]?: RuleRange };
 }
 
@@ -147,6 +150,7 @@ export const GAMES: readonly GameInfo[] = [
   {
     id: 'maze',
     minPlayers: 1,
+    screenOnly: true,
     humansOnly: true,
     rules: { seconds: [90, 40, 240, 10], rounds: [3, 1, 5, 1] },
   },
@@ -165,11 +169,21 @@ export const GAMES: readonly GameInfo[] = [
     rules: { seconds: [16, 8, 40, 2], rounds: [4, 2, 8, 1] },
   },
   /** `seconds`: tempo de cada escolha. `rounds`: quantas voltas do dado. */
-  { id: 'tycoon', minPlayers: 2, rules: { seconds: [12, 6, 40, 2], rounds: [10, 5, 20, 1] } },
+  {
+    id: 'tycoon',
+    minPlayers: 2,
+    screenOnly: true,
+    rules: { seconds: [12, 6, 40, 2], rounds: [10, 5, 20, 1] },
+  },
   /** `seconds`: tempo para dar o lance. `rounds`: quantos lotes. */
   { id: 'auction', minPlayers: 2, rules: { seconds: [20, 10, 60, 5], rounds: [6, 3, 12, 1] } },
   /** `seconds`: tempo para escolher a sala. `rounds`: quantos casos. */
-  { id: 'detective', minPlayers: 2, rules: { seconds: [25, 10, 90, 5], rounds: [1, 1, 3, 1] } },
+  {
+    id: 'detective',
+    minPlayers: 2,
+    screenOnly: true,
+    rules: { seconds: [25, 10, 90, 5], rounds: [1, 1, 3, 1] },
+  },
   /** `seconds`: tempo de cada ilha. `rounds`: quantas ilhas. */
   {
     id: 'treasure',
@@ -178,11 +192,26 @@ export const GAMES: readonly GameInfo[] = [
     rules: { seconds: [120, 60, 300, 10], rounds: [3, 1, 6, 1] },
   },
   /** `seconds`: tempo para escolher quanto andar. */
-  { id: 'race', minPlayers: 2, rules: { seconds: [12, 6, 40, 2], rounds: [1, 1, 3, 1] } },
+  {
+    id: 'race',
+    minPlayers: 2,
+    screenOnly: true,
+    rules: { seconds: [12, 6, 40, 2], rounds: [1, 1, 3, 1] },
+  },
   /** `seconds`: tempo para programar os passos. */
-  { id: 'sumo', minPlayers: 2, rules: { seconds: [15, 8, 60, 1], rounds: [2, 1, 5, 1] } },
+  {
+    id: 'sumo',
+    minPlayers: 2,
+    screenOnly: true,
+    rules: { seconds: [15, 8, 60, 1], rounds: [2, 1, 5, 1] },
+  },
   /** `seconds`: tempo de cada peça. */
-  { id: 'domino', minPlayers: 2, rules: { seconds: [25, 10, 90, 5], rounds: [2, 1, 5, 1] } },
+  {
+    id: 'domino',
+    minPlayers: 2,
+    screenOnly: true,
+    rules: { seconds: [25, 10, 90, 5], rounds: [2, 1, 5, 1] },
+  },
   /** `seconds`: tempo para mirar. */
   { id: 'fleet', minPlayers: 2, rules: { seconds: [15, 8, 60, 1], rounds: [1, 1, 3, 1] } },
   /** `seconds`: tempo para escolher. `rounds`: quantos campeonatos. */
@@ -247,6 +276,7 @@ export const CHOICES: readonly {
   readonly id: Vote;
   readonly minPlayers: number;
   readonly humansOnly?: true;
+  readonly screenOnly?: true;
 }[] = [{ id: 'random', minPlayers: 1 }, { id: 'tournament', minPlayers: 2 }, ...GAMES];
 
 /** Quantos dos conectados contam para um jogo: os de conversa só aceitam pessoas. */
@@ -420,6 +450,15 @@ export type ClientMessage =
       readonly seen?: SeenQuestions | undefined;
       readonly house?: readonly HouseQuestion[] | undefined;
     }
+  /** Sala sem TV: quem cria já entra, como dono. */
+  | {
+      readonly type: 'room.create';
+      readonly name: string;
+      readonly avatar: Avatar;
+      readonly language?: Language | undefined;
+      readonly seen?: SeenQuestions | undefined;
+      readonly house?: readonly HouseQuestion[] | undefined;
+    }
   | { readonly type: 'screen.join'; readonly code: string; readonly token?: string | undefined }
   | {
       readonly type: 'player.join';
@@ -490,18 +529,18 @@ export type ServerMessage =
       readonly version?: string;
     }
   | { readonly type: 'state'; readonly room: RoomView }
-  /** Só para as telas: o pedaço novo do desenho, sem repetir o que já foi. */
+  /** Só para as telas, ou para os celulares de uma sala sem elas: o pedaço novo do desenho. */
   | {
       readonly type: 'stroke';
       readonly round: number;
       readonly isNew: boolean;
       readonly stroke: Stroke;
     }
-  /** Só para as telas, sem mudar o estado da sala. */
+  /** Só para as telas, ou para os celulares de uma sala sem elas. Não muda o estado da sala. */
   | { readonly type: 'reaction'; readonly playerId: string; readonly reaction: Reaction }
-  /** Só para as telas e fora da partida, para não entregar o que ela sorteou. */
+  /** Só para as telas, ou para o dono sem elas, e fora da partida: entregaria o que ela sorteou. */
   | { readonly type: 'seen'; readonly seen: SeenQuestions }
-  /** Só para as telas, que guardam as perguntas da casa. */
+  /** Só para as telas, ou para o dono sem elas, que guardam as perguntas da casa. */
   | { readonly type: 'house'; readonly questions: readonly HouseQuestion[] }
   | { readonly type: 'error'; readonly code: ErrorCode }
   | { readonly type: 'closed'; readonly reason: CloseReason };
@@ -566,6 +605,8 @@ export interface Award {
 export interface RoomView {
   readonly code: string;
   readonly language: Language;
+  /** Falso nas salas só de celulares: cada um vê no próprio aparelho o que ficaria na TV. */
+  readonly hasScreen: boolean;
   /** Há versão nova: a partida termina, nenhuma outra começa e a sala volta sozinha depois da troca. */
   readonly updating: boolean;
   /** `lineup`: os jogos sorteados do torneio. `guide`: como jogar, antes da partida. */
@@ -974,7 +1015,7 @@ export interface DrawView extends GameViewBase {
   readonly word: string | null;
   /** A palavra com um traço no lugar de cada letra. */
   readonly blanks: string;
-  /** Só para a TV e para quem desenha. */
+  /** Só para a TV e para quem desenha. Sem TV, para todos. */
   readonly strokes: readonly Stroke[];
   /** Quem acertou, na ordem. */
   readonly solved: readonly string[];
@@ -993,7 +1034,7 @@ export interface FriendsView extends GameViewBase {
 /** Chefão: o grupo todo contra um robô gigante. */
 export interface BossView extends GameViewBase {
   readonly id: 'boss';
-  /** `fighting`: cada um responde os próprios desafios. `defending`: todos tocam na cor que só a TV mostra. */
+  /** `fighting`: cada um responde os próprios desafios. `defending`: todos tocam na cor do ataque. */
   readonly phase: 'fighting' | 'defending' | 'reveal';
   readonly round: number;
   readonly rounds: number;
@@ -1001,7 +1042,7 @@ export interface BossView extends GameViewBase {
   readonly maxLife: number;
   /** Energia do grupo, de 0 a 100. */
   readonly energy: number;
-  /** Só na TV, durante a defesa e no fim dela. */
+  /** Durante a defesa. Com uma TV na sala, só ela recebe. */
   readonly attackColor: number | null;
   /** Quem já se defendeu. */
   readonly defended: readonly string[];

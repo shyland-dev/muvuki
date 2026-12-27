@@ -58,6 +58,21 @@ export class JoinForm {
 
   protected join(): void {
     if (!this.valid()) return;
+    const code = this.roomCode().trim().toUpperCase();
+    this.socket.connect({ type: 'player.join', code, ...this.saveProfile() });
+  }
+
+  protected create(): void {
+    this.socket.connect({
+      type: 'room.create',
+      ...this.saveProfile(),
+      language: this.i18n.language(),
+      seen: this.socket.seenQuestions(),
+      house: this.socket.houseQuestions(),
+    });
+  }
+
+  private saveProfile(): { name: string; avatar: Avatar } {
     const name = this.name().trim();
     const avatar = this.avatar();
     try {
@@ -65,11 +80,6 @@ export class JoinForm {
     } catch {
       // Armazenamento bloqueado: só não lembra do apelido na próxima vez.
     }
-    this.socket.connect({
-      type: 'player.join',
-      code: this.roomCode().trim().toUpperCase(),
-      name,
-      avatar,
-    });
+    return { name, avatar };
   }
 }

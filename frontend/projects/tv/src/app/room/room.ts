@@ -10,6 +10,7 @@ import {
   I18n,
   KeepAwake,
   PlayerChip,
+  Reactions,
   RoomSocket,
   formatDuration,
   matchTotals,
@@ -59,7 +60,6 @@ import { TuneStage } from './games/tune-stage';
 import { DrawStage } from './games/draw-stage';
 import { FriendsStage } from './games/friends-stage';
 import { Lobby } from './lobby';
-import { Reactions } from './reactions';
 import { Sound } from '../audio/sound';
 
 /** O Chromium 68 só tem o nome com prefixo. */

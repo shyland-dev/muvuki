@@ -135,21 +135,20 @@ const houseQuestion = z.object({
   wrong: z.tuple([text(LIMITS.answerLength), text(LIMITS.answerLength), text(LIMITS.answerLength)]),
 });
 
+/** O que quem abre a sala traz das festas anteriores. */
+const memory = {
+  language: z.enum(LANGUAGES).optional(),
+  // Memória estragada no navegador não pode impedir a sala de abrir.
+  seen: z.record(z.string().max(20), z.string().max(400)).optional().catch(undefined),
+  house: z.array(houseQuestion).max(HOUSE.max).optional().catch(undefined),
+};
+const profile = { name: text(LIMITS.nameLength), avatar: z.enum(AVATARS) };
+
 const message = z.discriminatedUnion('type', [
-  z.object({
-    type: z.literal('screen.create'),
-    language: z.enum(LANGUAGES).optional(),
-    // Memória estragada no navegador não pode impedir a sala de abrir.
-    seen: z.record(z.string().max(20), z.string().max(400)).optional().catch(undefined),
-    house: z.array(houseQuestion).max(HOUSE.max).optional().catch(undefined),
-  }),
+  z.object({ type: z.literal('screen.create'), ...memory }),
+  z.object({ type: z.literal('room.create'), ...profile, ...memory }),
   z.object({ type: z.literal('screen.join'), code, token: token.optional() }),
-  z.object({
-    type: z.literal('player.join'),
-    code,
-    name: text(LIMITS.nameLength),
-    avatar: z.enum(AVATARS),
-  }),
+  z.object({ type: z.literal('player.join'), code, ...profile }),
   z.object({ type: z.literal('player.resume'), code, token }),
   z.object({ type: z.literal('player.leave') }),
   z.object({ type: z.literal('vote'), choice: z.enum([...SPECIAL_VOTES, ...GAME_IDS]) }),

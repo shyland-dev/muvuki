@@ -58,3 +58,18 @@
     <button shyButton type="submit" size="lg" block [disabled]="!valid()">{{ t.tryWord }}</button>
   </form>
 }
+@if (!socket.hasScreen() && !game().word && game().boards.length > 1) {
+  <ul class="rivals">
+    @for (item of game().boards; track item.playerId) {
+      @if (item.playerId !== you()) {
+        <li>
+          <mv-player mini [playerId]="item.playerId" />
+          @for (mark of item.marks.at(-1) ?? []; track $index) {
+            <i [class.right]="mark === 2" [class.near]="mark === 1"></i>
+          }
+          <small>{{ item.marks.length }}/{{ maxTries }}</small>
+        </li>
+      }
+    }
+  </ul>
+}

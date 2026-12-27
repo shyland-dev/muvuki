@@ -1,0 +1,174 @@
+// Salas só de celulares: um Chromium atual cria a sala e joga cada jogo com 5 jogadores simulados, sem TV.
+// Falha com erro de JS, imagem quebrada, rolagem lateral ou jogo que não anda. Seis salas em paralelo.
+// CHECK_LANGUAGE=pt|en|es escolhe o idioma. SCREENSHOTS=<pasta> grava uma tela por etapa. ONLY=<jogos> limita os jogos.
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { existsSync, globSync } from 'node:fs';
+import { mkdir } from 'node:fs/promises';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { GAMES } from '@muvuki/shared';
+import { en } from '../projects/client/src/i18n/en.ts';
+import { es } from '../projects/client/src/i18n/es.ts';
+import { pt } from '../projects/client/src/i18n/pt.ts';
+import { createBots } from './bots.mjs';
+import { openBrowser, waitForOutput } from './browser.mjs';
+
+const language = process.env.CHECK_LANGUAGE ?? 'pt';
+const t = { pt, en, es }[language];
+const PORT = 4490 + ['pt', 'en', 'es'].indexOf(language);
+const ORIGIN = `http://localhost:${PORT}`;
+const PHONE = { width: 360, height: 740, deviceScaleFactor: 2, mobile: true };
+/** A última é a das capturas. */
+const SIZES = [
+  [320, 568],
+  [740, 360],
+  [820, 1180],
+  [1366, 768],
+  [PHONE.width, PHONE.height],
+];
+const ROOMS = 6;
+const BOTS = 5;
+/** Tempo de cada jogo. Os que não chegam ao fim nele param aqui. */
+const GAME_MS = 12_000;
+const shots = process.env.SCREENSHOTS;
+if (shots) await mkdir(shots, { recursive: true });
+const only = process.env.ONLY?.split(',');
+const games = GAMES.filter(
+  ({ id, screenOnly }) => !screenOnly && id !== 'house' && (!only || only.includes(id)),
+).map(({ id }) => id);
+
+const chromium68 = process.env.CHROMIUM_68 ?? join(homedir(), '.cache/muvuki/chromium-68');
+const binary = [
+  process.env.CHROMIUM,
+  '/usr/bin/google-chrome',
+  ...globSync(join(homedir(), '.cache/ms-playwright/chromium-*/chrome-linux64/chrome')),
+].find((path) => path && existsSync(path));
+if (!binary) throw new Error('No current Chromium found: set CHROMIUM');
+const env = binary.startsWith('/usr/')
+  ? {}
+  : { LD_LIBRARY_PATH: join(chromium68, 'libs/usr/lib/x86_64-linux-gnu') };
+
+const problems = [];
+const seen = new Set();
+
+async function playRoom(index) {
+  const page = await openBrowser({ name: `phone ${index + 1}`, binary, env });
+  let bots = [];
+  try {
+    const { Bot } = createBots({ port: PORT, language, problems, bots: () => bots });
+    await page.send('Emulation.setDeviceMetricsOverride', PHONE);
+    await page.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    await page.send('Page.enable');
+    await page.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `localStorage.setItem('muvuki.language', '${language}');
+      window.WebSocket = class extends WebSocket {
+        constructor(...args) {
+          super(...args);
+          window.lastSocket = this;
+          this.addEventListener('message', ({ data }) => {
+            const message = JSON.parse(data);
+            if (message.type === 'state') window.lastRoom = message.room;
+          });
+        }
+      };`,
+    });
+    const send = (message) =>
+      page.evaluate(`window.lastSocket.send(${JSON.stringify(JSON.stringify(message))})`);
+    const check = async (name) => {
+      if (seen.has(name)) return;
+      seen.add(name);
+      if (shots) await sleep(500);
+      await page.waitFor('[...document.images].every((image) => image.complete)');
+      const broken = await page.evaluate(
+        '[...document.images].filter((image) => !image.naturalWidth).map((image) => image.src)',
+      );
+      problems.push(...broken.map((src) => `image not loaded on ${name}: ${src}`));
+      if (shots) await page.screenshot(join(shots, `${name}.png`));
+      for (const [width, height] of SIZES) {
+        await page.send('Emulation.setDeviceMetricsOverride', { ...PHONE, width, height });
+        await page.waitFor(`screen.width === ${width}`);
+        await sleep(60);
+        const extra = await page.evaluate(`document.documentElement.scrollWidth - ${width}`);
+        if (extra > 1) problems.push(`${width}x${height} overflows on ${name}: ${extra}px`);
+      }
+    };
+
+    await page.goto(`${ORIGIN}/play/`);
+    await page.waitFor(`!!document.querySelector('[data-testid="create"]')`);
+    await page.evaluate(`(() => {
+      const input = document.querySelector('input[name="name"]');
+      input.value = 'Ana';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+    await check('join');
+    await page.waitFor(`!document.querySelector('[data-testid="create"]').disabled`);
+    await page.evaluate(`document.querySelector('[data-testid="create"]').click()`);
+    const code = await page.waitFor(
+      `document.querySelector('app-invite-panel [data-testid="code"]')?.innerText.trim()`,
+    );
+    bots = Array.from({ length: BOTS }, (_, bot) => new Bot(code, bot));
+    await page.waitFor(`window.lastRoom?.players.length === ${BOTS + 1}`);
+    await check('lobby');
+    const shown = await page.evaluate(`document.querySelectorAll('.catalog .game').length`);
+    const expected = GAMES.filter((game) => !game.screenOnly).length;
+    if (shown !== expected) problems.push(`lobby shows ${shown} games instead of ${expected}`);
+    bots[0].send({ type: 'react', reaction: 'laugh' });
+    await page.waitFor(`!!document.querySelector('mv-reactions img')`);
+    // O guia já é conferido na festa com a TV.
+    await send({ type: 'host.option', key: 'guide', value: false });
+
+    // O chefão ataca antes de o tempo de cada jogo acabar.
+    await send({ type: 'host.rule', gameId: 'boss', key: 'seconds', value: 10 });
+
+    /** Joga pelo celular, com as mesmas respostas dos simulados. */
+    const host = Object.assign(Object.create(Bot.prototype), { index: BOTS, answered: '', send });
+    for (const id of games.filter((_, position) => position % ROOMS === index)) {
+      await send({ type: 'vote', choice: id });
+      await page.waitFor(`window.lastRoom.leadingVote === '${id}'`);
+      await send({ type: 'host.start' });
+      await page.waitFor(`window.lastRoom.phase === 'playing'`);
+      const deadline = Date.now() + GAME_MS;
+      let isOver = false;
+      while (!isOver && Date.now() < deadline) {
+        host.room = await page.evaluate('window.lastRoom');
+        const { game, phase } = host.room;
+        if (phase !== 'playing') break;
+        const isYours = [game.turn, game.holder, game.artistId, game.operatorId, game.guideId];
+        const role = isYours.includes(host.room.you) ? '-yours' : '';
+        await check(`${id}-${game.phase}${role}`);
+        isOver = game.phase === 'reveal';
+        host.play(game);
+        await sleep(100);
+      }
+      await send({ type: 'host.lobby' });
+      await page.waitFor(`window.lastRoom.phase === 'lobby'`);
+    }
+    problems.push(...page.errors);
+  } finally {
+    for (const bot of bots) bot.socket.close();
+    await page.close();
+  }
+}
+
+const started = Date.now();
+const server = spawn(process.execPath, ['../backend/src/main.ts'], {
+  env: { ...process.env, PORT: String(PORT), CLIENT_DIR: '../dist', RELEASE: 'v0.0' },
+});
+server.stderr.pipe(process.stderr);
+try {
+  await waitForOutput(server, server.stdout, /listening/);
+  const results = await Promise.allSettled(Array.from({ length: ROOMS }, (_, i) => playRoom(i)));
+  for (const { reason } of results) if (reason) problems.push(reason.message);
+} finally {
+  server.kill();
+  if (server.exitCode === null) await once(server, 'exit');
+}
+if (problems.length) {
+  console.error([...new Set(problems)].join('\n'));
+  process.exit(1);
+}
+console.log(
+  `Phones ok in ${language}: ${seen.size} screens, ${Math.round((Date.now() - started) / 1000)} s`,
+);

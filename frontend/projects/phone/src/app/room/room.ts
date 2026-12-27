@@ -17,6 +17,7 @@ import {
   KeepAwake,
   MatchScores,
   PlayerChip,
+  Reactions,
   RoomSocket,
   formatDuration,
   StartingBar,
@@ -67,6 +68,7 @@ import { DrawPad } from './games/draw-pad';
 import { FriendsPad } from './games/friends-pad';
 import { Audience } from './audience';
 import { Lobby } from './lobby';
+import { Progress } from './progress';
 import { ReactionBar } from './reaction-bar';
 
 @Component({
@@ -117,7 +119,9 @@ import { ReactionBar } from './reaction-bar';
     JoinForm,
     Lobby,
     PlayerChip,
+    Progress,
     ReactionBar,
+    Reactions,
     ReflexPad,
     StartingBar,
     TeamScores,

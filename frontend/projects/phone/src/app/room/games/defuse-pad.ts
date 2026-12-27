@@ -1,10 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { ColorPads, Countdown, Glyph, I18n, Ink, PlayerChip, RoomSocket } from '@muvuki/client';
+import {
+  BombIcon,
+  ColorPads,
+  Countdown,
+  Glyph,
+  I18n,
+  Ink,
+  PlayerChip,
+  RoomSocket,
+} from '@muvuki/client';
 import type { DefuseView } from '@muvuki/shared';
 
 @Component({
   selector: 'app-defuse-pad',
-  imports: [ColorPads, Countdown, Glyph, Ink, PlayerChip],
+  imports: [BombIcon, ColorPads, Countdown, Glyph, Ink, PlayerChip],
   templateUrl: './defuse-pad.html',
   styleUrl: './defuse-pad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -12,7 +21,7 @@ import type { DefuseView } from '@muvuki/shared';
 export class DefusePad {
   readonly game = input.required<DefuseView>();
   protected readonly i18n = inject(I18n);
-  private readonly socket = inject(RoomSocket);
+  protected readonly socket = inject(RoomSocket);
   protected readonly isOperator = computed(
     () => this.game().operatorId === this.socket.room()?.you,
   );

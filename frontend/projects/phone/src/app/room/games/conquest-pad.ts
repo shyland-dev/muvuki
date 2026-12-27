@@ -13,7 +13,7 @@ import { QuickChallengePad } from './quick-challenge';
 export class ConquestPad {
   readonly game = input.required<ConquestView>();
   protected readonly i18n = inject(I18n);
-  private readonly socket = inject(RoomSocket);
+  protected readonly socket = inject(RoomSocket);
   protected readonly team = computed(() =>
     this.game().sides[1].includes(this.socket.room()?.you ?? '') ? 1 : 0,
   );

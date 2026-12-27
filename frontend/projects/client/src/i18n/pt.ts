@@ -26,7 +26,7 @@ export const pt = {
   errors: {
     unreachable: 'Não foi possível conectar. Confira a internet e tente de novo.',
     invalid_message: 'Algo deu errado. Tente de novo.',
-    room_not_found: 'Sala não encontrada. Confira o código na TV.',
+    room_not_found: 'Sala não encontrada. Confira o código.',
     room_full: 'A sala está cheia.',
     screens_full: 'Esta sala já tem o máximo de telas.',
     name_taken: 'Já tem alguém com esse apelido na sala.',
@@ -51,10 +51,16 @@ export const pt = {
   onPhone: 'Está no celular?',
   enterRoom: 'Entre em uma sala',
   roomCode: 'Código da sala',
-  roomCodeHint: 'Está na TV, embaixo do QR Code',
+  roomCodeHint: 'Está na TV ou no convite de quem criou a sala',
   nickname: 'Seu apelido',
   avatar: 'Seu avatar',
   join: 'Entrar',
+  createHere: 'Criar sala só nos celulares',
+  createHereHint: 'Sem TV: cada um joga no próprio aparelho, junto ou à distância.',
+  or: 'ou',
+  invite: 'Convidar amigos',
+  inviteHint: 'Mande o link ou mostre o QR Code. Cada um joga no próprio aparelho.',
+  inviteCopied: 'Link copiado!',
   avatars: {
     octopus: 'polvo',
     fox: 'raposa',
@@ -177,7 +183,7 @@ export const pt = {
   teams: ['Time Rosa', 'Time Limão'],
   teamAverage: 'Média dos pontos de cada time',
   yourTeam: 'Escolha seu time',
-  react: 'Reagir na TV',
+  react: 'Reagir',
   reactions: {
     laugh: 'risada',
     love: 'coração',
@@ -202,7 +208,7 @@ export const pt = {
   endTournament: 'Encerrar torneio',
   // Partida
   gameRunning: 'Jogo em andamento',
-  watchTv: 'Acompanhe pela TV. Você entra na próxima partida.',
+  watchTv: 'Você entra na próxima partida.',
   // Destaques do placar: `text` é o número já formatado
   highlights: {
     place: (text) => `${text}º no jogo`,
@@ -443,7 +449,8 @@ export const pt = {
   tugLostYou: 'O outro time venceu a rodada.',
   // Perguntas da casa
   houseTitle: (count: number) => `Perguntas da casa (${count})`,
-  houseHint: 'Só ficam guardadas nesta TV. Com três ou mais, o jogo aparece na votação.',
+  houseHint:
+    'Ficam guardadas só no aparelho que criou a sala. Com três ou mais, o jogo aparece na votação.',
   housePresenter: 'Você escreveu as perguntas: agora é só apresentar!',
   houseAdd: 'Adicionar pergunta',
   houseWrong: 'Resposta errada',
@@ -490,7 +497,7 @@ export const pt = {
   duelStreak: (count: number) => `venceu ${count} seguidas!`,
   duelYou: 'Você vai duelar!',
   duelAgainst: 'Contra',
-  duelWatch: 'Assista ao duelo na TV!',
+  duelWatch: 'Assista ao duelo!',
   duelCheer: 'Torça por',
   duelBetRight: 'Você apostou certo!',
   duelBetWrong: 'Não foi desta vez.',
@@ -571,7 +578,7 @@ export const pt = {
   fleetDraw: 'Os dois mares ficaram vazios!',
   fleetTarget: 'Mar inimigo',
   fleetOwn: 'Seu mar',
-  fleetSent: 'Tiros prontos! Olhe a TV.',
+  fleetSent: 'Tiros prontos!',
   fleetLeft: (count: number) => plural(count, 'navio', 'navios'),
   fleetYours: (count: number) => `Mire no mar inimigo: ${plural(count, 'tiro', 'tiros')}`,
   // Magnata
@@ -610,7 +617,7 @@ export const pt = {
   auctionBetween: (low: number, high: number): string => `Vale de ${low} a ${high}`,
   auctionOver: (value: number): string => `Vale mais que ${value}`,
   auctionUnder: (value: number): string => `Vale menos que ${value}`,
-  auctionSent: (value: number): string => `Lance de ${value} enviado! Olhe a TV.`,
+  auctionSent: (value: number): string => `Lance de ${value} enviado!`,
   auctionBid: (value: number): string => `Dar lance de ${value}`,
   // Detetive
   detectiveKinds: ['Quem?', 'Com quê?', 'Onde?'],
@@ -738,7 +745,7 @@ export const pt = {
   bossEnergy: 'Energia do grupo',
   bossHint: 'Respondam no celular: cada acerto tira vida dele!',
   bossDefend: 'Defendam! Toquem na cor',
-  bossLook: 'Olhe para a TV e toque na cor do ataque!',
+  bossLook: 'Toque na cor do ataque!',
   bossBlocked: 'Escolha feita. Esperando os outros.',
   bossWon: 'Chefão derrotado!',
   bossNext: 'Vem aí um mais forte.',
@@ -819,7 +826,7 @@ export const pt = {
   roundCount: (count: number) => plural(count, 'rodada', 'rodadas'),
   guides: {
     guess: [
-      'A TV mostra uma pergunta cuja resposta é um número.',
+      'Aparece uma pergunta cuja resposta é um número.',
       'Mande seu palpite pelo celular. Ninguém vê o seu.',
       'Quanto mais perto, mais pontos. No empate, vence quem mandou antes.',
     ],
@@ -869,12 +876,12 @@ export const pt = {
       'Conversem e votem. Descoberto, o impostor ainda pode adivinhar a palavra.',
     ],
     likely: [
-      'A TV mostra uma frase.',
+      'Aparece uma frase.',
       'Vote em quem mais combina com ela. Vale votar em você.',
       'Ganha pontos quem votou com a maioria.',
     ],
     truth: [
-      'A TV mostra uma afirmação.',
+      'Aparece uma afirmação.',
       'Escolha sua certeza e toque em Verdade ou Mentira.',
       'Mais certeza vale mais pontos, mas errar tira pontos.',
     ],
@@ -905,16 +912,16 @@ export const pt = {
     ],
     draw: [
       'Uma pessoa por vez recebe uma palavra e desenha com o dedo no celular.',
-      'A TV mostra o desenho. Os outros digitam palpites, quantos quiserem.',
+      'Todos veem o desenho. Os outros digitam palpites, quantos quiserem.',
       'Quem acerta antes ganha mais. Quem desenha ganha a cada acerto.',
     ],
     friends: [
       'Escreva no celular uma pergunta sobre você, a resposta certa e duas erradas.',
-      'Uma pergunta por vez aparece na TV, e os outros respondem.',
+      'Aparece uma pergunta por vez, e os outros respondem.',
       'Ganha quem acerta, e também quem é bem conhecido.',
     ],
     defuse: [
-      'A TV mostra a bomba. Cada celular tem só um pedaço do manual.',
+      'Todos veem a bomba. Cada celular tem só um pedaço do manual.',
       'Quem aperta os botões não tem a resposta: os outros procuram e falam alto.',
       'Cada erro tira 10 segundos. Resolvam tudo antes do fim do tempo.',
     ],
@@ -929,7 +936,7 @@ export const pt = {
       'Quem acerta ganha pontos, e quem responde antes ganha mais.',
     ],
     escape: [
-      'Vocês estão presos! A TV mostra um cadeado de cada vez.',
+      'Vocês estão presos! Abram um cadeado de cada vez.',
       'Cada pista está em um celular só. Leiam em voz alta e juntem tudo.',
       'Qualquer um pode abrir. Cada erro tira 15 segundos do relógio.',
     ],
@@ -1009,7 +1016,7 @@ export const pt = {
       'Tem certeza? Acuse! Quem erra não pode acusar de novo.',
     ],
     treasure: [
-      'A ilha fica na TV. Cada celular tem pistas diferentes.',
+      'Todos veem a mesma ilha, mas cada celular tem pistas diferentes.',
       'Leiam em voz alta: juntas, as pistas só servem em uma casa.',
       'Votem onde cavar. São três pás, e as que sobram valem pontos.',
     ],
@@ -1021,7 +1028,7 @@ export const pt = {
     boss: [
       'Todos jogam no mesmo time, contra um robô gigante.',
       'Cada acerto no celular tira vida dele. Cada erro tira energia do grupo.',
-      'No ataque, a TV mostra uma cor. Todos tocam nela para se defender.',
+      'No ataque, aparece uma cor. Todos tocam nela para se defender.',
     ],
     bomb: [
       'Alguém começa com a bomba. Ninguém sabe quando ela explode.',

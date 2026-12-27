@@ -12,7 +12,7 @@ export const es: Messages = {
   errors: {
     unreachable: 'No se pudo conectar. Revisa tu internet e inténtalo de nuevo.',
     invalid_message: 'Algo salió mal. Inténtalo de nuevo.',
-    room_not_found: 'Sala no encontrada. Revisa el código en la TV.',
+    room_not_found: 'Sala no encontrada. Revisa el código.',
     room_full: 'La sala está llena.',
     screens_full: 'Esta sala ya tiene el máximo de pantallas.',
     name_taken: 'Ya hay alguien con ese apodo en la sala.',
@@ -36,10 +36,16 @@ export const es: Messages = {
   onPhone: '¿Estás en el celular?',
   enterRoom: 'Entra en una sala',
   roomCode: 'Código de la sala',
-  roomCodeHint: 'Está en la TV, debajo del código QR',
+  roomCodeHint: 'Está en la TV o en la invitación que recibiste',
   nickname: 'Tu apodo',
   avatar: 'Tu avatar',
   join: 'Entrar',
+  createHere: 'Crear sala solo en celulares',
+  createHereHint: 'Sin TV: cada uno juega en su aparato, juntos o a distancia.',
+  or: 'o',
+  invite: 'Invitar amigos',
+  inviteHint: 'Manda el enlace o muestra el código QR. Cada uno juega en su aparato.',
+  inviteCopied: '¡Enlace copiado!',
   avatars: {
     octopus: 'pulpo',
     fox: 'zorro',
@@ -160,7 +166,7 @@ export const es: Messages = {
   teams: ['Equipo Rosa', 'Equipo Lima'],
   teamAverage: 'Promedio de puntos de cada equipo',
   yourTeam: 'Elige tu equipo',
-  react: 'Reaccionar en la TV',
+  react: 'Reaccionar',
   reactions: {
     laugh: 'risa',
     love: 'corazón',
@@ -184,7 +190,7 @@ export const es: Messages = {
   upNext: (game: string) => `A continuación: ${game}`,
   endTournament: 'Terminar torneo',
   gameRunning: 'Juego en curso',
-  watchTv: 'Síguelo en la TV. Entras en la próxima partida.',
+  watchTv: 'Entras en la próxima partida.',
   highlights: {
     place: (text) => `${text}.º en el juego`,
     gamesWon: (_, count) => `ganó ${plural(count, 'juego', 'juegos')}`,
@@ -414,7 +420,8 @@ export const es: Messages = {
   tugLostYou: 'El otro equipo ganó la ronda.',
   // Perguntas da casa
   houseTitle: (count) => `Preguntas de la casa (${count})`,
-  houseHint: 'Se guardan solo en esta TV. Con tres o más, el juego aparece en la votación.',
+  houseHint:
+    'Se guardan solo en el aparato que creó la sala. Con tres o más, el juego aparece en la votación.',
   housePresenter: 'Tú escribiste las preguntas: ¡ahora solo presenta!',
   houseAdd: 'Agregar pregunta',
   houseWrong: 'Respuesta incorrecta',
@@ -461,7 +468,7 @@ export const es: Messages = {
   duelStreak: (count) => `¡ganó ${count} seguidas!`,
   duelYou: '¡Vas a duelo!',
   duelAgainst: 'Contra',
-  duelWatch: '¡Mira el duelo en la TV!',
+  duelWatch: '¡Mira el duelo!',
   duelCheer: 'Anima a',
   duelBetRight: '¡Apostaste bien!',
   duelBetWrong: 'Esta vez no.',
@@ -542,7 +549,7 @@ export const es: Messages = {
   fleetDraw: '¡Los dos mares quedaron vacíos!',
   fleetTarget: 'Mar enemigo',
   fleetOwn: 'Tu mar',
-  fleetSent: '¡Tiros listos! Mira la TV.',
+  fleetSent: '¡Tiros listos!',
   fleetLeft: (count) => plural(count, 'barco', 'barcos'),
   fleetYours: (count) => `Apunta al mar enemigo: ${plural(count, 'tiro', 'tiros')}`,
   // Magnata
@@ -581,7 +588,7 @@ export const es: Messages = {
   auctionBetween: (low, high) => `Vale de ${low} a ${high}`,
   auctionOver: (value) => `Vale más que ${value}`,
   auctionUnder: (value) => `Vale menos que ${value}`,
-  auctionSent: (value) => `¡Oferta de ${value} enviada! Mira la TV.`,
+  auctionSent: (value) => `¡Oferta de ${value} enviada!`,
   auctionBid: (value) => `Ofrecer ${value}`,
   // Detetive
   detectiveKinds: ['¿Quién?', '¿Con qué?', '¿Dónde?'],
@@ -704,7 +711,7 @@ export const es: Messages = {
   bossEnergy: 'Energía del grupo',
   bossHint: '¡Respondan en el celular: cada acierto le quita vida!',
   bossDefend: '¡Defiéndanse! Toquen el color',
-  bossLook: '¡Mira la TV y toca el color del ataque!',
+  bossLook: '¡Toca el color del ataque!',
   bossBlocked: 'Elección hecha. Esperando a los demás.',
   bossWon: '¡Jefe derrotado!',
   bossNext: 'Viene uno más fuerte.',
@@ -783,7 +790,7 @@ export const es: Messages = {
   roundCount: (count) => plural(count, 'ronda', 'rondas'),
   guides: {
     guess: [
-      'La TV muestra una pregunta cuya respuesta es un número.',
+      'Aparece una pregunta cuya respuesta es un número.',
       'Envía tu respuesta desde el celular. Nadie la ve.',
       'Cuanto más cerca, más puntos. En un empate, gana quien envió antes.',
     ],
@@ -833,12 +840,12 @@ export const es: Messages = {
       'Conversen y voten. Descubierto, el impostor aún puede adivinar la palabra.',
     ],
     likely: [
-      'La TV muestra una frase.',
+      'Aparece una frase.',
       'Vota por quien mejor encaje. Puedes votar por ti.',
       'Suma puntos quien votó con la mayoría.',
     ],
     truth: [
-      'La TV muestra una afirmación.',
+      'Aparece una afirmación.',
       'Elige tu seguridad y toca Verdadero o Falso.',
       'Más seguridad vale más puntos, pero fallar quita puntos.',
     ],
@@ -869,16 +876,16 @@ export const es: Messages = {
     ],
     draw: [
       'Una persona por vez recibe una palabra y la dibuja con el dedo en el celular.',
-      'La TV muestra el dibujo. Los demás escriben cuantos intentos quieran.',
+      'Todos ven el dibujo. Los demás escriben cuantos intentos quieran.',
       'Quien acierta antes gana más. Quien dibuja gana con cada acierto.',
     ],
     friends: [
       'Escribe en el celular una pregunta sobre ti, la respuesta correcta y dos falsas.',
-      'Una pregunta por vez aparece en la TV, y los demás responden.',
+      'Aparece una pregunta por vez, y los demás responden.',
       'Gana quien acierta, y también quien es bien conocido.',
     ],
     defuse: [
-      'La TV muestra la bomba. Cada celular tiene solo una parte del manual.',
+      'Todos ven la bomba. Cada celular tiene solo una parte del manual.',
       'Quien aprieta los botones no tiene la respuesta: los demás la buscan y la dicen.',
       'Cada error quita 10 segundos. Resuelvan todo antes de que se acabe el tiempo.',
     ],
@@ -893,7 +900,7 @@ export const es: Messages = {
       'Quien acierta suma puntos, y quien responde antes suma más.',
     ],
     escape: [
-      '¡Están encerrados! La TV muestra un candado a la vez.',
+      '¡Están encerrados! Abran un candado a la vez.',
       'Cada pista está en un solo celular. Léanlas en voz alta y júntenlas.',
       'Cualquiera puede abrir. Cada error quita 15 segundos del reloj.',
     ],
@@ -973,7 +980,7 @@ export const es: Messages = {
       '¿Tienes certeza? ¡Acusa! Quien se equivoca no acusa de nuevo.',
     ],
     treasure: [
-      'La isla está en la TV. Cada celular tiene pistas diferentes.',
+      'Todos ven la misma isla, pero cada celular tiene pistas diferentes.',
       'Léanlas en voz alta: juntas, solo sirven en una casilla.',
       'Voten dónde cavar. Son tres palas, y las que sobran dan puntos.',
     ],
@@ -985,7 +992,7 @@ export const es: Messages = {
     boss: [
       'Todos juegan en el mismo equipo, contra un robot gigante.',
       'Cada acierto en el celular le quita vida. Cada error le quita energía al grupo.',
-      'Cuando ataca, la TV muestra un color. Todos lo tocan para defenderse.',
+      'Cuando ataca, aparece un color. Todos lo tocan para defenderse.',
     ],
     bomb: [
       'Alguien empieza con la bomba. Nadie sabe cuándo explota.',

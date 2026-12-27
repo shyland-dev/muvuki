@@ -11,6 +11,34 @@
 } @else {
   @let lock = game().lock;
   <h1 class="headline">{{ t.escapeLocks[lock.kind] }}</h1>
+  @if (!socket.hasScreen()) {
+    @if (lock.kind === 'doors') {
+      <div class="view-doors">
+        @for (door of lock.doors; track $index) {
+          <span class="view-door" [style.background-color]="'var(--muvuki-ink-' + door.ink + ')'">
+            <mv-glyph [symbol]="door.symbol" /> {{ $index + 1 }}
+          </span>
+        }
+      </div>
+    } @else if (lock.kind === 'sum') {
+      <p class="sum">
+        @for (symbol of lock.symbols; track symbol) {
+          @if (!$first) {
+            <span>+</span>
+          }
+          <mv-glyph [symbol]="symbol" />
+        }
+      </p>
+    }
+    @if (game().lastTry; as last) {
+      <p class="lead">
+        <mv-player [playerId]="last.playerId" /> {{ t.escapeTried }}
+        @for (value of last.values; track $index) {
+          <strong><mv-combo-value [lock]="lock" [value]="value" /></strong>
+        }
+      </p>
+    }
+  }
   <section>
     <h2 class="lead">{{ t.escapeClues }}</h2>
     @for (clue of game().clues; track $index) {

@@ -52,7 +52,7 @@ export class RoomSocket {
   readonly status = signal<'idle' | 'connecting' | 'online' | 'reconnecting'>('idle');
   readonly error = signal<ClientError | null>(null);
   readonly closed = signal<CloseReason | null>(null);
-  /** Só a TV recebe. */
+  /** A TV recebe ou, sem ela, os celulares. */
   readonly reactions = signal<
     readonly { readonly id: number; readonly playerId: string; readonly reaction: Reaction }[]
   >([]);
@@ -60,6 +60,9 @@ export class RoomSocket {
   readonly you = computed(
     () => this.room()?.players.find((player) => player.id === this.room()?.you) ?? null,
   );
+
+  /** Sem TV na sala, o celular mostra também o que ficaria nela. */
+  readonly hasScreen = computed(() => this.room()?.hasScreen ?? true);
 
   /** Preenchido em vez de `you` para quem está na plateia. */
   readonly watcher = computed(

@@ -9,3 +9,31 @@ mv-color-pads {
 .life {
   --muvuki-meter-color: var(--muvuki-ink-0);
 }
+
+/* A cada golpe o elemento é recriado, e a animação recomeça. */
+.boss {
+  --muvuki-boss-size: calc(var(--shy-responsive-unit) * 64);
+
+  justify-self: center;
+  animation-name: muvuki-pop;
+  animation-duration: 250ms;
+}
+
+.attack {
+  --muvuki-ink-size: calc(var(--shy-responsive-unit) * 16);
+
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: calc(var(--shy-responsive-unit) * 6);
+  padding-right: calc(var(--shy-responsive-unit) * 6);
+  padding-bottom: calc(var(--shy-responsive-unit) * 6);
+  padding-left: calc(var(--shy-responsive-unit) * 6);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 6);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
+  color: var(--muvuki-on-player);
+  font-size: calc(var(--shy-responsive-unit) * 16);
+  font-weight: 700;
+  text-align: center;
+}
