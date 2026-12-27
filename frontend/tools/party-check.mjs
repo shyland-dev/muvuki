@@ -1333,21 +1333,27 @@ try {
     );
     // As etapas que faltam se repetem: só o álbum interessa.
     const { steps } = bots[0].room.game;
-    await device.evaluate(`window.albumWait = setInterval(() => {
-      const field = document.querySelector('input[name="line"]');
-      if (field) {
-        field.value = 'outra coisa';
-        field.dispatchEvent(new Event('input', { bubbles: true }));
-        setTimeout(() => document.querySelector('form button')?.click(), 50);
-      } else if (document.querySelector('app-sketch-pad'))
-        window.lastSocket.send(JSON.stringify({ type: 'game.action', action: { type: 'stroke',
-          round: ${bots[0].room.game.step}, isNew: true,
-          stroke: { color: 1, wide: true, points: [200, 200, 800, 500] } } })),
-        window.lastSocket.send('{"type":"game.action","action":{"type":"seen"}}');
-    }, 600)`);
-    await stage('telephone-album', 90_000);
-    await device.evaluate('clearInterval(window.albumWait)');
+    // O número da etapa é lido a cada vez: com o de antes, o servidor recusa o desenho, e o álbum perde uma página.
+    while (bots[0].room.game.phase === 'working') {
+      const { step } = bots[0].room.game;
+      const stroke = { color: 1, wide: true, points: [200, 200, 800, 500] };
+      const draw = [{ type: 'stroke', round: step, isNew: true, stroke }, { type: 'seen' }].map(
+        (action) => JSON.stringify({ type: 'game.action', action }),
+      );
+      await device.evaluate(`(() => {
+        const field = document.querySelector('input[name="line"]');
+        if (field) {
+          field.value = 'outra coisa';
+          field.dispatchEvent(new Event('input', { bubbles: true }));
+          setTimeout(() => document.querySelector('form button')?.click(), 50);
+        } else if (document.querySelector('app-sketch-pad'))
+          for (const message of ${JSON.stringify(draw)}) window.lastSocket.send(message);
+      })()`);
+      await sleep(600);
+    }
+    // Ninguém vota antes de o álbum inteiro ser conferido.
     for (const bot of bots) bot.waits = true;
+    await stage('telephone-album');
     await panel.waitFor(`document.querySelectorAll('.pages li').length === ${steps}`, 40_000);
     await stage('telephone-album');
     await device.evaluate(`document.querySelector('.page:not(:disabled)').click()`);
@@ -1537,11 +1543,11 @@ try {
       await device.waitFor(
         `document.querySelectorAll('.tile').length === ${index * 5} || !document.querySelector('input')`,
       );
-      if (index === 1)
-        assert(
-          !(await panel.evaluate('document.body.innerText')).includes(words[0]),
-          'a try leaked to the panel',
-        );
+      // Se o palpite for a própria palavra secreta, a rodada acaba, e o painel mostra a resposta.
+      if (index === 1) {
+        const isShown = (await panel.evaluate('document.body.innerText')).includes(words[0]);
+        assert(!isShown || bots[0].room.game.phase === 'reveal', 'a try leaked to the panel');
+      }
       if (!(await device.evaluate(`!!document.querySelector('input')`))) break;
     }
     await stage('word-reveal');

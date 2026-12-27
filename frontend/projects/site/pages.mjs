@@ -62,7 +62,7 @@ function layout({ key, title, description, pathOf, data, body, isMissing = false
     <meta property="og:description" content="${escape(description)}" />
     <meta property="og:url" content="${url}" />
     <meta property="og:locale" content="${{ pt: 'pt_BR', en: 'en_US', es: 'es_ES' }[key]}" />
-    <meta property="og:image" content="${ORIGIN}/images/share.png" />
+    <meta property="og:image" content="${ORIGIN}/images/${key}-share.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="${escape(site.title)}" />
@@ -139,7 +139,7 @@ function home(key) {
         name: 'Muvuki',
         url: ORIGIN + homePath(key),
         description: site.description(count),
-        image: `${ORIGIN}/images/share.png`,
+        image: `${ORIGIN}/images/${key}-share.jpg`,
         applicationCategory: 'GameApplication',
         operatingSystem: 'Any',
         browserRequirements: 'HTML5',
@@ -265,7 +265,7 @@ function gamePage(key, game) {
         name,
         url: ORIGIN + pathOf(key),
         description: summary,
-        image: `${ORIGIN}/images/share.png`,
+        image: `${ORIGIN}/images/${key}-share.jpg`,
         genre: site.kinds[kind][0],
         gamePlatform: ['TV', 'Smartphone', 'Tablet', 'PC'],
         applicationCategory: 'GameApplication',

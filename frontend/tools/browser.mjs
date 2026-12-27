@@ -1,8 +1,9 @@
 // Controle mínimo de um Chromium pelo protocolo de depuração (DevTools), sem dependências.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { existsSync, globSync } from 'node:fs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { WebSocket } from 'ws';
@@ -28,6 +29,21 @@ export function waitForOutput(child, stream, pattern) {
       fail(`process exited early (${signal ?? code})`);
     });
   });
+}
+
+/** Um Chromium atual, com as bibliotecas que o `legacy-chromium.sh` baixa para quem não as tem no sistema. */
+export function currentChromium() {
+  const legacy = process.env.CHROMIUM_68 ?? join(homedir(), '.cache/muvuki/chromium-68');
+  const binary = [
+    process.env.CHROMIUM,
+    '/usr/bin/google-chrome',
+    ...globSync(join(homedir(), '.cache/ms-playwright/chromium-*/chrome-linux64/chrome')),
+  ].find((path) => path && existsSync(path));
+  if (!binary) throw new Error('No current Chromium found: set CHROMIUM');
+  const env = binary.startsWith('/usr/')
+    ? {}
+    : { LD_LIBRARY_PATH: join(legacy, 'libs/usr/lib/x86_64-linux-gnu') };
+  return { binary, env };
 }
 
 /** Abre o navegador e devolve a página, com os erros de JS acumulados em `errors`. */

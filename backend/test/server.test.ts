@@ -111,6 +111,7 @@ test('serves the site, the panel and the player app', async () => {
     'player/index.html': 'player app',
     'site/index.html': 'home',
     'site/404.html': 'not found',
+    'site/share.html': '<meta property="og:image" content="https://muvuki.party/a.jpg" />',
     'site/site.css': 'css',
     'site/en/index.html': 'english home',
     'site/jogos/domino.html': 'dominoes',
@@ -153,6 +154,10 @@ test('serves the site, the panel and the player app', async () => {
     assert.deepEqual(await get('/panel/main.js'), [200, 'panel code', 'noindex']);
     assert.deepEqual(await get('/play/ABCDE'), [200, 'player app', 'noindex']);
     assert.deepEqual(await get('/', { host: 'staging.muvuki.party' }), [200, 'home', 'noindex']);
+    // A prévia do link usa a imagem do endereço compartilhado, e nada além de um endereço entra no HTML.
+    const image = async (host: string) => String((await get('/share', { host }))[1]);
+    assert.match(await image('staging.muvuki.party'), /"https:\/\/staging\.muvuki\.party\/a\.jpg"/);
+    assert.match(await image('"><script>'), /"https:\/\/muvuki\.party\/a\.jpg"/);
   } finally {
     await server.app.close();
     await rm(clientDir, { recursive: true });

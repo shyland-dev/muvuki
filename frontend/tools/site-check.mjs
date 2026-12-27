@@ -3,11 +3,9 @@
 // CHROMIUM=<caminho> escolhe o navegador. SCREENSHOTS=<pasta> grava uma tela por página e tamanho.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { existsSync, globSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
-import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { openBrowser, waitForOutput } from './browser.mjs';
+import { currentChromium, openBrowser, waitForOutput } from './browser.mjs';
 
 const PORT = 4480;
 const ORIGIN = `http://localhost:${PORT}`;
@@ -23,14 +21,7 @@ const SIZES = [
 const shots = process.env.SCREENSHOTS;
 if (shots) await mkdir(shots, { recursive: true });
 
-const binary = [
-  process.env.CHROMIUM,
-  '/usr/bin/google-chrome',
-  ...globSync(join(homedir(), '.cache/ms-playwright/chromium-*/chrome-linux64/chrome')),
-].find((path) => path && existsSync(path));
-if (!binary) throw new Error('No current Chromium found: set CHROMIUM');
-const libraries = join(homedir(), '.cache/muvuki/chromium-68/libs/usr/lib/x86_64-linux-gnu');
-const env = binary.startsWith('/usr/') ? {} : { LD_LIBRARY_PATH: libraries };
+const { binary, env } = currentChromium();
 
 const problems = [];
 const server = spawn(process.execPath, ['../backend/src/main.ts'], {
@@ -44,7 +35,13 @@ try {
   const paths = [...sitemap.matchAll(/<loc>https:\/\/muvuki\.party(.+?)<\/loc>/g)].map(
     ([, path]) => path,
   );
-  for (const path of [...paths, '/robots.txt', '/llms.txt', '/images/share.png', '/favicon.ico']) {
+  for (const path of [
+    ...paths,
+    '/robots.txt',
+    '/llms.txt',
+    '/images/pt-share.jpg',
+    '/favicon.ico',
+  ]) {
     const { status, redirected } = await fetch(ORIGIN + path);
     if (status !== 200 || redirected) problems.push(`${path} answers ${status}`);
   }

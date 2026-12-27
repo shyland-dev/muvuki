@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/banner.jpg" alt="Muvuki: jogos de festa grátis para jogar com os amigos" width="100%" /></p>
+
 # Muvuki
 
 Minigames de festa no navegador, de dois jeitos: com uma tela grande de painel e os aparelhos de controle, ou cada um só no próprio aparelho.
@@ -10,12 +12,142 @@ O **painel** é a tela que todos olham: uma TV, um monitor, um projetor ou um co
 
 Grátis, sem contas e sem instalar nada. Em desenvolvimento.
 
+## Prévia
+
+No painel, para todos verem:
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/images/race.webp" alt="Corrida Maluca no painel" /><br /><sub>Corrida Maluca</sub></td>
+    <td width="33%"><img src="docs/images/tycoon.webp" alt="Magnata no painel" /><br /><sub>Magnata</sub></td>
+    <td width="33%"><img src="docs/images/conquest.webp" alt="Conquista no painel" /><br /><sub>Conquista</sub></td>
+  </tr>
+  <tr>
+    <td width="33%"><img src="docs/images/domino.webp" alt="Dominó no painel" /><br /><sub>Dominó</sub></td>
+    <td width="33%"><img src="docs/images/detective.webp" alt="Detetive no painel" /><br /><sub>Detetive</sub></td>
+    <td width="33%"><img src="docs/images/groups.webp" alt="Quatro Grupos no painel" /><br /><sub>Quatro Grupos</sub></td>
+  </tr>
+  <tr>
+    <td width="33%"><img src="docs/images/queens.webp" alt="Rainhas no painel" /><br /><sub>Rainhas</sub></td>
+    <td width="33%"><img src="docs/images/suns.webp" alt="Sol e Lua no painel" /><br /><sub>Sol e Lua</sub></td>
+    <td width="33%"><img src="docs/images/sumo.webp" alt="Sumô no painel" /><br /><sub>Sumô</sub></td>
+  </tr>
+</table>
+
+No aparelho de cada pessoa:
+
+<p align="center">
+  <img src="frontend/projects/site/images/pt-race.webp" alt="Corrida Maluca no aparelho" width="30%" />
+  <img src="frontend/projects/site/images/pt-maze.webp" alt="Labirinto no aparelho" width="30%" />
+</p>
+
 ## Jogos
 
-- **Solo ou em grupo:** Chefão (todos contra um robô gigante), Labirinto (cooperativo), Palpite, Sabichão, Última Carta (sozinho, contra dois robôs), Vinte e Um, Palavra Secreta, Reflexo, Sequência, Conta Rápida, Cor Trocada, Verdade ou Mentira, O Intruso, Memória e Dedo Nervoso.
-- **De tabuleiro, a partir de 2 jogadores:** Dominó, Magnata, Leilão, Detetive, Corrida Maluca, Sumô, Batalha Naval (dois times) e Caça ao Tesouro (cooperativo). Com o painel, o tabuleiro fica nele, e a mão ou o plano de cada um, no aparelho.
-- **A partir de 2 jogadores:** Bomba-Relógio, Quatro em Linha e Pedra, Papel e Tesoura (um contra um), Cabo de Guerra e Conquista (dois times), Desarme a Bomba, Fuga, Pane na Nave e Sem Palavras (cooperativos).
-- **A partir de 3 jogadores:** Duelo (um contra um, com apostas), Espiões e Palavra Proibida (dois times, a partir de 4), Sintonia, Rabisco, Quem Me Conhece?, Impostor, Blefe, Frase Premiada, Quem é mais... e O Que Você Prefere?
+<!-- jogos -->
+
+**52 jogos**, com nome e regras em três idiomas:
+
+<details>
+<summary><b>Conversa e risada</b> (10)</summary>
+
+|                                                                              | Jogo                    | Como é                                                   | Jogadores |
+| ---------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------- | --------- |
+| <img src="frontend/projects/client/games/telephone.svg" alt="" width="40" /> | **Telefone Desenhado**  | A frase vira desenho, que vira frase, que vira confusão. | 3 ou mais |
+| <img src="frontend/projects/client/games/draw.svg" alt="" width="40" />      | **Rabisco**             | Um desenha no aparelho, os outros adivinham.             | 3 ou mais |
+| <img src="frontend/projects/client/games/tune.svg" alt="" width="40" />      | **Sintonia**            | Uma dica, uma escala e um ponto secreto.                 | 3 ou mais |
+| <img src="frontend/projects/client/games/friends.svg" alt="" width="40" />   | **Quem Me Conhece?**    | Perguntas da turma sobre a turma.                        | 3 ou mais |
+| <img src="frontend/projects/client/games/quips.svg" alt="" width="40" />     | **Frase Premiada**      | Complete a frase do jeito mais engraçado.                | 3 ou mais |
+| <img src="frontend/projects/client/games/stop.svg" alt="" width="40" />      | **Stop**                | Uma letra, cinco temas e pouco tempo para escrever.      | 2 ou mais |
+| <img src="frontend/projects/client/games/bluff.svg" alt="" width="40" />     | **Blefe**               | Invente uma mentira e ache a verdade.                    | 3 ou mais |
+| <img src="frontend/projects/client/games/impostor.svg" alt="" width="40" />  | **Impostor**            | Todos sabem a palavra, menos um. Descubra quem.          | 3 ou mais |
+| <img src="frontend/projects/client/games/likely.svg" alt="" width="40" />    | **Quem é mais...**      | Votem em quem combina com a frase.                       | 3 ou mais |
+| <img src="frontend/projects/client/games/rather.svg" alt="" width="40" />    | **O Que Você Prefere?** | Duas escolhas. Tente ficar com a maioria.                | 3 ou mais |
+
+</details>
+
+<details>
+<summary><b>Cooperativos</b> (7)</summary>
+
+|                                                                             | Jogo                | Como é                                              | Jogadores |
+| --------------------------------------------------------------------------- | ------------------- | --------------------------------------------------- | --------- |
+| <img src="frontend/projects/client/games/boss.svg" alt="" width="40" />     | **Chefão**          | Todos juntos contra um robô gigante.                | 1 ou mais |
+| <img src="frontend/projects/client/games/escape.svg" alt="" width="40" />   | **Fuga**            | Quatro cadeados, um relógio e pistas espalhadas.    | 2 ou mais |
+| <img src="frontend/projects/client/games/maze.svg" alt="" width="40" />     | **Labirinto**       | Cada aparelho tem uma direção do mesmo boneco.      | 1 ou mais |
+| <img src="frontend/projects/client/games/silent.svg" alt="" width="40" />   | **Sem Palavras**    | Números secretos em ordem, sem falar nada.          | 2 ou mais |
+| <img src="frontend/projects/client/games/ship.svg" alt="" width="40" />     | **Pane na Nave**    | Todos gritam ordens para salvar a nave.             | 2 ou mais |
+| <img src="frontend/projects/client/games/treasure.svg" alt="" width="40" /> | **Caça ao Tesouro** | Juntem as pistas para achar o tesouro na ilha.      | 2 ou mais |
+| <img src="frontend/projects/client/games/defuse.svg" alt="" width="40" />   | **Desarme a Bomba** | O manual está espalhado pelos aparelhos. Conversem! | 2 ou mais |
+
+</details>
+
+<details>
+<summary><b>Em times</b> (7)</summary>
+
+|                                                                             | Jogo                 | Como é                                           | Jogadores |
+| --------------------------------------------------------------------------- | -------------------- | ------------------------------------------------ | --------- |
+| <img src="frontend/projects/client/games/fleet.svg" alt="" width="40" />    | **Batalha Naval**    | Dois times, dois mares e muitos tiros.           | 2 ou mais |
+| <img src="frontend/projects/client/games/conquest.svg" alt="" width="40" /> | **Conquista**        | Dois times. Cada acerto toma uma casa do mapa.   | 2 ou mais |
+| <img src="frontend/projects/client/games/tug.svg" alt="" width="40" />      | **Cabo de Guerra**   | Dois times. Cada acerto puxa a corda.            | 2 ou mais |
+| <img src="frontend/projects/client/games/taboo.svg" alt="" width="40" />    | **Palavra Proibida** | Explique a palavra sem dizer as proibidas.       | 4 ou mais |
+| <img src="frontend/projects/client/games/mimic.svg" alt="" width="40" />    | **Mímica**           | Faça a cena sem falar, e o seu time adivinha.    | 4 ou mais |
+| <img src="frontend/projects/client/games/whoami.svg" alt="" width="40" />   | **Quem Sou Eu?**     | Todos sabem quem você é, menos você.             | 4 ou mais |
+| <img src="frontend/projects/client/games/spies.svg" alt="" width="40" />    | **Espiões**          | Dois times, uma dica e muitas palavras secretas. | 4 ou mais |
+
+</details>
+
+<details>
+<summary><b>Tabuleiro e cartas</b> (10)</summary>
+
+|                                                                              | Jogo                | Como é                                                        | Jogadores |
+| ---------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------- | --------- |
+| <img src="frontend/projects/client/games/memory.svg" alt="" width="40" />    | **Memória**         | Ache os pares virados para baixo.                             | 1 ou mais |
+| <img src="frontend/projects/client/games/lastcard.svg" alt="" width="40" />  | **Última Carta**    | Combine cor ou valor e fique sem cartas primeiro.             | 1 ou mais |
+| <img src="frontend/projects/client/games/blackjack.svg" alt="" width="40" /> | **Vinte e Um**      | Chegue perto de 21 e vença a banca.                           | 1 ou mais |
+| <img src="frontend/projects/client/games/tycoon.svg" alt="" width="40" />    | **Magnata**         | Compre a cidade e cobre aluguel de todos.                     | 2 ou mais |
+| <img src="frontend/projects/client/games/auction.svg" alt="" width="40" />   | **Leilão**          | Lances secretos por um baú misterioso.                        | 2 ou mais |
+| <img src="frontend/projects/client/games/detective.svg" alt="" width="40" /> | **Detetive**        | Quem levou o bolo, com quê e onde está?                       | 2 ou mais |
+| <img src="frontend/projects/client/games/race.svg" alt="" width="40" />      | **Corrida Maluca**  | Escolha quanto andar, sem repetir ninguém.                    | 2 ou mais |
+| <img src="frontend/projects/client/games/sumo.svg" alt="" width="40" />      | **Sumô**            | Programe seus passos e derrube os outros.                     | 2 ou mais |
+| <img src="frontend/projects/client/games/domino.svg" alt="" width="40" />    | **Dominó**          | Encaixe as peças nas pontas e acabe com a mão antes de todos. | 2 ou mais |
+| <img src="frontend/projects/client/games/four.svg" alt="" width="40" />      | **Quatro em Linha** | Um contra um, todas as duplas ao mesmo tempo.                 | 2 ou mais |
+
+</details>
+
+<details>
+<summary><b>Perguntas e palavras</b> (12)</summary>
+
+|                                                                           | Jogo                   | Como é                                          | Jogadores |
+| ------------------------------------------------------------------------- | ---------------------- | ----------------------------------------------- | --------- |
+| <img src="frontend/projects/client/games/guess.svg" alt="" width="40" />  | **Palpite**            | Chute o número mais perto da resposta.          | 1 ou mais |
+| <img src="frontend/projects/client/games/quiz.svg" alt="" width="40" />   | **Sabichão**           | Quatro opções, uma certa. Responda rápido.      | 1 ou mais |
+| <img src="frontend/projects/client/games/truth.svg" alt="" width="40" />  | **Verdade ou Mentira** | Um fato aparece. Aposte na sua certeza.         | 1 ou mais |
+| <img src="frontend/projects/client/games/word.svg" alt="" width="40" />   | **Palavra Secreta**    | Descubra a palavra de 5 letras em 6 tentativas. | 1 ou mais |
+| <img src="frontend/projects/client/games/odd.svg" alt="" width="40" />    | **O Intruso**          | Quatro palavras, uma não combina.               | 1 ou mais |
+| <img src="frontend/projects/client/games/groups.svg" alt="" width="40" /> | **Quatro Grupos**      | Separe 16 palavras em quatro grupos.            | 1 ou mais |
+| <img src="frontend/projects/client/games/queens.svg" alt="" width="40" /> | **Rainhas**            | Um quebra-cabeça de lógica contra o relógio.    | 1 ou mais |
+| <img src="frontend/projects/client/games/suns.svg" alt="" width="40" />   | **Sol e Lua**          | Complete o céu sem três iguais seguidos.        | 1 ou mais |
+| <img src="frontend/projects/client/games/path.svg" alt="" width="40" />   | **Um Traço Só**        | Ligue os números e passe por todas as casas.    | 1 ou mais |
+| <img src="frontend/projects/client/games/math.svg" alt="" width="40" />   | **Conta Rápida**       | Faça a conta de cabeça antes dos outros.        | 1 ou mais |
+| <img src="frontend/projects/client/games/bomb.svg" alt="" width="40" />   | **Bomba-Relógio**      | Responda para passar a bomba adiante.           | 2 ou mais |
+| <img src="frontend/projects/client/games/house.svg" alt="" width="40" />  | **Perguntas da Casa**  | As perguntas que o dono escreveu.               | 2 ou mais |
+
+</details>
+
+<details>
+<summary><b>Rapidez e reflexo</b> (6)</summary>
+
+|                                                                             | Jogo                       | Como é                                           | Jogadores |
+| --------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------ | --------- |
+| <img src="frontend/projects/client/games/taps.svg" alt="" width="40" />     | **Dedo Nervoso**           | Toque na tela o mais rápido que puder.           | 1 ou mais |
+| <img src="frontend/projects/client/games/reflex.svg" alt="" width="40" />   | **Reflexo**                | Toque assim que a tela mudar de cor.             | 1 ou mais |
+| <img src="frontend/projects/client/games/sequence.svg" alt="" width="40" /> | **Sequência**              | Decore as cores e repita. Cada rodada cresce.    | 1 ou mais |
+| <img src="frontend/projects/client/games/colors.svg" alt="" width="40" />   | **Cor Trocada**            | Escolha a cor da tinta, não a palavra escrita.   | 1 ou mais |
+| <img src="frontend/projects/client/games/rps.svg" alt="" width="40" />      | **Pedra, Papel e Tesoura** | Mata-mata: quem perde vira torcida do vencedor.  | 2 ou mais |
+| <img src="frontend/projects/client/games/duel.svg" alt="" width="40" />     | **Duelo**                  | Um contra um: quem vence fica, e o resto aposta. | 3 ou mais |
+
+</details>
+
+<!-- /jogos -->
 
 O servidor registra a hora de chegada de cada resposta: entre quem acerta, quem envia antes ganha mais pontos. A regra fica em `Game` (`register` e `speedBonus`) e vale para todo jogo com resposta certa.
 
@@ -96,6 +228,8 @@ node backend/tools/load.ts         # carga no limite de salas; servidor com TRUS
 ```
 
 O `check:no-panel` joga em salas sem painel, com um aparelho em um Chromium atual, todos os jogos (cerca de 1 minuto).
+
+O `build:showcase` refaz o banner de quem compartilha o link e, com `SCREENSHOTS` apontando para as capturas do `check:party`, a prévia e a lista de jogos deste README.
 
 O `check:site` abre o site público do celular à TV e confere todos os endereços do `sitemap.xml`.
 
