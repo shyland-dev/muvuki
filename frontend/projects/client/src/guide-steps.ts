@@ -20,13 +20,13 @@ const PAGE_MS = 9_000;
 
 /**
  * Como jogar: três passos ilustrados e exemplos do que pode acontecer. `--muvuki-guide-columns` põe os quadros
- * lado a lado. Com `paged`, para a TV, as páginas ocupam o mesmo lugar e se alternam sozinhas.
+ * lado a lado. Com `paged`, para o painel, as páginas ocupam o mesmo lugar e se alternam sozinhas.
  */
 @Component({
   selector: 'mv-guide-steps',
   imports: [GuideArt],
   template: `
-    <!-- Na TV falta altura: a página, as regras e as bolinhas dividem uma linha. -->
+    <!-- No painel falta altura: a página, as regras e as bolinhas dividem uma linha. -->
     <p class="rules">
       @if (paged()) {
         <strong>{{ current() ? i18n.text().examples : i18n.text().howToPlay }}</strong>

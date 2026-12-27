@@ -4,15 +4,15 @@ import { CLIENT_ROLE, RoomSocket } from './room-socket';
 const WATCH_MS = 5_000;
 
 /**
- * Impede a TV, sempre, e o celular, com sala aberta, de apagar ou bloquear a tela.
- * No celular usa o Wake Lock e, sem ele, um vídeo mudo atrás da página.
- * Na TV o vídeo toca sempre: a LG só segura o protetor de tela com vídeo em tela cheia, e em algumas o pedido
+ * Impede o painel, sempre, e o aparelho, com sala aberta, de apagar ou bloquear a tela.
+ * No aparelho usa o Wake Lock e, sem ele, um vídeo mudo atrás da página.
+ * No painel o vídeo toca sempre: a LG só segura o protetor de tela com vídeo em tela cheia, e em algumas o pedido
  * de Wake Lock nunca responde. `data-awake` no <html> mostra o que está valendo.
  */
 @Injectable({ providedIn: 'root' })
 export class KeepAwake {
   private readonly socket = inject(RoomSocket);
-  private readonly isTv = inject(CLIENT_ROLE) === 'screen';
+  private readonly isPanel = inject(CLIENT_ROLE) === 'screen';
   private lock: WakeLockSentinel | null = null;
   private video: HTMLVideoElement | null = null;
   private requesting = false;
@@ -30,15 +30,15 @@ export class KeepAwake {
       document.addEventListener(event, () => this.hold(true));
   }
 
-  /** A TV fica na tela inicial esperando alguém criar a sala: lá ela também não pode apagar. */
+  /** O painel fica na tela inicial esperando alguém criar a sala: lá a tela também não pode apagar. */
   private get isNeeded(): boolean {
-    return this.socket.room() !== null || this.isTv;
+    return this.socket.room() !== null || this.isPanel;
   }
 
   private hold(touched = false): void {
     if (!this.isNeeded || document.visibilityState !== 'visible') return;
     this.watch ??= setInterval(() => this.check(), WATCH_MS);
-    if (this.isTv) void this.playVideo(touched);
+    if (this.isPanel) void this.playVideo(touched);
     void this.requestLock();
   }
 
@@ -54,14 +54,14 @@ export class KeepAwake {
     this.requesting = false;
     // A sala pode ter fechado durante o pedido.
     if (!this.isNeeded) return this.release();
-    if (this.isTv) return;
+    if (this.isPanel) return;
     if (this.lock) {
       this.stopVideo();
       document.documentElement.dataset['awake'] = 'lock';
     } else await this.playVideo();
   }
 
-  /** A TV pode parar o vídeo sozinha, por exemplo ao trocar de entrada: parado, ele é criado de novo. */
+  /** O painel pode parar o vídeo sozinho, por exemplo ao trocar de entrada: parado, ele é criado de novo. */
   private check(): void {
     if (!this.video || document.visibilityState !== 'visible') return;
     const { currentTime } = this.video;
@@ -82,10 +82,10 @@ export class KeepAwake {
     delete document.documentElement.dataset['awake'];
   }
 
-  /** Na TV, com som: a trilha é silenciosa, mas vídeo mudo pode não contar como vídeo tocando. */
+  /** No painel, com som: a trilha é silenciosa, mas vídeo mudo pode não contar como vídeo tocando. */
   private async playVideo(touched = false): Promise<void> {
     const video = (this.video ??= this.createVideo());
-    if (touched && this.isTv) video.muted = false;
+    if (touched && this.isPanel) video.muted = false;
     if (!video.paused) return;
     try {
       await video.play();
@@ -107,7 +107,7 @@ export class KeepAwake {
   private createVideo(): HTMLVideoElement {
     const video = document.createElement('video');
     video.className = 'awake-video';
-    video.muted = !this.isTv;
+    video.muted = !this.isPanel;
     // Em vez de `loop`: cada volta conta como um vídeo novo começando.
     video.addEventListener('ended', () => void this.playVideo());
     video.setAttribute('playsinline', '');

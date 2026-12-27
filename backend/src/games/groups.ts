@@ -69,7 +69,7 @@ interface Progress {
   last: GroupsView['yourLast'];
 }
 
-/** Dezesseis palavras e quatro grupos escondidos. Todos procuram ao mesmo tempo, cada um no seu celular. */
+/** Dezesseis palavras e quatro grupos escondidos. Todos procuram ao mesmo tempo, cada um no seu aparelho. */
 export class GroupsGame extends Game {
   private round = 0;
   private phase: GroupsView['phase'] = 'playing';

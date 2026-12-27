@@ -160,7 +160,7 @@ li::marker {
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 8);
   background-color: var(--shy-neutral-900);
 }
-.shots .tv {
+.shots .screen {
   width: 84%;
   margin-right: auto;
   margin-left: auto;
@@ -218,10 +218,10 @@ li::marker {
   text-align: center;
   text-decoration-line: none;
 }
-.phones {
+.devices {
   background-color: var(--shy-color-primary);
 }
-.tv.button {
+.screen.button {
   color: var(--shy-color-primary-text);
 }
 .button:hover {

@@ -90,7 +90,7 @@ export class TelephoneGame extends Game {
   override view(viewer: string | null, now: number): TelephoneView {
     const participating = this.isPlaying(viewer);
     const isWorking = this.phase === 'working';
-    // Com a TV, os desenhos do álbum ficam só nela.
+    // Com o painel, os desenhos do álbum ficam só nele.
     const seesDrawings = viewer === null || !this.context.hasScreen();
     const byPage = (index: number) =>
       [...this.likes].flatMap(([id, page]) => (page === index ? [id] : []));

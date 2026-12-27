@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { PlayerChip } from './player-chip';
 import { REACTION_MS, RoomSocket } from './room-socket';
 
-/** Reações que sobem pela tela: na TV ou, sem ela, em cada celular. Só `transform` e `opacity`, leves para as TVs antigas. */
+/** Reações que sobem pela tela: no painel ou, sem ele, em cada aparelho. Só `transform` e `opacity`, leves para as TVs antigas. */
 @Component({
   selector: 'mv-reactions',
   imports: [PlayerChip],

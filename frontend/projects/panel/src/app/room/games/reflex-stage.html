@@ -1,0 +1,35 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.reflex.name }} {{ game().round }}/{{ game().rounds }}</span>
+</header>
+<section class="stage-center">
+  @switch (game().phase) {
+    @case ('waiting') {
+      <h1 class="headline">{{ t.eyesOnDevice }}</h1>
+      <p class="lead">{{ t.reflexHint }}</p>
+    }
+    @case ('go') {
+      <h1 class="huge">{{ t.now }}</h1>
+    }
+    @case ('reveal') {
+      <h1 class="headline">{{ t.fastest }}</h1>
+      <ol class="board">
+        @for (entry of game().result; track entry.playerId) {
+          <li>
+            <span><mv-player [playerId]="entry.playerId" /></span>
+            <span>
+              {{
+                entry.falseStart
+                  ? t.falseStart
+                  : entry.reactionMs === null
+                    ? t.didNotTap
+                    : entry.reactionMs + ' ms'
+              }}
+            </span>
+            <span class="points">+{{ entry.points }}</span>
+          </li>
+        }
+      </ol>
+    }
+  }
+</section>

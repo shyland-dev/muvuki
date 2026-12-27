@@ -25,9 +25,9 @@ export interface GameContext {
   readonly teamOf: (playerId: string) => Team | null;
   /** De 0 (inclusive) a 1 (exclusive). */
   readonly random: () => number;
-  /** Falso nas salas só de celulares: o que a TV mostraria vai para os jogadores. */
+  /** Falso nas salas sem painel: o que o painel mostraria vai para os jogadores. */
   readonly hasScreen: () => boolean;
-  /** Manda algo só para quem mostra o jogo (as telas ou, sem elas, os celulares), sem o estado inteiro. */
+  /** Manda algo só para quem mostra o jogo (as telas ou, sem elas, os aparelhos), sem o estado inteiro. */
   readonly toViewers: (message: ServerMessage, exceptId?: string) => void;
 }
 
@@ -105,7 +105,7 @@ export abstract class Game {
   abstract advance(now: number): void;
   /** Encerra a etapa antes do prazo se ninguém mais falta. Chamado também quando alguém cai. */
   abstract settle(now: number): void;
-  /** Visão de um jogador ou, com `viewer` nulo, da TV. Segredos só podem sair para o próprio dono. */
+  /** Visão de um jogador ou, com `viewer` nulo, do painel. Segredos só podem sair para o próprio dono. */
   abstract view(viewer: string | null, now: number): GameView;
 
   /** O que um robô faz agora. `skill`, de 0 a 1, é a chance de acertar. Nulo: nada a fazer. */

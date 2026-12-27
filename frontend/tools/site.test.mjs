@@ -40,7 +40,7 @@ test('structured data is valid JSON', () => {
 test('every internal link leads somewhere', () => {
   const isServed = (link) => {
     const path = link.split('#')[0].slice(1);
-    if (/^(tv|play)\//.test(path)) return true;
+    if (/^(panel|play)\//.test(path)) return true;
     if (path.includes('.')) {
       const name = path.replace('game-icons/', '');
       const folders = ['site/', 'brand/', 'brand/icons/', 'client/games/'];

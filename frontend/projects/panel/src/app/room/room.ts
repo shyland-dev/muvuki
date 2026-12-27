@@ -1,0 +1,198 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  Logo,
+  Confetti,
+  Countdown,
+  Elapsed,
+  GuideSteps,
+  GameIcon,
+  Highlights,
+  I18n,
+  KeepAwake,
+  PlayerChip,
+  Reactions,
+  RoomSocket,
+  Sound,
+  formatDuration,
+  matchTotals,
+  OfflinePlayers,
+  StartingBar,
+  TeamScores,
+  UpdateNotice,
+  nextTournamentGame,
+  standings,
+  teamStandings,
+} from '@muvuki/client';
+import { LIMITS, TOURNAMENT, type GameId } from '@muvuki/shared';
+import { ButtonComponent } from '@shyland-dev/ui';
+import { GuessStage } from './games/guess-stage';
+import { BlackjackStage } from './games/blackjack-stage';
+import { ChoiceStage } from './games/choice-stage';
+import { LastCardStage } from './games/last-card-stage';
+import { SequenceStage } from './games/sequence-stage';
+import { WordStage } from './games/word-stage';
+import { ImpostorStage } from './games/impostor-stage';
+import { ReflexStage } from './games/reflex-stage';
+import { StopStage } from './games/stop-stage';
+import { GroupsStage } from './games/groups-stage';
+import { PuzzleStage } from './games/puzzle-stage';
+import { TelephoneStage } from './games/telephone-stage';
+import { TabooStage } from './games/taboo-stage';
+import { BluffStage } from './games/bluff-stage';
+import { MemoryStage } from './games/memory-stage';
+import { TapsStage } from './games/taps-stage';
+import { BombStage } from './games/bomb-stage';
+import { BossStage } from './games/boss-stage';
+import { EscapeStage } from './games/escape-stage';
+import { TugStage } from './games/tug-stage';
+import { TycoonStage } from './games/tycoon-stage';
+import { AuctionStage } from './games/auction-stage';
+import { DetectiveStage } from './games/detective-stage';
+import { TreasureStage } from './games/treasure-stage';
+import { DominoStage } from './games/domino-stage';
+import { RaceStage } from './games/race-stage';
+import { SumoStage } from './games/sumo-stage';
+import { FleetStage } from './games/fleet-stage';
+import { DuelStage } from './games/duel-stage';
+import { RpsStage } from './games/rps-stage';
+import { SpiesStage } from './games/spies-stage';
+import { ShipStage } from './games/ship-stage';
+import { MazeStage } from './games/maze-stage';
+import { SilentStage } from './games/silent-stage';
+import { FourStage } from './games/four-stage';
+import { ConquestStage } from './games/conquest-stage';
+import { DefuseStage } from './games/defuse-stage';
+import { TuneStage } from './games/tune-stage';
+import { DrawStage } from './games/draw-stage';
+import { FriendsStage } from './games/friends-stage';
+import { Lobby } from './lobby';
+import { ShowRoom } from './show-room';
+
+/** O Chromium 68 só tem o nome com prefixo. */
+function enterFullscreen(): void {
+  const page = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
+  if (page.requestFullscreen) page.requestFullscreen().catch(() => undefined);
+  else page.webkitRequestFullscreen?.();
+}
+
+@Component({
+  selector: 'app-room',
+  imports: [
+    GameIcon,
+    Logo,
+    ButtonComponent,
+    BlackjackStage,
+    BluffStage,
+    StopStage,
+    GroupsStage,
+    PuzzleStage,
+    TelephoneStage,
+    TabooStage,
+    MemoryStage,
+    TapsStage,
+    BombStage,
+    BossStage,
+    TugStage,
+    TycoonStage,
+    AuctionStage,
+    DetectiveStage,
+    TreasureStage,
+    DominoStage,
+    RaceStage,
+    SumoStage,
+    FleetStage,
+    DuelStage,
+    RpsStage,
+    SpiesStage,
+    ShipStage,
+    MazeStage,
+    SilentStage,
+    FourStage,
+    ConquestStage,
+    EscapeStage,
+    DefuseStage,
+    TuneStage,
+    DrawStage,
+    FriendsStage,
+    ChoiceStage,
+    Confetti,
+    Countdown,
+    Elapsed,
+    GuideSteps,
+    Highlights,
+    LastCardStage,
+    SequenceStage,
+    WordStage,
+    GuessStage,
+    ImpostorStage,
+    Lobby,
+    PlayerChip,
+    Reactions,
+    ReflexStage,
+    OfflinePlayers,
+    ShowRoom,
+    StartingBar,
+    TeamScores,
+    UpdateNotice,
+  ],
+  templateUrl: './room.html',
+  styleUrl: './room.scss',
+  host: { '[class.crowd]': 'isCrowd()' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class RoomPage {
+  /** Endereço completo: dentro de uma variável de CSS, o relativo partiria do arquivo de estilos. */
+  protected iconOf(id: GameId): string {
+    return `url("${new URL(`games/${id}.svg`, document.baseURI).href}")`;
+  }
+
+  protected readonly i18n = inject(I18n);
+  protected readonly socket = inject(RoomSocket);
+  protected readonly sound = inject(Sound);
+  protected readonly notice = computed(() => {
+    const closed = this.socket.closed();
+    const error = this.socket.error();
+    return closed ? this.i18n.text().closed[closed] : error ? this.i18n.text().errors[error] : null;
+  });
+  protected readonly formatDuration = formatDuration;
+  protected readonly totals = computed(() => matchTotals(this.socket.room()?.match?.rounds ?? []));
+  protected readonly standings = computed(() => standings(this.socket.room()));
+  protected readonly hasTeams = computed(() => teamStandings(this.standings()).length > 0);
+  /** Muita gente: as listas ficam mais compactas. */
+  protected readonly isCrowd = computed(
+    () => (this.socket.room()?.players.length ?? 0) > LIMITS.crowd,
+  );
+  /** Quantos da plateia já apostaram. */
+  protected readonly bets = computed(
+    () => this.socket.room()?.audience.filter((person) => person.hasPicked).length ?? 0,
+  );
+  protected readonly firstPlace = computed(() => this.i18n.number(TOURNAMENT.firstPlace));
+  protected readonly nextTournamentGame = nextTournamentGame;
+  /** Quem está em primeiro no torneio. */
+  protected readonly winners = computed(() =>
+    this.standings().filter((player) => player.position === 1 && player.score > 0),
+  );
+
+  constructor() {
+    inject(KeepAwake);
+    // O primeiro toque ou tecla põe a página em tela cheia: some a barra do navegador e o vídeo do `KeepAwake` cobre a tela.
+    for (const event of ['click', 'keydown'])
+      document.addEventListener(event, enterFullscreen, { once: true });
+    if (this.socket.session()) this.socket.connect();
+  }
+
+  protected create(): void {
+    this.socket.connect({
+      type: 'screen.create',
+      language: this.i18n.language(),
+      seen: this.socket.seenQuestions(),
+      house: this.socket.houseQuestions(),
+    });
+  }
+
+  protected points(playerId: string): number {
+    return (
+      this.socket.room()?.results?.scores.find((entry) => entry.playerId === playerId)?.points ?? 0
+    );
+  }
+}

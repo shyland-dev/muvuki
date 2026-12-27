@@ -77,9 +77,9 @@ export const GAME_PAGES = {
   ],
   quiz: [
     'quiz',
-    'O quiz clássico de conhecimentos gerais, com quatro alternativas e bônus para quem responde antes. A TV mostra a pergunta, e cada celular vira o botão de resposta.',
-    'The classic general knowledge quiz, with four options and a bonus for answering first. The TV shows the question and every phone becomes a buzzer.',
-    'El clásico quiz de cultura general, con cuatro opciones y un bono para quien responde antes. La TV muestra la pregunta y cada celular se vuelve un pulsador.',
+    'O quiz clássico de conhecimentos gerais, com quatro alternativas e bônus para quem responde antes. A tela grande mostra a pergunta, e cada celular vira o botão de resposta.',
+    'The classic general knowledge quiz, with four options and a bonus for answering first. The big screen shows the question and every phone becomes a buzzer.',
+    'El clásico quiz de cultura general, con cuatro opciones y un bono para quien responde antes. La pantalla grande muestra la pregunta y cada celular se vuelve un pulsador.',
   ],
   truth: [
     'quiz',
@@ -215,9 +215,9 @@ export const GAME_PAGES = {
   ],
   sumo: [
     'board',
-    'Três passos programados em segredo e revelados ao mesmo tempo, em uma plataforma que encolhe. Metade estratégia, metade desastre, com gargalhada garantida na TV.',
-    'Three steps planned in secret and revealed at the same time, on a shrinking platform. Half strategy, half disaster, and always good for a laugh on the TV.',
-    'Tres pasos programados en secreto y revelados al mismo tiempo, en una plataforma que se encoge. Mitad estrategia, mitad desastre, con risas aseguradas en la TV.',
+    'Três passos programados em segredo e revelados ao mesmo tempo, em uma plataforma que encolhe. Metade estratégia, metade desastre, com gargalhada garantida na tela grande.',
+    'Three steps planned in secret and revealed at the same time, on a shrinking platform. Half strategy, half disaster, and always good for a laugh on the big screen.',
+    'Tres pasos programados en secreto y revelados al mismo tiempo, en una plataforma que se encoge. Mitad estrategia, mitad desastre, con risas aseguradas en la pantalla grande.',
   ],
   domino: [
     'board',

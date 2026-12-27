@@ -25,10 +25,10 @@
   "files": [],
   "references": [
     {
-      "path": "./projects/tv/tsconfig.app.json"
+      "path": "./projects/panel/tsconfig.app.json"
     },
     {
-      "path": "./projects/phone/tsconfig.app.json"
+      "path": "./projects/player/tsconfig.app.json"
     }
   ]
 }

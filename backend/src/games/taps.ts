@@ -2,7 +2,7 @@ import type { GameAction, TapsView } from '@muvuki/shared';
 import { Game, type GameContext, type RobotMove } from './game.ts';
 
 const WAIT_MS = 4_000;
-/** Folga para a última contagem de cada celular chegar. */
+/** Folga para a última contagem de cada aparelho chegar. */
 const GRACE_MS = 700;
 const REVEAL_MS = 7_000;
 /** Ninguém toca mais rápido que isso, nem com vários dedos. */
@@ -11,7 +11,7 @@ const POINTS_PER_RATE = 10;
 const MAX_POINTS = 150;
 const WINNER_BONUS = 25;
 
-/** Corrida de toques: o celular conta e o servidor confere se é possível. */
+/** Corrida de toques: o aparelho conta e o servidor confere se é possível. */
 export class TapsGame extends Game {
   private round = 0;
   private phase: TapsView['phase'] = 'waiting';

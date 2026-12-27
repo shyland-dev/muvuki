@@ -368,7 +368,7 @@ export function createBots({ port, language, problems, bots }) {
 
   const secrets = () => bots().map((bot) => ({ id: bot.room.you, ...bot.room.game?.secret }));
   const secretWord = () => secrets().find((secret) => secret.word)?.word;
-  /** Se nenhum simulado é o impostor, é o celular, que entrou primeiro. */
+  /** Se nenhum simulado é o impostor, é o aparelho, que entrou primeiro. */
   const impostorId = () => secrets().find((secret) => secret.impostor)?.id ?? 'p1';
 
   return { Bot, Guest, secrets, secretWord, impostorId, words: WORDS };
