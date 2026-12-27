@@ -25,6 +25,8 @@ import { Domino } from './domino-tile';
 import { Chest } from './chest';
 import { Glyph } from './glyph';
 import { UltimateBoardView } from './ultimate-board';
+import { Shirt } from './shirt';
+import { TaleCard } from './tale-card';
 import { TerrainIcon } from './terrain-icon';
 import { RaceMark } from './race-mark';
 import { SeaMap } from './sea-map';
@@ -48,6 +50,9 @@ export type Art =
   | { readonly inkOptions: number }
   /** Cartas da Memória. Nula: virada para baixo. */
   | { readonly faces: readonly (Avatar | null)[] }
+  | { readonly shirt: string }
+  /** Cartas do Mil Histórias. `best`: a de quem contou. */
+  | { readonly tales: readonly number[]; readonly best?: number }
   | { readonly bomb: true }
   | { readonly boss: true }
   /** Posição do nó, de -100 a 100. */
@@ -332,6 +337,12 @@ export const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { bubbles: ['A', 'B', 'A'] },
     { bubbles: ['+100', '0', '+100'], best: 0 },
   ],
+  shirts: [{ drawing: FISH }, { shirt: '...' }, { bubbles: ['+60', '+20', '+20'], best: 0 }],
+  tales: [
+    { bubbles: ['“...”', '?', '?'], best: 0 },
+    { tales: [17, 3, 24] },
+    { tales: [17, 3, 24], best: 1 },
+  ],
   bluff: [
     { bubbles: ['...', '...', '...'] },
     { options: ['A', 'B', 'C', 'D'], right: 1 },
@@ -403,6 +414,8 @@ function widthOf(art: Art | string): number {
   if ('cards' in art) return row(art.cards.length, 24);
   if ('inks' in art) return row(art.inks.length, 20);
   if ('marks' in art) return row(art.marks.length, 'race' in art ? 28 : 18);
+  if ('shirt' in art) return 80;
+  if ('tales' in art) return row(art.tales.length, 30);
   if ('faces' in art) return row(art.faces.length, 30);
   if ('symbols' in art) return row(art.symbols.length, 32);
   if ('arrows' in art) return row(art.arrows.length, 26);
@@ -429,6 +442,8 @@ const ROOM = 128;
     PathBoard,
     QueensBoard,
     SunsBoard,
+    Shirt,
+    TaleCard,
     TerrainIcon,
     Domino,
     RaceMark,
@@ -539,6 +554,12 @@ const ROOM = 128;
             }
           </span>
         }
+      } @else if ('shirt' in art) {
+        <mv-shirt [shirt]="{ strokes: fish, text: art.shirt, fabric: 1 }" />
+      } @else if ('tales' in art) {
+        @for (card of art.tales; track $index) {
+          <mv-tale-card class="tale" [class.best]="art.best === $index" [card]="card" />
+        }
       } @else if ('bomb' in art) {
         <mv-bomb />
       } @else if ('symbols' in art) {
@@ -597,6 +618,20 @@ const ROOM = 128;
 
     mv-ultimate-board {
       width: calc(var(--muvuki-piece) * 58);
+    }
+
+    mv-shirt {
+      --muvuki-shirt: calc(var(--muvuki-piece) * 80);
+    }
+
+    .tale {
+      width: calc(var(--muvuki-piece) * 30);
+    }
+
+    .tale.best {
+      outline-width: calc(var(--muvuki-piece) * 2);
+      outline-style: solid;
+      outline-color: var(--muvuki-accent-400);
     }
 
     .drawing {
@@ -874,6 +909,7 @@ const ROOM = 128;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GuideArt {
+  protected readonly fish = FISH;
   readonly pieces = input.required<readonly (Art | string)[]>();
   protected readonly sideOf = (regions: readonly number[]) => Math.sqrt(regions.length);
   protected readonly i18n = inject(I18n);

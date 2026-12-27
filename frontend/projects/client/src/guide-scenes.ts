@@ -76,6 +76,52 @@ export const SCENES: Record<GameId, readonly Scene[]> = {
       'Más de la mitad de los demás la rechazó: la respuesta cae.',
     ),
   ],
+  shirts: [
+    say(
+      [{ drawing: FISH }, { text: '“...”' }, '>', { shirt: '...' }],
+      'Você recebe desenhos e frases dos outros. A graça está na combinação.',
+      'You get drawings and lines made by others. The fun is in how you combine them.',
+      'Recibes dibujos y frases de los demás. La gracia está en la combinación.',
+    ),
+    say(
+      [people(['+60', '+20', '+20'], 0)],
+      'Cada duelo vale até 60 para quem montou e 20 para cada autor, conforme os votos.',
+      'Each duel is worth up to 60 to the maker and 20 to each author, depending on the votes.',
+      'Cada duelo vale hasta 60 para quien la armó y 20 para cada autor, según los votos.',
+    ),
+    say(
+      [{ shirt: '...' }, people(['+100'], 0)],
+      'Quem vence continua e enfrenta a próxima. A última de pé ganha 100, e os autores, 50 cada.',
+      'The winner stays and faces the next one. The last one standing earns 100, and its authors 50 each.',
+      'La que gana sigue y enfrenta a la próxima. La última en pie gana 100, y sus autores, 50 cada uno.',
+    ),
+  ],
+  tales: [
+    yes(
+      [{ tales: [44] }, '>', people(['“Olá?”'])],
+      'Boa pista: faz pensar na carta, mas também serve para outras.',
+      'A good clue: it brings the card to mind but could fit others too.',
+      'Buena pista: hace pensar en la carta, pero también sirve para otras.',
+    ),
+    no(
+      [people(['✓', '✓', '✓']), '>', people(['0'])],
+      'Todos acharam: fácil demais. Quem contou fica sem pontos, e os outros ganham 50.',
+      'Everyone found it: too easy. The storyteller gets nothing and the others get 50.',
+      'Todos la encontraron: muy fácil. Quien contó no gana nada, y los demás ganan 50.',
+    ),
+    no(
+      [people(['×', '×', '×']), '>', people(['0'])],
+      'Ninguém achou: difícil demais. Também não vale para quem contou.',
+      'Nobody found it: too hard. The storyteller gets nothing either.',
+      'Nadie la encontró: muy difícil. Tampoco vale para quien contó.',
+    ),
+    yes(
+      [{ tales: [9], best: 0 }, people(['+30', '+30'])],
+      'Cada voto na sua carta vale 30 pontos.',
+      'Each vote for your card is worth 30 points.',
+      'Cada voto por tu carta vale 30 puntos.',
+    ),
+  ],
   quips: [
     yes(
       [people(['A?', 'B!', 'C?'], 1)],

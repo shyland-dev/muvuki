@@ -174,15 +174,16 @@ async function playRoom(index) {
       await page.waitFor(`window.lastRoom.leadingVote === '${id}'`);
       await send({ type: 'host.start' });
       await page.waitFor(`window.lastRoom.phase === 'playing'`);
-      const deadline = Date.now() + (id === 'telephone' ? ALBUM_MS : GAME_MS);
+      const deadline = Date.now() + (id === 'telephone' || id === 'shirts' ? ALBUM_MS : GAME_MS);
       let isOver = false;
       while (!isOver && Date.now() < deadline) {
         host.room = await page.evaluate('window.lastRoom');
         const { game, phase } = host.room;
         if (phase !== 'playing') break;
-        const isYours = [game.turn, game.holder, game.artistId, game.operatorId, game.guideId];
+        const { turn, holder, artistId, operatorId, guideId, tellerId } = game;
+        const isYours = [turn, holder, artistId, operatorId, guideId, tellerId];
         const isYourBoard = game.boards?.some(
-          ({ players, turn, result }) => result === null && players[turn] === host.room.you,
+          (board) => board.result === null && board.players[board.turn] === host.room.you,
         );
         const role = isYourBoard || isYours.includes(host.room.you) ? '-yours' : '';
         const task = game.task?.kind ? `-${game.task.kind}` : '';
@@ -191,7 +192,7 @@ async function playRoom(index) {
         isOver = game.phase === 'reveal';
         host.play(game);
         // O traço não gera um estado novo: é o "pronto" que faz os outros continuarem.
-        if (game.task?.kind === 'draw')
+        if (game.task?.kind === 'draw' || `${id}-${game.phase}` === 'shirts-drawing')
           await send({ type: 'game.action', action: { type: 'seen' } });
         await sleep(100);
       }

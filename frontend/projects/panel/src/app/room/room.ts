@@ -6,7 +6,6 @@ import {
   EffectsMode,
   Elapsed,
   Fullscreen,
-  GuideSteps,
   GameIcon,
   PointParts,
   TurnFrame,
@@ -27,6 +26,7 @@ import {
   standings,
   teamStandings,
 } from '@muvuki/client';
+import { GuideSteps } from '@muvuki/client/guide';
 import { LIMITS, TOURNAMENT, type GameId } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { GuessStage } from './games/guess-stage';
@@ -40,6 +40,8 @@ import { ReflexStage } from './games/reflex-stage';
 import { StopStage } from './games/stop-stage';
 import { GroupsStage } from './games/groups-stage';
 import { PuzzleStage } from './games/puzzle-stage';
+import { ShirtsStage } from './games/shirts-stage';
+import { TalesStage } from './games/tales-stage';
 import { TelephoneStage } from './games/telephone-stage';
 import { TabooStage } from './games/taboo-stage';
 import { BluffStage } from './games/bluff-stage';
@@ -83,6 +85,8 @@ import { ShowRoom } from './show-room';
     StopStage,
     GroupsStage,
     PuzzleStage,
+    ShirtsStage,
+    TalesStage,
     TelephoneStage,
     TabooStage,
     MemoryStage,

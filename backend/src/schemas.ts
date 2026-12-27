@@ -90,6 +90,17 @@ const action = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('lie'), text: text(LIMITS.quipLength) }),
   z.object({
+    type: z.literal('shirt'),
+    drawing: z.number().int().min(0),
+    phrase: z.number().int().min(0),
+  }),
+  z.object({
+    type: z.literal('tale'),
+    round: z.number().int(),
+    card: z.number().int().min(0),
+    clue: text(LIMITS.quipLength).optional(),
+  }),
+  z.object({
     type: z.literal('answers'),
     round: z.number().int(),
     values: z.array(optionalText(LIMITS.stopLength)).max(5),

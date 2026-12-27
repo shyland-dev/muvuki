@@ -66,6 +66,11 @@
                 "output": "games"
               },
               {
+                "glob": "*.svg",
+                "input": "projects/client/tales",
+                "output": "tales"
+              },
+              {
                 "glob": "awake.*",
                 "input": "projects/client/media",
                 "output": "media"
@@ -190,6 +195,11 @@
                 "glob": "*.svg",
                 "input": "projects/client/games",
                 "output": "games"
+              },
+              {
+                "glob": "*.svg",
+                "input": "projects/client/tales",
+                "output": "tales"
               },
               {
                 "glob": "*.svg",

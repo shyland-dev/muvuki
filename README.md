@@ -45,10 +45,10 @@ No aparelho de cada pessoa:
 
 <!-- jogos -->
 
-**53 jogos**, com nome e regras em três idiomas:
+**55 jogos**, com nome e regras em três idiomas:
 
 <details>
-<summary><b>Conversa e risada</b> (10)</summary>
+<summary><b>Conversa e risada</b> (12)</summary>
 
 |                                                                              | Jogo                    | Como é                                                   | Jogadores |
 | ---------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------- | --------- |
@@ -56,6 +56,8 @@ No aparelho de cada pessoa:
 | <img src="frontend/projects/client/games/draw.svg" alt="" width="40" />      | **Rabisco**             | Um desenha no aparelho, os outros adivinham.             | 3 ou mais |
 | <img src="frontend/projects/client/games/tune.svg" alt="" width="40" />      | **Sintonia**            | Uma dica, uma escala e um ponto secreto.                 | 3 ou mais |
 | <img src="frontend/projects/client/games/friends.svg" alt="" width="40" />   | **Quem Me Conhece?**    | Perguntas da turma sobre a turma.                        | 3 ou mais |
+| <img src="frontend/projects/client/games/shirts.svg" alt="" width="40" />    | **Camiseta Campeã**     | Desenhos e frases viram camisetas que se enfrentam.      | 3 ou mais |
+| <img src="frontend/projects/client/games/tales.svg" alt="" width="40" />     | **Mil Histórias**       | Dê uma pista e esconda a sua carta entre as outras.      | 3 ou mais |
 | <img src="frontend/projects/client/games/quips.svg" alt="" width="40" />     | **Frase Premiada**      | Complete a frase do jeito mais engraçado.                | 3 ou mais |
 | <img src="frontend/projects/client/games/stop.svg" alt="" width="40" />      | **Stop**                | Uma letra, cinco temas e pouco tempo para escrever.      | 2 ou mais |
 | <img src="frontend/projects/client/games/bluff.svg" alt="" width="40" />     | **Blefe**               | Invente uma mentira e ache a verdade.                    | 3 ou mais |
@@ -246,6 +248,7 @@ O `check:party` joga uma festa inteira com 8 jogadores, ou 12 com `CHECK_PLAYERS
 - `frontend/projects/client`: conexão com a sala e componentes usados pelos dois.
 - `frontend/projects/client/games`: a miniatura de cada jogo, em SVG e com o nome do `GameId`. Todo jogo novo precisa da sua.
 - `frontend/projects/client/avatars`: avatares em SVG, do [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) da Microsoft (licença MIT em `LICENSE.txt`). O `bot.svg`, só dos robôs, é nosso.
+- `frontend/projects/client/tales`: as cartas ilustradas do Mil Histórias. Saem do `npm run build:tales -w frontend`, que compõe as cenas de `tools/tale-cards.mjs`.
 - `frontend/projects/client/reactions`: reações que passam pelo painel, desenhadas para o projeto.
 - `frontend/projects/client/media`: vídeo preto de 60 segundos, com trilha silenciosa e cerca de 50 kB, que o `KeepAwake` toca para a tela não apagar. O fundo que se vê no painel é um canvas (`backdrop.ts`).
 - `frontend/projects/brand`: cores e fonte (Fredoka, licença OFL em `fonts/OFL.txt`).
