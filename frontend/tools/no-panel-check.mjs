@@ -3,9 +3,7 @@
 // CHECK_LANGUAGE=pt|en|es escolhe o idioma. SCREENSHOTS=<pasta> grava uma tela por etapa. ONLY=<jogos> limita os jogos.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { existsSync, globSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
-import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { GAMES } from '@muvuki/shared';
@@ -13,7 +11,7 @@ import { en } from '../projects/client/src/i18n/en.ts';
 import { es } from '../projects/client/src/i18n/es.ts';
 import { pt } from '../projects/client/src/i18n/pt.ts';
 import { createBots } from './bots.mjs';
-import { openBrowser, waitForOutput } from './browser.mjs';
+import { currentChromium, openBrowser, waitForOutput } from './browser.mjs';
 
 const language = process.env.CHECK_LANGUAGE ?? 'pt';
 const t = { pt, en, es }[language];
@@ -43,16 +41,7 @@ const games = GAMES.filter(({ id }) => id !== 'house' && (!only || only.includes
   ({ id }) => id,
 );
 
-const chromium68 = process.env.CHROMIUM_68 ?? join(homedir(), '.cache/muvuki/chromium-68');
-const binary = [
-  process.env.CHROMIUM,
-  '/usr/bin/google-chrome',
-  ...globSync(join(homedir(), '.cache/ms-playwright/chromium-*/chrome-linux64/chrome')),
-].find((path) => path && existsSync(path));
-if (!binary) throw new Error('No current Chromium found: set CHROMIUM');
-const env = binary.startsWith('/usr/')
-  ? {}
-  : { LD_LIBRARY_PATH: join(chromium68, 'libs/usr/lib/x86_64-linux-gnu') };
+const { binary, env } = currentChromium();
 
 const problems = [];
 const seen = new Set();

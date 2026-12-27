@@ -59,6 +59,18 @@ async function loadPages(clientDir: string, release: string) {
   return { version, panel: mark(panel!), player: mark(player!) };
 }
 
+/**
+ * As páginas trazem o endereço público, mas a prévia de um link compartilhado precisa da imagem de onde a pessoa está.
+ * O endereço vem de quem pede: só entra no HTML se parecer mesmo um endereço.
+ */
+function withHost(html: string, host: string): string {
+  if (!/^[a-z\d.-]+(:\d+)?$/i.test(host)) return html;
+  return html.replace(
+    /(property="og:(?:url|image)" content="https:\/\/)muvuki\.party/g,
+    (_, start: string) => start + host,
+  );
+}
+
 /** Endereço e HTML de cada página do site: `jogos/domino.html` responde em `/jogos/domino`. */
 async function loadSite(folder: string): Promise<ReadonlyMap<string, string>> {
   const files = (await readdir(folder, { recursive: true })).filter((name) =>
@@ -115,7 +127,8 @@ export async function createServer({
         const path = request.params['*'];
         // Salas e telas de jogo não são páginas para achar em uma busca.
         reply.headers({ 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' });
-        if (!path.includes('.')) return reply.type('text/html').send(pages[name]);
+        if (!path.includes('.'))
+          return reply.type('text/html').send(withHost(pages[name], request.host));
         return reply.sendFile(path, join(clientDir, name));
       });
     }
@@ -135,7 +148,7 @@ export async function createServer({
       if (path.includes('.') && !path.endsWith('.html'))
         return reply.sendFile(path, join(clientDir, 'site'));
       const page = site.get(path);
-      if (page && path !== '404') return reply.type('text/html').send(page);
+      if (page && path !== '404') return reply.type('text/html').send(withHost(page, request.host));
       if (site.has(`${path}/`)) return reply.redirect(`/${path}/`, 301);
       return reply.code(404).type('text/html').send(site.get('404'));
     });
