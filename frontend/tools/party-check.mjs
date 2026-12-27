@@ -1766,6 +1766,8 @@ try {
       { ...ruling, top: null, yourHand: [], yourSwap: null },
       { yourHand: ruling.yourHand, options: [0, 1, 8, 9] },
     );
+    // Na tela anterior, os grupos estavam desligados: espera a nova.
+    await device.waitFor(`!!document.querySelector('.group:not(:disabled)')`);
     await device.evaluate(`document.querySelector('.group').click()`);
     await device.waitFor(`document.querySelectorAll('.counts button').length === 2`);
     await stage('president-playing', undefined, 'president-lead');
