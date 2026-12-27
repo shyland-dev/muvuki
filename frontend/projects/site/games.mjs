@@ -238,6 +238,31 @@ export const GAME_PAGES = {
     'Brazil’s loudest card game: turned card, manilhas, the hand of eleven and plenty of bluffing. Play in pairs or one on one, at several tables at once, with every raise shown big on the panel so everyone feels the pressure.',
     'El truco brasileño de bar y de familia, con carta volteada, manilhas, mano de once y mucho farol. Se juega en parejas o uno contra uno, en varias mesas a la vez, y cada pedido aparece grande en el panel.',
   ],
+  donkey: [
+    'O Burro das férias na praia, sem ninguém machucar a mão. As cartas rodam cada vez mais rápido, os olhos vão da mão para o painel, e de repente alguém bate. Quem bate por último leva uma letra, e a mesa inteira ri.',
+    'The classic card-passing slam game, with no bruised hands. Cards go around faster and faster, eyes jump from your hand to the panel, and suddenly somebody slams. The last one gets a letter, and the whole table laughs.',
+    'El Burro de las vacaciones, sin que nadie se lastime la mano. Las cartas giran cada vez más rápido, los ojos van de la mano al panel, y de repente alguien golpea. El último se lleva una letra, y toda la mesa se ríe.',
+  ],
+  bingo: [
+    'Bingo de festa junina na sala de casa: o painel sorteia as bolas, e cada aparelho é uma cartela diferente. Aqui ninguém marca por você, então olho no painel e dedo pronto para gritar.',
+    'Village-fair bingo in your living room: the panel draws the balls, and every device is a different card. Nobody marks it for you, so keep your eyes on the panel and your finger ready to shout.',
+    'Bingo de feria en tu sala: el panel sortea las bolas, y cada dispositivo es un cartón distinto. Aquí nadie marca por ti, así que ojos en el panel y dedo listo para gritar.',
+  ],
+  hangman: [
+    'A Forca do caderno da escola, com todo mundo na mesma palavra ao mesmo tempo. A dica é igual para todos, os erros são só seus, e o painel mostra quem está por um fio.',
+    'Notebook hangman, with everyone on the same word at the same time. The hint is shared, the misses are all yours, and the panel shows who is hanging by a thread.',
+    'El Ahorcado del cuaderno de la escuela, con todos en la misma palabra al mismo tiempo. La pista es igual para todos, los errores son solo tuyos, y el panel muestra quién pende de un hilo.',
+  ],
+  mill: [
+    'Um clássico de mais de dois mil anos, riscado em pedra desde os romanos. Ponha as suas nove peças, forme trilhas para tirar as do outro e não fique sem saída. Curto, elegante e cheio de armadilhas.',
+    "A classic more than two thousand years old, carved in stone since Roman times. Place your nine pieces, form mills to remove your rival's and never get stuck. Short, elegant and full of traps.",
+    'Un clásico de más de dos mil años, tallado en piedra desde los romanos. Coloca tus nueve piezas, forma molinos para quitar las del otro y no te quedes sin salida. Corto, elegante y lleno de trampas.',
+  ],
+  darts: [
+    'O alvo do bar no seu painel. A mira balança no aparelho: um toque trava o lado, outro trava a altura, e o dardo crava na tela grande com a sua cor. O terceiro é sempre o mais difícil.',
+    'The pub dartboard on your panel. The aim swings on your device: one tap locks the side, another locks the height, and the dart lands on the big screen in your color. The third one is always the hardest.',
+    'La diana del bar en tu panel. La mira oscila en el dispositivo: un toque fija el lado, otro fija la altura, y el dardo se clava en la pantalla grande con tu color. El tercero siempre es el más difícil.',
+  ],
   ludo: [
     'O ludo da infância em versão rápida: duas peças por pessoa, volta mais curta e nada de esperar uma eternidade pelo 6. O dado rola no seu aparelho, a peça anda no painel, e a captura dói do mesmo jeito. Com mais de quatro pessoas, abrem outras mesas ao mesmo tempo.',
     'Childhood ludo, sped up: two pieces each, a shorter lap and no endless wait for a 6. You roll on your device, the piece walks on the panel, and getting captured hurts just the same. With more than four people, extra tables open at once.',

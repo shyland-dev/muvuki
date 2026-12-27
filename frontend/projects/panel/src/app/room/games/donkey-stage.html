@@ -1,0 +1,17 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.donkey.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    @if (game().loserId; as loser) {
+      <mv-player [playerId]="loser" /> {{ t.donkeyLost }}
+    } @else if (game().phase === 'reveal') {
+      {{ t.roundOver }}
+    } @else {
+      {{ game().phase === 'slamming' ? t.donkeyLast : t.donkeyGoal }}
+    }
+  </h1>
+  <mv-donkey-table [game]="game()" />
+</section>

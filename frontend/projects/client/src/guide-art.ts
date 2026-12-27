@@ -8,6 +8,7 @@ import type {
   GameId,
   Hand,
   MancalaBoard,
+  MillBoard,
   PenaltyResult,
   Stroke,
   SuitCard,
@@ -27,7 +28,11 @@ import { ColorCardFace, Ink, SuitCardFace } from './cards';
 import { Drawing } from './drawing';
 import { Domino } from './domino-tile';
 import { Chest } from './chest';
+import { BingoCard } from './bingo-card';
+import { Dartboard } from './dartboard';
 import { Die } from './die';
+import { Gallows } from './gallows';
+import { MillBoardView } from './mill-board';
 import { Goal } from './goal';
 import { MancalaBoardView } from './mancala-board';
 import { StickHand } from './stick-hand';
@@ -80,6 +85,11 @@ export type Art =
   | { readonly terrains: readonly number[] }
   | { readonly dominoes: readonly DominoTile[] }
   | { readonly mancala: MancalaBoard }
+  | { readonly mill: MillBoard }
+  | { readonly bingo: readonly number[]; readonly line: readonly number[] }
+  /** Erros na Forca. */
+  | { readonly gallows: number }
+  | { readonly darts: readonly (readonly [number, number])[] }
   | {
       readonly goal: {
         readonly kick: number;
@@ -131,6 +141,26 @@ export const mancalaArt = (cells: readonly number[], last: number | null = null)
     captured: 0,
   },
 });
+/** Um tabuleiro de Trilha, uma letra por casa: `0` e `1` peças, `.` vazia. */
+export const millArt = (cells: string, line: readonly number[] = []): Art => ({
+  mill: {
+    players: ['', ''],
+    cells: [...cells].map((cell) => '.01'.indexOf(cell)),
+    turn: 0,
+    moves: 0,
+    remainingMs: 0,
+    result: null,
+    line,
+    mode: 'move',
+    steps: [],
+    hands: [0, 0],
+    last: null,
+  },
+});
+export const BINGO_ART: Art = {
+  bingo: [3, 17, 33, 48, 61, 6, 20, 38, 50, 66, 9, 22, 0, 53, 70, 11, 27, 41, 57, 73, 14, 30, 45, 60, 75], // prettier-ignore
+  line: [10, 11, 12, 13, 14],
+};
 const suit = (rank: number, suit: number): SuitCard => ({ rank, suit });
 const card = (value: ColorCard['value'], color: number | null, id = 0): ColorCard => ({
   id,
@@ -397,6 +427,27 @@ export const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { suits: [suit(7, 2), suit(7, 1), suit(7, 0)] },
     { bubbles: ['1', '3', '6', '9', '12'], best: 4 },
   ],
+  donkey: [
+    { suits: [suit(9, 0), suit(9, 1), suit(9, 2), suit(4, 3)] },
+    { hands: [1, 1, 1] },
+    { letters: 'BUR', marks: [2, 2, 2] },
+  ],
+  bingo: [
+    { bubbles: ['B7', 'N38', 'O70'] },
+    BINGO_ART,
+    { bubbles: ['+100', '+70', '+50'], best: 0 },
+  ],
+  hangman: [
+    { letters: 'GAT', marks: [2, 2, 2] },
+    { gallows: 6 },
+    { bubbles: ['+120', '+90'], best: 0 },
+  ],
+  mill: [
+    millArt('000....1.1....0.....1...', [0, 1, 2]),
+    millArt('000....1.......0....1...', [0, 1, 2]),
+    { bubbles: ['6', '2'], best: 0 },
+  ],
+  darts: [{ darts: [[8, 20]] }, { darts: [[0, -59], [3, 2], [30, 60]] }, { bubbles: ['140', '85'], best: 0 }], // prettier-ignore
   ludo: [{ dice: [6] }, { grid: ['0..1...*'] }, { bubbles: ['1º', '2º', '3º'], best: 0 }],
   mancala: [
     mancalaArt([4, 4, 0, 5, 5, 5, 1, 4, 4, 4, 4, 4, 4, 0], 6),
@@ -556,6 +607,10 @@ function widthOf(art: Art | string): number {
   if ('arrows' in art) return row(art.arrows.length, 26);
   if ('hands' in art) return row(art.hands.length, 34);
   if ('mancala' in art) return 100;
+  if ('mill' in art) return 46;
+  if ('bingo' in art) return 42;
+  if ('gallows' in art) return 40;
+  if ('darts' in art) return 48;
   if ('goal' in art) return 74;
   if ('dice' in art) return row(art.dice.length, 22);
   if ('sticks' in art) return row(art.sticks.length, 34);
@@ -580,7 +635,11 @@ const ROOM = 128;
     TableBoardView,
     UltimateBoardView,
     Chest,
+    BingoCard,
+    Dartboard,
     Die,
+    Gallows,
+    MillBoardView,
     Goal,
     MancalaBoardView,
     StickHand,
@@ -723,6 +782,14 @@ const ROOM = 128;
         }
       } @else if ('mancala' in art) {
         <mv-mancala-board [board]="art.mancala" [colors]="inks" />
+      } @else if ('mill' in art) {
+        <mv-mill-board [board]="art.mill" [colors]="inks" />
+      } @else if ('bingo' in art) {
+        <mv-bingo-card [card]="art.bingo" [marks]="art.line" [line]="art.line" />
+      } @else if ('gallows' in art) {
+        <mv-gallows [misses]="art.gallows" />
+      } @else if ('darts' in art) {
+        <mv-dartboard [darts]="dartsOf(art.darts)" />
       } @else if ('goal' in art) {
         <mv-goal [kick]="art.goal.kick" [dive]="art.goal.dive" [result]="art.goal.result" />
       } @else if ('dice' in art) {
@@ -771,6 +838,22 @@ const ROOM = 128;
 
     mv-mancala-board {
       width: calc(var(--muvuki-piece) * 100);
+    }
+
+    mv-mill-board {
+      width: calc(var(--muvuki-piece) * 46);
+    }
+
+    mv-bingo-card {
+      width: calc(var(--muvuki-piece) * 42);
+    }
+
+    mv-gallows {
+      width: calc(var(--muvuki-piece) * 40);
+    }
+
+    mv-dartboard {
+      width: calc(var(--muvuki-piece) * 48);
     }
 
     mv-goal {
@@ -1086,6 +1169,9 @@ export class GuideArt {
   protected readonly avatarOf = PIECES;
   protected readonly marks = MARKS;
   protected readonly inks = ['var(--muvuki-ink-1)', 'var(--muvuki-ink-3)'];
+  protected dartsOf(points: readonly (readonly [number, number])[]) {
+    return points.map(([x, y], index) => ({ x, y, color: this.inks[index]! }));
+  }
   protected readonly isSingle = isSingle;
   /** Um desenho sozinho já foi feito para caber, menos o de seis opções, que tem três linhas. */
   protected readonly scale = computed(() => {

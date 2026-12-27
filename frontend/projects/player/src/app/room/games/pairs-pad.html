@@ -38,6 +38,16 @@
       {{ news(board) || (isYourTurn() ? t.mancalaPick : t.mancalaScore) }}
     </p>
     <mv-mancala-board [board]="board" [playable]="isYourTurn()" (pick)="play($event)" />
+  } @else if (isMill(board)) {
+    <p class="lead" role="status">
+      @if (isYourTurn()) {
+        <strong>{{ t.millModes[board.mode] }}</strong>
+      }
+      @if (board.hands[0] || board.hands[1]) {
+        {{ t.millHands(board.hands[board.players[0] === you() ? 0 : 1]) }}
+      }
+    </p>
+    <mv-mill-board [board]="board" [playable]="isYourTurn()" (pick)="play($event)" />
   } @else {
     <mv-four-board [board]="board" [playable]="isYourTurn()" (pick)="play($event)" />
   }
@@ -53,6 +63,8 @@
       <mv-table-board [game]="table()" [board]="board" />
     } @else if (isMancala(board)) {
       <mv-mancala-board [board]="board" />
+    } @else if (isMill(board)) {
+      <mv-mill-board [board]="board" />
     } @else {
       <mv-four-board [board]="board" />
     }

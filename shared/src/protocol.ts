@@ -137,6 +137,11 @@ export const GAME_IDS = [
   'ludo',
   'mancala',
   'penalty',
+  'donkey',
+  'bingo',
+  'hangman',
+  'mill',
+  'darts',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -262,6 +267,14 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'golf', minPlayers: 1, rules: { seconds: [20, 8, 60, 2], rounds: [3, 1, 9, 1] } },
   /** `seconds`: tempo de cada decisão. `rounds`: quantas partidas até 12. */
   { id: 'truco', minPlayers: 2, rules: { seconds: [25, 10, 60, 5], rounds: [1, 1, 3, 1] } },
+  /** `seconds`: tempo para passar uma carta. */
+  { id: 'donkey', minPlayers: 3, rules: { seconds: [8, 4, 30, 1], rounds: [5, 2, 12, 1] } },
+  /** `seconds`: tempo entre as bolas. */
+  { id: 'bingo', minPlayers: 2, rules: { seconds: [4, 2, 12, 1], rounds: [2, 1, 6, 1] } },
+  { id: 'hangman', minPlayers: 1, rules: { seconds: [60, 20, 180, 10], rounds: [4, 1, 12, 1] } },
+  { id: 'mill', minPlayers: 2, rules: { seconds: [20, 8, 90, 2], rounds: [1, 1, 4, 1] } },
+  /** `seconds`: tempo para os três dardos. */
+  { id: 'darts', minPlayers: 1, rules: { seconds: [30, 15, 90, 5], rounds: [3, 1, 8, 1] } },
   /** `seconds`: tempo para jogar o dado e para escolher a peça. */
   { id: 'ludo', minPlayers: 2, rules: { seconds: [15, 6, 45, 1] } },
   { id: 'penalty', minPlayers: 2, rules: { seconds: [15, 6, 45, 1], rounds: [5, 1, 12, 1] } },
@@ -448,6 +461,11 @@ export const TAGS_OF: Readonly<Record<GameId, readonly [GameTag, ...GameTag[]]>>
   poker: ['board', 'versus'],
   ludo: ['board', 'versus', 'casual'],
   mancala: ['board', 'versus'],
+  donkey: ['party', 'speed', 'casual'],
+  bingo: ['party', 'casual'],
+  hangman: ['quiz', 'casual'],
+  mill: ['board', 'versus'],
+  darts: ['party', 'versus', 'casual'],
   penalty: ['party', 'versus', 'casual'],
   president: ['board', 'versus'],
   yacht: ['board', 'versus', 'casual'],
@@ -653,6 +671,8 @@ export type GameAction =
       readonly angle: number;
       readonly power: number;
     }
+  /** Um dardo. O centro do alvo é 0, e a borda fica a 100. */
+  | { readonly type: 'dart'; readonly round: number; readonly x: number; readonly y: number }
   /** Casas dos quebra-cabeças ou palavras do Quatro Grupos. */
   | { readonly type: 'cells'; readonly round: number; readonly values: readonly number[] }
   | { readonly type: 'flip'; readonly card: number }
@@ -1946,7 +1966,127 @@ export interface MancalaView extends PairsView<MancalaBoard> {
   readonly id: 'mancala';
 }
 
-export type DuelBoardView = FourView | UltimateView | TableView | MancalaView;
+/** Trilha. Três quadrados de oito casas: `anel * 8 + posição`, em volta a partir do canto de cima, à esquerda. */
+export interface MillBoard extends PairBoard {
+  readonly mode: 'place' | 'move' | 'remove';
+  /** Como `saída * 32 + chegada`, iguais ao pôr e ao tirar uma peça. A jogada é a posição nesta lista. */
+  readonly steps: readonly number[];
+  /** Peças que cada um ainda tem para pôr. */
+  readonly hands: readonly [number, number];
+  readonly last: readonly [number, number] | null;
+}
+export interface MillView extends PairsView<MillBoard> {
+  readonly id: 'mill';
+}
+export type DuelBoardView = FourView | UltimateView | TableView | MancalaView | MillView;
+
+/** `choose`: de 0 a 3, a carta a passar; `slam`, bater na mesa. */
+export const DONKEY = { slam: 4 } as const;
+export interface DonkeyView extends GameViewBase {
+  readonly id: 'donkey';
+  readonly phase: 'passing' | 'slamming' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `choose`. */
+  readonly step: number;
+  /** Quem já escolheu a carta. */
+  readonly ready: readonly string[];
+  /** Na ordem em que bateram. */
+  readonly slams: readonly string[];
+  /** Na ordem da mesa: cada um passa para o seguinte. */
+  readonly seats: readonly { readonly playerId: string; readonly letters: number }[];
+  /** Quem ganhou uma letra nesta rodada. */
+  readonly loserId: string | null;
+  /** As quatro iguais de quem fechou a mão. */
+  readonly winnerHand: readonly SuitCard[] | null;
+  /** Só o próprio jogador recebe. */
+  readonly yourHand: readonly SuitCard[];
+  /** A posição da carta que chegou. */
+  readonly yourNew: number | null;
+  readonly yourPick: number | null;
+}
+
+/** `choose`: de 0 a 24, a casa a marcar; `claim`, gritar bingo. */
+export const BINGO = { side: 5, free: 12, claim: 25, balls: 75, winners: 3 } as const;
+export const BINGO_LINES: readonly (readonly number[])[] = (() => {
+  const steps = [0, 1, 2, 3, 4];
+  return [
+    ...steps.map((row) => steps.map((column) => row * 5 + column)),
+    ...steps.map((column) => steps.map((row) => row * 5 + column)),
+    steps.map((step) => step * 6),
+    steps.map((step) => (step + 1) * 4),
+  ];
+})();
+export interface BingoView extends GameViewBase {
+  readonly id: 'bingo';
+  readonly phase: 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Na ordem do sorteio. */
+  readonly balls: readonly number[];
+  readonly seats: readonly {
+    readonly playerId: string;
+    /** Quantas casas faltam na melhor linha. */
+    readonly missing: number;
+    readonly place: number | null;
+  }[];
+  /** As cartelas premiadas, na ordem. */
+  readonly winners: readonly {
+    readonly playerId: string;
+    readonly card: readonly number[];
+    readonly line: readonly number[];
+  }[];
+  /** Coluna por coluna sobe de 15 em 15. O meio é zero, livre. Só o próprio jogador recebe. */
+  readonly yourCard: readonly number[];
+  readonly yourMarks: readonly number[];
+}
+
+/** `choose`: a letra, de 0 (A) a 25 (Z). */
+export const HANGMAN = { misses: 6, letters: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' } as const;
+export interface HangmanView extends GameViewBase {
+  readonly id: 'hangman';
+  readonly phase: 'answering' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly category: string;
+  readonly length: number;
+  readonly boards: readonly {
+    readonly playerId: string;
+    readonly misses: number;
+    /** Quantas casas já abriu. */
+    readonly found: number;
+    readonly timeMs: number | null;
+    readonly points: number | null;
+  }[];
+  /** Só no fim da rodada. */
+  readonly word: string | null;
+  /** Só o próprio jogador recebe. Nula a casa ainda fechada. */
+  readonly yourWord: readonly (string | null)[];
+  readonly yourLetters: readonly number[];
+}
+
+export const DARTS = { darts: 3 } as const;
+/** Os setores do alvo, no sentido do relógio a partir do alto. */
+export const DART_SECTORS: readonly number[] = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5]; // prettier-ignore
+/** Os raios do alvo: mosca, centro, triplo e duplo. */
+export const DART_RINGS = { bull: 7, center: 16, triple: [54, 64], double: [90, 100] } as const;
+export interface Dart {
+  readonly x: number;
+  readonly y: number;
+  readonly score: number;
+}
+export interface DartsView extends GameViewBase {
+  readonly id: 'darts';
+  readonly phase: 'throwing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly seats: readonly {
+    readonly playerId: string;
+    /** Os dardos desta rodada. */
+    readonly darts: readonly Dart[];
+    readonly total: number;
+  }[];
+}
 
 /** As casas em que a vez pode jogar no Super Jogo da Velha. */
 export function openCells({ cells, owners, target }: UltimateBoard): number[] {
@@ -2700,11 +2840,16 @@ export type GameView =
   | UltimateView
   | TableView
   | MancalaView
+  | MillView
   | TrucoView
   | GolfView
   | PokerView
   | LudoView
   | PenaltyView
+  | DonkeyView
+  | BingoView
+  | HangmanView
+  | DartsView
   | PresidentView
   | YachtView
   | LiarView

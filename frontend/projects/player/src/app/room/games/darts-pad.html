@@ -1,0 +1,40 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.darts.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (seat(); as seat) {
+  <h1 class="headline" role="status">
+    @if (isThrowing()) {
+      {{ locked() === null ? t.dartsSide : t.dartsHeight }}
+    } @else {
+      {{ t.dartsRound(roundTotal()) }}
+    }
+  </h1>
+  <mv-dartboard [darts]="darts()" [aim]="aim()" (pointerdown)="touch()" />
+  <p class="scores">
+    @for (slot of slots; track slot) {
+      <span>{{ seat.darts[slot]?.score ?? '·' }}</span>
+    }
+  </p>
+  @if (isThrowing()) {
+    <button shyButton type="button" size="lg" block (click)="touch()">
+      {{ locked() === null ? t.dartsLock : t.dartsThrow }}
+    </button>
+  }
+  <p class="lead">{{ t.points(seat.total) }}</p>
+} @else {
+  <mv-dartboard [darts]="darts()" />
+}
+@if (!socket.hasScreen() || !seat()) {
+  <ul class="rivals">
+    @for (item of game().seats; track item.playerId) {
+      @if (item.playerId !== you()) {
+        <li>
+          <mv-player [playerId]="item.playerId" />
+          <strong>{{ item.total }}</strong>
+        </li>
+      }
+    }
+  </ul>
+}

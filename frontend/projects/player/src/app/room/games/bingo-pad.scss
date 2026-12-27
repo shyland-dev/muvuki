@@ -1,0 +1,34 @@
+:host {
+  --muvuki-ball-size: calc(var(--shy-responsive-unit) * 44);
+
+  display: contents;
+}
+
+mv-bingo-card {
+  max-width: calc(var(--shy-responsive-unit) * 170);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.rivals {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 9);
+
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  font-size: calc(var(--shy-responsive-unit) * 8);
+  list-style-type: none;
+}
+
+.rivals li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}

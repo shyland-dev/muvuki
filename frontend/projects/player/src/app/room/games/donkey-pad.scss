@@ -1,0 +1,115 @@
+:host {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 36);
+
+  display: contents;
+}
+
+/* Quatro cartas e a borda da mesa cabem no aparelho mais estreito. */
+mv-donkey-table {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 26);
+}
+
+.hand {
+  display: grid;
+  grid-template-columns: repeat(4, calc(var(--shy-responsive-unit) * 36));
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+  justify-content: center;
+}
+
+.hand button {
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  border-top-style: none;
+  border-right-style: none;
+  border-bottom-style: none;
+  border-left-style: none;
+  background-color: transparent;
+  color: inherit;
+  cursor: pointer;
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
+  line-height: 0;
+}
+
+.fresh {
+  animation-name: donkey-fresh;
+  animation-duration: 350ms;
+}
+
+.picked {
+  box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 3) var(--muvuki-accent-400);
+}
+
+.slam {
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  border-top-style: none;
+  border-right-style: none;
+  border-bottom-style: none;
+  border-left-style: none;
+  background-color: transparent;
+  color: inherit;
+  cursor: pointer;
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 16);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 16);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 16);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 16);
+  min-height: calc(var(--shy-responsive-unit) * 72);
+  background-color: #d92b45;
+  box-shadow: 0 calc(var(--shy-responsive-unit) * 6) 0 #8f1529;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: calc(var(--shy-responsive-unit) * 26);
+  font-weight: 700;
+}
+
+.slam:active {
+  box-shadow: 0 calc(var(--shy-responsive-unit) * 1) 0 #8f1529;
+}
+
+.slam:disabled {
+  opacity: 0.5;
+}
+
+.urgent {
+  animation-name: donkey-urgent;
+  animation-duration: 250ms;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+.hint,
+.letters {
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+  color: var(--shy-color-text-muted);
+  font-size: calc(var(--shy-responsive-unit) * 8);
+  text-align: center;
+}
+
+.letters {
+  color: #ffd23f;
+  font-size: calc(var(--shy-responsive-unit) * 20);
+  font-weight: 700;
+}
+
+@keyframes donkey-fresh {
+  from {
+    opacity: 0;
+    transform: translateY(-40%);
+  }
+}
+
+@keyframes donkey-urgent {
+  to {
+    background-color: #ff5a5f;
+  }
+}

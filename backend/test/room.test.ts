@@ -46,6 +46,11 @@ import type {
   Vote,
 } from '@muvuki/shared';
 import {
+  type BingoView,
+  type DartsView,
+  type DonkeyView,
+  type HangmanView,
+  type MillView,
   GAMES,
   LANGUAGES,
   LIMITS,
@@ -86,6 +91,11 @@ import { PresidentGame } from '../src/games/president.ts';
 import { YachtGame, worthOf } from '../src/games/yacht.ts';
 import { LiarGame, isHigher, countFace } from '../src/games/liar.ts';
 import { SticksGame } from '../src/games/sticks.ts';
+import { DonkeyGame } from '../src/games/donkey.ts';
+import { BingoGame } from '../src/games/bingo.ts';
+import { HangmanGame } from '../src/games/hangman.ts';
+import { MILLS, MillGame, NEAR, removable } from '../src/games/mill.ts';
+import { DartsGame, scoreOf } from '../src/games/darts.ts';
 import { LudoGame, cellOf, seatsFor } from '../src/games/ludo.ts';
 import { MancalaGame, sow } from '../src/games/mancala.ts';
 import { PenaltyGame, outcomeOf } from '../src/games/penalty.ts';
@@ -1866,7 +1876,14 @@ test('conquest: a right answer takes a touching cell, and the screen has no ques
   assert.ok(view(ana).challenge);
 });
 
-test('duel: same questions for both, secret bets, and the winner stays', () => {
+test('duel: same questions for both, secret bets, and the winner stays', (context) => {
+  // Sorteio fixo: ao acaso, o primeiro pode errar tudo e o duelo empata.
+  let seed = 7;
+  context.mock.method(
+    Math,
+    'random',
+    () => (seed = (seed * 16_807) % 2_147_483_647) / 2_147_483_647,
+  );
   const players = ['Ana', 'Bia', 'Caio', 'Duda'].map(join);
   play('duel', players);
   const view = (peer = screen) => peer.room.game as DuelView;
@@ -3672,4 +3689,131 @@ test('penalty: results, a rival for everyone and secrets until the kick', () => 
     const { totals } = game.view(null, 0);
     assert.equal(paid, 50 * totals.reduce((sum, { goals, saves }) => sum + goals + saves, 0));
   }
+});
+
+test('donkey: four of a kind slams, the last one gets a letter and nobody sees the other hands', () => {
+  for (const count of [3, 5, 12]) {
+    const context = contextOf(count, 3);
+    const game = new DonkeyGame(context, 0);
+    let losers = 0;
+    let step = 0;
+    playOut(game, context.players, () => {
+      const view = game.view(null, 0) as DonkeyView;
+      assert.equal(view.yourHand.length, 0);
+      const cards = context.players.flatMap((id) => (game.view(id, 0) as DonkeyView).yourHand);
+      assert.equal(new Set(cards.map(({ suit, rank }) => suit * 20 + rank)).size, count * 4);
+      if (view.phase !== 'reveal' || view.step === step) return;
+      step = view.step;
+      if (!view.loserId) return;
+      losers++;
+      assert.notEqual(view.loserId, view.slams[0]);
+      assert.equal(new Set(view.winnerHand!.map(({ rank }) => rank)).size, 1);
+    });
+    const { seats } = game.view(null, 0) as DonkeyView;
+    assert.equal(
+      seats.reduce((sum, { letters }) => sum + letters, 0),
+      losers,
+    );
+  }
+});
+
+test('donkey: slamming without four of a kind costs points once per pass', () => {
+  const context = contextOf(12, 1);
+  const game = new DonkeyGame(context, 0);
+  const id = context.players.find(
+    (player) =>
+      new Set((game.view(player, 0) as DonkeyView).yourHand.map(({ rank }) => rank)).size > 1,
+  )!;
+  for (let time = 0; time < 3; time++) game.act(id, { type: 'choose', round: 1, option: 4 }, 0);
+  assert.equal((game.view(null, 0) as DonkeyView).phase, 'passing');
+  assert.equal(game.scores().find(({ playerId }) => playerId === id)!.points, -20);
+});
+
+test('bingo: only drawn numbers can be marked, and only a full line wins', () => {
+  const context = contextOf(4, 1);
+  const game = new BingoGame(context, 0);
+  const view = (id: string | null = 'p0') => game.view(id, 0) as BingoView;
+  assert.deepEqual([view(null).yourCard, view().yourMarks], [[], [12]]);
+  const { yourCard } = view();
+  yourCard.forEach((number, cell) => {
+    if (cell !== 12) assert.equal(Math.ceil(number / 15), (cell % 5) + 1);
+  });
+  game.act('p0', { type: 'choose', round: 1, option: 0 }, 0);
+  game.act('p0', { type: 'choose', round: 1, option: 25 }, 0);
+  assert.deepEqual([view().yourMarks, view().winners], [[12], []]);
+  while (view().phase === 'playing' && view().seats[0]!.missing) {
+    game.advance(0);
+    const cell = yourCard.indexOf(view().balls.at(-1)!);
+    if (cell >= 0) game.act('p0', { type: 'choose', round: 1, option: cell }, 0);
+  }
+  game.act('p0', { type: 'choose', round: 1, option: 25 }, 0);
+  assert.equal(view().winners[0]!.playerId, 'p0');
+  assert.equal(view().seats[0]!.place, 0);
+  playOut(game, context.players, () => {});
+  assert.equal(game.scores()[0]!.points, 100);
+});
+
+test('hangman: accents are free, misses end the turn and the word stays secret', () => {
+  const words = [{ category: 'Lugar', word: 'Avião' }];
+  const context = { ...contextOf(2, 1), draw: () => words as never[] };
+  const game = new HangmanGame(context, 0);
+  const view = (id: string | null = 'p0') => game.view(id, 0) as HangmanView;
+  const say = (id: string, letters: string) => {
+    for (const letter of letters)
+      game.act(id, { type: 'choose', round: 1, option: letter.charCodeAt(0) - 65 }, 0);
+  };
+  say('p0', 'AX');
+  assert.deepEqual(view().yourWord, ['A', null, null, 'Ã', null]);
+  assert.deepEqual([view().boards[0]!.misses, view().boards[0]!.found, view().word], [1, 2, null]);
+  assert.deepEqual([view(null).yourWord, view(null).yourLetters], [[], []]);
+  say('p0', 'VIO');
+  say('p1', 'BCDEFGHA');
+  assert.equal(view().word, 'AVIÃO');
+  assert.deepEqual(
+    view().boards.map(({ points, misses }) => [points, misses]),
+    [
+      [160, 1],
+      [0, 6],
+    ],
+  );
+});
+
+test('mill: neighbours, protected pieces and every match ends', () => {
+  assert.equal(MILLS.length, 16);
+  assert.equal(NEAR.flat().length, 64);
+  // Trilha do outro em 0, 1 e 2: só a solta em 5 pode sair.
+  const cells = Array<number>(24).fill(0);
+  for (const cell of [0, 1, 2, 5]) cells[cell] = 2;
+  assert.deepEqual(removable(cells, 0), [5]);
+  cells[5] = 0;
+  assert.deepEqual(removable(cells, 0), [0, 1, 2]);
+  for (const count of [2, 5, 12]) {
+    const context = contextOf(count, 1);
+    const game = new MillGame(context, 0);
+    playOut(game, context.players, () => {
+      for (const { cells: now, hands, result, steps } of (game.view(null, 0) as MillView).boards) {
+        for (const side of [0, 1])
+          assert.ok(now.filter((cell) => cell === side + 1).length + hands[side]! <= 9);
+        assert.ok(result !== null || steps.length);
+      }
+    });
+  }
+});
+
+test('darts: the rings of the board and three darts each', () => {
+  const at = (degrees: number, distance: number) => {
+    const angle = (degrees * Math.PI) / 180;
+    return scoreOf(Math.sin(angle) * distance, -Math.cos(angle) * distance);
+  };
+  assert.deepEqual([at(0, 0), at(0, 12), at(0, 59), at(0, 95), at(0, 101)], [50, 25, 60, 40, 0]);
+  assert.deepEqual(
+    [at(18, 30), at(90, 30), at(180, 30), at(270, 30), at(342, 30)],
+    [1, 6, 3, 11, 5],
+  );
+  const context = contextOf(3, 2);
+  const game = new DartsGame(context, 0);
+  for (let dart = 0; dart < 5; dart++) game.act('p0', { type: 'dart', round: 1, x: 0, y: 0 }, 0);
+  assert.equal((game.view(null, 0) as DartsView).seats[0]!.darts.length, 3);
+  playOut(game, context.players, () => {});
+  assert.equal(game.history.length, 2);
 });
