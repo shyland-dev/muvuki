@@ -536,6 +536,8 @@ export const es: Messages = {
   close: 'Cerrar',
   people: 'Quién está en la sala',
   votesCount: 'Votos',
+  filters: 'Filtros',
+  clearFilters: 'Quitar filtros',
   filterTag: 'Categoría',
   filterPlayers: 'Jugadores',
   all: 'Todos',

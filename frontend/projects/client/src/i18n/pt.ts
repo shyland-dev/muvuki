@@ -550,6 +550,8 @@ export const pt = {
   close: 'Fechar',
   people: 'Quem está na sala',
   votesCount: 'Votos',
+  filters: 'Filtros',
+  clearFilters: 'Limpar filtros',
   filterTag: 'Categoria',
   filterPlayers: 'Jogadores',
   all: 'Todos',
