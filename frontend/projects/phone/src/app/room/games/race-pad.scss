@@ -43,3 +43,16 @@
     grid-template-columns: repeat(4, auto);
   }
 }
+.numbers.row {
+  grid-template-columns: repeat(6, 1fr);
+  column-gap: calc(var(--shy-responsive-unit) * 3);
+  .option {
+    padding-right: 0;
+    padding-left: 0;
+  }
+}
+@media (min-aspect-ratio: 18/10) {
+  .numbers.row {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

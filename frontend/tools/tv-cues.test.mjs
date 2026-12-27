@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cuesBetween, hurryMs, sceneOf } from '../projects/tv/src/app/audio/cues.ts';
+import { cuesBetween, hurryMs, sceneOf } from '../projects/client/src/audio/cues.ts';
 
 const player = (id, more) => ({ id, connected: true, ready: false, vote: null, ...more });
 const room = (more) => ({

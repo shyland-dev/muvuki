@@ -228,7 +228,7 @@ export class Room {
   private gameBoardKey = '';
   /** O que a sala já viu de cada banco de perguntas. */
   private seen = new Map<readonly unknown[], Set<unknown>>();
-  /** Há sorteio que as telas ainda não guardaram. */
+  /** Há sorteio que ainda não foi guardado para as próximas festas. */
   private hasNewSeen = false;
   /** Jogada que cada robô vai fazer, e quando. */
   private readonly robotMoves = new Map<string, RobotMove & { readonly at: number }>();
@@ -651,18 +651,33 @@ export class Room {
     return null;
   }
 
-  /** As telas guardam as perguntas para as próximas festas. */
+  private get hasScreen(): boolean {
+    return this.screens.size > 0;
+  }
+
+  /** Quem mostra a sala: as telas ou, sem nenhuma, os celulares. */
+  private toViewers(message: ServerMessage, exceptId?: string): void {
+    if (this.hasScreen) for (const screen of this.screens.values()) screen.send(message);
+    else
+      for (const { id, peer } of [...this.players, ...this.audience])
+        if (id !== exceptId) peer?.send(message);
+  }
+
+  /** Quem guarda a memória da sala para as próximas festas: as telas ou, sem nenhuma, o dono. */
+  private toKeepers(message: ServerMessage): void {
+    if (this.hasScreen) for (const screen of this.screens.values()) screen.send(message);
+    else this.players.find((player) => player.id === this.hostId)?.peer?.send(message);
+  }
+
   private shareHouse(): void {
-    for (const screen of this.screens.values())
-      screen.send({ type: 'house', questions: this.house });
+    this.toKeepers({ type: 'house', questions: this.house });
   }
 
   private react(person: Player | Watcher, reaction: Reaction): void {
     const now = Date.now();
     if (now - person.reactedAt < REACTION_GAP_MS) return;
     person.reactedAt = now;
-    for (const screen of this.screens.values())
-      screen.send({ type: 'reaction', playerId: person.id, reaction });
+    this.toViewers({ type: 'reaction', playerId: person.id, reaction });
   }
 
   private dismiss(watcher: Watcher, reason: CloseReason): void {
@@ -882,9 +897,8 @@ export class Room {
             ? (this.players.find((player) => player.id === id)?.team ?? null)
             : null,
         random: this.random,
-        toScreens: (update) => {
-          for (const screen of this.screens.values()) screen.send(update);
-        },
+        hasScreen: () => this.hasScreen,
+        toViewers: (update, exceptId) => this.toViewers(update, exceptId),
       },
       Date.now(),
     );
@@ -1076,8 +1090,7 @@ export class Room {
     this.broadcast();
     if (this.hasNewSeen && this.phase !== 'playing') {
       this.hasNewSeen = false;
-      const seen = saveSeen(this.seen);
-      for (const screen of this.screens.values()) screen.send({ type: 'seen', seen });
+      this.toKeepers({ type: 'seen', seen: saveSeen(this.seen) });
     }
   }
 
@@ -1193,6 +1206,7 @@ export class Room {
     return {
       code: this.code,
       language: this.language,
+      hasScreen: this.hasScreen,
       updating: this.updating,
       phase: this.phase,
       guideMs:

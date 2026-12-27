@@ -43,3 +43,37 @@
   background-color: var(--muvuki-ink-2);
   color: var(--muvuki-on-player);
 }
+
+/* A última tentativa de cada adversário, só com as cores. */
+.rivals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  list-style-type: none;
+}
+
+.rivals li {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  justify-content: start;
+  column-gap: calc(var(--shy-responsive-unit) * 1.5);
+}
+
+.rivals i {
+  width: calc(var(--shy-responsive-unit) * 6);
+  height: calc(var(--shy-responsive-unit) * 6);
+  background-color: var(--shy-neutral-600);
+}
+
+.rivals .near {
+  background-color: var(--muvuki-ink-3);
+}
+
+.rivals .right {
+  background-color: var(--muvuki-accent-400);
+}

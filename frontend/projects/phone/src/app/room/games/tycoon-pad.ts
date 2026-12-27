@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Countdown, I18n, PlayerChip, RoomSocket } from '@muvuki/client';
+import { Countdown, I18n, PlayerChip, RoomSocket, TycoonCity } from '@muvuki/client';
 import { TYCOON, type TycoonView } from '@muvuki/shared';
 
 @Component({
   selector: 'app-tycoon-pad',
-  imports: [Countdown, PlayerChip],
+  imports: [TycoonCity, Countdown, PlayerChip],
   templateUrl: './tycoon-pad.html',
   styleUrl: './tycoon-pad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -12,7 +12,7 @@ import { TYCOON, type TycoonView } from '@muvuki/shared';
 export class TycoonPad {
   readonly game = input.required<TycoonView>();
   protected readonly i18n = inject(I18n);
-  private readonly socket = inject(RoomSocket);
+  protected readonly socket = inject(RoomSocket);
   protected readonly you = computed(() => this.socket.room()?.you ?? '');
   /** Para onde leva cada um dos dois números. */
   protected readonly choices = computed(() => {

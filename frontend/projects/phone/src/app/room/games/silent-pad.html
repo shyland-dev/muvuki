@@ -20,4 +20,29 @@
   <p class="secret">{{ t.silentDone }}</p>
   <p class="lead">{{ t.waitingOthers }}</p>
 }
+@if (!socket.hasScreen()) {
+  <div class="pile">
+    @for (card of game().pile.slice(0, 4); track card.value) {
+      <span class="card" [class.top]="$first">
+        <strong>{{ card.value }}</strong>
+        <mv-player mini [playerId]="card.playerId" />
+      </span>
+    } @empty {
+      <span class="lead">{{ t.silentStart }}</span>
+    }
+  </div>
+  @if (game().mistake; as mistake) {
+    <p class="lead">
+      {{ t.silentMistake(mistake.value) }}
+      @for (card of mistake.skipped.slice(0, 3); track card.value) {
+        <mv-player mini [playerId]="card.playerId" /> <strong>{{ card.value }}</strong>
+      }
+    </p>
+  }
+  <p class="lead">
+    @for (hand of game().hands; track hand.playerId) {
+      <span class="count"><mv-player mini [playerId]="hand.playerId" /> {{ hand.count }}</span>
+    }
+  </p>
+}
 <p class="lead">{{ t.silentLives(game().lives) }}</p>

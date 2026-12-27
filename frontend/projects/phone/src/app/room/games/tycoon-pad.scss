@@ -58,3 +58,7 @@
 .option:disabled {
   opacity: 0.35;
 }
+.choice {
+  display: grid;
+  row-gap: var(--muvuki-sheet-gap, calc(var(--shy-responsive-unit) * 10));
+}

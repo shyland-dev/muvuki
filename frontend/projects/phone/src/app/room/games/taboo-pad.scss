@@ -1,0 +1,62 @@
+:host {
+  display: contents;
+}
+.card {
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 3);
+  padding-top: calc(var(--shy-responsive-unit) * 10);
+  padding-right: calc(var(--shy-responsive-unit) * 8);
+  padding-bottom: calc(var(--shy-responsive-unit) * 10);
+  padding-left: calc(var(--shy-responsive-unit) * 8);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 8);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 8);
+  background-color: var(--shy-color-surface);
+  font-size: calc(var(--shy-responsive-unit) * 12);
+  text-align: center;
+}
+.card strong {
+  margin-bottom: calc(var(--shy-responsive-unit) * 4);
+  color: var(--muvuki-accent-400);
+  font-size: calc(var(--shy-responsive-unit) * 20);
+}
+.card span {
+  color: var(--muvuki-ink-0);
+  font-weight: 600;
+}
+.buttons {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+}
+.log {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--shy-responsive-unit) * 70), 1fr));
+  row-gap: calc(var(--shy-responsive-unit) * 3);
+  column-gap: calc(var(--shy-responsive-unit) * 3);
+  font-size: calc(var(--shy-responsive-unit) * 8);
+  text-align: center;
+}
+.log span {
+  padding-top: calc(var(--shy-responsive-unit) * 2);
+  padding-right: calc(var(--shy-responsive-unit) * 2);
+  padding-bottom: calc(var(--shy-responsive-unit) * 2);
+  padding-left: calc(var(--shy-responsive-unit) * 2);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 4);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 4);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 4);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 4);
+  background-color: var(--shy-neutral-700);
+}
+.log .right {
+  background-color: var(--muvuki-ink-2);
+  color: var(--muvuki-on-player);
+}
+.log .broken {
+  background-color: var(--muvuki-ink-0);
+  color: var(--muvuki-on-player);
+}
+.log .skipped {
+  opacity: 0.55;
+}

@@ -21,6 +21,10 @@ import { EscapeGame } from './escape.ts';
 import { FourGame } from './four.ts';
 import { MazeGame } from './maze.ts';
 import { SilentGame } from './silent.ts';
+import { GroupsGame } from './groups.ts';
+import { QueensGame } from './queens.ts';
+import { StopGame } from './stop.ts';
+import { TabooGame } from './taboo.ts';
 import { TugGame } from './tug.ts';
 import { TuneGame } from './tune.ts';
 import {
@@ -62,7 +66,12 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   truth: truthGame,
   odd: oddGame,
   rather: ratherGame,
-  bluff: (context, now) => new BluffGame(context, now),
+  bluff: (context, now) => new BluffGame(context, now, 'bluff'),
+  quips: (context, now) => new BluffGame(context, now, 'quips'),
+  stop: (context, now) => new StopGame(context, now),
+  groups: (context, now) => new GroupsGame(context, now),
+  queens: (context, now) => new QueensGame(context, now),
+  taboo: (context, now) => new TabooGame(context, now),
   memory: (context, now) => new MemoryGame(context, now),
   taps: (context, now) => new TapsGame(context, now),
   bomb: (context, now) => new BombGame(context, now),

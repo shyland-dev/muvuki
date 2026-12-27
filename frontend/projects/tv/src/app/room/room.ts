@@ -10,7 +10,9 @@ import {
   I18n,
   KeepAwake,
   PlayerChip,
+  Reactions,
   RoomSocket,
+  Sound,
   formatDuration,
   matchTotals,
   OfflinePlayers,
@@ -31,6 +33,10 @@ import { SequenceStage } from './games/sequence-stage';
 import { WordStage } from './games/word-stage';
 import { ImpostorStage } from './games/impostor-stage';
 import { ReflexStage } from './games/reflex-stage';
+import { StopStage } from './games/stop-stage';
+import { GroupsStage } from './games/groups-stage';
+import { QueensStage } from './games/queens-stage';
+import { TabooStage } from './games/taboo-stage';
 import { BluffStage } from './games/bluff-stage';
 import { MemoryStage } from './games/memory-stage';
 import { TapsStage } from './games/taps-stage';
@@ -59,8 +65,7 @@ import { TuneStage } from './games/tune-stage';
 import { DrawStage } from './games/draw-stage';
 import { FriendsStage } from './games/friends-stage';
 import { Lobby } from './lobby';
-import { Reactions } from './reactions';
-import { Sound } from '../audio/sound';
+import { ShowRoom } from './show-room';
 
 /** O Chromium 68 só tem o nome com prefixo. */
 function enterFullscreen(): void {
@@ -77,6 +82,10 @@ function enterFullscreen(): void {
     ButtonComponent,
     BlackjackStage,
     BluffStage,
+    StopStage,
+    GroupsStage,
+    QueensStage,
+    TabooStage,
     MemoryStage,
     TapsStage,
     BombStage,
@@ -119,6 +128,7 @@ function enterFullscreen(): void {
     Reactions,
     ReflexStage,
     OfflinePlayers,
+    ShowRoom,
     StartingBar,
     TeamScores,
     UpdateNotice,

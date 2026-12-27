@@ -1,10 +1,13 @@
-import type { BluffView, GameAction } from '@muvuki/shared';
+import { LIMITS, type BluffView, type GameAction } from '@muvuki/shared';
 import { BLUFF_QUESTIONS, type BluffQuestion } from './bluff-questions.ts';
 import { ActionError, Game, plain, type GameContext } from './game.ts';
+import { QUIP_PROMPTS } from './quip-prompts.ts';
 
 const REVEAL_MS = 14_000;
 const FOUND_TRUTH = 100;
 const FOOLED = 50;
+const PER_VOTE = 50;
+const FAVORITE = 100;
 const MIN_OPTIONS = 4;
 
 interface Option {
@@ -16,9 +19,14 @@ interface Option {
 /** Tudo em maiúsculas, para a escrita não entregar a verdade. */
 const upper = (text: string) => text.toLocaleUpperCase('pt-BR');
 
-/** Cada um inventa uma resposta falsa e depois todos procuram a verdadeira. */
+/**
+ * Blefe: cada um inventa uma resposta falsa e depois todos procuram a verdadeira.
+ * Frase Premiada: não há verdade, e todos votam na resposta mais engraçada.
+ */
 export class BluffGame extends Game {
-  private readonly questions: BluffQuestion[];
+  private readonly id: BluffView['id'];
+  /** No Frase Premiada, só o começo da piada. */
+  private readonly questions: readonly (BluffQuestion | readonly [string])[];
   private round = 0;
   private phase: BluffView['phase'] = 'writing';
   private readonly lies = new Map<string, string>();
@@ -26,19 +34,27 @@ export class BluffGame extends Game {
   private options: Option[] = [];
   private result: BluffView['result'] = null;
 
-  constructor(context: GameContext, now: number) {
+  constructor(context: GameContext, now: number, id: BluffView['id']) {
     super(context);
-    this.questions = context
-      .draw(BLUFF_QUESTIONS, this.rounds)
-      .map((question) => question[context.language]);
+    this.id = id;
+    this.questions =
+      id === 'bluff'
+        ? context.draw(BLUFF_QUESTIONS, this.rounds).map((question) => question[context.language])
+        : context
+            .draw(QUIP_PROMPTS, this.rounds)
+            .map((prompt) => [prompt[context.language]] as const);
     this.start(now);
   }
 
   override act(playerId: string, action: GameAction, now: number): void {
     if (action.type === 'lie' && this.phase === 'writing' && !this.lies.has(playerId)) {
       if (!plain(action.text)) return;
-      if (plain(action.text) === plain(this.truth)) throw new ActionError('lie_is_truth');
-      this.lies.set(playerId, upper(action.text));
+      if (this.truth === undefined) this.lies.set(playerId, action.text);
+      else {
+        if (action.text.length > LIMITS.lieLength) return;
+        if (plain(action.text) === plain(this.truth)) throw new ActionError('lie_is_truth');
+        this.lies.set(playerId, upper(action.text));
+      }
       this.settle(now);
     }
     if (action.type === 'choose' && this.phase === 'voting' && !this.choices.has(playerId)) {
@@ -63,9 +79,10 @@ export class BluffGame extends Game {
       this.options = this.buildOptions();
       this.phase = 'voting';
       this.openAnswers(now);
-      this.deadline = now + this.answerMs;
+      // Sem duas frases, não há o que votar.
+      this.deadline = now + (this.options.length > 1 ? this.answerMs : 0);
     } else if (this.phase === 'voting') {
-      this.result = this.grade();
+      this.result = this.truth === undefined ? this.countVotes() : this.grade(this.truth);
       this.endRound();
       this.phase = 'reveal';
       this.deadline = now + REVEAL_MS;
@@ -83,7 +100,7 @@ export class BluffGame extends Game {
       ? this.options.findIndex((option) => option.authors.includes(viewer))
       : -1;
     return {
-      id: 'bluff',
+      id: this.id,
       phase: this.phase,
       participating,
       players: this.context.players,
@@ -100,7 +117,7 @@ export class BluffGame extends Game {
     };
   }
 
-  private get truth(): string {
+  private get truth(): string | undefined {
     return this.questions[this.round]![1];
   }
 
@@ -115,7 +132,8 @@ export class BluffGame extends Game {
 
   /** Mentiras iguais viram uma opção só. Se faltarem opções, entram as do banco. */
   private buildOptions(): Option[] {
-    const options: Option[] = [{ text: upper(this.truth), authors: [] }];
+    const options: Option[] =
+      this.truth === undefined ? [] : [{ text: upper(this.truth), authors: [] }];
     const find = (text: string) => options.find((option) => plain(option.text) === plain(text));
     for (const [playerId, text] of this.lies) {
       const same = find(text);
@@ -128,23 +146,55 @@ export class BluffGame extends Game {
     return this.shuffle(options);
   }
 
-  private grade(): BluffView['result'] {
-    const correct = this.options.findIndex((option) => option.text === upper(this.truth));
+  private votesFor(playerId: string): number {
+    return [...this.choices.values()].filter((option) =>
+      this.options[option]!.authors.includes(playerId),
+    ).length;
+  }
+
+  private countVotes(): BluffView['result'] {
+    const votes = this.options.map(
+      (_, index) => [...this.choices.values()].filter((option) => option === index).length,
+    );
+    const most = Math.max(1, ...votes);
+    const right = votes.flatMap((count, index) => (count === most ? [index] : []));
+    return this.finish(right, (playerId) => {
+      const liked = this.votesFor(playerId);
+      this.tally.add(playerId, 'liked', liked);
+      const isFavorite = right.some((index) => this.options[index]!.authors.includes(playerId));
+      return liked * PER_VOTE + (isFavorite ? FAVORITE : 0);
+    });
+  }
+
+  private grade(truth: string): BluffView['result'] {
+    const correct = this.options.findIndex((option) => option.text === upper(truth));
     const bonuses = this.speedBonus((id) => this.choices.get(id) === correct);
     this.noteAnswers((id) => this.choices.get(id) === correct);
-    const entries = this.context.players.map((playerId) => {
-      const choice = this.choices.get(playerId) ?? null;
-      const fooled = [...this.choices.values()].filter((option) =>
-        this.options[option]!.authors.includes(playerId),
-      ).length;
-      const found = choice === correct ? FOUND_TRUTH + (bonuses.get(playerId) ?? 0) : 0;
-      const points = found + fooled * FOOLED;
-      this.award(playerId, points);
+    return this.finish([correct], (playerId) => {
+      const fooled = this.votesFor(playerId);
       this.tally.add(playerId, 'fooled', fooled);
-      return { playerId, choice, fooled, points };
+      const found =
+        this.choices.get(playerId) === correct ? FOUND_TRUTH + (bonuses.get(playerId) ?? 0) : 0;
+      return found + fooled * FOOLED;
+    });
+  }
+
+  private finish(
+    right: readonly number[],
+    pointsOf: (playerId: string) => number,
+  ): BluffView['result'] {
+    const entries = this.context.players.map((playerId) => {
+      const points = pointsOf(playerId);
+      this.award(playerId, points);
+      return {
+        playerId,
+        choice: this.choices.get(playerId) ?? null,
+        fooled: this.votesFor(playerId),
+        points,
+      };
     });
     return {
-      correct,
+      right,
       authors: this.options.map((option) => option.authors),
       entries: entries.sort((a, b) => b.points - a.points),
     };

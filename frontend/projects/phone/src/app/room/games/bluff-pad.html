@@ -1,6 +1,6 @@
 @let t = i18n.text();
 <p class="lead">
-  {{ t.games.bluff.name }} {{ game().round }}/{{ game().rounds }} ·
+  {{ t.games[game().id].name }} {{ game().round }}/{{ game().rounds }} ·
   <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
 </p>
 <h1 class="headline">{{ game().prompt }}</h1>
@@ -10,12 +10,12 @@
     <p class="lead">{{ t.answerSent }}</p>
   } @else {
     <form class="stack" (ngSubmit)="send()">
-      <shy-form-field [label]="t.yourLie" [hint]="t.lieHint">
+      <shy-form-field [label]="text().yours" [hint]="text().hint">
         <input
           shyInput
           name="lie"
           autocomplete="off"
-          [maxlength]="lieLength"
+          [maxlength]="text().length"
           [ngModel]="lie()"
           (ngModelChange)="lie.set($event)"
         />
@@ -29,11 +29,11 @@
   @if (entry(); as entry) {
     <p class="secret">{{ t.points(entry.points) }}</p>
     @if (entry.fooled) {
-      <p class="lead">{{ t.fooled(entry.fooled) }}</p>
+      <p class="lead">{{ text().votes(entry.fooled) }}</p>
     }
-    <p class="lead">{{ t.bluffLegend }}</p>
+    <p class="lead">{{ text().legend }}</p>
   } @else {
-    <p class="lead">{{ game().yourChoice === null ? t.bluffVote : t.answerSent }}</p>
+    <p class="lead">{{ game().yourChoice === null ? text().vote : t.answerSent }}</p>
   }
   <div class="stack choices">
     @for (option of game().options; track option; let index = $index) {
@@ -44,7 +44,7 @@
           game().yourChoice !== null || game().yourOption === index || game().result !== null
         "
         [attr.aria-pressed]="game().yourChoice === index"
-        [class.right]="game().result?.correct === index"
+        [class.right]="game().result?.right?.includes(index)"
         (click)="choose(index)"
       >
         @for (id of game().result?.authors?.[index]; track id) {
@@ -52,7 +52,7 @@
         }
         {{ option }}
         @if (game().yourOption === index) {
-          ({{ t.yourLie }})
+          ({{ text().yours }})
         }
         @for (entry of game().result?.entries; track entry.playerId) {
           @if (entry.choice === index) {

@@ -1,6 +1,6 @@
 # Muvuki
 
-Minigames de festa no navegador: a TV é o painel e os celulares são os controles.
+Minigames de festa no navegador, de dois jeitos: com a TV de painel e os celulares de controle, ou só nos celulares.
 
 1. Abra o site na TV ou em um monitor.
 2. Escaneie o QR Code com o celular para entrar na sala.
@@ -11,9 +11,9 @@ Grátis, sem contas e sem instalar nada. Em desenvolvimento.
 ## Jogos
 
 - **Solo ou em grupo:** Chefão (todos contra um robô gigante), Labirinto (cooperativo), Palpite, Sabichão, Última Carta (sozinho, contra dois robôs), Vinte e Um, Palavra Secreta, Reflexo, Sequência, Conta Rápida, Cor Trocada, Verdade ou Mentira, O Intruso, Memória e Dedo Nervoso.
-- **De tabuleiro, a partir de 2 jogadores:** Dominó, Magnata, Leilão, Detetive, Corrida Maluca, Sumô, Batalha Naval (dois times) e Caça ao Tesouro (cooperativo). O tabuleiro fica na TV, e a mão ou o plano de cada um, no celular.
+- **De tabuleiro, a partir de 2 jogadores:** Dominó, Magnata, Leilão, Detetive, Corrida Maluca, Sumô, Batalha Naval (dois times) e Caça ao Tesouro (cooperativo). Com a TV, o tabuleiro fica nela, e a mão ou o plano de cada um, no celular.
 - **A partir de 2 jogadores:** Bomba-Relógio, Quatro em Linha e Pedra, Papel e Tesoura (um contra um), Cabo de Guerra e Conquista (dois times), Desarme a Bomba, Fuga, Pane na Nave e Sem Palavras (cooperativos).
-- **A partir de 3 jogadores:** Duelo (um contra um, com apostas), Espiões (dois times, a partir de 4), Sintonia, Rabisco, Quem Me Conhece?, Impostor, Blefe, Quem é mais... e O Que Você Prefere?
+- **A partir de 3 jogadores:** Duelo (um contra um, com apostas), Espiões e Palavra Proibida (dois times, a partir de 4), Sintonia, Rabisco, Quem Me Conhece?, Impostor, Blefe, Frase Premiada, Quem é mais... e O Que Você Prefere?
 
 O servidor registra a hora de chegada de cada resposta: entre quem acerta, quem envia antes ganha mais pontos. A regra fica em `Game` (`register` e `speedBonus`) e vale para todo jogo com resposta certa.
 
@@ -22,6 +22,7 @@ Com uma sala aberta, a TV e o celular não apagam a tela, e a TV também não ap
 ## Sala
 
 - **Guia:** antes do jogo, a TV e os celulares mostram três passos ilustrados (`client/src/guide-art.ts`). Começa quando todos tocam em "Entendi!", quando o dono começa ou em 90 s. O dono pode desligar.
+- **Sala só de celulares:** em `/play/`, qualquer pessoa cria a sala e convida pelo link ou pelo QR Code. Sem uma tela na sala (`hasScreen`), cada celular mostra também o que ficaria na TV. Os tabuleiros são os mesmos da TV (`client/src/boards`), com `compact` no celular. Uma TV pode entrar depois, com o código da sala.
 - **Votação:** os jogos com voto ficam fixos no painel, com o avatar de quem votou. Os outros passam nos lugares que sobram.
 - **Robôs:** o dono completa a sala com robôs fáceis, médios ou difíceis. Cada jogo diz o que eles fazem em `robotMove`, e `humansOnly` (`GAMES`) marca os jogos de conversa, que eles não jogam.
 - **Perguntas da Casa:** o dono escreve as próprias perguntas no celular. Elas ficam guardadas só na TV dele, e com três ou mais o jogo entra na votação.
@@ -36,7 +37,7 @@ Com uma sala aberta, a TV e o celular não apagam a tela, e a TV também não ap
 - **Placar:** é do grupo. Quando alguém entra ou sai, começa outro; o mesmo grupo de volta reencontra os pontos.
 - **Perguntas:** os jogos sorteiam com `context.draw`, que não repete o que a sala já viu até o banco acabar. A TV guarda isso entre as festas, pela posição no banco: perguntas novas entram sempre no fim.
 - **Destaques:** o placar mostra por que cada um pontuou (acertos, tempo, quem enganou), com estrela em quem foi o melhor. Cada jogo anota em `tally` (`backend/src/games/tally.ts`), e o torneio junta as anotações de todos.
-- **Som:** só a TV toca, com música para cada cenário (salão, guia, jogo e fim do torneio) e efeitos para o que acontece na sala. Nos últimos segundos a música acelera e ganha uma camada de tensão. Tudo é gerado no navegador (`tv/src/app/audio`), sem arquivos: `cues.ts` decide o som de cada mudança e `effects.ts`, como ele soa. O dono desliga música e efeitos nos ajustes ou durante o jogo.
+- **Som:** toca na TV ou, sem ela, no celular do dono (cada um liga ou desliga o do próprio), com música para cada cenário (salão, guia, jogo e fim do torneio) e efeitos para o que acontece na sala. Nos últimos segundos a música acelera e ganha uma camada de tensão. Tudo é gerado no navegador (`client/src/audio`), sem arquivos: `cues.ts` decide o som de cada mudança e `effects.ts`, como ele soa. O dono desliga música e efeitos nos ajustes ou durante o jogo.
 - **Rodadas:** todo jogo chama `endRound()` ao dar pontos. É o que alimenta o placar da partida e o histórico.
 
 ## Atualizações
@@ -58,6 +59,12 @@ Português, inglês e espanhol. O idioma é da sala: o dono troca no salão, pel
 - Telas: `frontend/projects/client/src/i18n`. O `pt.ts` é o molde: faltando um texto em outro idioma, não compila.
 - Perguntas e palavras: arquivos de conteúdo em `backend/src/games`, com o tipo `Localized`.
 
+## Endereços
+
+- `/`: site público. Uma TV que abre a raiz vai direto para `/tv/`.
+- `/tv/`: painel da TV. `/play/` e `/play/<código>`: celular.
+- Só `muvuki.party` pode aparecer nas buscas: qualquer outro endereço, o painel e as salas respondem com `X-Robots-Tag: noindex`.
+
 ## Desenvolvimento
 
 Requer Node 26. Na raiz do repositório:
@@ -65,7 +72,7 @@ Requer Node 26. Na raiz do repositório:
 ```bash
 npm ci
 npm start                          # servidor em http://localhost:3000
-npm run start:tv -w frontend       # TV em http://localhost:4200
+npm run start:tv -w frontend       # TV em http://localhost:4200/tv/
 npm run start:phone -w frontend    # celular em http://localhost:4201/play/
 ```
 
@@ -73,7 +80,7 @@ Para rodar como em produção, com um processo só:
 
 ```bash
 npm run build
-CLIENT_DIR=dist npm run serve      # TV em http://localhost:3000 e celular em /play
+CLIENT_DIR=dist npm run serve      # site em http://localhost:3000, TV em /tv/ e celular em /play/
 ```
 
 Testes:
@@ -85,7 +92,11 @@ npm run build && npm run check:party
 node backend/tools/load.ts         # carga no limite de salas; servidor com TRUST_PROXY=1
 ```
 
-O `check:party` joga uma festa inteira com 8 jogadores, ou 12 com `CHECK_PLAYERS=12`, no idioma de `CHECK_LANGUAGE` (`pt`, `en` ou `es`), com a TV no Chromium 68 e um celular em um Chromium atual.
+O `check:phones` joga em salas sem TV, com um celular em um Chromium atual, todos os jogos (cerca de 1 minuto).
+
+O `check:site` abre o site público do celular à TV e confere todos os endereços do `sitemap.xml`.
+
+O `check:party` joga uma festa inteira com 8 jogadores, ou 12 com `CHECK_PLAYERS=12`, no idioma de `CHECK_LANGUAGE` (`pt`, `en` ou `es`), com a TV no Chromium 68 e um celular em um Chromium atual. `CHECK_PART=1`, `2`, `3` ou `4` joga só uma das quatro partes, que podem rodar ao mesmo tempo.
 
 ## Estrutura
 
@@ -93,6 +104,7 @@ O `check:party` joga uma festa inteira com 8 jogadores, ou 12 com `CHECK_PLAYERS
 - `backend`: servidor das salas e as regras dos jogos. Tudo fica em memória.
 - `frontend/projects/tv`: tela da TV. Compatível a partir do Chromium 68 (LG webOS 5.x, 2020).
 - `frontend/projects/phone`: controle no celular.
+- `frontend/projects/site`: site público em HTML estático, sem JavaScript, nos três idiomas e com uma página por jogo. O `build:site` gera tudo a partir de `texts.mjs`, `games.mjs` e dos textos do app, com `sitemap.xml`, `robots.txt`, `llms.txt` e dados estruturados. Todo jogo novo precisa de uma entrada em `games.mjs`.
 - `frontend/projects/client`: conexão com a sala e componentes usados pelos dois.
 - `frontend/projects/client/games`: a miniatura de cada jogo, em SVG e com o nome do `GameId`. Todo jogo novo precisa da sua.
 - `frontend/projects/client/avatars`: avatares em SVG, do [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) da Microsoft (licença MIT em `LICENSE.txt`). O `bot.svg`, só dos robôs, é nosso.

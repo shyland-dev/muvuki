@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { Countdown, I18n, PlayerChip, RoomSocket, resetOn } from '@muvuki/client';
 import { DETECTIVE, type DetectiveView } from '@muvuki/shared';
@@ -5,7 +6,7 @@ import { ButtonComponent } from '@shyland-dev/ui';
 
 @Component({
   selector: 'app-detective-pad',
-  imports: [ButtonComponent, Countdown, PlayerChip],
+  imports: [ButtonComponent, Countdown, NgTemplateOutlet, PlayerChip],
   templateUrl: './detective-pad.html',
   styleUrl: './detective-pad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -13,7 +14,7 @@ import { ButtonComponent } from '@shyland-dev/ui';
 export class DetectivePad {
   readonly game = input.required<DetectiveView>();
   protected readonly i18n = inject(I18n);
-  private readonly socket = inject(RoomSocket);
+  protected readonly socket = inject(RoomSocket);
   protected readonly you = computed(() => this.socket.room()?.you ?? '');
   protected readonly kinds = [0, 1, 2] as const;
   protected readonly rows = Array.from({ length: DETECTIVE.perKind }, (_, index) => index);
@@ -32,6 +33,12 @@ export class DetectivePad {
   protected readonly isReady = computed(
     () => this.accusation()?.every((card) => card !== null) ?? false,
   );
+
+  protected visitors(room: number): string[] {
+    return this.game()
+      .places.filter((place) => place.room === room)
+      .map(({ playerId }) => playerId);
+  }
 
   protected toggle(kind: number, card: number): void {
     const accusation = this.accusation();

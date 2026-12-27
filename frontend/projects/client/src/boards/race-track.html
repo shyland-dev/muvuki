@@ -1,0 +1,47 @@
+<div class="track" [class.crowded]="isCrowded()">
+  @for (place of places; track $index) {
+    <span
+      class="cell"
+      [class.goal]="$index === last"
+      [class.yours]="$index === yourCell()"
+      [style.grid-row-start]="place.row + 1"
+      [style.grid-column-start]="place.column + 1"
+    >
+      <small>{{ $index + 1 }}</small>
+      @if ($index === last) {
+        <svg viewBox="0 0 40 32" aria-hidden="true">
+          <path d="M6 2V31" stroke="var(--muvuki-on-player)" stroke-width="3" />
+          <path d="M8 3H36V21H8z" fill="white" />
+          <path
+            d="M8 3h7v6H8zM22 3h7v6h-7zM15 9h7v6h-7zM29 9h7v6h-7zM8 15h7v6H8zM22 15h7v6h-7z"
+            fill="black"
+          />
+        </svg>
+      } @else {
+        <mv-race-mark [kind]="game().track[$index]!" />
+      }
+    </span>
+  }
+  @for (token of tokens(); track token.playerId) {
+    <span class="place" [style.transform]="token.place">
+      <span class="token" [style.transform]="token.slot">
+        <mv-player mini [playerId]="token.playerId" />
+      </span>
+    </span>
+  }
+</div>
+@if (!compact() || game().phase === 'moving') {
+  <ul class="picks">
+    @for (row of rows(); track row.playerId) {
+      <li [class.pending]="row.isWaiting">
+        <mv-player mini [playerId]="row.playerId" />
+        @if (row.pick; as pick) {
+          <strong [class.less]="pick.moved < pick.value">{{ pick.value }}</strong>
+          @if (pick.moved < pick.value) {
+            <strong>{{ pick.moved }}</strong>
+          }
+        }
+      </li>
+    }
+  </ul>
+}

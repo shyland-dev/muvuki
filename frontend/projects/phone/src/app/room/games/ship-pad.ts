@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Countdown, I18n, RoomSocket } from '@muvuki/client';
+import { Countdown, I18n, Meter, RoomSocket } from '@muvuki/client';
 import { SHIP, type ShipView } from '@muvuki/shared';
 
 @Component({
   selector: 'app-ship-pad',
-  imports: [Countdown],
+  imports: [Countdown, Meter],
   templateUrl: './ship-pad.html',
   styleUrl: './ship-pad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -12,7 +12,7 @@ import { SHIP, type ShipView } from '@muvuki/shared';
 export class ShipPad {
   readonly game = input.required<ShipView>();
   protected readonly i18n = inject(I18n);
-  private readonly socket = inject(RoomSocket);
+  protected readonly socket = inject(RoomSocket);
   protected readonly isLast = computed(() => this.game().round === this.game().rounds);
   protected readonly levels = Array.from({ length: SHIP.levels }, (_, index) => index + 1);
 

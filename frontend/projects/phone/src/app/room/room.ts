@@ -17,6 +17,7 @@ import {
   KeepAwake,
   MatchScores,
   PlayerChip,
+  Reactions,
   RoomSocket,
   formatDuration,
   StartingBar,
@@ -38,6 +39,10 @@ import { SequencePad } from './games/sequence-pad';
 import { WordPad } from './games/word-pad';
 import { ImpostorPad } from './games/impostor-pad';
 import { ReflexPad } from './games/reflex-pad';
+import { StopPad } from './games/stop-pad';
+import { GroupsPad } from './games/groups-pad';
+import { QueensPad } from './games/queens-pad';
+import { TabooPad } from './games/taboo-pad';
 import { BluffPad } from './games/bluff-pad';
 import { MemoryPad } from './games/memory-pad';
 import { TapsPad } from './games/taps-pad';
@@ -67,6 +72,7 @@ import { DrawPad } from './games/draw-pad';
 import { FriendsPad } from './games/friends-pad';
 import { Audience } from './audience';
 import { Lobby } from './lobby';
+import { Progress } from './progress';
 import { ReactionBar } from './reaction-bar';
 
 @Component({
@@ -76,6 +82,10 @@ import { ReactionBar } from './reaction-bar';
     ButtonComponent,
     BlackjackPad,
     BluffPad,
+    StopPad,
+    GroupsPad,
+    QueensPad,
+    TabooPad,
     MemoryPad,
     TapsPad,
     BombPad,
@@ -117,7 +127,9 @@ import { ReactionBar } from './reaction-bar';
     JoinForm,
     Lobby,
     PlayerChip,
+    Progress,
     ReactionBar,
+    Reactions,
     ReflexPad,
     StartingBar,
     TeamScores,

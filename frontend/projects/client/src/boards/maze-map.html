@@ -1,0 +1,25 @@
+@let t = i18n.text();
+<svg [attr.viewBox]="viewBox()" role="img" [attr.aria-label]="t.games.maze.name">
+  <rect
+    class="exit"
+    [attr.x]="x(game().exit) + 1.5"
+    [attr.y]="y(game().exit) + 1.5"
+    width="7"
+    height="7"
+    rx="1.5"
+  />
+  @for (star of game().stars; track star) {
+    <path
+      class="star"
+      d="M5 1.5l1.1 2.3 2.5.3-1.900 1.700.5 2.5L5 7.1 2.800 8.3l.5-2.5-1.900-1.700 2.5-.3z"
+      [attr.transform]="'translate(' + x(star) + ' ' + y(star) + ')'"
+    />
+  }
+  <path class="walls" [attr.d]="walls()" />
+  <g
+    class="hero"
+    [style.transform]="'translate(' + x(game().position) + 'px, ' + y(game().position) + 'px)'"
+  >
+    <image x="1.2" y="1.2" width="7.6" height="7.6" href="avatars/frog.svg" />
+  </g>
+</svg>

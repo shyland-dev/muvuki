@@ -8,20 +8,28 @@
     </p>
   }
   <mv-starting-bar />
+  @if (!room.hasScreen) {
+    <mv-reactions />
+  }
   @if (socket.watcher(); as watcher) {
     <app-audience [room]="room" [you]="watcher" />
   } @else if (room.game; as game) {
-    @if (game.id === 'reflex' && game.participating) {
+    @let isPresenting = !room.hasScreen && game.id === 'choice';
+    @if (
+      game.id === 'reflex' && game.participating && (room.hasScreen || game.phase !== 'reveal')
+    ) {
       <app-reflex-pad [game]="game" />
     } @else if (game.id === 'taps' && game.participating && game.phase !== 'reveal') {
       <app-taps-pad [game]="game" />
     } @else {
       <main class="sheet">
-        @if (!game.participating) {
+        @if (!game.participating && !isPresenting) {
           <h1 class="headline">{{ t.gameRunning }}</h1>
           <p class="lead">
             {{ room.selectedGame === 'house' && socket.you()?.host ? t.housePresenter : t.watchTv }}
           </p>
+        } @else if (game.id === 'reflex') {
+          <app-reflex-pad [game]="game" />
         } @else if (game.id === 'guess') {
           <app-guess-pad [game]="game" />
         } @else if (game.id === 'impostor') {
@@ -36,8 +44,16 @@
           <app-sequence-pad [game]="game" />
         } @else if (game.id === 'word') {
           <app-word-pad [game]="game" />
-        } @else if (game.id === 'bluff') {
+        } @else if (game.id === 'bluff' || game.id === 'quips') {
           <app-bluff-pad [game]="game" />
+        } @else if (game.id === 'stop') {
+          <app-stop-pad [game]="game" />
+        } @else if (game.id === 'groups') {
+          <app-groups-pad [game]="game" />
+        } @else if (game.id === 'queens') {
+          <app-queens-pad [game]="game" />
+        } @else if (game.id === 'taboo') {
+          <app-taboo-pad [game]="game" />
         } @else if (game.id === 'memory') {
           <app-memory-pad [game]="game" />
         } @else if (game.id === 'taps') {
@@ -94,6 +110,9 @@
         @if (error(); as error) {
           <p class="error" role="alert">{{ error }}</p>
         }
+        @if (!room.hasScreen) {
+          <app-progress [game]="game" />
+        }
         <app-reaction-bar />
         @if (room.match; as match) {
           @if (match.rounds.length) {
@@ -108,7 +127,7 @@
           </p>
         }
         @if (socket.you()?.host) {
-          @for (key of audioOptions; track key) {
+          @for (key of room.hasScreen ? audioOptions : []; track key) {
             <button
               shyButton
               type="button"

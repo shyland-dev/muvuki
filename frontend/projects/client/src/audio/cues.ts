@@ -125,8 +125,35 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
     case 'friends':
       return grew((game) => ('done' in game ? game.done.length : 0)) ? ['answer'] : [];
     case 'bluff':
+    case 'quips':
       if (after.phase !== before.phase) return [expired ? 'timeUp' : 'turn'];
       return grew((game) => ('done' in game ? game.done.length : 0)) ? ['answer'] : [];
+    case 'stop':
+      if (before.id !== 'stop') return [];
+      if (after.phase !== before.phase) return [expired ? 'timeUp' : 'turn'];
+      if (after.stopperId && !before.stopperId) return ['hurry'];
+      if (after.done.length > before.done.length) return ['answer'];
+      return JSON.stringify(after.entries) !== JSON.stringify(before.entries) ? ['vote'] : [];
+    case 'groups': {
+      const sum = (game: GameView, key: 'found' | 'lives') =>
+        game.id === 'groups' ? game.boards.reduce((total, board) => total + board[key], 0) : 0;
+      if (grew((game) => sum(game, 'found'))) return ['right'];
+      return sum(after, 'lives') < sum(before, 'lives') ? ['wrong'] : [];
+    }
+    case 'queens': {
+      const solved = (game: GameView) =>
+        game.id === 'queens' ? game.boards.filter(({ timeMs }) => timeMs !== null).length : 0;
+      const placed = (game: GameView) =>
+        game.id === 'queens' ? game.boards.reduce((total, { count }) => total + count, 0) : 0;
+      return grew(solved) ? ['right'] : grew(placed) ? ['flip'] : [];
+    }
+    case 'taboo': {
+      if (before.id !== 'taboo') return [];
+      if (after.phase !== before.phase) return [after.phase === 'playing' ? 'go' : 'turn'];
+      if (after.log.length <= before.log.length) return [];
+      const { result } = after.log[after.log.length - 1]!;
+      return [result === 'right' ? 'right' : result === 'broken' ? 'wrong' : 'flip'];
+    }
     case 'impostor':
       if (after.phase !== before.phase) return [expired ? 'timeUp' : 'turn'];
       if (before.id === 'impostor' && after.clues.length !== before.clues.length)
@@ -300,6 +327,7 @@ function outcome(game: GameView): Cue {
     case 'guess':
     case 'choice':
     case 'bluff':
+    case 'quips':
       return game.result?.entries.some((entry) => entry.points > 0) ? 'right' : 'wrong';
     case 'impostor':
       return game.result?.caught && !game.result.guessedWord ? 'right' : 'wrong';
@@ -328,6 +356,13 @@ function outcome(game: GameView): Cue {
       return game.winners.length ? 'right' : 'wrong';
     case 'sequence':
       return game.alive.length ? 'right' : 'wrong';
+    case 'stop':
+      return game.scores?.some((entry) => entry.points > 0) ? 'right' : 'wrong';
+    case 'groups':
+    case 'queens':
+      return game.boards.some((board) => board.points) ? 'right' : 'wrong';
+    case 'taboo':
+      return game.log.some(({ result }) => result === 'right') ? 'right' : 'wrong';
     case 'draw':
       return game.solved.length ? 'right' : 'wrong';
     case 'word':

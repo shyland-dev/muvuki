@@ -12,7 +12,7 @@
   @if (room.phase !== 'lobby') {
     <mv-offline-players />
   }
-  <app-reactions />
+  <mv-reactions />
   @if (room.game; as game) {
     <main
       class="stage playing"
@@ -46,6 +46,21 @@
         }
         @case ('bluff') {
           <app-bluff-stage [game]="game" />
+        }
+        @case ('quips') {
+          <app-bluff-stage [game]="game" />
+        }
+        @case ('stop') {
+          <app-stop-stage [game]="game" />
+        }
+        @case ('groups') {
+          <app-groups-stage [game]="game" />
+        }
+        @case ('queens') {
+          <app-queens-stage [game]="game" />
+        }
+        @case ('taboo') {
+          <app-taboo-stage [game]="game" />
         }
         @case ('memory') {
           <app-memory-stage [game]="game" />
@@ -299,6 +314,7 @@
     >
       {{ t.createRoom }}
     </button>
+    <app-show-room />
     <p class="lead">
       {{ t.onPhone }} <a href="/play/">{{ t.enterRoom }}</a>
     </p>

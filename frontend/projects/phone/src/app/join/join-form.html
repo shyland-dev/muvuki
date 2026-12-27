@@ -51,5 +51,21 @@
     >
       {{ t.join }}
     </button>
+    @if (!code() || notice()) {
+      <p class="or">{{ t.or }}</p>
+      <button
+        shyButton
+        type="button"
+        variant="soft"
+        size="lg"
+        block
+        data-testid="create"
+        [disabled]="!name().trim() || socket.status() !== 'idle'"
+        (click)="create()"
+      >
+        {{ t.createHere }}
+      </button>
+      <p class="or">{{ t.createHereHint }}</p>
+    }
   </form>
 </main>

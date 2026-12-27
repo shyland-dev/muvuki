@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, mock, test } from 'node:test';
 import type {
   AuctionView,
+  BossView,
   ChoiceView,
   ClientMessage,
   CloseReason,
   ConquestView,
   DetectiveView,
   DominoView,
+  DrawView,
   DuelView,
   ErrorCode,
   EscapeClue,
@@ -37,10 +39,15 @@ import {
   LANGUAGES,
   LIMITS,
   MEMORY_PAIRS,
+  REACTIONS,
   TOURNAMENT,
   type SeenQuestions,
 } from '@muvuki/shared';
 import { giveAwards } from '../src/awards.ts';
+import { GROUP_SETS } from '../src/games/group-sets.ts';
+import { createGroups, hasOneAnswer } from '../src/games/groups.ts';
+import { createQueens, solveQueens } from '../src/games/queens.ts';
+import { TABOO_CARDS } from '../src/games/taboo-cards.ts';
 import { handTotal } from '../src/games/blackjack.ts';
 import { BLUFF_QUESTIONS } from '../src/games/bluff-questions.ts';
 import { placeShips } from '../src/games/fleet.ts';
@@ -425,10 +432,16 @@ test('impostor: a dropped player does not stall the game', () => {
 });
 
 const act = (peer: FakePeer, action: GameAction) => peer.say({ type: 'game.action', action });
+/** Blefe e Frase Premiada dividem a mesma visão, com dois `id`. */
+type ViewOf<Id, View = GameView> = View extends { id: infer Ids }
+  ? Id extends Ids
+    ? View
+    : never
+  : never;
 const gameOf = <Id extends GameView['id']>(peer: FakePeer, id: Id) => {
   const game = peer.room.game;
   assert.equal(game?.id, id);
-  return game as Extract<GameView, { id: Id }>;
+  return game as ViewOf<Id>;
 };
 
 test('guess: among equal answers, the first one sent earns more', () => {
@@ -2213,4 +2226,279 @@ test('treasure: the clues are split between the phones, and the group digs toget
   assert.equal(view().phase, 'reveal');
   assert.equal(view().won, true);
   assert.equal(view().treasure, treasure);
+});
+
+test('sala só de celulares: o dono cria, joga e os celulares recebem o que ficaria na TV', () => {
+  const host = new FakePeer(hub);
+  assert.equal(host.say({ type: 'room.create', name: 'Ana', avatar: 'fox', language: 'en' }), null);
+  const guests = ['Bia', 'Caio'].map((name) => {
+    const peer = new FakePeer(hub);
+    assert.equal(peer.say({ type: 'player.join', code: host.code, name, avatar: 'fox' }), null);
+    return peer;
+  });
+  const all = [host, ...guests];
+  assert.equal(host.room.hasScreen, false);
+  assert.equal(host.room.language, 'en');
+  assert.equal(host.room.players[0]!.host, true);
+
+  for (const peer of all) peer.say({ type: 'vote', choice: 'draw' });
+  for (const step of ['guide', 'playing']) {
+    for (const peer of all) peer.say({ type: 'ready', ready: true });
+    assert.equal(host.room.phase, step);
+  }
+  const game = host.room.game!;
+  assert.equal(game.id, 'draw');
+  const artist = all.find((peer) => peer.room.you === (game as DrawView).artistId)!;
+  const others = all.filter((peer) => peer !== artist);
+  const stroke = { color: 0, wide: false, points: [1, 1, 9, 9] };
+  artist.say({ type: 'game.action', action: { type: 'stroke', round: 1, isNew: true, stroke } });
+  assert.notEqual(artist.log.at(-1)!.type, 'stroke');
+  for (const peer of others) {
+    assert.equal(peer.log.at(-1)!.type, 'stroke');
+    assert.equal((peer.room.game as DrawView).word, null);
+  }
+  others[0]!.say({ type: 'react', reaction: REACTIONS[0]! });
+  assert.equal(artist.log.at(-1)!.type, 'reaction');
+
+  // Uma TV que entra devolve os celulares ao papel de controle.
+  const tv = new FakePeer(hub);
+  assert.equal(tv.say({ type: 'screen.join', code: host.code }), null);
+  assert.equal(host.room.hasScreen, true);
+  assert.deepEqual((others[0]!.room.game as DrawView).strokes, []);
+  assert.deepEqual((tv.room.game as DrawView).strokes, [stroke]);
+});
+
+test('chefão: sem TV, a cor do ataque aparece nos celulares', () => {
+  const host = new FakePeer(hub);
+  host.say({ type: 'room.create', name: 'Ana', avatar: 'fox' });
+  host.say({ type: 'vote', choice: 'boss' });
+  host.say({ type: 'ready', ready: true });
+  host.say({ type: 'ready', ready: true });
+  while (host.room.game!.phase !== 'defending') mock.timers.tick(1_000);
+  assert.notEqual((host.room.game as BossView).attackColor, null);
+});
+
+test('quips: everyone votes for someone else, and the favorite earns more', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  const [ana, bia, caio] = players as [FakePeer, FakePeer, FakePeer];
+  play('quips', players);
+  act(ana, { type: 'lie', text: 'Pão de ontem' });
+  assert.ok(!JSON.stringify([bia.room, screen.room]).includes('ontem'));
+  act(bia, { type: 'lie', text: 'Tio do pavê' });
+  act(caio, { type: 'lie', text: 'Nada' });
+  const { options, phase } = gameOf(screen, 'quips');
+  assert.equal(phase, 'voting');
+  assert.deepEqual([...options].sort(), ['Nada', 'Pão de ontem', 'Tio do pavê']);
+  const choose = (player: FakePeer, text: string) =>
+    act(player, { type: 'choose', round: 1, option: options.indexOf(text) });
+  choose(ana, 'Pão de ontem');
+  assert.equal(gameOf(ana, 'quips').yourChoice, null, 'nobody votes for their own');
+  choose(ana, 'Tio do pavê');
+  choose(caio, 'Tio do pavê');
+  choose(bia, 'Nada');
+  const { result } = gameOf(screen, 'quips');
+  assert.deepEqual(result!.right, [options.indexOf('Tio do pavê')]);
+  assert.deepEqual(
+    result!.entries.map(({ playerId, points }) => [playerId, points]),
+    [
+      [bia.room.you, 200],
+      [caio.room.you, 50],
+      [ana.room.you, 0],
+    ],
+  );
+});
+
+test('stop: drafts stay private, the first one hurries the rest, and the group judges', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  const [ana, bia, caio] = players as [FakePeer, FakePeer, FakePeer];
+  play('stop', players);
+  const { letter } = gameOf(screen, 'stop');
+  const other = letter === 'Z' ? 'Y' : 'Z';
+  const answer = (player: FakePeer, words: string[], stop: boolean) =>
+    act(player, { type: 'answers', round: 1, values: words, stop });
+  answer(bia, [`${letter}ato`, `${letter}elo`, '', `${other}ebra`, ''], false);
+  assert.ok(!JSON.stringify([ana.room, screen.room]).includes('ato'));
+  assert.equal(gameOf(bia, 'stop').yourAnswers.length, 0, 'a draft is not sent back');
+  answer(
+    ana,
+    [`${letter}ato`, `${letter}ola`, `${letter}ipa`, `${other}ulu`, `${letter}una`],
+    true,
+  );
+  assert.equal(gameOf(screen, 'stop').stopperId, null, 'every answer needs the letter');
+  answer(
+    ana,
+    [`${letter}áto`, `${letter}ola`, `${letter}ipa`, `${letter}ulu`, `${letter}una`],
+    true,
+  );
+  assert.equal(gameOf(screen, 'stop').stopperId, ana.room.you);
+  mock.timers.tick(6_100);
+  const review = gameOf(screen, 'stop');
+  assert.equal(review.phase, 'reviewing');
+  const indexOf = (text: string) => review.entries.findIndex((entry) => entry.text === text);
+  assert.equal(review.entries[indexOf(`${letter}ato`)]?.authors.length ?? 2, 2);
+  assert.equal(review.entries[indexOf(`${other}ebra`)]!.valid, false);
+  const reject = (player: FakePeer, text: string) =>
+    act(player, { type: 'choose', round: 1, option: indexOf(text) });
+  reject(ana, `${letter}ola`);
+  reject(bia, `${letter}ola`);
+  assert.equal(
+    gameOf(screen, 'stop').entries[indexOf(`${letter}ola`)]!.valid,
+    true,
+    'half is not enough',
+  );
+  reject(caio, `${letter}ola`);
+  assert.equal(gameOf(screen, 'stop').entries[indexOf(`${letter}ola`)]!.valid, false);
+  for (const player of players) act(player, { type: 'seen' });
+  const scores = new Map(
+    gameOf(screen, 'stop').scores!.map(({ playerId, points }) => [playerId, points]),
+  );
+  // Ana: uma repetida e três sozinhas no tema. Bia: a repetida e a única que sobrou no segundo tema.
+  assert.deepEqual(
+    [ana, bia, caio].map((player) => scores.get(player.room.you!)),
+    [20 + 3 * 60, 20 + 60, 0],
+  );
+});
+
+test('groups: every board has one answer, and only the owner sees the groups found', () => {
+  for (const language of LANGUAGES) {
+    const bank = GROUP_SETS[language];
+    for (const { name, words } of bank) {
+      assert.ok(words.length >= 6, name);
+      assert.equal(new Set(words).size, words.length, name);
+    }
+    for (let index = 0; index < 100; index++) {
+      const { words, names } = createGroups(bank, Math.random);
+      assert.equal(new Set(words).size, 16);
+      assert.ok(
+        hasOneAnswer(
+          words,
+          names.map((name) => bank.find((set) => set.name === name)!),
+        ),
+      );
+    }
+  }
+  const players = ['Ana', 'Bia'].map(join);
+  const [ana, bia] = players as [FakePeer, FakePeer];
+  play('groups', players);
+  const { words } = gameOf(screen, 'groups');
+  const sets = GROUP_SETS.pt;
+  /** Confere pelo banco, como quem joga. */
+  const solve = (): number[][] => {
+    const cellsOf = (set: (typeof sets)[number]) =>
+      words.flatMap((word, cell) => (set.words.includes(word) ? [cell] : []));
+    const useful = sets.map(cellsOf).filter((cells) => cells.length >= 4);
+    const search = (left: number[], from: number): number[][] | null => {
+      if (!left.length) return [];
+      for (let index = from; index < useful.length; index++) {
+        const cells = useful[index]!.filter((cell) => left.includes(cell));
+        const pick = (start: number, chosen: number[]): number[][] | null => {
+          if (chosen.length === 4) {
+            const rest = search(
+              left.filter((cell) => !chosen.includes(cell)),
+              index + 1,
+            );
+            return rest && [chosen, ...rest];
+          }
+          for (let i = start; i < cells.length; i++) {
+            const found = pick(i + 1, [...chosen, cells[i]!]);
+            if (found) return found;
+          }
+          return null;
+        };
+        const found = pick(0, []);
+        if (found) return found;
+      }
+      return null;
+    };
+    return search([...words.keys()], 0)!;
+  };
+  const answer = solve();
+  const send = (player: FakePeer, values: number[]) =>
+    act(player, { type: 'cells', round: 1, values });
+  send(bia, [...answer[0]!.slice(1), answer[1]![0]!]);
+  assert.equal(gameOf(bia, 'groups').yourLast, 'near');
+  send(ana, answer[0]!);
+  assert.equal(gameOf(ana, 'groups').yourFound.length, 1);
+  assert.equal(gameOf(bia, 'groups').yourFound.length, 0);
+  assert.equal(gameOf(screen, 'groups').solution, null);
+  send(ana, answer[1]!);
+  send(ana, answer[2]!);
+  assert.equal(gameOf(ana, 'groups').yourFound.length, 4, 'the last group comes for free');
+  for (const cell of [1, 2, 3]) send(bia, [...answer[0]!.slice(1), answer[1]![cell]!]);
+  const { phase, boards, solution } = gameOf(screen, 'groups');
+  assert.equal(phase, 'reveal', 'without lives, the round is over');
+  assert.equal(solution!.length, 4);
+  assert.deepEqual(
+    boards.map(({ points }) => points),
+    [210, 0],
+  );
+});
+
+test('queens: every board has one answer, and only the right one counts', () => {
+  for (const size of [6, 7, 8])
+    for (let index = 0; index < 30; index++) {
+      const { regions, solution } = createQueens(size, Math.random);
+      const found = solveQueens(size, regions);
+      assert.deepEqual(
+        found.map((columns) => columns.map((column, row) => row * size + column)),
+        [solution],
+      );
+    }
+  const players = ['Ana', 'Bia'].map(join);
+  const [ana, bia] = players as [FakePeer, FakePeer];
+  play('queens', players);
+  const { size, regions, solution } = gameOf(ana, 'queens');
+  assert.equal(solution, null);
+  const right = solveQueens(size, regions)[0]!.map((column, row) => row * size + column);
+  act(bia, { type: 'cells', round: 1, values: [0, 1, 2] });
+  assert.deepEqual(gameOf(ana, 'queens').yourCells, [], 'the cells of others stay hidden');
+  assert.equal(gameOf(ana, 'queens').boards[1]!.count, 3);
+  act(ana, { type: 'cells', round: 1, values: [...right].reverse() });
+  assert.ok(gameOf(screen, 'queens').boards[0]!.timeMs !== null);
+  act(bia, { type: 'cells', round: 1, values: right });
+  const { phase, boards } = gameOf(screen, 'queens');
+  assert.equal(phase, 'reveal');
+  assert.deepEqual(
+    boards.map(({ points }) => points),
+    [150, 125],
+  );
+});
+
+test('taboo: the word reaches only the speaker and the rivals', () => {
+  for (const language of LANGUAGES)
+    for (const card of TABOO_CARDS)
+      assert.equal(new Set([card[language].word, ...card[language].forbidden]).size, 5);
+  const players = crowd(4);
+  play('taboo', players);
+  const { sides, speakerId, step } = gameOf(screen, 'taboo');
+  const peerOf = (id: string) => players.find((player) => player.room.you === id)!;
+  const speaker = peerOf(speakerId);
+  const guesser = peerOf(sides[0].find((id) => id !== speakerId)!);
+  const rival = peerOf(sides[1][0]!);
+  assert.equal(gameOf(speaker, 'taboo').card, null, 'nobody sees it before the clock starts');
+  act(guesser, { type: 'seen' });
+  assert.equal(gameOf(screen, 'taboo').phase, 'ready');
+  act(speaker, { type: 'seen' });
+  const { card } = gameOf(speaker, 'taboo');
+  assert.deepEqual(gameOf(rival, 'taboo').card, card);
+  for (const peer of [guesser, screen]) assert.equal(gameOf(peer, 'taboo').card, null);
+  const press = (peer: FakePeer, round: number, option: number) =>
+    act(peer, { type: 'choose', round, option });
+  press(guesser, step, 0);
+  press(rival, step, 0);
+  assert.equal(gameOf(screen, 'taboo').log.length, 0);
+  press(speaker, step, 0);
+  press(speaker, step, 0);
+  press(rival, step + 1, 2);
+  press(speaker, step + 2, 1);
+  const { hits, log } = gameOf(screen, 'taboo');
+  assert.deepEqual(hits, [1, 0]);
+  assert.deepEqual(
+    log.map(({ result }) => result),
+    ['right', 'broken', 'skipped'],
+  );
+  assert.equal(log[0]!.word, card!.word);
+  mock.timers.tick(60_100);
+  mock.timers.tick(9_100);
+  assert.equal(gameOf(screen, 'taboo').turn, 1);
 });

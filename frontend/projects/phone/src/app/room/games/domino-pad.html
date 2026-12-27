@@ -25,12 +25,15 @@
           </button>
         }
       </div>
-    } @else {
+    } @else if (socket.hasScreen()) {
       <p class="lead ends">
         {{ t.dominoEnds }} <strong>{{ ends[0] }}</strong> <strong>{{ ends[1] }}</strong>
       </p>
     }
   }
+}
+@if (!socket.hasScreen()) {
+  <mv-domino-table compact [game]="game()" />
 }
 <div class="hand">
   @for (tile of game().yourHand; track tile.a * 10 + tile.b) {

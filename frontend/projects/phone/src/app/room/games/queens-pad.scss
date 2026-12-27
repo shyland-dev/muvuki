@@ -1,0 +1,13 @@
+:host {
+  display: contents;
+}
+mv-queens-board {
+  max-width: calc(var(--shy-responsive-unit) * 200);
+  margin-right: auto;
+  margin-left: auto;
+}
+@media (min-aspect-ratio: 18/10) {
+  mv-queens-board {
+    max-width: calc(var(--shy-responsive-unit) * 150);
+  }
+}

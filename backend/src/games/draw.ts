@@ -93,7 +93,7 @@ export class DrawGame extends Game {
       artistId: this.artistId,
       word: isArtist || this.phase === 'reveal' ? word : null,
       blanks: word.replace(/[\p{L}\p{N}]/gu, '_'),
-      strokes: isArtist || viewer === null ? this.strokes : [],
+      strokes: isArtist || viewer === null || !this.context.hasScreen() ? this.strokes : [],
       solved: [...this.solved],
       misses: this.misses,
       entries: this.entries,
@@ -132,7 +132,8 @@ export class DrawGame extends Game {
         ...this.strokes.slice(0, -1),
         { ...last, points: [...last.points, ...stroke.points] },
       ];
-    this.context.toScreens({ type: 'stroke', round, isNew: isNew || !last, stroke });
+    // Quem desenha já tem o traço na tela.
+    this.context.toViewers({ type: 'stroke', round, isNew: isNew || !last, stroke }, this.artistId);
     return 'silent';
   }
 

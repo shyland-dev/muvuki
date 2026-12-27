@@ -12,7 +12,7 @@ import { type RpsView } from '@muvuki/shared';
 export class RpsPad {
   readonly game = input.required<RpsView>();
   protected readonly i18n = inject(I18n);
-  private readonly socket = inject(RoomSocket);
+  protected readonly socket = inject(RoomSocket);
   protected readonly you = computed(() => this.socket.room()?.you ?? '');
   protected readonly hands = [0, 1, 2] as const;
   protected readonly pair = computed(() =>

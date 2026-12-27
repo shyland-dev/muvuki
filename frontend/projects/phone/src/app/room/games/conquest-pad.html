@@ -22,4 +22,8 @@
   <mv-territory [game]="game()" (pick)="take($event)" />
 } @else {
   <app-quick-challenge [game]="game()" />
+  @if (!socket.hasScreen()) {
+    <p class="lead">{{ game().totals[0] }} × {{ game().totals[1] }}</p>
+    <mv-territory [game]="game()" />
+  }
 }

@@ -3,7 +3,9 @@
   {{ t.games[game().gameId].name }} {{ game().round }}/{{ game().rounds }} ·
   <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
 </p>
-@if (isAuthor()) {
+@if (!game().participating) {
+  <p class="lead">{{ game().gameId === 'house' ? t.housePresenter : t.watchTv }}</p>
+} @else if (isAuthor()) {
   <p class="lead">{{ t.yourQuestion }}</p>
 } @else if (game().authorId; as id) {
   <p class="lead">{{ t.questionFrom }} <mv-player [playerId]="id" /></p>
@@ -38,7 +40,9 @@
     <button
       type="button"
       class="option"
-      [disabled]="game().yourChoice !== null || game().result !== null || isAuthor()"
+      [disabled]="
+        !game().participating || game().yourChoice !== null || game().result !== null || isAuthor()
+      "
       [attr.aria-pressed]="game().yourChoice === index"
       [class.right]="game().result?.correct?.includes(index)"
       (click)="choose(index)"

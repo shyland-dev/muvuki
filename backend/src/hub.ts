@@ -73,12 +73,17 @@ export class Hub {
     if (current) return current.handle(peer, message);
 
     switch (message.type) {
-      case 'screen.create': {
+      case 'screen.create':
+      case 'room.create': {
         const room = this.create(ip, message.language ?? 'pt');
         if (typeof room === 'string') return room;
         if (message.seen) room.remember(message.seen);
         if (message.house) room.loadHouse(message.house);
-        return this.enter(peer, room, () => room.addScreen(peer));
+        return this.enter(peer, room, () =>
+          message.type === 'screen.create'
+            ? room.addScreen(peer)
+            : room.addPlayer(peer, message.name, message.avatar),
+        );
       }
       case 'screen.join':
         return this.enter(peer, this.rooms.get(message.code), (room) =>

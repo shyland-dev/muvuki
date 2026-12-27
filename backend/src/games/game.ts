@@ -25,8 +25,10 @@ export interface GameContext {
   readonly teamOf: (playerId: string) => Team | null;
   /** De 0 (inclusive) a 1 (exclusive). */
   readonly random: () => number;
-  /** Manda algo só para as telas, sem o estado inteiro. */
-  readonly toScreens: (message: ServerMessage) => void;
+  /** Falso nas salas só de celulares: o que a TV mostraria vai para os jogadores. */
+  readonly hasScreen: () => boolean;
+  /** Manda algo só para quem mostra o jogo (as telas ou, sem elas, os celulares), sem o estado inteiro. */
+  readonly toViewers: (message: ServerMessage, exceptId?: string) => void;
 }
 
 type ActionErrorCode = 'clue_reveals_word' | 'lie_is_truth' | 'answers_repeat' | 'unknown_word';

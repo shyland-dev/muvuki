@@ -1,5 +1,9 @@
 @let t = i18n.text();
 <p class="lead">{{ t.games.ship.name }} · {{ t.shipSector(game().round, game().rounds) }}</p>
+@if (!socket.hasScreen()) {
+  <mv-meter class="hull" [label]="t.shipHull" [value]="game().hull" />
+  <mv-meter [label]="t.shipTrip" [value]="game().completed" [max]="game().goal" />
+}
 @if (game().won !== null) {
   <p class="secret">{{ !game().won ? t.shipLost : isLast() ? t.shipWon : t.shipNext }}</p>
 } @else {
