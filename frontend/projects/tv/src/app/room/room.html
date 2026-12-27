@@ -14,7 +14,11 @@
   }
   <app-reactions />
   @if (room.game; as game) {
-    <main class="stage" [attr.data-stage]="room.selectedGame + '-' + game.phase">
+    <main
+      class="stage playing"
+      [attr.data-stage]="room.selectedGame + '-' + game.phase"
+      [style.--muvuki-game-icon]="iconOf(room.selectedGame!)"
+    >
       @switch (game.id) {
         @case ('guess') {
           <app-guess-stage [game]="game" />
@@ -154,6 +158,7 @@
         <ol class="lineup">
           @for (id of room.tournament.games; track id) {
             <li [class.last]="$last">
+              <mv-game-icon [game]="id" />
               <strong>{{ $index + 1 }}. {{ t.games[id].name }}</strong>
               <span>{{ $last ? t.doublePoints : t.games[id].description }}</span>
             </li>
@@ -183,8 +188,10 @@
         <mv-countdown class="clock" [remainingMs]="room.guideMs ?? 0" />
       </header>
       <section class="stage-center">
-        <h1 class="headline">{{ t.games[room.selectedGame].name }}</h1>
-        <mv-guide-steps class="guide" [gameId]="room.selectedGame" />
+        <h1 class="headline">
+          <mv-game-icon [game]="room.selectedGame" /> {{ t.games[room.selectedGame].name }}
+        </h1>
+        <mv-guide-steps paged class="guide" [gameId]="room.selectedGame" />
         <p class="lead">{{ t.guideHint }}</p>
         <ul class="people">
           @for (player of room.players; track player.id) {
@@ -222,7 +229,7 @@
     @let isOver = room.tournament && !next;
     <main class="stage" [attr.data-stage]="isOver ? 'champion' : 'results'">
       <header class="stage-header">
-        <span>{{ t.games[results.gameId].name }}</span>
+        <span><mv-game-icon [game]="results.gameId" /> {{ t.games[results.gameId].name }}</span>
         @if (room.audienceResult; as result) {
           <span>{{ t.audience }}: {{ t.audienceRight(result.right, result.total) }}</span>
         } @else {
@@ -248,7 +255,7 @@
         </ol>
         <mv-team-scores [players]="standings()" />
         @if (next) {
-          <p class="lead">{{ t.upNext(t.games[next].name) }}</p>
+          <p class="lead"><mv-game-icon [game]="next" /> {{ t.upNext(t.games[next].name) }}</p>
         } @else if (hasTeams()) {
           <!-- O placar dos times já diz quem venceu. -->
         } @else if (isOver && winners().length) {

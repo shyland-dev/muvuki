@@ -11,7 +11,7 @@
   }
   <app-reaction-bar />
   @if (room().selectedGame; as gameId) {
-    <h2 class="headline">{{ t.games[gameId].name }}</h2>
+    <h2 class="headline"><mv-game-icon [game]="gameId" /> {{ t.games[gameId].name }}</h2>
   }
   @if (room().betsMs; as betsMs) {
     <p class="lead">

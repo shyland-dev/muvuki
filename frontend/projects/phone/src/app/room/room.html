@@ -144,6 +144,7 @@
       <ol class="stack">
         @for (id of lineup; track id) {
           <li>
+            <mv-game-icon [game]="id" />
             <strong>{{ $index + 1 }}. {{ t.games[id].name }}</strong>
             @if ($last) {
               <span class="double">{{ t.doublePoints }}</span>
@@ -199,7 +200,7 @@
     </main>
   } @else if (room.phase === 'guide' && room.selectedGame) {
     @let isReady = socket.you()?.ready ?? false;
-    <main class="sheet">
+    <main class="sheet wide">
       <p class="lead">
         {{
           room.tournament
@@ -208,7 +209,9 @@
         }}
         · <mv-countdown [remainingMs]="room.guideMs ?? 0" /> s
       </p>
-      <h1 class="headline">{{ t.games[room.selectedGame].name }}</h1>
+      <h1 class="headline">
+        <mv-game-icon [game]="room.selectedGame" /> {{ t.games[room.selectedGame].name }}
+      </h1>
       <mv-guide-steps class="guide" [gameId]="room.selectedGame" />
       <app-reaction-bar />
       <div class="sticky">
@@ -269,7 +272,7 @@
         {{ !room.tournament ? t.scoreboard : next ? t.tournamentScores : t.tournamentOver }}
       </h1>
       @if (next) {
-        <p class="lead">{{ t.upNext(t.games[next].name) }}</p>
+        <p class="lead"><mv-game-icon [game]="next" /> {{ t.upNext(t.games[next].name) }}</p>
       }
       <app-reaction-bar />
       <mv-team-scores [players]="standings()" />
@@ -290,7 +293,8 @@
         <mv-match-scores [rounds]="room.tournament.rounds" [limit]="room.tournament.games.length" />
       }
       <h2 class="headline">
-        {{ t.games[results.gameId].name }} · {{ formatDuration(results.durationMs) }}
+        <mv-game-icon [game]="results.gameId" /> {{ t.games[results.gameId].name }} ·
+        {{ formatDuration(results.durationMs) }}
       </h2>
       <mv-match-scores [rounds]="results.rounds" />
       @if (socket.you()?.host && !room.tournament) {

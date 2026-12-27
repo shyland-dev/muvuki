@@ -1,0 +1,1158 @@
+import type { ColorCard, GameId, Localized, Sea, SuitCard } from '@muvuki/shared';
+import type { Art } from './guide-art';
+
+/** Uma situação do jogo: as peças, da esquerda para a direita, e o que acontece. */
+export interface Scene {
+  /** Texto: um sinal entre as peças. `>` vira uma seta. */
+  readonly art: readonly (Art | string)[];
+  readonly text: Localized<string>;
+  /** Jogada que vale ou que dá errado. Sem isso, é só uma explicação. */
+  readonly ok?: boolean;
+}
+
+const say = (art: Scene['art'], pt: string, en: string, es: string): Scene => ({
+  art,
+  text: { pt, en, es },
+});
+const yes = (...scene: Parameters<typeof say>): Scene => ({ ...say(...scene), ok: true });
+const no = (...scene: Parameters<typeof say>): Scene => ({ ...say(...scene), ok: false });
+
+const hand = (...ranks: number[]): Art => ({
+  suits: ranks.map((rank, index): SuitCard => ({ rank, suit: index % 4 })),
+});
+const card = (value: ColorCard['value'], color: number | null): Art => ({
+  cards: [{ id: 0, value, color }],
+});
+const people = (bubbles: readonly string[], best?: number): Art =>
+  best === undefined ? { bubbles } : { bubbles, best };
+const grid = (...rows: string[]): Art => ({ grid: rows });
+const tiles = (...pairs: [number, number][]): Art => ({
+  dominoes: pairs.map(([a, b]) => ({ a, b })),
+});
+const sea = (shots: Sea['shots'], ships: Sea['ships'] = []): Art => ({
+  sea: { shots, ships, left: 1 },
+});
+const SUM: Art = { options: ['54', '56', '63', '58'], right: 1 };
+const LETTERS: Art = { options: ['A', 'B', 'C', 'D'], right: 2 };
+
+const FASTER = say(
+  [people(['+150', '+125', '0'], 0)],
+  'Acertar vale 100, e quem toca antes ganha até 50 a mais.',
+  'A right answer is worth 100, plus up to 50 for speed.',
+  'Acertar vale 100, y quien toca antes gana hasta 50 más.',
+);
+const GUESS_AWAY = say(
+  [people(['?', '0', '?'])],
+  'Errar não tira pontos. Na dúvida, chute!',
+  'A wrong answer costs nothing. Not sure? Guess!',
+  'Fallar no quita puntos. ¿Dudas? ¡Arriesga!',
+);
+
+export const SCENES: Record<GameId, readonly Scene[]> = {
+  guess: [
+    yes(
+      [people(['120', '200', '350'], 1)],
+      'A resposta é 210: o panda disse 200 e chegou mais perto.',
+      'The answer is 210: the panda said 200 and got closest.',
+      'La respuesta es 210: el panda dijo 200 y quedó más cerca.',
+    ),
+    say(
+      [people(['190', '215'], 1), '=', '210'],
+      'Passar da resposta não elimina: só importa a distância.',
+      'Going over is fine: only the distance matters.',
+      'Pasarse no elimina: solo importa la distancia.',
+    ),
+    say(
+      [people(['200', '200'], 0)],
+      'Palpites iguais: fica na frente quem mandou antes.',
+      'Same guess: whoever sent it first ranks higher.',
+      'Respuestas iguales: va delante quien envió antes.',
+    ),
+  ],
+  quiz: [
+    yes(
+      [LETTERS, '+100'],
+      'Só uma opção está certa. O toque é definitivo.',
+      'Only one option is right. Your tap is final.',
+      'Solo una opción es correcta. No se puede cambiar.',
+    ),
+    FASTER,
+    GUESS_AWAY,
+  ],
+  lastcard: [
+    yes(
+      [card('5', 0), '>', card('9', 0)],
+      'Mesma cor: pode jogar.',
+      'Same color: you can play it.',
+      'Mismo color: puedes jugarla.',
+    ),
+    yes(
+      [card('5', 0), '>', card('5', 1)],
+      'Mesmo número: pode, e agora vale o azul.',
+      'Same number: go ahead, and now blue counts.',
+      'Mismo número: puedes, y ahora vale el azul.',
+    ),
+    no(
+      [card('5', 0), '>', card('8', 1)],
+      'Nem a cor nem o número batem: compre uma carta.',
+      'Neither color nor number match: draw a card.',
+      'No coincide ni color ni número: roba una carta.',
+    ),
+    say(
+      [card('draw2', 0), '>', people(['+2'])],
+      'Comprar 2: a próxima pessoa compra duas e perde a vez.',
+      'Draw 2: the next player draws two and loses a turn.',
+      'Robar 2: la siguiente persona roba dos y pierde el turno.',
+    ),
+    say(
+      [card('skip', 2), card('reverse', 3)],
+      'Uma pula a vez da próxima pessoa. A outra inverte o sentido.',
+      'One skips the next player. The other flips the direction.',
+      'Una salta a la siguiente persona. La otra invierte el sentido.',
+    ),
+    say(
+      [card('wild4', null), '>', { inks: [0, 1, 2, 3] }],
+      'Curinga: entra em qualquer carta, e você escolhe a cor.',
+      'Wild: goes on any card, and you pick the color.',
+      'Comodín: va sobre cualquier carta, y tú eliges el color.',
+    ),
+  ],
+  blackjack: [
+    yes(
+      [hand(14, 13), '=', '21'],
+      'Ás com figura: 21 logo de cara! Vale 150 pontos.',
+      'Ace and a face card: 21 right away! Worth 150 points.',
+      'As con figura: ¡21 de entrada! Vale 150 puntos.',
+    ),
+    yes(
+      [hand(9, 5, 6), '=', '20'],
+      'Bem perto de 21: ótima hora de parar.',
+      'Very close to 21: a great time to stop.',
+      'Muy cerca de 21: buen momento para parar.',
+    ),
+    no(
+      [hand(10, 6, 8), '=', '24'],
+      'Passou de 21: estourou e não ganha nada.',
+      'Over 21: you bust and win nothing.',
+      'Más de 21: te pasaste y no ganas nada.',
+    ),
+    say(
+      [hand(14, 5, 9), '=', '15'],
+      'O ás vale 11, mas vira 1 se for para você não estourar.',
+      'An ace is 11, but turns into 1 to keep you from busting.',
+      'El as vale 11, pero pasa a 1 para que no te pases.',
+    ),
+    yes(
+      [people(['20', '18'], 0)],
+      'Você tem 20 e a banca, 18: vitória, 100 pontos.',
+      'You have 20 and the dealer 18: you win 100 points.',
+      'Tienes 20 y la banca 18: ganas 100 puntos.',
+    ),
+    say(
+      [people(['18', '18'])],
+      'Igual à banca: empate, 50 pontos.',
+      'Same as the dealer: a tie, 50 points.',
+      'Igual que la banca: empate, 50 puntos.',
+    ),
+  ],
+  word: [
+    say(
+      [{ letters: 'P', marks: [2] }],
+      'Verde: a letra está certa e no lugar certo.',
+      'Green: right letter, right spot.',
+      'Verde: letra correcta en el lugar correcto.',
+    ),
+    say(
+      [{ letters: 'A', marks: [1] }],
+      'Amarelo: a palavra tem esta letra, mas em outro lugar.',
+      'Yellow: the word has this letter, but somewhere else.',
+      'Amarillo: la palabra tiene esta letra, en otro lugar.',
+    ),
+    say(
+      [{ letters: 'U', marks: [0] }],
+      'Cinza: a palavra não tem esta letra. Troque por outra.',
+      'Gray: this letter is not in the word. Try another.',
+      'Gris: la palabra no tiene esta letra. Prueba otra.',
+    ),
+    yes(
+      [{ letters: 'PIANO', marks: [2, 2, 2, 2, 2] }],
+      'Tudo verde: você descobriu a palavra!',
+      'All green: you found the word!',
+      'Todo verde: ¡descubriste la palabra!',
+    ),
+    no(
+      [{ letters: 'XQZKW', marks: [null, null, null, null, null] }],
+      'Só valem palavras que existem. Esta não gasta tentativa.',
+      'Only real words count. This one does not use up a try.',
+      'Solo valen palabras reales. Esta no gasta un intento.',
+    ),
+    say(
+      [people(['150', '130', '110'], 0)],
+      'De primeira vale 150. Cada tentativa a mais tira 20.',
+      'First try is worth 150. Each extra try costs 20.',
+      'A la primera vale 150. Cada intento de más quita 20.',
+    ),
+  ],
+  reflex: [
+    no(
+      [{ screen: 'wait' }, '!'],
+      'Tocou antes de a cor mudar: queimou a largada.',
+      'Tapped before the color changed: false start.',
+      'Tocaste antes del cambio de color: salida en falso.',
+    ),
+    yes(
+      [{ screen: 'wait' }, '>', { screen: 'go' }],
+      'Mudou para verde-limão: toque já!',
+      'It turned lime green: tap now!',
+      'Cambió a verde lima: ¡toca ya!',
+    ),
+    say(
+      [people(['310 ms', '190 ms'], 1)],
+      'Menos tempo, mais pontos. O mais rápido ganha 25 extras.',
+      'Less time, more points. The fastest gets 25 extra.',
+      'Menos tiempo, más puntos. El más rápido gana 25 extra.',
+    ),
+  ],
+  sequence: [
+    yes(
+      [{ inks: [0, 3, 1] }, '>', { inks: [0, 3, 1] }],
+      'Repetiu na mesma ordem: continua no jogo.',
+      'Same order: you stay in the game.',
+      'Mismo orden: sigues en juego.',
+    ),
+    no(
+      [{ inks: [0, 3, 1] }, '>', { inks: [0, 1, 3] }],
+      'Trocou duas cores: está fora.',
+      'Two colors swapped: you are out.',
+      'Cambiaste dos colores: quedas fuera.',
+    ),
+    say(
+      [{ inks: [0, 3, 1] }, '>', { inks: [0, 3, 1, 2] }],
+      'A cada rodada, há uma cor a mais para decorar.',
+      'Each round there is one more color to remember.',
+      'En cada ronda hay un color más para memorizar.',
+    ),
+  ],
+  math: [
+    yes(
+      ['7 × 8', '=', SUM],
+      'As outras respostas são parecidas: confira antes de tocar.',
+      'The other answers look alike: check before you tap.',
+      'Las otras respuestas se parecen: revisa antes de tocar.',
+    ),
+    FASTER,
+    GUESS_AWAY,
+  ],
+  colors: [
+    yes(
+      [{ word: 1, ink: 0 }, '>', { inks: [0] }],
+      'O que vale é a tinta: ela é vermelha.',
+      'The ink is what counts: it is red.',
+      'Lo que vale es la tinta: es roja.',
+    ),
+    no(
+      [{ word: 1, ink: 0 }, '>', { inks: [1] }],
+      'Quem lê a palavra cai na pegadinha.',
+      'If you read the word, you fall for the trick.',
+      'Quien lee la palabra cae en la trampa.',
+    ),
+    FASTER,
+  ],
+  impostor: [
+    say(
+      [people(['PIZZA', '?', 'PIZZA'])],
+      'Só o impostor não sabe a palavra. Ele precisa fingir.',
+      'Only the impostor does not know the word and must fake it.',
+      'Solo el impostor no sabe la palabra. Tiene que fingir.',
+    ),
+    no(
+      [people(['PIZZA!']), '>', people(['', '!'], 1)],
+      'Dica óbvia demais: o impostor diz a palavra e vence.',
+      'Too obvious a hint: the impostor says the word and wins.',
+      'Pista demasiado obvia: el impostor dice la palabra y gana.',
+    ),
+    yes(
+      [people(['+150', '0', '+150'], 0)],
+      'Acharam: 100 para o grupo e 50 para quem votou nele.',
+      'Caught: 100 for the group, plus 50 if you voted for them.',
+      'Lo atraparon: 100 para el grupo y 50 a quien lo votó.',
+    ),
+    no(
+      [people(['0', '+200', '0'], 1)],
+      'Votaram na pessoa errada: o impostor escapa com 200.',
+      'You voted for the wrong person: the impostor gets 200.',
+      'Votaron a otra persona: el impostor escapa con 200.',
+    ),
+    say(
+      [people(['', '?']), '>', { options: ['PIZZA', '...', '...', '...'], right: 0 }],
+      'Descoberto, o impostor ainda tenta adivinhar a palavra.',
+      'Once caught, the impostor can still guess the word.',
+      'Descubierto, el impostor aún puede adivinar la palabra.',
+    ),
+    say(
+      [people(['...', '...', '...'])],
+      'Boa dica: mostra que você sabe, sem entregar a palavra.',
+      'Good hint: shows you know it without giving it away.',
+      'Buena pista: muestra que sabes, sin revelar la palabra.',
+    ),
+  ],
+  likely: [
+    say(
+      [{ faces: ['fox', 'fox', 'frog'] }, '>', people(['2'], 0)],
+      'Dois votos na raposa e um no sapo: deu raposa.',
+      'Two votes for the fox and one for the frog: it is the fox.',
+      'Dos votos al zorro y uno a la rana: ganó el zorro.',
+    ),
+    yes(
+      [people(['+100', '+100', '0'], 0)],
+      'Quem votou com a maioria ganha 100 pontos.',
+      'Everyone who voted with the majority gets 100 points.',
+      'Quien votó con la mayoría gana 100 puntos.',
+    ),
+    say(
+      [people(['?']), '>', { faces: ['fox'] }],
+      'Combina com você? Pode votar em si!',
+      'Does it sound like you? You can vote for yourself!',
+      '¿Va contigo? ¡Puedes votarte!',
+    ),
+  ],
+  truth: [
+    say(
+      [people(['+50', '0'], 0)],
+      'Pouca certeza: acertar dá 50, e errar não tira nada.',
+      'Not sure: 50 if you are right, nothing lost if wrong.',
+      'Poca certeza: acertar da 50, y fallar no quita nada.',
+    ),
+    say(
+      [people(['+100', '−50'], 0)],
+      'Certeza média: acertar dá 100, e errar tira 50.',
+      'Fairly sure: 100 if you are right, minus 50 if wrong.',
+      'Certeza media: acertar da 100, y fallar quita 50.',
+    ),
+    say(
+      [people(['+200', '−200'], 0)],
+      'Certeza total: acertar dá 200, mas errar tira 200!',
+      'Totally sure: 200 if you are right, minus 200 if wrong!',
+      'Certeza total: acertar da 200, ¡pero fallar quita 200!',
+    ),
+  ],
+  odd: [
+    yes(
+      [{ symbols: [0, 0, 2, 0] }, '>', { symbols: [2] }],
+      'Ache o que três têm em comum. A que sobra é a resposta.',
+      'Find what three have in common. The leftover is the answer.',
+      'Busca lo que tres tienen en común. La que sobra es la respuesta.',
+    ),
+    FASTER,
+    GUESS_AWAY,
+  ],
+  rather: [
+    yes(
+      [people(['A', 'B', 'A'], 0), '>', 'A'],
+      'A maioria foi no A: quem escolheu A ganha 100.',
+      'Most people chose A: everyone on A gets 100.',
+      'La mayoría eligió A: quienes eligieron A ganan 100.',
+    ),
+    say(
+      [people(['A', 'B']), '>', '+100'],
+      'Metade para cada lado: empate, e todos ganham.',
+      'Half and half: a tie, and everyone scores.',
+      'Mitad y mitad: empate, y todos ganan.',
+    ),
+    say(
+      [people(['A?', 'B?', 'B?'])],
+      'Pense no que o grupo vai escolher, e não só no seu gosto.',
+      'Think about what the group will pick, not just your taste.',
+      'Piensa en lo que elegirá el grupo, no solo en tu gusto.',
+    ),
+  ],
+  bluff: [
+    yes(
+      [{ options: ['A', 'B', 'C', 'D'], right: 1 }, '+100'],
+      'Achou a verdade no meio das mentiras: 100 pontos.',
+      'You found the truth among the lies: 100 points.',
+      'Encontraste la verdad entre las mentiras: 100 puntos.',
+    ),
+    yes(
+      [people(['+50', '?'], 0)],
+      'Alguém acreditou na sua mentira: 50 por pessoa enganada.',
+      'Someone believed your lie: 50 per person fooled.',
+      'Alguien creyó tu mentira: 50 por persona engañada.',
+    ),
+    no(
+      [people(['!']), '>', '?'],
+      'Escreveu a verdade sem querer? O jogo pede outra mentira.',
+      'Wrote the truth by accident? You must write another lie.',
+      '¿Escribiste la verdad sin querer? El juego pide otra mentira.',
+    ),
+  ],
+  memory: [
+    yes(
+      [{ faces: ['lion', 'lion'] }, '>', '+50'],
+      'Formou um par: 50 pontos, e você joga de novo.',
+      'A pair: 50 points, and you go again.',
+      'Un par: 50 puntos, y juegas otra vez.',
+    ),
+    no(
+      [{ faces: ['lion', 'panda'] }, '>', { faces: [null, null] }],
+      'Diferentes: as duas desviram, e a vez passa.',
+      'Different: both flip back, and the turn passes.',
+      'Diferentes: las dos se voltean y pasa el turno.',
+    ),
+    say(
+      [{ faces: [null, 'lion', null] }],
+      'Decore as cartas dos outros: elas não mudam de lugar.',
+      'Remember what others flip: the cards never move.',
+      'Memoriza las cartas de los demás: no cambian de lugar.',
+    ),
+  ],
+  taps: [
+    no(
+      ['3', '2', '1', { screen: 'wait' }],
+      'Durante a contagem ainda não vale.',
+      'Taps during the countdown do not count.',
+      'Durante la cuenta atrás todavía no vale.',
+    ),
+    yes(
+      [{ screen: 'go' }, '1', '2', '3'],
+      'Verde-limão: cada toque conta. Use vários dedos!',
+      'Lime green: every tap counts. Use several fingers!',
+      'Verde lima: cada toque cuenta. ¡Usa varios dedos!',
+    ),
+    say(
+      [people(['61', '84', '72'], 1)],
+      'Quem fez mais toques ainda ganha 25 extras.',
+      'Whoever tapped the most gets 25 extra.',
+      'Quien tocó más veces gana 25 extra.',
+    ),
+  ],
+  bomb: [
+    yes(
+      [SUM, '>', { bomb: true }],
+      'Acertou: a bomba passa para outra pessoa.',
+      'Right answer: the bomb goes to someone else.',
+      'Acertaste: la bomba pasa a otra persona.',
+    ),
+    no(
+      [people(['×']), { bomb: true }],
+      'Errou: você espera um instante, com a bomba na mão.',
+      'Wrong: you wait a moment, still holding the bomb.',
+      'Fallaste: esperas un momento con la bomba en la mano.',
+    ),
+    say(
+      [people(['0', '+50', '+50'], 1)],
+      'Explodiu com a raposa: ela fica com zero, e o resto ganha.',
+      'It blew up on the fox: zero for them, points for the rest.',
+      'Explotó con el zorro: cero para él, y el resto gana.',
+    ),
+  ],
+  draw: [
+    yes(
+      [people(['?', '!'], 1), '>', '+100'],
+      'Digite quantos palpites quiser. Acertar cedo vale mais.',
+      'Guess as often as you like. Early answers score more.',
+      'Prueba las veces que quieras. Acertar pronto vale más.',
+    ),
+    no(
+      ['ABC 123'],
+      'Quem desenha não pode escrever letras nem números.',
+      'The artist cannot write letters or numbers.',
+      'Quien dibuja no puede escribir letras ni números.',
+    ),
+    say(
+      [people(['+150', '!', '!'], 0)],
+      'Se todos acertarem, quem desenhou ganha 150.',
+      'If everyone gets it, the artist earns 150.',
+      'Si todos aciertan, quien dibujó gana 150.',
+    ),
+  ],
+  friends: [
+    say(
+      [people(['?', '...', '...'], 0)],
+      'A pergunta é sobre a raposa: os outros respondem.',
+      'The question is about the fox: the others answer.',
+      'La pregunta es sobre el zorro: los demás responden.',
+    ),
+    say(
+      [{ options: ['A', 'B', 'C'], right: 1 }],
+      'Capriche nas erradas: elas precisam parecer verdade.',
+      'Make the wrong answers believable.',
+      'Esmérate en las falsas: deben parecer verdad.',
+    ),
+    yes(
+      [people(['+100', '!', '!'], 0)],
+      'Todos acertaram sobre você? São 100 pontos.',
+      'Everyone got yours right? That is 100 points.',
+      '¿Todos acertaron sobre ti? Son 100 puntos.',
+    ),
+  ],
+  boss: [
+    yes(
+      [SUM, '>', { boss: true }],
+      'Cada acerto tira vida do chefão e vale 10 pontos.',
+      'Each right answer hurts the boss and is worth 10 points.',
+      'Cada acierto le quita vida al jefe y vale 10 puntos.',
+    ),
+    no(
+      [people(['×']), '>', people(['−', '−', '−'])],
+      'Cada erro tira energia do grupo inteiro.',
+      'Each mistake drains the energy of the whole group.',
+      'Cada error quita energía a todo el grupo.',
+    ),
+    yes(
+      [{ boss: true }, { inks: [0] }, '>', { inks: [0] }],
+      'Ataque! A TV mostrou vermelho: todos tocam no vermelho.',
+      'Attack! The TV shows red: everyone taps red.',
+      '¡Ataque! La TV muestra rojo: todos tocan el rojo.',
+    ),
+  ],
+  defuse: [
+    say(
+      [{ symbols: [3] }, '=', { inks: [1] }],
+      'Uma linha do manual: esta forma pede esta cor.',
+      'One line of the manual: this shape needs this color.',
+      'Una línea del manual: esta forma pide este color.',
+    ),
+    yes(
+      [people(['?', '!', '...'], 1)],
+      'A raposa descreve a bomba, e o panda acha no manual dele.',
+      'The fox describes the bomb, and the panda looks it up.',
+      'El zorro describe la bomba y el panda busca en su manual.',
+    ),
+    no(
+      [{ bomb: true }, '−10 s'],
+      'Botão errado: o relógio perde 10 segundos.',
+      'Wrong button: the clock loses 10 seconds.',
+      'Botón equivocado: el reloj pierde 10 segundos.',
+    ),
+  ],
+  tune: [
+    say(
+      [{ point: 85 }],
+      'De frio a quente, o ponto está aqui: a dica pode ser “sopa”.',
+      'From cold to hot, the point is here: a hint could be “soup”.',
+      'De frío a caliente, el punto está aquí: una pista es “sopa”.',
+    ),
+    yes(
+      [people(['70', '90']), '=', '80'],
+      'Vale a média das marcas. A até 5 do ponto: 100 para todos.',
+      'The average counts. Within 5 of the point: 100 for all.',
+      'Vale la media. A 5 o menos del punto: 100 para todos.',
+    ),
+    say(
+      [people(['+25', '0', '0'], 0)],
+      'Média longe demais? Só quem marcou mais perto ganha 25.',
+      'Average too far off? Only the closest marker gets 25.',
+      '¿Media muy lejos? Solo quien marcó más cerca gana 25.',
+    ),
+  ],
+  tug: [
+    yes(
+      [SUM, '>', { rope: -40 }],
+      'Cada acerto puxa o nó para o seu lado.',
+      'Each right answer pulls the knot to your side.',
+      'Cada acierto tira del nudo hacia tu lado.',
+    ),
+    no(
+      [people(['×']), '1,5 s'],
+      'Errou: você solta a corda por um segundo e meio.',
+      'Wrong: you let go of the rope for a second and a half.',
+      'Fallaste: sueltas la cuerda un segundo y medio.',
+    ),
+    say(
+      [{ rope: -90 }, '+100'],
+      'Nó na ponta: a rodada é do time, 100 para cada um.',
+      'Knot at the end: your team wins, 100 for each of you.',
+      'Nudo en la punta: gana tu equipo, 100 para cada uno.',
+    ),
+  ],
+  escape: [
+    say(
+      [people(['4', '+3', '−2']), '>', '4 7 5'],
+      'Código: um sabe o 4, outro que o próximo é 3 a mais...',
+      'Code: one knows the 4, another that the next is 3 more...',
+      'Código: uno sabe el 4, otro que el siguiente es 3 más...',
+    ),
+    say(
+      [{ symbols: [3, 5] }, '>', { symbols: [7] }],
+      'Ordem: a pista diz qual vem primeiro e qual vem depois.',
+      'Order: the clues say which comes first and what follows.',
+      'Orden: las pistas dicen cuál va primero y cuál sigue.',
+    ),
+    say(
+      [{ options: ['1', '2', '3', '4'], right: 3 }],
+      'Portas: descartem pela cor e pela forma até sobrar uma.',
+      'Doors: rule them out by color and shape until one is left.',
+      'Puertas: descarten por color y forma hasta que quede una.',
+    ),
+    say(
+      [{ symbols: [0] }, '+', { symbols: [3] }, '=', '7'],
+      'Soma: cada pista diz quanto vale um símbolo.',
+      'Sum: each clue tells you what a symbol is worth.',
+      'Suma: cada pista dice cuánto vale un símbolo.',
+    ),
+    no(
+      [people(['×']), '−15 s'],
+      'Chutou errado: o relógio perde 15 segundos.',
+      'Wrong guess: the clock loses 15 seconds.',
+      'Intento fallido: el reloj pierde 15 segundos.',
+    ),
+    yes(
+      [people(['+100', '+100', '+100'])],
+      'Cada cadeado vale 25. Escapar vale mais 100 para todos.',
+      'Each lock is worth 25. Escaping gives everyone 100 more.',
+      'Cada candado vale 25. Escapar da 100 más a todos.',
+    ),
+  ],
+  house: [
+    say(
+      [people(['?', '...', '...'], 0)],
+      'Quem escreveu apresenta. Os outros respondem.',
+      'The author hosts. Everyone else answers.',
+      'Quien escribió presenta. Los demás responden.',
+    ),
+    FASTER,
+    GUESS_AWAY,
+  ],
+  maze: [
+    say(
+      [people(['', '']), { arrows: [0, 1] }, '+', { arrows: [2, 3] }],
+      'Um só sobe e vai à direita. O outro desce e vai à esquerda.',
+      'One can only go up and right. The other, down and left.',
+      'Uno solo sube y va a la derecha. El otro baja y va a la izquierda.',
+    ),
+    yes(
+      [grid('g.#', '#.*', '##.'), '>', '+10'],
+      'Passar pela estrela vale 10 pontos para todos.',
+      'Passing over a star is worth 10 points for everyone.',
+      'Pasar por la estrella vale 10 puntos para todos.',
+    ),
+    yes(
+      [grid('#..', '#.#', '.gE'), '>', '+100'],
+      'Chegar à saída vale 100 para cada um.',
+      'Reaching the exit is worth 100 for each of you.',
+      'Llegar a la salida vale 100 para cada uno.',
+    ),
+  ],
+  silent: [
+    yes(
+      ['12', '>', '30', '>', '47'],
+      'Do menor para o maior, sem falar: 10 pontos por carta.',
+      'Lowest to highest, no talking: 10 points per card.',
+      'De menor a mayor, sin hablar: 10 puntos por carta.',
+    ),
+    no(
+      [people(['30', '12'])],
+      'A raposa soltou o 30, e o panda tinha o 12: uma vida a menos.',
+      'The fox played 30, but the panda had 12: one life lost.',
+      'El zorro soltó el 30 y el panda tenía el 12: una vida menos.',
+    ),
+    say(
+      [people(['3', '95'])],
+      'Número baixo? Jogue logo. Número alto? Espere bastante.',
+      'Low number? Play it soon. High number? Wait a while.',
+      '¿Número bajo? Juega pronto. ¿Alto? Espera bastante.',
+    ),
+  ],
+  four: [
+    yes(
+      [grid('....', '....', '0.0.', '3333')],
+      'Quatro deitadas: venceu!',
+      'Four across: you win!',
+      'Cuatro en horizontal: ¡ganaste!',
+    ),
+    yes(
+      [grid('3...', '3...', '30..', '300.')],
+      'Quatro em pé: venceu!',
+      'Four in a column: you win!',
+      'Cuatro en vertical: ¡ganaste!',
+    ),
+    yes(
+      [grid('...3', '..30', '.300', '3003')],
+      'Quatro na diagonal: venceu!',
+      'Four on a diagonal: you win!',
+      'Cuatro en diagonal: ¡ganaste!',
+    ),
+    say(
+      [grid('.3..', '....', '.0..', '30..'), '>', grid('....', '.3..', '.0..', '30..')],
+      'Você escolhe só a coluna: a ficha cai até embaixo.',
+      'You only pick the column: the disc drops to the bottom.',
+      'Solo eliges la columna: la ficha cae hasta abajo.',
+    ),
+    no(
+      [grid('....', '....', '33..', '000.')],
+      'Três do rival e uma ponta livre: bloqueie já!',
+      'Three for your rival and an open end: block it now!',
+      'Tres del rival y una punta libre: ¡bloquea ya!',
+    ),
+    say(
+      [people(['+50', '+50'])],
+      'Tabuleiro cheio sem linha: empate, 50 para cada um.',
+      'Full board, no line: a tie, 50 each.',
+      'Tablero lleno sin línea: empate, 50 para cada uno.',
+    ),
+  ],
+  conquest: [
+    yes(
+      [grid('PP.', 'P..', '...'), '>', grid('PPP', 'P..', '...')],
+      'Só vale casa encostada em uma do seu time.',
+      'Only cells touching your team can be taken.',
+      'Solo valen casillas pegadas a las de tu equipo.',
+    ),
+    yes(
+      [grid('PPL', '.PL'), '>', grid('PPP', '.PL')],
+      'A casa é do rival? Dá para roubar.',
+      'Does your rival own it? You can steal it.',
+      '¿Es del rival? Se la puedes robar.',
+    ),
+    say(
+      [grid('P*L'), '=', '3'],
+      'Cada estrela conta como três casas no fim.',
+      'Each star counts as three cells at the end.',
+      'Cada estrella cuenta como tres casillas al final.',
+    ),
+  ],
+  duel: [
+    yes(
+      [people(['5', '3'], 0)],
+      'Cinco acertos primeiro: 100 pontos, e continua no duelo.',
+      'First to five: 100 points, and you stay in the duel.',
+      'Cinco aciertos primero: 100 puntos, y sigues en el duelo.',
+    ),
+    no(
+      [people(['×']), '1,5 s'],
+      'Errou: espere um segundo e meio para tentar outra.',
+      'Wrong: wait a second and a half before the next one.',
+      'Fallaste: espera un segundo y medio para seguir.',
+    ),
+    say(
+      [people(['', '', '+50'], 2)],
+      'Está assistindo? Aposte: acertar o vencedor vale 50.',
+      'Watching? Place a bet: picking the winner is worth 50.',
+      '¿Estás mirando? Apuesta: acertar al ganador vale 50.',
+    ),
+  ],
+  rps: [
+    yes(
+      [{ hands: [1] }, '>', { hands: [0] }],
+      'Papel ganha de pedra.',
+      'Paper beats rock.',
+      'Papel gana a piedra.',
+    ),
+    yes(
+      [{ hands: [2] }, '>', { hands: [1] }],
+      'Tesoura ganha de papel.',
+      'Scissors beat paper.',
+      'Tijera gana a papel.',
+    ),
+    yes(
+      [{ hands: [0] }, '>', { hands: [2] }],
+      'Pedra ganha de tesoura.',
+      'Rock beats scissors.',
+      'Piedra gana a tijera.',
+    ),
+    say(
+      [{ hands: [1] }, '=', { hands: [1] }],
+      'Iguais: ninguém pontua, e jogam de novo.',
+      'Same hand: no point, play again.',
+      'Iguales: nadie puntúa, y juegan otra vez.',
+    ),
+    yes(
+      [people(['2', '1'], 0)],
+      'Dois pontos vencem o confronto e valem 30.',
+      'Two points win the match and are worth 30.',
+      'Dos puntos ganan el duelo y valen 30.',
+    ),
+    say(
+      [people(['+100', '+20', '+20'], 0)],
+      'Perdeu? Torça! O campeão leva 100, e a torcida dele, 20.',
+      'Out? Cheer! The champion gets 100, and their fans 20.',
+      '¿Perdiste? ¡Anima! El campeón gana 100 y su afición, 20.',
+    ),
+  ],
+  spies: [
+    say(
+      [people(['“...” 2'], 0), '>', grid('..P', 'P..')],
+      'Dica e número: duas palavras do time combinam com ela.',
+      'Hint and number: two of your words match it.',
+      'Pista y número: dos palabras del equipo encajan.',
+    ),
+    yes(
+      [grid('P'), '>', '+10'],
+      'Palavra do seu time: 10 pontos, e dá para continuar.',
+      'Your own word: 10 points, and you may keep going.',
+      'Palabra de tu equipo: 10 puntos, y pueden seguir.',
+    ),
+    no(
+      [grid('L')],
+      'Palavra do rival: vocês ajudaram eles, e a vez passa.',
+      'A rival word: you helped them, and the turn passes.',
+      'Palabra del rival: los ayudaron, y pasa el turno.',
+    ),
+    say(
+      [grid('.')],
+      'Palavra neutra: não é de ninguém, mas a vez passa.',
+      'A neutral word: nobody owns it, but the turn passes.',
+      'Palabra neutral: no es de nadie, pero pasa el turno.',
+    ),
+    no(
+      [{ bomb: true }],
+      'A bomba! O outro time vence a rodada na hora.',
+      'The bomb! The other team wins the round at once.',
+      '¡La bomba! El otro equipo gana la ronda al instante.',
+    ),
+    no(
+      [people(['PIZZA']), '=', 'PIZZA'],
+      'O capitão não pode dizer uma palavra que está na mesa.',
+      'The captain cannot say a word that is on the table.',
+      'El capitán no puede decir una palabra que está en la mesa.',
+    ),
+  ],
+  ship: [
+    say(
+      [people(['!', '']), '>', { symbols: [7] }],
+      'A ordem está com a raposa, e o botão, com o panda. Grite!',
+      'The fox has the order, the panda has the button. Shout!',
+      'El zorro tiene la orden, y el panda, el botón. ¡Grita!',
+    ),
+    yes(
+      [people(['+10', '+10'])],
+      'Feito a tempo: 10 para quem leu e 10 para quem apertou.',
+      'Done in time: 10 for the reader and 10 for the presser.',
+      'A tiempo: 10 para quien leyó y 10 para quien pulsó.',
+    ),
+    no(
+      ['100', '>', '92'],
+      'Ordem vencida tira 8 do casco. Botão errado tira 4.',
+      'A missed order costs 8 hull. A wrong button costs 4.',
+      'Orden vencida quita 8 al casco. Botón erróneo quita 4.',
+    ),
+  ],
+  domino: [
+    yes(
+      [tiles([3, 5], [5, 1])],
+      'Cinco com cinco: encaixa.',
+      'Five meets five: it fits.',
+      'Cinco con cinco: encaja.',
+    ),
+    no(
+      [tiles([3, 5], [2, 4])],
+      'Cinco com dois: não encaixa.',
+      'Five meets two: it does not fit.',
+      'Cinco con dos: no encaja.',
+    ),
+    say(
+      [tiles([6, 3]), '>', tiles([3, 5]), '<', tiles([5, 1])],
+      'Dá para jogar em qualquer uma das duas pontas.',
+      'You can play on either end of the chain.',
+      'Puedes jugar en cualquiera de las dos puntas.',
+    ),
+    say(
+      [people(['+1', '+2', '+3'])],
+      'Nenhuma serve? O jogo compra até três e depois passa.',
+      'Nothing fits? The game draws up to three, then passes.',
+      '¿Ninguna sirve? El juego roba hasta tres y luego pasa.',
+    ),
+    yes(
+      [people(['0', '3', '5'], 0)],
+      'Ficou sem peças: venceu, 100 pontos.',
+      'No tiles left: you win 100 points.',
+      'Sin fichas: ganaste, 100 puntos.',
+    ),
+    say(
+      [tiles([0, 1]), '<', tiles([6, 5])],
+      'Travou? Vence quem tem a menor soma na mão.',
+      'Blocked? The lowest total in hand wins.',
+      '¿Se trabó? Gana quien tiene la menor suma en la mano.',
+    ),
+  ],
+  race: [
+    yes(
+      [people(['5', '4', '3'])],
+      'Todos diferentes: cada um anda o que escolheu.',
+      'All different: everyone moves what they picked.',
+      'Todos diferentes: cada uno avanza lo que eligió.',
+    ),
+    no(
+      [people(['5', '5']), '>', people(['4', '4'])],
+      'Dois escolheram 5: cada um anda uma casa a menos.',
+      'Two picked 5: each of them moves one cell less.',
+      'Dos eligieron 5: cada uno avanza una casilla menos.',
+    ),
+    say(
+      [grid('.f+..'), '>', grid('....f')],
+      'Parou no +2: anda mais duas casas.',
+      'Landed on +2: move two more cells.',
+      'Caíste en +2: avanzas dos casillas más.',
+    ),
+    say(
+      [grid('...f-'), '>', grid('..f..')],
+      'Parou no −2: volta duas casas.',
+      'Landed on −2: go back two cells.',
+      'Caíste en −2: retrocedes dos casillas.',
+    ),
+    yes(
+      [{ race: true, marks: ['star'] }, '=', '+15'],
+      'Parou na estrela: 15 pontos.',
+      'Landed on a star: 15 points.',
+      'Caíste en la estrella: 15 puntos.',
+    ),
+    say(
+      [grid('f..p'), { race: true, marks: ['swap'] }, grid('p..f')],
+      'Troca: você assume o lugar de quem está logo à frente.',
+      'Swap: you take the place of whoever is just ahead.',
+      'Cambio: tomas el lugar de quien va justo delante.',
+    ),
+  ],
+  sumo: [
+    say(
+      [{ arrows: [0, 1, 1] }, '>', grid('...', 'xxf', 'f..')],
+      'O plano: uma casa para cima e duas para a direita.',
+      'The plan: one cell up and two to the right.',
+      'El plan: una casilla arriba y dos a la derecha.',
+    ),
+    yes(
+      [grid('.fp.'), '>', grid('..fp')],
+      'Andou contra alguém: empurra uma casa.',
+      'Walked into someone: you push them one cell.',
+      'Chocaste con alguien: lo empujas una casilla.',
+    ),
+    yes(
+      [grid('..fp'), '>', grid('...f'), '+30'],
+      'Na borda, o empurrão derruba: 30 pontos.',
+      'At the edge, a push knocks them off: 30 points.',
+      'En el borde, el empujón derriba: 30 puntos.',
+    ),
+    say(
+      [grid('fpg.'), '>', grid('.fpg')],
+      'Uma fila inteira também anda com o empurrão.',
+      'A whole row moves with one push too.',
+      'Una fila entera también se mueve con el empujón.',
+    ),
+    no(
+      [grid('f....', '.....', '.....'), '>', grid('     ', ' ... ', '     ')],
+      'A borda cai com o tempo. Quem está nela cai junto!',
+      'The edge falls over time, with anyone standing on it!',
+      'El borde se cae con el tiempo, ¡con quien esté encima!',
+    ),
+    yes(
+      [grid('.f.'), '+100'],
+      'Só sobrou você de pé: 100 pontos.',
+      'You are the last one standing: 100 points.',
+      'Solo quedas tú en pie: 100 puntos.',
+    ),
+  ],
+  fleet: [
+    say(
+      [sea([{ cell: 12, hit: false }])],
+      'Tiro na água: não havia nada ali.',
+      'Splash: there was nothing there.',
+      'Agua: ahí no había nada.',
+    ),
+    yes(
+      [sea([{ cell: 19, hit: true }]), '+10'],
+      'Acertou um navio: 10 pontos.',
+      'You hit a ship: 10 points.',
+      'Tocado: 10 puntos.',
+    ),
+    yes(
+      [
+        sea(
+          [
+            { cell: 19, hit: true },
+            { cell: 20, hit: true },
+          ],
+          [{ cells: [19, 20], sunk: true }],
+        ),
+        '+20',
+      ],
+      'Acertou todas as partes: afundou, 20 a mais.',
+      'Every part hit: it sinks, 20 more.',
+      'Todas las partes tocadas: hundido, 20 más.',
+    ),
+    say(
+      [
+        sea([
+          { cell: 18, hit: false },
+          { cell: 19, hit: true },
+          { cell: 11, hit: false },
+        ]),
+      ],
+      'O resto do navio está ao lado do acerto: mire em volta.',
+      'The rest of the ship is next to the hit: aim around it.',
+      'El resto del barco está al lado: apunta alrededor.',
+    ),
+    say(
+      [
+        sea(
+          [],
+          [
+            { cells: [9, 10, 11], sunk: false },
+            { cells: [29, 37], sunk: false },
+          ],
+        ),
+      ],
+      'Navios ficam deitados ou em pé e nunca se encostam.',
+      'Ships lie across or down, and never touch each other.',
+      'Los barcos van en horizontal o vertical y nunca se tocan.',
+    ),
+    yes(
+      [people(['A1', 'B4', 'E2'])],
+      'Combinem as miras: todos os tiros do time caem juntos.',
+      'Plan your shots: the whole team fires at once.',
+      'Coordinen: todos los tiros del equipo caen juntos.',
+    ),
+  ],
+  tycoon: [
+    say(
+      [{ options: ['2', '5'], right: 1 }, '>', grid('f....$')],
+      'Dois números: escolha o que leva ao lugar melhor.',
+      'Two numbers: pick the one that lands you somewhere better.',
+      'Dos números: elige el que te lleve a un lugar mejor.',
+    ),
+    yes(
+      [people(['−80'], 0), '>', grid('P')],
+      'Terreno livre: compre, e ele passa a ser seu.',
+      'A free lot: buy it, and it is yours.',
+      'Terreno libre: cómpralo y será tuyo.',
+    ),
+    no(
+      [people(['−32', '+32'], 1)],
+      'Terreno do panda, de 80: a raposa paga 32 de aluguel.',
+      'The panda owns this 80 lot: the fox pays 32 in rent.',
+      'Terreno del panda, de 80: el zorro paga 32 de alquiler.',
+    ),
+    say(
+      ['32', '>', '64', '>', '96'],
+      'Caiu no que é seu? Construa: o aluguel sobe a cada nível.',
+      'Landed on your own? Build: rent goes up with each level.',
+      '¿Caíste en lo tuyo? Construye: el alquiler sube por nivel.',
+    ),
+    say(
+      [people(['120', '200'], 0), '>', grid('P')],
+      'Dois querem o mesmo? Fica com quem tem menos dinheiro.',
+      'Two want the same lot? The one with less money gets it.',
+      '¿Dos quieren el mismo? Se lo queda quien tiene menos dinero.',
+    ),
+    yes(
+      [people(['+60'], 0)],
+      'Cada volta completa na cidade rende 60.',
+      'Every full lap around the city pays 60.',
+      'Cada vuelta completa a la ciudad da 60.',
+    ),
+  ],
+  auction: [
+    yes(
+      [people(['40', '25', '10'], 0)],
+      'O maior lance leva o baú e paga o que ofereceu.',
+      'The highest bid takes the chest and pays that amount.',
+      'La puja más alta se lleva el cofre y paga lo ofrecido.',
+    ),
+    say(
+      [people(['40', '40', '25'], 2)],
+      'Dois lances de 40 se anulam: o sapo leva com 25!',
+      'Two bids of 40 cancel out: the frog wins with 25!',
+      'Dos pujas de 40 se anulan: ¡la rana gana con 25!',
+    ),
+    say(
+      [people(['> 50', '< 80']), '>', '50 – 80'],
+      'Cada pista é verdade: some a sua à cara dos outros.',
+      'Every clue is true: combine yours with what others show.',
+      'Cada pista es cierta: une la tuya a la cara de los demás.',
+    ),
+    no(
+      [{ chest: 'open' }, '=', '0'],
+      'De vez em quando o baú é falso e não vale nada.',
+      'Now and then the chest is a fake, worth nothing.',
+      'De vez en cuando el cofre es falso y no vale nada.',
+    ),
+    say(
+      [people(['+10', '+10'])],
+      'Não levou? Você recebe 10 moedas para os próximos.',
+      'Did not win? You get 10 coins for the next ones.',
+      '¿No ganaste? Recibes 10 monedas para los siguientes.',
+    ),
+    yes(
+      [{ chest: 'closed' }, '=', '70'],
+      'O valor do baú vira pontos. Moeda guardada não vale.',
+      'The chest value becomes points. Saved coins do not.',
+      'El valor del cofre da puntos. Las monedas guardadas, no.',
+    ),
+  ],
+  detective: [
+    yes(
+      [grid('f'), '>', { faces: ['panda'] }, '×'],
+      'Visitou uma sala: uma carta de lá está descartada.',
+      'You visited a room: one card there is ruled out.',
+      'Visitaste una sala: una carta de allí queda descartada.',
+    ),
+    yes(
+      [grid('fp'), '>', people(['!', '!'])],
+      'Dois na mesma sala: cada um aprende algo do outro.',
+      'Two in the same room: each learns something from the other.',
+      'Dos en la misma sala: cada uno aprende algo del otro.',
+    ),
+    say(
+      [{ faces: ['lion', null, null] }],
+      'Descartou cinco de um tipo? A que sobrou é a culpada.',
+      'Ruled out five of a kind? The one left is guilty.',
+      '¿Descartaste cinco de un tipo? La que queda es la culpable.',
+    ),
+    yes(
+      [people(['!!!'], 0), '>', '+150'],
+      'Acusou certo quem, com quê e onde: 150 pontos.',
+      'Right about who, what and where: 150 points.',
+      'Acertaste quién, con qué y dónde: 150 puntos.',
+    ),
+    no(
+      [people(['×'])],
+      'Uma das três errada: você não pode mais acusar.',
+      'One of the three is wrong: you cannot accuse again.',
+      'Una de las tres mal: ya no puedes acusar.',
+    ),
+    say(
+      ['8', '>', '0'],
+      'São oito visitas. Se ninguém acertar, vale o que descobriu.',
+      'There are eight visits. If nobody solves it, finds count.',
+      'Son ocho visitas. Si nadie acierta, vale lo descubierto.',
+    ),
+  ],
+  treasure: [
+    say(
+      [{ terrains: [0] }, '×', '×', '×'],
+      '“Está na praia”: esqueçam o resto da ilha.',
+      '“It is on the beach”: forget the rest of the island.',
+      '“Está en la playa”: olviden el resto de la isla.',
+    ),
+    say(
+      [{ terrains: [1, 3] }],
+      '“Fica ao lado do lago”: só valem casas que encostam nele.',
+      '“It is next to the lake”: only cells touching it count.',
+      '“Está junto al lago”: solo valen casillas que lo tocan.',
+    ),
+    say(
+      [grid('....', '....', 'PPPP', 'PPPP')],
+      '“Metade de baixo”: metade da ilha já está fora.',
+      '“Bottom half”: half of the island is already out.',
+      '“Mitad de abajo”: media isla ya queda fuera.',
+    ),
+    say(
+      [grid('*..X'), '=', '3'],
+      '“A três passos da estrela”: contem as casas no mapa.',
+      '“Three steps from the star”: count the cells on the map.',
+      '“A tres pasos de la estrella”: cuenten las casillas.',
+    ),
+    yes(
+      [people(['C4', 'C4', 'C4']), '>', { chest: 'open' }],
+      'Todos votaram: o grupo cava na casa mais votada.',
+      'Everyone voted: the group digs where most votes went.',
+      'Todos votaron: el grupo cava en la casilla más votada.',
+    ),
+    no(
+      ['3', '>', '2'],
+      'Buraco vazio: uma pá a menos. Três erros acabam a busca.',
+      'Empty hole: one shovel less. Three misses end the search.',
+      'Hoyo vacío: una pala menos. Tres fallos terminan la búsqueda.',
+    ),
+  ],
+};

@@ -27,7 +27,7 @@ import { Rope } from './rope';
 import { I18n } from './i18n/i18n';
 
 /** Um desenho do guia, montado com as peças dos próprios jogos e sem texto a traduzir. */
-type Art =
+export type Art =
   | { readonly text: string }
   /** Jogadores com um balão cada. `best`: quem se deu bem. */
   | { readonly bubbles: readonly string[]; readonly best?: number }
@@ -47,6 +47,12 @@ type Art =
   /** Posição do nó, de -100 a 100. */
   | { readonly rope: number }
   | { readonly symbols: readonly number[] }
+  /**
+   * Um pedaço de tabuleiro, uma letra por casa: `f` raposa, `p` panda, `g` sapo, `0` a `3` ficha da cor,
+   * `P` e `L` casa de cada time, `*` estrela, `+` e `-` casas da corrida, `#` parede, `E` saída, `x` caminho,
+   * `X` e `$` marcas, `.` casa vazia e espaço para nada.
+   */
+  | { readonly grid: readonly string[] }
   | { readonly arrows: readonly number[] }
   | { readonly chest: 'open' | 'closed' }
   | { readonly terrains: readonly number[] }
@@ -77,7 +83,7 @@ const FISH: readonly Stroke[] = [
 ];
 const RACE: Art = { bubbles: ['+100', '+150', '+125'], best: 1 };
 
-const ART: Record<GameId, readonly [Art, Art, Art]> = {
+export const ART: Record<GameId, readonly [Art, Art, Art]> = {
   defuse: [{ bomb: true }, { symbols: [3, 5, 7] }, { bubbles: ['?', '!', '...'], best: 1 }],
   tune: [
     { point: 70 },
@@ -266,6 +272,39 @@ const ART: Record<GameId, readonly [Art, Art, Art]> = {
   ],
 };
 const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
+const PIECES: Readonly<Record<string, Avatar>> = { f: 'fox', p: 'panda', g: 'frog' };
+const MARKS: Readonly<Record<string, string>> = { '+': '+2', '-': '−2', X: '×', $: '$' };
+
+const isSingle = (grid: readonly string[]) => grid.length === 1 && grid[0]!.length === 1;
+
+/** Largura de cada peça, na mesma medida do estilo: serve para encolher a cena que não cabe. */
+function widthOf(art: Art | string): number {
+  if (typeof art === 'string') return art === '>' || art === '<' ? 14 : art.length * 9;
+  const row = (count: number, size: number) => count * (size + 4) - 4;
+  if ('bubbles' in art)
+    return art.bubbles.reduce((sum, text) => sum + Math.max(26, text.length * 6 + 6) + 4, -4);
+  if ('grid' in art && isSingle(art.grid)) return 24;
+  if ('grid' in art) return row(art.grid[0]!.length, 12) - 2 * art.grid[0]!.length;
+  if ('options' in art || 'inkOptions' in art) return 84;
+  if ('suits' in art) return row(art.suits.length, 24);
+  if ('cards' in art) return row(art.cards.length, 24);
+  if ('inks' in art) return row(art.inks.length, 20);
+  if ('marks' in art) return row(art.marks.length, 'race' in art ? 28 : 18);
+  if ('faces' in art) return row(art.faces.length, 30);
+  if ('symbols' in art) return row(art.symbols.length, 32);
+  if ('arrows' in art) return row(art.arrows.length, 26);
+  if ('hands' in art) return row(art.hands.length, 34);
+  if ('dominoes' in art) return row(art.dominoes.length, 56);
+  if ('terrains' in art) return row(art.terrains.length, 26);
+  if ('point' in art) return 120;
+  if ('rope' in art) return 90;
+  if ('screen' in art) return 28;
+  if ('word' in art) return 100;
+  if ('text' in art) return art.text.length * 16;
+  return 60;
+}
+/** O que cabe na largura de um passo do guia. */
+const ROOM = 128;
 
 @Component({
   selector: 'mv-guide-art',
@@ -287,168 +326,306 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
     SuitCardFace,
   ],
   template: `
-    @let art = this.art();
-    @if ('drawing' in art) {
-      <mv-drawing class="drawing" [strokes]="art.drawing" />
-    } @else if ('text' in art) {
-      <strong class="text">{{ art.text }}</strong>
-    } @else if ('bubbles' in art) {
-      @for (bubble of art.bubbles; track $index) {
-        <span class="person" [class.best]="art.best === $index">
-          <span class="bubble">{{ bubble }}</span>
-          <img alt="" [src]="'avatars/' + avatars[$index] + '.svg'" />
-        </span>
-      }
-    } @else if ('options' in art) {
-      <span class="options">
-        @for (option of art.options; track option) {
-          <span class="choice" [class.best]="art.right === $index">{{ option }}</span>
+    @for (art of pieces(); track $index) {
+      @if (isSign(art)) {
+        @if (art === '>' || art === '<') {
+          <mv-arrow class="then" [direction]="art === '>' ? 1 : 3" />
+        } @else {
+          <strong class="sign">{{ art }}</strong>
         }
-      </span>
-    } @else if ('suits' in art) {
-      @for (card of art.suits; track $index) {
-        <mv-suit-card [card]="card" />
-      }
-    } @else if ('cards' in art) {
-      @for (card of art.cards; track $index) {
-        <mv-color-card [card]="card" />
-      }
-    } @else if ('inks' in art) {
-      @for (ink of art.inks; track $index) {
-        <mv-ink [ink]="ink" />
-      }
-    } @else if ('letters' in art) {
-      @for (mark of art.marks; track $index) {
-        <span class="tile" [class.near]="mark === 1" [class.right]="mark === 2">
-          {{ art.letters[$index] }}
+      } @else if ('grid' in art) {
+        <span class="grid" [class.single]="isSingle(art.grid)">
+          @for (row of art.grid; track $index) {
+            <span class="row">
+              @for (cell of row; track $index) {
+                <span class="cell" [attr.data-cell]="cell">
+                  @if (avatarOf[cell]; as avatar) {
+                    <img alt="" [src]="'avatars/' + avatar + '.svg'" />
+                  } @else if (cell === '*') {
+                    <mv-glyph [symbol]="3" />
+                  } @else if (cell === 'E') {
+                    <mv-arrow [direction]="1" />
+                  } @else {
+                    {{ marks[cell] }}
+                  }
+                </span>
+              }
+            </span>
+          }
         </span>
-      }
-    } @else if ('screen' in art) {
-      <span class="phone" [class.go]="art.screen === 'go'"></span>
-    } @else if ('word' in art) {
-      <strong class="text" [style.color]="'var(--muvuki-ink-' + art.ink + ')'">
-        {{ i18n.inks()[art.word] }}
-      </strong>
-    } @else if ('faces' in art) {
-      @for (face of art.faces; track $index) {
-        <span class="tile face" [class.up]="face">
-          @if (face) {
-            <img alt="" [src]="'avatars/' + face + '.svg'" />
+      } @else if ('drawing' in art) {
+        <mv-drawing class="drawing" [strokes]="art.drawing" />
+      } @else if ('text' in art) {
+        <strong class="text">{{ art.text }}</strong>
+      } @else if ('bubbles' in art) {
+        @for (bubble of art.bubbles; track $index) {
+          <span class="person" [class.best]="art.best === $index">
+            <span class="bubble" [class.quiet]="!bubble">{{ bubble || '–' }}</span>
+            <img alt="" [src]="'avatars/' + avatars[$index] + '.svg'" />
+          </span>
+        }
+      } @else if ('options' in art) {
+        <span class="options">
+          @for (option of art.options; track $index) {
+            <span class="choice" [class.best]="art.right === $index">{{ option }}</span>
+          }
+        </span>
+      } @else if ('suits' in art) {
+        @for (card of art.suits; track $index) {
+          <mv-suit-card [card]="card" />
+        }
+      } @else if ('cards' in art) {
+        @for (card of art.cards; track $index) {
+          <mv-color-card [card]="card" />
+        }
+      } @else if ('inks' in art) {
+        @for (ink of art.inks; track $index) {
+          <mv-ink [ink]="ink" />
+        }
+      } @else if ('letters' in art) {
+        @for (mark of art.marks; track $index) {
+          <span class="tile" [class.near]="mark === 1" [class.right]="mark === 2">
+            {{ art.letters[$index] }}
+          </span>
+        }
+      } @else if ('screen' in art) {
+        <span class="phone" [class.go]="art.screen === 'go'"></span>
+      } @else if ('word' in art) {
+        <strong class="text" [style.color]="'var(--muvuki-ink-' + art.ink + ')'">
+          {{ i18n.inks()[art.word] }}
+        </strong>
+      } @else if ('faces' in art) {
+        @for (face of art.faces; track $index) {
+          <span class="tile face" [class.up]="face">
+            @if (face) {
+              <img alt="" [src]="'avatars/' + face + '.svg'" />
+            }
+          </span>
+        }
+      } @else if ('bomb' in art) {
+        <mv-bomb />
+      } @else if ('symbols' in art) {
+        @for (symbol of art.symbols; track $index) {
+          <mv-glyph [symbol]="symbol" />
+        }
+      } @else if ('arrows' in art) {
+        @for (direction of art.arrows; track $index) {
+          <mv-arrow [direction]="direction" />
+        }
+      } @else if ('hands' in art) {
+        @for (hand of art.hands; track $index) {
+          <mv-hand [hand]="hand" />
+        }
+      } @else if ('dominoes' in art) {
+        @for (tile of art.dominoes; track $index) {
+          <mv-domino [tile]="tile" />
+        }
+      } @else if ('race' in art) {
+        @for (kind of art.marks; track $index) {
+          <mv-race-mark [kind]="kind" />
+        }
+      } @else if ('sea' in art) {
+        <mv-sea [sea]="art.sea" />
+      } @else if ('chest' in art) {
+        <mv-chest [open]="art.chest === 'open'" />
+      } @else if ('terrains' in art) {
+        @for (terrain of art.terrains; track $index) {
+          <mv-terrain class="terrain" [terrain]="terrain" />
+        }
+      } @else if ('point' in art) {
+        <span class="scale"><span class="point" [style.left.%]="art.point"></span></span>
+      } @else if ('rope' in art) {
+        <mv-rope [value]="art.rope" />
+      } @else if ('boss' in art) {
+        <mv-boss />
+      } @else {
+        <span class="options">
+          @for (ink of i18n.inks(); track $index) {
+            <span class="choice" [class.best]="art.inkOptions === $index">{{ ink }}</span>
           }
         </span>
       }
-    } @else if ('bomb' in art) {
-      <mv-bomb />
-    } @else if ('symbols' in art) {
-      @for (symbol of art.symbols; track symbol) {
-        <mv-glyph [symbol]="symbol" />
-      }
-    } @else if ('arrows' in art) {
-      @for (direction of art.arrows; track direction) {
-        <mv-arrow [direction]="direction" />
-      }
-    } @else if ('hands' in art) {
-      @for (hand of art.hands; track hand) {
-        <mv-hand [hand]="hand" />
-      }
-    } @else if ('dominoes' in art) {
-      @for (tile of art.dominoes; track $index) {
-        <mv-domino [tile]="tile" />
-      }
-    } @else if ('race' in art) {
-      @for (kind of art.marks; track kind) {
-        <mv-race-mark [kind]="kind" />
-      }
-    } @else if ('sea' in art) {
-      <mv-sea [sea]="art.sea" />
-    } @else if ('chest' in art) {
-      <mv-chest [open]="art.chest === 'open'" />
-    } @else if ('terrains' in art) {
-      @for (terrain of art.terrains; track terrain) {
-        <mv-terrain class="terrain" [terrain]="terrain" />
-      }
-    } @else if ('point' in art) {
-      <span class="scale"><span class="point" [style.left.%]="art.point"></span></span>
-    } @else if ('rope' in art) {
-      <mv-rope [value]="art.rope" />
-    } @else if ('boss' in art) {
-      <mv-boss />
-    } @else {
-      <span class="options">
-        @for (ink of i18n.inks(); track $index) {
-          <span class="choice" [class.best]="art.inkOptions === $index">{{ ink }}</span>
-        }
-      </span>
     }
   `,
   styles: `
     mv-rope {
-      width: calc(var(--muvuki-art-unit) * 90);
+      width: calc(var(--muvuki-piece) * 90);
     }
 
     .drawing {
-      width: calc(var(--shy-responsive-unit) * 60);
-      height: calc(var(--shy-responsive-unit) * 42);
+      width: calc(var(--muvuki-piece) * 60);
+      height: calc(var(--muvuki-piece) * 42);
     }
 
-    /* Tudo em função de --muvuki-art-unit: a TV e o celular só mudam o tamanho dela. */
+    /* Tudo em função de --muvuki-art-unit: a TV e o celular só mudam o tamanho dela. As cenas largas encolhem. */
     :host {
-      --muvuki-card-width: calc(var(--muvuki-art-unit) * 24);
-      --muvuki-bomb-size: calc(var(--muvuki-art-unit) * 46);
-      --muvuki-boss-size: calc(var(--muvuki-art-unit) * 54);
-      --muvuki-hand-size: calc(var(--muvuki-art-unit) * 34);
-      --muvuki-domino-size: calc(var(--muvuki-art-unit) * 28);
-      --muvuki-mark-size: calc(var(--muvuki-art-unit) * 24);
-      --muvuki-cell-size: calc(var(--muvuki-art-unit) * 7.5);
-      --muvuki-chest-size: calc(var(--muvuki-art-unit) * 50);
-      --muvuki-arrow-size: calc(var(--muvuki-art-unit) * 26);
-      --muvuki-glyph-size: calc(var(--muvuki-art-unit) * 32);
-      --muvuki-ink-size: calc(var(--muvuki-art-unit) * 20);
+      --muvuki-piece: calc(var(--muvuki-art-unit) * var(--muvuki-art-scale));
+      --muvuki-card-width: calc(var(--muvuki-piece) * 24);
+      --muvuki-bomb-size: calc(var(--muvuki-piece) * 46);
+      --muvuki-boss-size: calc(var(--muvuki-piece) * 54);
+      --muvuki-hand-size: calc(var(--muvuki-piece) * 34);
+      --muvuki-domino-size: calc(var(--muvuki-piece) * 28);
+      --muvuki-mark-size: calc(var(--muvuki-piece) * 24);
+      --muvuki-cell-size: calc(var(--muvuki-piece) * 7.5);
+      --muvuki-chest-size: calc(var(--muvuki-piece) * 50);
+      --muvuki-arrow-size: calc(var(--muvuki-piece) * 26);
+      --muvuki-glyph-size: calc(var(--muvuki-piece) * 32);
+      --muvuki-ink-size: calc(var(--muvuki-piece) * 20);
 
       display: grid;
       grid-auto-flow: column;
       align-content: center;
       align-items: center;
       justify-content: center;
-      column-gap: calc(var(--muvuki-art-unit) * 4);
+      column-gap: calc(var(--muvuki-piece) * 4);
       box-sizing: border-box;
       height: calc(var(--muvuki-art-unit) * 56);
-      font-size: calc(var(--muvuki-art-unit) * 9);
+      font-size: calc(var(--muvuki-piece) * 9);
       font-weight: 700;
       text-align: center;
     }
 
+    .then {
+      --muvuki-arrow-size: calc(var(--muvuki-piece) * 14);
+
+      color: var(--shy-color-text-muted);
+    }
+
+    .sign {
+      color: var(--muvuki-accent-400);
+      font-size: calc(var(--muvuki-piece) * 15);
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      row-gap: calc(var(--muvuki-piece) * 1.5);
+    }
+
+    .row {
+      display: grid;
+      grid-auto-flow: column;
+      column-gap: calc(var(--muvuki-piece) * 1.5);
+    }
+
+    .cell {
+      --muvuki-glyph-size: calc(var(--muvuki-piece) * 9);
+      --muvuki-arrow-size: calc(var(--muvuki-piece) * 8);
+
+      display: grid;
+      align-content: center;
+      justify-content: center;
+      width: calc(var(--muvuki-piece) * 12);
+      height: calc(var(--muvuki-piece) * 12);
+      border-top-left-radius: calc(var(--muvuki-piece) * 2.5);
+      border-top-right-radius: calc(var(--muvuki-piece) * 2.5);
+      border-bottom-right-radius: calc(var(--muvuki-piece) * 2.5);
+      border-bottom-left-radius: calc(var(--muvuki-piece) * 2.5);
+      background-color: var(--shy-neutral-700);
+      font-size: calc(var(--muvuki-piece) * 8);
+      line-height: 1;
+
+      img {
+        width: calc(var(--muvuki-piece) * 10.5);
+        height: calc(var(--muvuki-piece) * 10.5);
+      }
+    }
+
+    /* Uma casa sozinha aparece maior, para dar para ver de longe. */
+    .single .cell {
+      transform: scale(2);
+      margin-right: calc(var(--muvuki-piece) * 6);
+      margin-left: calc(var(--muvuki-piece) * 6);
+    }
+
+    .cell[data-cell=' '] {
+      background-color: transparent;
+    }
+
+    .cell[data-cell='x'] {
+      background-color: var(--shy-neutral-500);
+    }
+
+    .cell[data-cell='#'] {
+      background-color: var(--muvuki-ink-1);
+    }
+
+    .cell[data-cell='P'] {
+      background-color: var(--shy-primary-500);
+    }
+
+    .cell[data-cell='L'],
+    .cell[data-cell='E'] {
+      background-color: var(--muvuki-accent-400);
+      color: var(--muvuki-on-accent);
+    }
+
+    .cell[data-cell='*'],
+    .cell[data-cell='$'] {
+      color: var(--muvuki-ink-3);
+    }
+
+    .cell[data-cell='+'] {
+      color: var(--muvuki-ink-2);
+    }
+
+    .cell[data-cell='-'],
+    .cell[data-cell='X'] {
+      color: var(--muvuki-ink-0);
+    }
+
+    .cell[data-cell='0'] {
+      background-color: var(--muvuki-ink-0);
+    }
+
+    .cell[data-cell='3'] {
+      background-color: var(--muvuki-ink-3);
+    }
+
+    .cell[data-cell='0'],
+    .cell[data-cell='3'] {
+      border-top-left-radius: 50%;
+      border-top-right-radius: 50%;
+      border-bottom-right-radius: 50%;
+      border-bottom-left-radius: 50%;
+    }
+
     .text {
       color: var(--muvuki-accent-400);
-      font-size: calc(var(--muvuki-art-unit) * 26);
+      font-size: calc(var(--muvuki-piece) * 26);
       line-height: 1;
     }
 
     .person {
       display: grid;
       justify-items: center;
-      row-gap: calc(var(--muvuki-art-unit) * 3);
+      row-gap: calc(var(--muvuki-piece) * 3);
 
       img {
-        width: calc(var(--muvuki-art-unit) * 22);
-        height: calc(var(--muvuki-art-unit) * 22);
+        width: calc(var(--muvuki-piece) * 22);
+        height: calc(var(--muvuki-piece) * 22);
       }
     }
 
     .bubble,
     .choice {
-      min-width: calc(var(--muvuki-art-unit) * 26);
+      min-width: calc(var(--muvuki-piece) * 26);
       box-sizing: border-box;
-      padding-top: calc(var(--muvuki-art-unit) * 3);
-      padding-right: calc(var(--muvuki-art-unit) * 3);
-      padding-bottom: calc(var(--muvuki-art-unit) * 3);
-      padding-left: calc(var(--muvuki-art-unit) * 3);
-      border-top-left-radius: calc(var(--muvuki-art-unit) * 4);
-      border-top-right-radius: calc(var(--muvuki-art-unit) * 4);
-      border-bottom-right-radius: calc(var(--muvuki-art-unit) * 4);
-      border-bottom-left-radius: calc(var(--muvuki-art-unit) * 4);
+      padding-top: calc(var(--muvuki-piece) * 3);
+      padding-right: calc(var(--muvuki-piece) * 3);
+      padding-bottom: calc(var(--muvuki-piece) * 3);
+      padding-left: calc(var(--muvuki-piece) * 3);
+      border-top-left-radius: calc(var(--muvuki-piece) * 4);
+      border-top-right-radius: calc(var(--muvuki-piece) * 4);
+      border-bottom-right-radius: calc(var(--muvuki-piece) * 4);
+      border-bottom-left-radius: calc(var(--muvuki-piece) * 4);
       background-color: var(--shy-neutral-700);
       white-space: nowrap;
+    }
+
+    .quiet {
+      visibility: hidden;
     }
 
     .best .bubble,
@@ -461,59 +638,59 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
     .options {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      row-gap: calc(var(--muvuki-art-unit) * 4);
-      column-gap: calc(var(--muvuki-art-unit) * 4);
+      row-gap: calc(var(--muvuki-piece) * 4);
+      column-gap: calc(var(--muvuki-piece) * 4);
     }
 
     .choice {
-      min-width: calc(var(--muvuki-art-unit) * 40);
+      min-width: calc(var(--muvuki-piece) * 40);
     }
 
     .tile {
       display: grid;
       align-content: center;
-      width: calc(var(--muvuki-art-unit) * 18);
-      height: calc(var(--muvuki-art-unit) * 18);
-      border-top-left-radius: calc(var(--muvuki-art-unit) * 3);
-      border-top-right-radius: calc(var(--muvuki-art-unit) * 3);
-      border-bottom-right-radius: calc(var(--muvuki-art-unit) * 3);
-      border-bottom-left-radius: calc(var(--muvuki-art-unit) * 3);
+      width: calc(var(--muvuki-piece) * 18);
+      height: calc(var(--muvuki-piece) * 18);
+      border-top-left-radius: calc(var(--muvuki-piece) * 3);
+      border-top-right-radius: calc(var(--muvuki-piece) * 3);
+      border-bottom-right-radius: calc(var(--muvuki-piece) * 3);
+      border-bottom-left-radius: calc(var(--muvuki-piece) * 3);
       background-color: var(--shy-neutral-600);
-      font-size: calc(var(--muvuki-art-unit) * 11);
+      font-size: calc(var(--muvuki-piece) * 11);
     }
 
     .terrain {
-      --muvuki-cell-size: calc(var(--muvuki-art-unit) * 26);
+      --muvuki-cell-size: calc(var(--muvuki-piece) * 26);
     }
 
     .scale {
       position: relative;
-      width: calc(var(--muvuki-art-unit) * 120);
-      height: calc(var(--muvuki-art-unit) * 16);
-      border-top-left-radius: calc(var(--muvuki-art-unit) * 5);
-      border-top-right-radius: calc(var(--muvuki-art-unit) * 5);
-      border-bottom-right-radius: calc(var(--muvuki-art-unit) * 5);
-      border-bottom-left-radius: calc(var(--muvuki-art-unit) * 5);
+      width: calc(var(--muvuki-piece) * 120);
+      height: calc(var(--muvuki-piece) * 16);
+      border-top-left-radius: calc(var(--muvuki-piece) * 5);
+      border-top-right-radius: calc(var(--muvuki-piece) * 5);
+      border-bottom-right-radius: calc(var(--muvuki-piece) * 5);
+      border-bottom-left-radius: calc(var(--muvuki-piece) * 5);
       background-image: linear-gradient(to right, var(--muvuki-ink-1), var(--muvuki-ink-0));
     }
 
     .point {
       position: absolute;
-      top: calc(var(--muvuki-art-unit) * -6);
-      width: calc(var(--muvuki-art-unit) * 8);
-      height: calc(var(--muvuki-art-unit) * 28);
+      top: calc(var(--muvuki-piece) * -6);
+      width: calc(var(--muvuki-piece) * 8);
+      height: calc(var(--muvuki-piece) * 28);
       background-color: var(--muvuki-accent-400);
     }
 
     .face {
       justify-content: center;
-      width: calc(var(--muvuki-art-unit) * 30);
-      height: calc(var(--muvuki-art-unit) * 30);
+      width: calc(var(--muvuki-piece) * 30);
+      height: calc(var(--muvuki-piece) * 30);
       background-color: var(--shy-primary-700);
 
       img {
-        width: calc(var(--muvuki-art-unit) * 22);
-        height: calc(var(--muvuki-art-unit) * 22);
+        width: calc(var(--muvuki-piece) * 22);
+        height: calc(var(--muvuki-piece) * 22);
       }
     }
 
@@ -532,26 +709,41 @@ const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
     }
 
     .phone {
-      width: calc(var(--muvuki-art-unit) * 28);
-      height: calc(var(--muvuki-art-unit) * 50);
-      border-top-left-radius: calc(var(--muvuki-art-unit) * 5);
-      border-top-right-radius: calc(var(--muvuki-art-unit) * 5);
-      border-bottom-right-radius: calc(var(--muvuki-art-unit) * 5);
-      border-bottom-left-radius: calc(var(--muvuki-art-unit) * 5);
+      width: calc(var(--muvuki-piece) * 28);
+      height: calc(var(--muvuki-piece) * 50);
+      border-top-left-radius: calc(var(--muvuki-piece) * 5);
+      border-top-right-radius: calc(var(--muvuki-piece) * 5);
+      border-bottom-right-radius: calc(var(--muvuki-piece) * 5);
+      border-bottom-left-radius: calc(var(--muvuki-piece) * 5);
       background-color: var(--shy-primary-900);
-      box-shadow: inset 0 0 0 calc(var(--muvuki-art-unit) * 2) var(--shy-neutral-400);
+      box-shadow: inset 0 0 0 calc(var(--muvuki-piece) * 2) var(--shy-neutral-400);
     }
 
     .phone.go {
       background-color: var(--muvuki-accent-400);
     }
   `,
+  host: { '[style.--muvuki-art-scale]': 'scale()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GuideArt {
-  readonly gameId = input.required<GameId>();
-  readonly step = input.required<number>();
+  readonly pieces = input.required<readonly (Art | string)[]>();
   protected readonly i18n = inject(I18n);
   protected readonly avatars = AVATARS;
-  protected readonly art = computed(() => ART[this.gameId()][this.step()]!);
+  protected readonly avatarOf = PIECES;
+  protected readonly marks = MARKS;
+  protected readonly isSingle = isSingle;
+  /** Um desenho sozinho já foi feito para caber, menos o de seis opções, que tem três linhas. */
+  protected readonly scale = computed(() => {
+    const pieces = this.pieces();
+    const first = pieces[0]!;
+    if (pieces.length === 1)
+      return typeof first !== 'string' && 'options' in first && first.options.length > 4 ? 0.75 : 1;
+    const gaps = 4 * (pieces.length - 1);
+    return Math.min(1, ROOM / pieces.reduce<number>((sum, art) => sum + widthOf(art), gaps));
+  });
+
+  protected isSign(art: Art | string): art is string {
+    return typeof art === 'string';
+  }
 }
