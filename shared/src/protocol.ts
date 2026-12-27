@@ -115,8 +115,6 @@ export interface GameInfo {
   readonly minPlayers: number;
   /** Depende de conversa, criatividade ou opinião: os robôs só assistem e não contam no mínimo. */
   readonly humansOnly?: true;
-  /** O tabuleiro só cabe na TV: some das salas que só têm celulares. */
-  readonly screenOnly?: true;
   readonly rules: { readonly [Key in RuleKey]?: RuleRange };
 }
 
@@ -150,7 +148,6 @@ export const GAMES: readonly GameInfo[] = [
   {
     id: 'maze',
     minPlayers: 1,
-    screenOnly: true,
     humansOnly: true,
     rules: { seconds: [90, 40, 240, 10], rounds: [3, 1, 5, 1] },
   },
@@ -172,7 +169,6 @@ export const GAMES: readonly GameInfo[] = [
   {
     id: 'tycoon',
     minPlayers: 2,
-    screenOnly: true,
     rules: { seconds: [12, 6, 40, 2], rounds: [10, 5, 20, 1] },
   },
   /** `seconds`: tempo para dar o lance. `rounds`: quantos lotes. */
@@ -181,7 +177,6 @@ export const GAMES: readonly GameInfo[] = [
   {
     id: 'detective',
     minPlayers: 2,
-    screenOnly: true,
     rules: { seconds: [25, 10, 90, 5], rounds: [1, 1, 3, 1] },
   },
   /** `seconds`: tempo de cada ilha. `rounds`: quantas ilhas. */
@@ -195,21 +190,18 @@ export const GAMES: readonly GameInfo[] = [
   {
     id: 'race',
     minPlayers: 2,
-    screenOnly: true,
     rules: { seconds: [12, 6, 40, 2], rounds: [1, 1, 3, 1] },
   },
   /** `seconds`: tempo para programar os passos. */
   {
     id: 'sumo',
     minPlayers: 2,
-    screenOnly: true,
     rules: { seconds: [15, 8, 60, 1], rounds: [2, 1, 5, 1] },
   },
   /** `seconds`: tempo de cada peça. */
   {
     id: 'domino',
     minPlayers: 2,
-    screenOnly: true,
     rules: { seconds: [25, 10, 90, 5], rounds: [2, 1, 5, 1] },
   },
   /** `seconds`: tempo para mirar. */
@@ -276,7 +268,6 @@ export const CHOICES: readonly {
   readonly id: Vote;
   readonly minPlayers: number;
   readonly humansOnly?: true;
-  readonly screenOnly?: true;
 }[] = [{ id: 'random', minPlayers: 1 }, { id: 'tournament', minPlayers: 2 }, ...GAMES];
 
 /** Quantos dos conectados contam para um jogo: os de conversa só aceitam pessoas. */

@@ -19,7 +19,9 @@ const language = process.env.CHECK_LANGUAGE ?? 'pt';
 const t = { pt, en, es }[language];
 const PORT = 4490 + ['pt', 'en', 'es'].indexOf(language);
 const ORIGIN = `http://localhost:${PORT}`;
-const PHONE = { width: 360, height: 740, deviceScaleFactor: 2, mobile: true };
+/** `LANDSCAPE=1` faz as capturas com o celular deitado. */
+const [width, height] = process.env.LANDSCAPE ? [740, 360] : [360, 740];
+const PHONE = { width, height, deviceScaleFactor: 2, mobile: true };
 /** A última é a das capturas. */
 const SIZES = [
   [320, 568],
@@ -35,9 +37,9 @@ const GAME_MS = 12_000;
 const shots = process.env.SCREENSHOTS;
 if (shots) await mkdir(shots, { recursive: true });
 const only = process.env.ONLY?.split(',');
-const games = GAMES.filter(
-  ({ id, screenOnly }) => !screenOnly && id !== 'house' && (!only || only.includes(id)),
-).map(({ id }) => id);
+const games = GAMES.filter(({ id }) => id !== 'house' && (!only || only.includes(id))).map(
+  ({ id }) => id,
+);
 
 const chromium68 = process.env.CHROMIUM_68 ?? join(homedir(), '.cache/muvuki/chromium-68');
 const binary = [
@@ -112,8 +114,8 @@ async function playRoom(index) {
     await page.waitFor(`window.lastRoom?.players.length === ${BOTS + 1}`);
     await check('lobby');
     const shown = await page.evaluate(`document.querySelectorAll('.catalog .game').length`);
-    const expected = GAMES.filter((game) => !game.screenOnly).length;
-    if (shown !== expected) problems.push(`lobby shows ${shown} games instead of ${expected}`);
+    if (shown !== GAMES.length)
+      problems.push(`lobby shows ${shown} games instead of ${GAMES.length}`);
     bots[0].send({ type: 'react', reaction: 'laugh' });
     await page.waitFor(`!!document.querySelector('mv-reactions img')`);
     // O guia já é conferido na festa com a TV.

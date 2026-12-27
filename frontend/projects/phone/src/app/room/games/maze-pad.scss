@@ -54,3 +54,16 @@
     --muvuki-arrow-size: calc(var(--shy-responsive-unit) * 20);
   }
 }
+/* Com o mapa na mesma tela, as setas ficam menores e o lugar das outras mostra de quem são. */
+.cross.compact {
+  --muvuki-arrow-size: calc(var(--shy-responsive-unit) * 20);
+  grid-template-columns: repeat(3, calc(var(--shy-responsive-unit) * 48));
+  grid-template-rows: repeat(3, calc(var(--shy-responsive-unit) * 38));
+}
+.empty {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 10);
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  align-content: center;
+  justify-content: center;
+}

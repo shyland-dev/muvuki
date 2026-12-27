@@ -41,3 +41,8 @@ export * from './chest';
 export * from './island-map';
 export * from './terrain-icon';
 export * from './reactions';
+export * from './boards/domino-table';
+export * from './boards/maze-map';
+export * from './boards/race-track';
+export * from './boards/sumo-ring';
+export * from './boards/tycoon-city';

@@ -11,7 +11,7 @@ Grátis, sem contas e sem instalar nada. Em desenvolvimento.
 ## Jogos
 
 - **Solo ou em grupo:** Chefão (todos contra um robô gigante), Labirinto (cooperativo), Palpite, Sabichão, Última Carta (sozinho, contra dois robôs), Vinte e Um, Palavra Secreta, Reflexo, Sequência, Conta Rápida, Cor Trocada, Verdade ou Mentira, O Intruso, Memória e Dedo Nervoso.
-- **De tabuleiro, a partir de 2 jogadores:** Dominó, Magnata, Leilão, Detetive, Corrida Maluca, Sumô, Batalha Naval (dois times) e Caça ao Tesouro (cooperativo). O tabuleiro fica na TV, e a mão ou o plano de cada um, no celular.
+- **De tabuleiro, a partir de 2 jogadores:** Dominó, Magnata, Leilão, Detetive, Corrida Maluca, Sumô, Batalha Naval (dois times) e Caça ao Tesouro (cooperativo). Com a TV, o tabuleiro fica nela, e a mão ou o plano de cada um, no celular.
 - **A partir de 2 jogadores:** Bomba-Relógio, Quatro em Linha e Pedra, Papel e Tesoura (um contra um), Cabo de Guerra e Conquista (dois times), Desarme a Bomba, Fuga, Pane na Nave e Sem Palavras (cooperativos).
 - **A partir de 3 jogadores:** Duelo (um contra um, com apostas), Espiões (dois times, a partir de 4), Sintonia, Rabisco, Quem Me Conhece?, Impostor, Blefe, Quem é mais... e O Que Você Prefere?
 
@@ -22,7 +22,7 @@ Com uma sala aberta, a TV e o celular não apagam a tela, e a TV também não ap
 ## Sala
 
 - **Guia:** antes do jogo, a TV e os celulares mostram três passos ilustrados (`client/src/guide-art.ts`). Começa quando todos tocam em "Entendi!", quando o dono começa ou em 90 s. O dono pode desligar.
-- **Sala só de celulares:** em `/play/`, qualquer pessoa cria a sala e convida pelo link ou pelo QR Code. Sem uma tela na sala (`hasScreen`), cada celular mostra também o que ficaria na TV, e os jogos de tabuleiro que não cabem nele (`screenOnly`, em `GAMES`) saem da votação. Ainda não tem som.
+- **Sala só de celulares:** em `/play/`, qualquer pessoa cria a sala e convida pelo link ou pelo QR Code. Sem uma tela na sala (`hasScreen`), cada celular mostra também o que ficaria na TV. Os tabuleiros são os mesmos da TV (`client/src/boards`), com `compact` no celular. Ainda não tem som.
 - **Votação:** os jogos com voto ficam fixos no painel, com o avatar de quem votou. Os outros passam nos lugares que sobram.
 - **Robôs:** o dono completa a sala com robôs fáceis, médios ou difíceis. Cada jogo diz o que eles fazem em `robotMove`, e `humansOnly` (`GAMES`) marca os jogos de conversa, que eles não jogam.
 - **Perguntas da Casa:** o dono escreve as próprias perguntas no celular. Elas ficam guardadas só na TV dele, e com três ou mais o jogo entra na votação.
@@ -86,7 +86,7 @@ npm run build && npm run check:party
 node backend/tools/load.ts         # carga no limite de salas; servidor com TRUST_PROXY=1
 ```
 
-O `check:phones` joga em salas sem TV, com um celular em um Chromium atual, todos os jogos que cabem nelas (cerca de 1 minuto).
+O `check:phones` joga em salas sem TV, com um celular em um Chromium atual, todos os jogos (cerca de 1 minuto).
 
 O `check:party` joga uma festa inteira com 8 jogadores, ou 12 com `CHECK_PLAYERS=12`, no idioma de `CHECK_LANGUAGE` (`pt`, `en` ou `es`), com a TV no Chromium 68 e um celular em um Chromium atual. `CHECK_PART=1`, `2` ou `3` joga só uma das três partes, que podem rodar ao mesmo tempo.
 

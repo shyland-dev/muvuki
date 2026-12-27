@@ -2231,10 +2231,6 @@ test('sala só de celulares: o dono cria, joga e os celulares recebem o que fica
   assert.equal(host.room.language, 'en');
   assert.equal(host.room.players[0]!.host, true);
 
-  // Os jogos de tabuleiro precisam da TV.
-  for (const peer of all) peer.say({ type: 'vote', choice: 'race' });
-  assert.equal(host.room.leadingVote, null);
-
   for (const peer of all) peer.say({ type: 'vote', choice: 'draw' });
   for (const step of ['guide', 'playing']) {
     for (const peer of all) peer.say({ type: 'ready', ready: true });
