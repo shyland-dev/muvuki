@@ -129,6 +129,7 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
       return grew((game) => ('done' in game ? game.done.length : 0)) ? ['answer'] : [];
     case 'bluff':
     case 'quips':
+    case 'tales':
       if (after.phase !== before.phase) return [expired ? 'timeUp' : 'turn'];
       return grew((game) => ('done' in game ? game.done.length : 0)) ? ['answer'] : [];
     case 'stop':
@@ -337,6 +338,7 @@ function outcome(game: GameView): Cue {
     case 'choice':
     case 'bluff':
     case 'quips':
+    case 'tales':
       return game.result?.entries.some((entry) => entry.points > 0) ? 'right' : 'wrong';
     case 'impostor':
       return game.result?.caught && !game.result.guessedWord ? 'right' : 'wrong';

@@ -76,6 +76,32 @@ export const SCENES: Record<GameId, readonly Scene[]> = {
       'Más de la mitad de los demás la rechazó: la respuesta cae.',
     ),
   ],
+  tales: [
+    yes(
+      [{ tales: [44] }, '>', people(['“Olá?”'])],
+      'Boa pista: faz pensar na carta, mas também serve para outras.',
+      'A good clue: it brings the card to mind but could fit others too.',
+      'Buena pista: hace pensar en la carta, pero también sirve para otras.',
+    ),
+    no(
+      [people(['✓', '✓', '✓']), '>', people(['0'])],
+      'Todos acharam: fácil demais. Quem contou fica sem pontos, e os outros ganham 50.',
+      'Everyone found it: too easy. The storyteller gets nothing and the others get 50.',
+      'Todos la encontraron: muy fácil. Quien contó no gana nada, y los demás ganan 50.',
+    ),
+    no(
+      [people(['×', '×', '×']), '>', people(['0'])],
+      'Ninguém achou: difícil demais. Também não vale para quem contou.',
+      'Nobody found it: too hard. The storyteller gets nothing either.',
+      'Nadie la encontró: muy difícil. Tampoco vale para quien contó.',
+    ),
+    yes(
+      [{ tales: [9], best: 0 }, people(['+30', '+30'])],
+      'Cada voto na sua carta vale 30 pontos.',
+      'Each vote for your card is worth 30 points.',
+      'Cada voto por tu carta vale 30 puntos.',
+    ),
+  ],
   quips: [
     yes(
       [people(['A?', 'B!', 'C?'], 1)],

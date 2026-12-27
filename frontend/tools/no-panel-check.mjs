@@ -180,9 +180,10 @@ async function playRoom(index) {
         host.room = await page.evaluate('window.lastRoom');
         const { game, phase } = host.room;
         if (phase !== 'playing') break;
-        const isYours = [game.turn, game.holder, game.artistId, game.operatorId, game.guideId];
+        const { turn, holder, artistId, operatorId, guideId, tellerId } = game;
+        const isYours = [turn, holder, artistId, operatorId, guideId, tellerId];
         const isYourBoard = game.boards?.some(
-          ({ players, turn, result }) => result === null && players[turn] === host.room.you,
+          (board) => board.result === null && board.players[board.turn] === host.room.you,
         );
         const role = isYourBoard || isYours.includes(host.room.you) ? '-yours' : '';
         const task = game.task?.kind ? `-${game.task.kind}` : '';

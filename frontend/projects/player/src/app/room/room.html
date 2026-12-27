@@ -55,6 +55,8 @@
           <app-groups-pad [game]="game" />
         } @else if (game.id === 'queens' || game.id === 'suns' || game.id === 'path') {
           <app-puzzle-pad [game]="game" />
+        } @else if (game.id === 'tales') {
+          <app-tales-pad [game]="game" />
         } @else if (game.id === 'telephone') {
           <app-telephone-pad [game]="game" />
         } @else if (game.id === 'taboo' || game.id === 'mimic' || game.id === 'whoami') {
@@ -236,7 +238,10 @@
       <h1 class="headline">
         <mv-game-icon [game]="room.selectedGame" /> {{ t.games[room.selectedGame].name }}
       </h1>
-      <mv-guide-steps class="guide" [gameId]="room.selectedGame" />
+      <!-- Os desenhos e exemplos de todos os jogos pesam: só vêm quando o guia aparece. -->
+      @defer (on immediate) {
+        <mv-guide-steps class="guide" [gameId]="room.selectedGame" />
+      }
       <app-reaction-bar />
       <div class="sticky">
         <button

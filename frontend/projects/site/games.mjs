@@ -9,6 +9,12 @@ export const GAME_PAGES = {
     'The classic categories game, also known as Stop or City Country River, without pen and paper. Phones collect the answers, match the repeated ones and add up the points; arguing about what counts is still up to you.',
     'El Basta de toda la vida, también llamado Tutti Frutti o Stop, sin papel ni lápiz. El celular guarda las respuestas, junta las repetidas y suma los puntos; discutir qué vale sigue siendo cosa de ustedes.',
   ],
+  tales: [
+    'party',
+    'Um jogo de cartas ilustradas, no estilo de Dixit, com 72 desenhos feitos para o Muvuki. A graça está na pista: óbvia demais ou estranha demais, ela não vale nada. Cada pessoa guarda a própria mão no celular.',
+    'A game of illustrated cards in the style of Dixit, with 72 drawings made for Muvuki. The fun is in the clue: too obvious or too strange and it is worth nothing. Everyone keeps their hand on their own phone.',
+    'Un juego de cartas ilustradas, al estilo de Dixit, con 72 dibujos hechos para Muvuki. La gracia está en la pista: demasiado obvia o demasiado rara, no vale nada. Cada persona guarda su mano en el celular.',
+  ],
   quips: [
     'party',
     'Um jogo de respostas engraçadas em que a piada é de quem joga. As frases são anônimas até a votação, então a pessoa mais quieta da sala costuma ser a que mais faz rir.',

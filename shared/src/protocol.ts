@@ -114,6 +114,7 @@ export const GAME_IDS = [
   'suns',
   'path',
   'telephone',
+  'tales',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -290,6 +291,13 @@ export const GAMES: readonly GameInfo[] = [
     rules: { seconds: [60, 20, 180, 10], rounds: [4, 2, 8, 1] },
   },
   { id: 'friends', minPlayers: 3, humansOnly: true, rules: { seconds: [20, 10, 60, 5] } },
+  /** `seconds`: tempo de cada etapa: contar, escolher a carta e votar. `rounds`: quantas histórias. */
+  {
+    id: 'tales',
+    minPlayers: 3,
+    humansOnly: true,
+    rules: { seconds: [60, 20, 180, 10], rounds: [4, 2, 12, 1] },
+  },
   /** `seconds`: tempo para escrever e, de novo, para votar. */
   {
     id: 'quips',
@@ -475,6 +483,13 @@ export type GameAction =
   | { readonly type: 'sequence'; readonly values: readonly number[] }
   /** Resposta falsa do Blefe ou a frase do Frase Premiada. */
   | { readonly type: 'lie'; readonly text: string }
+  /** Uma carta da mão no Mil Histórias. `clue`: só de quem conta. */
+  | {
+      readonly type: 'tale';
+      readonly round: number;
+      readonly card: number;
+      readonly clue?: string | undefined;
+    }
   /** As cinco respostas do Stop, vazias ou não. Sem `stop`, é só o rascunho. */
   | {
       readonly type: 'answers';
@@ -1063,6 +1078,39 @@ export interface BluffView extends GameViewBase {
       readonly choice: number | null;
       readonly fooled: number;
     })[];
+  } | null;
+}
+
+/** Quantas cartas ilustradas existem, de 0 em diante: `client/tales/<número>.svg`. */
+export const TALE_CARDS = 72;
+
+export interface TaleView extends GameViewBase {
+  readonly id: 'tales';
+  readonly phase: 'clue' | 'picking' | 'voting' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Quem conta a história da rodada. */
+  readonly tellerId: string;
+  readonly clue: string | null;
+  /** Pistas prontas, só para quem conta. */
+  readonly ideas: readonly string[];
+  /** Só o próprio jogador recebe. */
+  readonly hand: readonly number[];
+  readonly yourCard: number | null;
+  /** As cartas da mesa, sem dono. Vazia até a votação. */
+  readonly table: readonly number[];
+  readonly yourOption: number | null;
+  readonly yourChoice: number | null;
+  /** Quem já pôs a carta ou, na votação, quem já votou. */
+  readonly done: readonly string[];
+  readonly result: {
+    /** Posição, na mesa, da carta de quem contou. */
+    readonly right: number;
+    /** Quantos a acharam. A pista só vale com `some`. */
+    readonly verdict: 'none' | 'some' | 'all';
+    /** De quem é cada carta. Nulo: veio do baralho. */
+    readonly authors: readonly (string | null)[];
+    readonly entries: readonly (ScoreEntry & { readonly choice: number | null })[];
   } | null;
 }
 
@@ -1920,6 +1968,7 @@ export interface TabooView extends GameViewBase {
 }
 
 export type GameView =
+  | TaleView
   | StopView
   | GroupsView
   | QueensView

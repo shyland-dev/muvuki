@@ -1604,6 +1604,62 @@ try {
     await stage('bluff-reveal');
     await endGame();
 
+    // Mil Histórias: as cartas só chegam à mesa na votação, e sem dono. Os robôs esperam cada tela ser conferida.
+    const release = () => {
+      for (const bot of bots) {
+        bot.waits = false;
+        bot.play(bot.room.game);
+      }
+    };
+    const hold = () => {
+      for (const bot of bots) bot.waits = true;
+    };
+    hold();
+    await play('tales');
+    await stage('tales-clue');
+    const tellsTale = bots[0].room.game.tellerId === 'p1';
+    const pickCard = (index) =>
+      device.evaluate(`document.querySelectorAll('.card')[${index}].click()`);
+    if (!tellsTale) {
+      // O servidor não conhece este papel: serve só para conferir a tela de quem conta.
+      const teller = bots.find((bot) => bot.room.you === bot.room.game.tellerId);
+      const { room } = teller;
+      const state = { type: 'state', room: { ...room, you: 'p1' } };
+      state.room.game = { ...room.game, tellerId: 'p1' };
+      const data = JSON.stringify(JSON.stringify(state));
+      await device.evaluate(
+        `window.lastSocket.onmessage(new MessageEvent('message', { data: ${data} }))`,
+      );
+      await device.waitFor(`!!document.querySelector('input[name="clue"]')`);
+      await stage('tales-clue', undefined, 'tales-teller');
+      teller.waits = false;
+      teller.play(teller.room.game);
+    } else {
+      await pickCard(1);
+      await device.evaluate(`document.querySelector('.ideas button').click()`);
+      await stage('tales-clue', undefined, 'tales-teller');
+      await tap(t.send);
+    }
+    await stage('tales-picking');
+    assert(
+      !(await panel.evaluate(`!!document.querySelector('mv-tale-card')`)),
+      'the cards leaked to the panel',
+    );
+    if (!tellsTale) {
+      await pickCard(1);
+      await tap(t.send);
+    }
+    release();
+    hold();
+    await stage('tales-voting');
+    if (!tellsTale) {
+      await device.waitFor(`document.querySelectorAll('.card:disabled').length === 1`);
+      await device.evaluate(`document.querySelector('.card:not(:disabled)').click()`);
+    }
+    release();
+    await stage('tales-reveal');
+    await endGame();
+
     // Rabisco: o painel mostra o desenho e nunca a palavra. O aparelho é conferido nos dois papéis:
     // o que o sorteio não der é posto no estado.
     await play('draw');

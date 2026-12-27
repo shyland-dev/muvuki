@@ -1,0 +1,93 @@
+:host {
+  display: contents;
+}
+
+/* Duas fileiras de cartas, a pista e doze jogadores na mesma tela. */
+.stage-center {
+  row-gap: calc(var(--shy-responsive-unit) * 6);
+}
+
+.clue {
+  color: var(--muvuki-accent-400);
+  font-size: calc(var(--shy-responsive-unit) * 20);
+}
+
+.table {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 13);
+  --muvuki-tale-width: calc(var(--shy-responsive-unit) * 82);
+
+  display: grid;
+  justify-content: center;
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+  column-gap: calc(var(--shy-responsive-unit) * 7);
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  list-style-type: none;
+
+  li {
+    position: relative;
+    width: var(--muvuki-tale-width);
+    animation-name: muvuki-flip;
+    animation-duration: 350ms;
+    animation-fill-mode: backwards;
+  }
+
+  .right mv-tale-card {
+    outline-width: calc(var(--shy-responsive-unit) * 2.5);
+    outline-style: solid;
+    outline-color: var(--muvuki-accent-400);
+  }
+
+  .wrong mv-tale-card {
+    opacity: 0.55;
+  }
+}
+
+.two-rows {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 10);
+  --muvuki-tale-width: calc(var(--shy-responsive-unit) * 62);
+}
+
+/* Embaixo, de quem é a carta ou o número dela. Em cima, quem votou. */
+.author,
+.voters {
+  display: inline-block;
+  position: absolute;
+  left: calc(var(--shy-responsive-unit) * 2);
+  padding-top: calc(var(--shy-responsive-unit) * 1);
+  padding-right: calc(var(--shy-responsive-unit) * 3);
+  padding-bottom: calc(var(--shy-responsive-unit) * 1);
+  padding-left: calc(var(--shy-responsive-unit) * 3);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
+  background-color: var(--shy-neutral-950);
+  font-size: calc(var(--shy-responsive-unit) * 9);
+  font-weight: 700;
+}
+
+.author {
+  bottom: calc(var(--shy-responsive-unit) * 2);
+}
+
+.voters {
+  top: calc(var(--shy-responsive-unit) * 2);
+  max-width: 85%;
+  background-color: var(--muvuki-accent-400);
+}
+
+.voters:empty {
+  display: none;
+}
+
+.points {
+  margin-left: calc(var(--shy-responsive-unit) * 3);
+  color: var(--muvuki-accent-400);
+}
+
+:host-context(.crowd) .two-rows {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 9);
+  --muvuki-tale-width: calc(var(--shy-responsive-unit) * 58);
+}

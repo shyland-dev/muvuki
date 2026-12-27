@@ -281,6 +281,24 @@ export function createBots({ port, language, problems, bots }) {
             right: 'Um violão velho e cordas',
             wrong: ['Uma caixa de chocolates', 'Um livro de mil páginas'],
           };
+        case 'tales-clue':
+          if (game.tellerId !== you || this.waits) return null;
+          return {
+            type: 'tale',
+            round: game.round,
+            card: game.hand[0],
+            clue: 'uma pista bem comprida para uma carta estranha',
+          };
+        case 'tales-picking':
+          if (game.tellerId === you || this.waits) return null;
+          return { type: 'tale', round: game.round, card: game.hand[0] };
+        case 'tales-voting':
+          if (game.tellerId === you || this.waits) return null;
+          return {
+            type: 'choose',
+            round: game.round,
+            option: (game.yourOption + 1 + (this.index % 3)) % game.table.length,
+          };
         case 'quips-writing':
           return { type: 'lie', text: `uma resposta engraçada e bem comprida mesmo ${this.index}` };
         case 'bluff-writing':
