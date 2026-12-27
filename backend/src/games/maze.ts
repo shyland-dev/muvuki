@@ -128,7 +128,7 @@ export class MazeGame extends Game {
   }
 
   private awardAll(points: number): void {
-    for (const id of this.context.players) this.award(id, points);
+    for (const id of this.context.players) this.award(id, points, 'mission');
   }
 
   /** Cada labirinto é maior, e as direções trocam de mão. */

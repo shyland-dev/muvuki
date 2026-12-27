@@ -59,7 +59,7 @@ export class ShipGame extends Game {
       return;
     }
     const [asker] = match;
-    for (const id of new Set([asker, playerId])) this.award(id, PER_ORDER);
+    for (const id of new Set([asker, playerId])) this.award(id, PER_ORDER, 'mission');
     this.tally.add(playerId, 'repairs', 1);
     this.completed++;
     if (this.completed === this.goal) this.close(now);
@@ -182,7 +182,7 @@ export class ShipGame extends Game {
     this.won = this.hull > 0;
     if (this.won) {
       const points = PER_SECTOR + (this.round + 1 === this.rounds ? PER_TRIP : 0);
-      for (const id of this.context.players) this.award(id, points);
+      for (const id of this.context.players) this.award(id, points, 'win');
     }
     this.endRound();
     this.phase = 'reveal';

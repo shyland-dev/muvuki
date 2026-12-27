@@ -1,20 +1,7 @@
-import { FOUR, type FourBoard, type FourView, type GameAction } from '@muvuki/shared';
-import { Game, type GameContext, type RobotMove } from './game.ts';
+import { FOUR, type FourView, type PairBoard } from '@muvuki/shared';
+import { PairsGame } from './pairs.ts';
 
-const REVEAL_MS = 7_000;
-const WIN = 100;
-const DRAW = 50;
 const { columns, rows } = FOUR;
-
-interface Board {
-  readonly players: readonly [string, string];
-  readonly cells: number[];
-  turn: 0 | 1;
-  moves: number;
-  deadline: number;
-  result: FourBoard['result'];
-  line: readonly number[];
-}
 
 /** A casa em que a ficha para, ou nulo com a coluna cheia. */
 export function landing(cells: readonly number[], column: number): number | null {
@@ -48,167 +35,46 @@ export function lineAt(cells: readonly number[], cell: number): number[] {
   return [...found];
 }
 
-/** Um contra um, com todas as duplas ao mesmo tempo. A cada rodada, um adversário novo. */
-export class FourGame extends Game {
-  private round = 0;
-  private phase: FourView['phase'] = 'playing';
-  private boards: Board[] = [];
-  private resting: string | null = null;
-  private readonly order: string[];
-
-  constructor(context: GameContext, now: number) {
-    super(context);
-    this.order = this.shuffle(context.players);
-    this.start(now);
-  }
-
-  override act(playerId: string, action: GameAction, now: number): void {
-    const board = this.boardOf(playerId);
-    if (action.type !== 'choose' || this.phase !== 'playing' || !board) return;
-    if (board.result !== null || board.players[board.turn] !== playerId) return;
-    if (action.round !== board.moves || action.option >= columns) return;
-    this.drop(board, action.option, now);
-    this.settle(now);
-  }
-
-  /** Vence se der, impede o adversário e, no resto, prefere o meio. */
-  override robotMove(id: string, skill: number): RobotMove | null {
-    const board = this.boardOf(id);
-    if (this.phase !== 'playing' || !board || board.result !== null) return null;
-    if (board.players[board.turn] !== id) return null;
-    return {
-      key: `${this.round}-${board.moves}`,
-      delayMs: this.think(skill, 1_200, 2_500),
-      action: () => ({
-        type: 'choose',
-        round: board.moves,
-        option: this.bestColumn(board, skill),
-      }),
-    };
-  }
-
-  override settle(now: number): void {
-    if (this.phase !== 'playing') return;
-    if (this.boards.every((board) => board.result !== null)) this.close(now);
-    else this.updateDeadline();
-  }
-
-  override advance(now: number): void {
-    if (this.phase === 'playing') {
-      // Quem não joga a tempo solta a ficha em uma coluna qualquer.
-      for (const board of this.boards)
-        if (board.result === null && board.deadline <= now)
-          this.drop(board, this.shuffle(this.openColumns(board.cells))[0]!, now);
-      this.settle(now);
-    } else if (this.round + 1 === this.rounds) this.finished = true;
-    else {
-      this.round++;
-      this.start(now);
-    }
-  }
-
+export class FourGame extends PairsGame<PairBoard> {
   override view(viewer: string | null, now: number): FourView {
-    return {
-      id: 'four',
-      phase: this.phase,
-      participating: this.isPlaying(viewer),
-      players: this.context.players,
-      // Cada tabuleiro tem o seu tempo.
-      remainingMs: this.phase === 'reveal' ? this.remaining(now) : null,
-      round: this.round + 1,
-      rounds: this.rounds,
-      boards: this.boards.map(({ deadline, ...board }) => ({
-        ...board,
-        remainingMs: Math.max(0, deadline - now),
-      })),
-      resting: this.resting,
-    };
+    return { id: 'four', ...this.baseView(viewer, now) };
   }
 
-  private boardOf(playerId: string): Board | undefined {
-    return this.boards.find((board) => board.players.includes(playerId));
+  protected override emptyBoard(start: Omit<PairBoard, 'cells'>): PairBoard {
+    return { ...start, cells: Array<number>(columns * rows).fill(0) };
   }
 
-  private openColumns(cells: readonly number[]): number[] {
+  /** As colunas com espaço. */
+  protected override options({ cells }: PairBoard): number[] {
     return Array.from({ length: columns }, (_, column) => column).filter(
       (column) => landing(cells, column) !== null,
     );
   }
 
-  private bestColumn(board: Board, skill: number): number {
-    const open = this.openColumns(board.cells);
+  protected override play(board: PairBoard, option: number): PairBoard {
+    const cell = landing(board.cells, option)!;
+    const cells = board.cells.with(cell, board.turn + 1);
+    const line = lineAt(cells, cell);
+    return {
+      ...board,
+      cells,
+      line,
+      result: line.length ? board.turn : cells.every(Boolean) ? 'draw' : null,
+    };
+  }
+
+  /** Vence se der, impede o adversário e, no resto, prefere o meio. */
+  protected override bestOption(board: PairBoard, skill: number): number {
+    const open = this.options(board);
     const wins = (mark: number) =>
       open.find((column) => {
         const cell = landing(board.cells, column)!;
-        const cells = [...board.cells];
-        cells[cell] = mark;
-        return lineAt(cells, cell).length > 0;
+        return lineAt(board.cells.with(cell, mark), cell).length > 0;
       });
     const own = board.turn + 1;
     const smart = this.chance(skill) ? (wins(own) ?? wins(3 - own)) : undefined;
     if (smart !== undefined) return smart;
     const middle = open.filter((column) => Math.abs(column - 3) <= 1);
     return this.shuffle(middle.length && this.chance(skill) ? middle : open)[0]!;
-  }
-
-  private drop(board: Board, column: number, now: number): void {
-    const cell = landing(board.cells, column);
-    if (cell === null) return;
-    board.cells[cell] = board.turn + 1;
-    board.moves++;
-    board.line = lineAt(board.cells, cell);
-    if (board.line.length) {
-      board.result = board.turn;
-      this.award(board.players[board.turn], WIN);
-    } else if (board.moves === board.cells.length) {
-      board.result = 'draw';
-      for (const id of board.players) this.award(id, DRAW);
-    }
-    if (board.result !== null)
-      board.players.forEach((id, index) =>
-        this.tally.add(id, 'duels', board.result === index ? 1 : 0, 1),
-      );
-    board.turn = board.turn ? 0 : 1;
-    board.deadline = now + this.answerMs;
-  }
-
-  private updateDeadline(): void {
-    this.deadline = Math.min(
-      ...this.boards.filter((board) => board.result === null).map((board) => board.deadline),
-    );
-  }
-
-  private close(now: number): void {
-    if (this.resting) this.award(this.resting, DRAW);
-    this.endRound();
-    this.phase = 'reveal';
-    this.deadline = now + REVEAL_MS;
-  }
-
-  /** Rodízio: o primeiro fica parado e os outros giram, para ninguém repetir o adversário tão cedo. */
-  private start(now: number): void {
-    const seats: (string | null)[] = [...this.order];
-    if (seats.length % 2) seats.push(null);
-    const [first, ...others] = seats;
-    const turns = this.round % others.length;
-    const circle = [first!, ...others.slice(turns), ...others.slice(0, turns)];
-    this.boards = [];
-    this.resting = null;
-    for (let index = 0; index < circle.length / 2; index++) {
-      const pair = [circle[index]!, circle[circle.length - 1 - index]!];
-      if (pair.includes(null as never)) this.resting = pair.find((id) => id !== null)!;
-      else
-        this.boards.push({
-          players: (this.round % 2 ? pair.reverse() : pair) as [string, string],
-          cells: Array<number>(columns * rows).fill(0),
-          turn: 0,
-          moves: 0,
-          deadline: now + this.answerMs,
-          result: null,
-          line: [],
-        });
-    }
-    this.phase = 'playing';
-    this.updateDeadline();
   }
 }

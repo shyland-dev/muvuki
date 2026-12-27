@@ -3,6 +3,7 @@ import { AVATARS } from '@muvuki/shared';
 import { WebSocket } from 'ws';
 import { solvePath } from './solve-path.mjs';
 import { solveQueens } from '../../backend/src/games/queens.ts';
+import { openCells } from '../../shared/src/protocol.ts';
 import { solveSuns } from '../../backend/src/games/suns.ts';
 
 /** A resposta de um quebra-cabeça, no formato de `cells`. */
@@ -216,6 +217,13 @@ export function createBots({ port, language, problems, bots }) {
             round: board.moves,
             option: open.includes(this.index % 7) ? this.index % 7 : open[0],
           };
+        }
+        case 'ultimate-playing': {
+          const board = game.boards.find((item) => item.players.includes(you));
+          if (this.waits || !board || board.result !== null) return null;
+          if (board.players[board.turn] !== you) return null;
+          const open = openCells(board);
+          return { type: 'choose', round: board.moves, option: open[this.index % open.length] };
         }
         case 'reflex-go':
           return { type: 'tap', round: game.round, reactionMs: 200 + this.index * 40 };

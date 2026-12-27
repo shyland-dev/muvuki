@@ -130,8 +130,10 @@ export class TuneGame extends Game {
       this.tally.add(playerId, 'accuracy', value === undefined ? 0 : 100 - distance(value));
       if (isClosest) this.tally.add(playerId, 'closest', 1);
       // Quem não marcou não ajudou.
-      const points = value === undefined ? 0 : group + (isClosest ? CLOSEST : 0);
-      this.award(playerId, points);
+      const points =
+        value === undefined
+          ? 0
+          : this.awardParts(playerId, { accuracy: group, closest: isClosest ? CLOSEST : 0 });
       return { playerId, points };
     });
     return { average, entries: entries.sort((a, b) => b.points - a.points) };

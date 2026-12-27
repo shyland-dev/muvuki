@@ -57,7 +57,7 @@ export class DefuseGame extends Game {
       return;
     }
     this.solved++;
-    for (const id of this.context.players) this.award(id, PER_STEP);
+    for (const id of this.context.players) this.award(id, PER_STEP, 'mission');
     if (this.solved === this.steps) this.end(true, now);
     else this.next();
   }
@@ -191,7 +191,7 @@ export class DefuseGame extends Game {
   private end(won: boolean, now: number): void {
     this.won = won;
     for (const id of this.context.players) {
-      if (won) this.award(id, PER_DEFUSED);
+      if (won) this.award(id, PER_DEFUSED, 'win');
       this.tally.add(id, 'defused', won ? 1 : 0, 1);
     }
     this.endRound();

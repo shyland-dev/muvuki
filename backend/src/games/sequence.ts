@@ -63,7 +63,7 @@ export class SequenceGame extends Game {
         const bonuses = this.speedBonus((id) => this.done.get(id) === true);
         for (const id of [...this.alive]) {
           if (this.done.get(id)) {
-            this.award(id, PER_ROUND + (bonuses.get(id) ?? 0));
+            this.awardParts(id, { right: PER_ROUND, speed: bonuses.get(id) ?? 0 });
             this.tally.add(id, 'longest', this.sequence.length);
           } else this.alive.delete(id);
         }

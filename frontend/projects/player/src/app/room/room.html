@@ -8,6 +8,7 @@
     </p>
   }
   <mv-starting-bar />
+  <mv-turn-frame />
   @if (!room.hasScreen) {
     <mv-reactions />
   }
@@ -76,8 +77,8 @@
           <app-maze-pad [game]="game" />
         } @else if (game.id === 'silent') {
           <app-silent-pad [game]="game" />
-        } @else if (game.id === 'four') {
-          <app-four-pad [game]="game" />
+        } @else if (game.id === 'four' || game.id === 'ultimate') {
+          <app-pairs-pad [game]="game" />
         } @else if (game.id === 'conquest') {
           <app-conquest-pad [game]="game" />
         } @else if (game.id === 'duel') {
@@ -122,7 +123,7 @@
           @if (match.rounds.length) {
             <details [open]="game.phase === 'reveal'">
               <summary>{{ t.matchScores }}</summary>
-              <mv-match-scores [rounds]="match.rounds" />
+              <mv-match-scores [rounds]="match.rounds" [points]="match.points" />
             </details>
           }
           <p class="lead times">
@@ -302,7 +303,7 @@
       <ol class="stack">
         @for (player of standings(); track player.id) {
           <li class="standing">
-            <mv-player [playerId]="player.id" />
+            <span>{{ t.place(player.position) }} <mv-player [playerId]="player.id" /></span>
             <strong>{{ player.score }}</strong>
             <mv-highlights
               [playerId]="player.id"
@@ -319,7 +320,7 @@
         <mv-game-icon [game]="results.gameId" /> {{ t.games[results.gameId].name }} ·
         {{ formatDuration(results.durationMs) }}
       </h2>
-      <mv-match-scores [rounds]="results.rounds" />
+      <mv-match-scores [rounds]="results.rounds" [points]="results.points" />
       @if (socket.you()?.host && !room.tournament) {
         <button shyButton type="button" size="lg" block (click)="replay()">
           {{ t.playAgain }}

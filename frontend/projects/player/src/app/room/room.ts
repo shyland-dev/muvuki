@@ -6,12 +6,15 @@ import {
   inject,
   input,
   untracked,
+  DestroyRef,
 } from '@angular/core';
 import {
   Countdown,
   Elapsed,
   GameIcon,
+  Fullscreen,
   GuideSteps,
+  TurnFrame,
   Highlights,
   I18n,
   KeepAwake,
@@ -65,7 +68,7 @@ import { SpiesPad } from './games/spies-pad';
 import { ShipPad } from './games/ship-pad';
 import { MazePad } from './games/maze-pad';
 import { SilentPad } from './games/silent-pad';
-import { FourPad } from './games/four-pad';
+import { PairsPad } from './games/pairs-pad';
 import { ConquestPad } from './games/conquest-pad';
 import { DefusePad } from './games/defuse-pad';
 import { TunePad } from './games/tune-pad';
@@ -107,7 +110,8 @@ import { ReactionBar } from './reaction-bar';
     ShipPad,
     MazePad,
     SilentPad,
-    FourPad,
+    PairsPad,
+    TurnFrame,
     ConquestPad,
     EscapePad,
     Audience,
@@ -169,6 +173,21 @@ export class RoomPage {
 
   constructor() {
     inject(KeepAwake);
+    const fullscreen = inject(Fullscreen);
+    /** Ao entrar na sala e a cada partida, o próximo toque põe em tela cheia quem saiu dela. */
+    const stage = computed(() => {
+      const phase = this.socket.room()?.phase;
+      return phase === 'playing' ? phase : phase && 'party';
+    });
+    effect(() => {
+      if (stage()) fullscreen.request();
+    });
+    const onClick = ({ target }: MouseEvent) => {
+      // Antes da sala, só os botões de entrar e de criar a sala: tela cheia no meio da digitação do nome atrapalha.
+      if (stage() || (target as Element).closest('[data-enter]')) fullscreen.onTouch();
+    };
+    document.addEventListener('click', onClick);
+    inject(DestroyRef).onDestroy(() => document.removeEventListener('click', onClick));
     const router = inject(Router);
     // O código digitado pode ser outro que o do QR Code: a URL acompanha a sala em que se entrou.
     effect(() => {

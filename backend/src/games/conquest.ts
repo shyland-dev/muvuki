@@ -53,7 +53,7 @@ export class ConquestGame extends Game {
     const team = this.teamOf(playerId);
     if (!this.targets(team).includes(action.option)) return;
     this.cells[action.option] = team;
-    this.award(playerId, PER_CELL);
+    this.award(playerId, PER_CELL, 'cells');
     this.tally.add(playerId, 'conquered', 1);
     soldier.step++;
     soldier.question = quickRound(this.context, this.round);
@@ -84,7 +84,8 @@ export class ConquestGame extends Game {
     if (this.phase === 'playing') {
       const [first, second] = this.totals();
       this.winner = first === second ? null : first > second ? 0 : 1;
-      if (this.winner !== null) for (const id of this.sides[this.winner]) this.award(id, PER_ROUND);
+      if (this.winner !== null)
+        for (const id of this.sides[this.winner]) this.award(id, PER_ROUND, 'win');
       this.endRound();
       this.phase = 'reveal';
       this.deadline = now + REVEAL_MS;

@@ -10,6 +10,7 @@ import type {
   Stroke,
   SuitCard,
   SunSign,
+  UltimateBoard,
   WordMark,
 } from '@muvuki/shared';
 import { Arrow } from './arrow';
@@ -23,6 +24,7 @@ import { Drawing } from './drawing';
 import { Domino } from './domino-tile';
 import { Chest } from './chest';
 import { Glyph } from './glyph';
+import { UltimateBoardView } from './ultimate-board';
 import { TerrainIcon } from './terrain-icon';
 import { RaceMark } from './race-mark';
 import { SeaMap } from './sea-map';
@@ -58,6 +60,7 @@ export type Art =
    */
   | { readonly grid: readonly string[] }
   | { readonly arrows: readonly number[] }
+  | { readonly ultimate: UltimateBoard }
   | { readonly chest: 'open' | 'closed' }
   | { readonly terrains: readonly number[] }
   | { readonly dominoes: readonly DominoTile[] }
@@ -262,6 +265,11 @@ export const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { bubbles: ['12', '...', '...'], best: 0 },
     { symbols: [4, 4, 4] },
   ],
+  ultimate: [
+    { ultimate: superBoard({ 4: 'X.O.X....', 8: 'O........' }, '', 4) },
+    { ultimate: superBoard({ 4: '..X......' }, '', 2, 38) },
+    { ultimate: superBoard({}, 'XXXO..O..', null) },
+  ],
   four: [
     { inks: [0, 3, 0, 3] },
     { inks: [3, 3, 3, 3] },
@@ -351,9 +359,34 @@ export const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { bubbles: ['0', '+70', '+60'], best: 1 },
   ],
 };
+/**
+ * Um Super Jogo da Velha do guia. `smalls`: as nove casas de cada tabuleiro pequeno, com `X`, `O` ou `.`.
+ * `owners`: quem venceu cada um. `target`: onde a vez joga; -1, em nenhum.
+ */
+export function superBoard(
+  smalls: Readonly<Record<number, string>>,
+  owners: string,
+  target: number | null,
+  last: number | null = null,
+): UltimateBoard {
+  const marks = (text: string) => [...text.padEnd(9, '.')].map((mark) => '.XO='.indexOf(mark));
+  return {
+    players: ['', ''],
+    cells: Array.from({ length: 9 }, (_, small) => marks(smalls[small] ?? '')).flat(),
+    owners: marks(owners),
+    target,
+    last,
+    turn: 0,
+    moves: 0,
+    remainingMs: 0,
+    result: null,
+    line: [],
+  };
+}
+
 const AVATARS: readonly Avatar[] = ['fox', 'panda', 'frog'];
 const PIECES: Readonly<Record<string, Avatar>> = { f: 'fox', p: 'panda', g: 'frog' };
-const MARKS: Readonly<Record<string, string>> = { '+': '+2', '-': '−2', X: '×', $: '$' };
+const MARKS: Readonly<Record<string, string>> = { '+': '+2', '-': '−2', X: '×', O: 'O', $: '$' };
 
 const isSingle = (grid: readonly string[]) => grid.length === 1 && grid[0]!.length === 1;
 
@@ -379,6 +412,7 @@ function widthOf(art: Art | string): number {
   if ('point' in art) return 120;
   if ('rope' in art) return 90;
   if ('regions' in art) return 50;
+  if ('ultimate' in art) return 58;
   if ('screen' in art) return 28;
   if ('word' in art) return 100;
   if ('text' in art) return art.text.length * 16;
@@ -390,6 +424,7 @@ const ROOM = 128;
 @Component({
   selector: 'mv-guide-art',
   imports: [
+    UltimateBoardView,
     Chest,
     PathBoard,
     QueensBoard,
@@ -453,6 +488,8 @@ const ROOM = 128;
         />
       } @else if ('route' in art) {
         <mv-path-board [size]="art.side" [numbers]="art.numbers" [path]="art.route" />
+      } @else if ('ultimate' in art) {
+        <mv-ultimate-board [board]="art.ultimate" [colors]="inks" />
       } @else if ('drawing' in art) {
         <mv-drawing class="drawing" [strokes]="art.drawing" />
       } @else if ('text' in art) {
@@ -556,6 +593,10 @@ const ROOM = 128;
     mv-suns-board,
     mv-path-board {
       width: calc(var(--muvuki-piece) * 50);
+    }
+
+    mv-ultimate-board {
+      width: calc(var(--muvuki-piece) * 58);
     }
 
     .drawing {
@@ -839,6 +880,7 @@ export class GuideArt {
   protected readonly avatars = AVATARS;
   protected readonly avatarOf = PIECES;
   protected readonly marks = MARKS;
+  protected readonly inks = ['var(--muvuki-ink-1)', 'var(--muvuki-ink-3)'];
   protected readonly isSingle = isSingle;
   /** Um desenho sozinho já foi feito para caber, menos o de seis opções, que tem três linhas. */
   protected readonly scale = computed(() => {

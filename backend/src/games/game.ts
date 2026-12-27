@@ -7,6 +7,8 @@ import type {
   RuleKey,
   ScoreEntry,
   Team,
+  PlayerPoints,
+  PointReason,
 } from '@muvuki/shared';
 import { Tally } from './tally.ts';
 
@@ -85,10 +87,13 @@ export abstract class Game {
   finished = false;
   /** Pontos por rodada encerrada. */
   readonly history: ScoreEntry[][] = [];
+  /** De onde vieram os pontos das rodadas encerradas. */
+  explained: readonly PlayerPoints[] = [];
   /** O que explica os pontos no placar. */
   readonly tally = new Tally();
   protected readonly context: GameContext;
   protected readonly points: Map<string, number>;
+  private readonly parts: ReadonlyMap<string, Map<PointReason, number>>;
   /** Quanto cada resposta demorou, na ordem de chegada. Medido no servidor, para ninguém forjar. */
   private readonly arrivals = new Map<string, number>();
   private openedAt = 0;
@@ -97,6 +102,7 @@ export abstract class Game {
   constructor(context: GameContext) {
     this.context = context;
     this.points = new Map(context.players.map((id) => [id, 0]));
+    this.parts = new Map(context.players.map((id) => [id, new Map()]));
   }
 
   /** `silent`: nada mudou no estado que os outros veem, e a sala não o reenvia. */
@@ -119,8 +125,20 @@ export abstract class Game {
       .sort((a, b) => b.points - a.points);
   }
 
-  protected award(playerId: string, points: number): void {
+  protected award(playerId: string, points: number, reason: PointReason): void {
     this.points.set(playerId, (this.points.get(playerId) ?? 0) + points);
+    const parts = this.parts.get(playerId);
+    parts?.set(reason, (parts.get(reason) ?? 0) + points);
+  }
+
+  /** Dá os pontos de uma vez, separados por motivo, e devolve a soma. */
+  protected awardParts(playerId: string, parts: Partial<Record<PointReason, number>>): number {
+    let total = 0;
+    for (const [reason, points] of Object.entries(parts)) {
+      this.award(playerId, points, reason as PointReason);
+      total += points;
+    }
+    return total;
   }
 
   protected get rounds(): number {
@@ -140,6 +158,13 @@ export abstract class Game {
       })),
     );
     this.counted = new Map(this.points);
+    this.explained = [...this.parts].map(([playerId, parts]) => ({
+      playerId,
+      parts: [...parts]
+        .map(([reason, points]) => ({ reason, points }))
+        .filter(({ points }) => points)
+        .sort((a, b) => b.points - a.points),
+    }));
   }
 
   /** Abre uma etapa de respostas e zera o registro de chegada. */

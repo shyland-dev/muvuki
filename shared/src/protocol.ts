@@ -90,6 +90,7 @@ export const GAME_IDS = [
   'maze',
   'silent',
   'four',
+  'ultimate',
   'conquest',
   'duel',
   'rps',
@@ -228,6 +229,7 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'rps', minPlayers: 2, rules: { seconds: [8, 5, 20, 1], rounds: [2, 1, 5, 1] } },
   /** `seconds`: tempo de cada jogada. */
   { id: 'four', minPlayers: 2, rules: { seconds: [20, 8, 60, 2], rounds: [2, 1, 6, 1] } },
+  { id: 'ultimate', minPlayers: 2, rules: { seconds: [20, 8, 60, 2], rounds: [1, 1, 4, 1] } },
   { id: 'conquest', minPlayers: 2, rules: { seconds: [90, 40, 240, 10], rounds: [2, 1, 5, 1] } },
   { id: 'tug', minPlayers: 2, rules: { seconds: [45, 20, 120, 5], rounds: [3, 1, 7, 2] } },
   /** `rounds`: quantos duelos. */
@@ -700,12 +702,17 @@ export interface RoomView {
   readonly elapsedMs: number | null;
   readonly settings: RoomSettings;
   /** Partida em andamento. */
-  readonly match: { readonly elapsedMs: number; readonly rounds: MatchRounds } | null;
+  readonly match: {
+    readonly elapsedMs: number;
+    readonly rounds: MatchRounds;
+    readonly points: readonly PlayerPoints[];
+  } | null;
   readonly results: {
     readonly gameId: GameId;
     readonly scores: readonly ScoreEntry[];
     readonly durationMs: number;
     readonly rounds: MatchRounds;
+    readonly points: readonly PlayerPoints[];
     readonly highlights: readonly PlayerHighlights[];
   } | null;
   /** Partidas anteriores, da mais recente para a mais antiga. Vazio durante o jogo. */
@@ -784,6 +791,39 @@ export interface Highlight {
 export interface PlayerHighlights {
   readonly playerId: string;
   readonly items: readonly Highlight[];
+}
+
+/** De onde vêm os pontos. O texto fica no `i18n`. */
+export type PointReason =
+  | 'right'
+  | 'speed'
+  | 'win'
+  | 'draw'
+  | 'rest'
+  | 'mission'
+  | 'cells'
+  | 'hits'
+  | 'taps'
+  | 'pairs'
+  | 'hand'
+  | 'clues'
+  | 'accuracy'
+  | 'closest'
+  | 'majority'
+  | 'survived'
+  | 'fooled'
+  | 'votes'
+  | 'drawn'
+  | 'known'
+  | 'crowd'
+  | 'money'
+  | 'bonus'
+  | 'wrong';
+
+/** A conta dos pontos de um jogador nas rodadas encerradas, da maior parte para a menor. */
+export interface PlayerPoints {
+  readonly playerId: string;
+  readonly parts: readonly { readonly reason: PointReason; readonly points: number }[];
 }
 
 /** Pontos de cada jogador em cada rodada encerrada. */
@@ -1197,9 +1237,10 @@ export interface SilentView extends GameViewBase {
 
 export const FOUR = { columns: 7, rows: 6 } as const;
 
-export interface FourBoard {
+/** Um tabuleiro dos jogos em duplas. */
+export interface PairBoard {
   readonly players: readonly [string, string];
-  /** Da linha de cima para a de baixo: 0 vazia, 1 e 2 a ficha de cada jogador. */
+  /** 0 vazia, 1 e 2 a marca de cada jogador. No Quatro em Linha, da linha de cima para a de baixo. */
   readonly cells: readonly number[];
   readonly turn: 0 | 1;
   readonly moves: number;
@@ -1209,15 +1250,41 @@ export interface FourBoard {
   readonly line: readonly number[];
 }
 
-/** Quatro em Linha: todas as duplas ao mesmo tempo. */
-export interface FourView extends GameViewBase {
-  readonly id: 'four';
+/** Jogos um contra um, com todas as duplas ao mesmo tempo. */
+interface PairsView<Board extends PairBoard> extends GameViewBase {
   readonly phase: 'playing' | 'reveal';
   readonly round: number;
   readonly rounds: number;
-  readonly boards: readonly FourBoard[];
+  readonly boards: readonly Board[];
   /** Com número ímpar de jogadores, um descansa. */
   readonly resting: string | null;
+}
+
+export interface FourView extends PairsView<PairBoard> {
+  readonly id: 'four';
+}
+
+/** Nove jogos da velha dentro de um. A casa `c` do tabuleiro pequeno `s` é a `s * 9 + c`. */
+export interface UltimateBoard extends PairBoard {
+  /** De cada tabuleiro pequeno: 0 em jogo, 1 e 2 quem venceu, 3 deu velha. `line` é daqui. */
+  readonly owners: readonly number[];
+  /** O tabuleiro pequeno em que a vez tem que jogar. Nulo: em qualquer um em jogo. */
+  readonly target: number | null;
+  readonly last: number | null;
+}
+
+export interface UltimateView extends PairsView<UltimateBoard> {
+  readonly id: 'ultimate';
+}
+
+/** As casas em que a vez pode jogar no Super Jogo da Velha. */
+export function openCells({ cells, owners, target }: UltimateBoard): number[] {
+  const open: number[] = [];
+  for (let cell = 0; cell < cells.length; cell++) {
+    const small = Math.floor(cell / 9);
+    if (!cells[cell] && !owners[small] && (target === null || target === small)) open.push(cell);
+  }
+  return open;
 }
 
 export const CONQUEST = { columns: 7, rows: 5, starValue: 3 } as const;
@@ -1877,6 +1944,7 @@ export type GameView =
   | MazeView
   | SilentView
   | FourView
+  | UltimateView
   | ConquestView
   | DefuseView
   | TuneView

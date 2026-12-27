@@ -181,7 +181,10 @@ async function playRoom(index) {
         const { game, phase } = host.room;
         if (phase !== 'playing') break;
         const isYours = [game.turn, game.holder, game.artistId, game.operatorId, game.guideId];
-        const role = isYours.includes(host.room.you) ? '-yours' : '';
+        const isYourBoard = game.boards?.some(
+          ({ players, turn, result }) => result === null && players[turn] === host.room.you,
+        );
+        const role = isYourBoard || isYours.includes(host.room.you) ? '-yours' : '';
         const task = game.task?.kind ? `-${game.task.kind}` : '';
         const isOpening = game.album && !game.album.isComplete;
         if (!isOpening) await check(`${id}-${game.phase}${role}${task}`);

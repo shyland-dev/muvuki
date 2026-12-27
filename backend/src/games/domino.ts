@@ -164,7 +164,7 @@ export class DominoGame extends Game {
     this.winner = winner;
     for (const [id, hand] of this.hands) {
       const points = id === winner ? PER_WIN : Math.max(0, BEST_LOSER - pips(hand));
-      this.award(id, points);
+      this.award(id, points, id === winner ? 'win' : 'hand');
     }
     this.endRound();
     this.phase = 'reveal';

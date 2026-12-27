@@ -1,4 +1,4 @@
-import { LIMITS, type BluffView, type GameAction } from '@muvuki/shared';
+import { LIMITS, type BluffView, type GameAction, type PointReason } from '@muvuki/shared';
 import { BLUFF_QUESTIONS, type BluffQuestion } from './bluff-questions.ts';
 import { ActionError, Game, plain, type GameContext } from './game.ts';
 import { QUIP_PROMPTS } from './quip-prompts.ts';
@@ -162,7 +162,7 @@ export class BluffGame extends Game {
       const liked = this.votesFor(playerId);
       this.tally.add(playerId, 'liked', liked);
       const isFavorite = right.some((index) => this.options[index]!.authors.includes(playerId));
-      return liked * PER_VOTE + (isFavorite ? FAVORITE : 0);
+      return { votes: liked * PER_VOTE, bonus: isFavorite ? FAVORITE : 0 };
     });
   }
 
@@ -173,19 +173,17 @@ export class BluffGame extends Game {
     return this.finish([correct], (playerId) => {
       const fooled = this.votesFor(playerId);
       this.tally.add(playerId, 'fooled', fooled);
-      const found =
-        this.choices.get(playerId) === correct ? FOUND_TRUTH + (bonuses.get(playerId) ?? 0) : 0;
-      return found + fooled * FOOLED;
+      const right = this.choices.get(playerId) === correct ? FOUND_TRUTH : 0;
+      return { right, speed: bonuses.get(playerId) ?? 0, fooled: fooled * FOOLED };
     });
   }
 
   private finish(
     right: readonly number[],
-    pointsOf: (playerId: string) => number,
+    partsOf: (playerId: string) => Partial<Record<PointReason, number>>,
   ): BluffView['result'] {
     const entries = this.context.players.map((playerId) => {
-      const points = pointsOf(playerId);
-      this.award(playerId, points);
+      const points = this.awardParts(playerId, partsOf(playerId));
       return {
         playerId,
         choice: this.choices.get(playerId) ?? null,

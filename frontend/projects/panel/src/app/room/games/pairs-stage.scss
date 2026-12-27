@@ -27,9 +27,29 @@
   grid-template-columns: repeat(2, calc(var(--shy-responsive-unit) * 110));
 }
 
+/* Quadrado: mais alto que o do Quatro em Linha na mesma largura. */
+.boards.tall.one {
+  grid-auto-columns: calc(var(--shy-responsive-unit) * 200);
+}
+.boards.tall.many {
+  grid-template-columns: repeat(3, calc(var(--shy-responsive-unit) * 88));
+}
+.boards.tall.square {
+  grid-template-columns: repeat(4, calc(var(--shy-responsive-unit) * 124));
+  column-gap: calc(var(--shy-responsive-unit) * 14);
+}
+
 .match {
   display: grid;
-  row-gap: calc(var(--shy-responsive-unit) * 3);
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+}
+/* A moldura da vez. A sombra não ocupa espaço nem muda o tamanho do tabuleiro. */
+.table {
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
+  box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 3) currentColor;
 }
 .pair {
   display: grid;

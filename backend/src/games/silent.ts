@@ -38,7 +38,7 @@ export class SilentGame extends Game {
     if (skipped.length) {
       this.lives--;
       this.mistake = { playerId, value, skipped: skipped.sort((a, b) => a.value - b.value) };
-    } else this.award(playerId, PER_CARD);
+    } else this.award(playerId, PER_CARD, 'mission');
     this.tally.add(playerId, 'right', skipped.length ? 0 : 1, 1);
     if (!this.lives) this.close(false, now);
     else this.settle(now);
@@ -88,6 +88,7 @@ export class SilentGame extends Game {
         this.award(
           id,
           PER_ROUND * (this.round + 1) + (this.round + 1 === this.rounds ? this.lives * 50 : 0),
+          'win',
         );
     this.endRound();
     this.phase = 'reveal';

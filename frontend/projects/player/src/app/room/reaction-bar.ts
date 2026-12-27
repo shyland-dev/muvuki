@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { I18n, RoomSocket, Sound } from '@muvuki/client';
+import { Fullscreen, I18n, RoomSocket, Sound } from '@muvuki/client';
 import { REACTIONS, REACTION_GAP_MS, type Reaction } from '@muvuki/shared';
 
 /** Reações que aparecem no painel ou, sem ele, em todos os aparelhos. */
@@ -30,6 +30,25 @@ import { REACTIONS, REACTION_GAP_MS, type Reaction } from '@muvuki/shared';
               sound.isOn()
                 ? 'M16 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13'
                 : 'M16.5 9.5l5 5M21.5 9.5l-5 5'
+            "
+          />
+        </svg>
+      </button>
+    }
+    @if (fullscreen.isSupported) {
+      <button
+        type="button"
+        data-testid="fullscreen"
+        [attr.aria-label]="i18n.text().fullscreen"
+        [attr.aria-pressed]="fullscreen.isOn()"
+        (click)="toggleFullscreen($event)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            [attr.d]="
+              fullscreen.isOn()
+                ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'
+                : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'
             "
           />
         </svg>
@@ -90,8 +109,15 @@ export class ReactionBar {
   protected readonly i18n = inject(I18n);
   protected readonly socket = inject(RoomSocket);
   protected readonly sound = inject(Sound);
+  protected readonly fullscreen = inject(Fullscreen);
   protected readonly reactions = REACTIONS;
   private sentAt = 0;
+
+  /** Sem propagar: a página entraria em tela cheia de novo com o mesmo toque. */
+  protected toggleFullscreen(event: Event): void {
+    event.stopPropagation();
+    this.fullscreen.toggle();
+  }
 
   /** Segura toques seguidos: o servidor derruba quem manda mensagens demais. */
   protected react(reaction: Reaction): void {

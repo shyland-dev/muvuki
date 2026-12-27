@@ -80,6 +80,18 @@ export class RoomSocket {
     addEventListener('online', wake);
   }
 
+  /** Cinza para os robôs do jogo solo e para quem saiu. */
+  colorOf(id: string): string {
+    const player = this.room()?.players.find((item) => item.id === id);
+    return `var(--muvuki-player-${player?.color ?? 0})`;
+  }
+
+  nameOf(id: string, bot: (index: string) => string): string {
+    // Adversários do jogo solo.
+    if (id.startsWith('bot')) return bot(id.slice(3));
+    return this.room()?.players.find((item) => item.id === id)?.name ?? '';
+  }
+
   /** Sessão guardada, se for da sala pedida (ou de qualquer uma, sem código). */
   session(code?: string): Session | null {
     try {

@@ -149,13 +149,12 @@ export class DrawGame extends Game {
     }
     return this.context.players
       .map((playerId) => {
-        const points =
+        const points = this.awardParts(
+          playerId,
           playerId === this.artistId
-            ? Math.round((ARTIST * this.solved.size) / guessers.length)
-            : isRight(playerId)
-              ? CORRECT + (bonuses.get(playerId) ?? 0)
-              : 0;
-        this.award(playerId, points);
+            ? { drawn: Math.round((ARTIST * this.solved.size) / guessers.length) }
+            : { right: isRight(playerId) ? CORRECT : 0, speed: bonuses.get(playerId) ?? 0 },
+        );
         return { playerId, points, timeMs: this.timeOf(playerId) };
       })
       .sort((a, b) => b.points - a.points);

@@ -75,7 +75,7 @@ export class TelephoneGame extends Game {
     if (this.phase === 'album') {
       for (const page of this.likes.values()) {
         const author = this.pages[page]!.playerId;
-        this.award(author, PER_LIKE);
+        this.award(author, PER_LIKE, 'votes');
         this.tally.add(author, 'liked', 1);
       }
       this.endRound();
