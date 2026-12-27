@@ -26,6 +26,8 @@ export const pt = {
   soundHint: 'Aperte OK no controle ou clique na tela para ligar o som.',
   errors: {
     unreachable: 'Não foi possível conectar. Confira a internet e tente de novo.',
+    socket_blocked:
+      'Este navegador não conseguiu abrir a conexão da sala. Atualize-o ou tente outro.',
     invalid_message: 'Algo deu errado. Tente de novo.',
     room_not_found: 'Sala não encontrada. Confira o código.',
     room_full: 'A sala está cheia.',
@@ -52,6 +54,9 @@ export const pt = {
   showRoom: 'Já tem uma sala sem painel?',
   showRoomNow: 'Mostrar aqui',
   fullscreen: 'Tela cheia',
+  diagnosis: 'Ver diagnóstico',
+  effects: 'Efeitos',
+  effectChoices: { auto: 'automáticos', full: 'completos', light: 'leves' },
   sound: 'Som neste aparelho',
   onDevice: 'Quer jogar neste aparelho?',
   enterRoom: 'Entre em uma sala',
@@ -61,6 +66,7 @@ export const pt = {
   avatar: 'Seu avatar',
   join: 'Entrar',
   createHere: 'Criar sala sem painel',
+  createNew: 'Criar sala',
   createHereHint: 'Cada um joga no próprio aparelho, junto ou à distância.',
   or: 'ou',
   invite: 'Convidar amigos',

@@ -247,7 +247,7 @@ O `check:party` joga uma festa inteira com 8 jogadores, ou 12 com `CHECK_PLAYERS
 - `frontend/projects/client/games`: a miniatura de cada jogo, em SVG e com o nome do `GameId`. Todo jogo novo precisa da sua.
 - `frontend/projects/client/avatars`: avatares em SVG, do [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) da Microsoft (licença MIT em `LICENSE.txt`). O `bot.svg`, só dos robôs, é nosso.
 - `frontend/projects/client/reactions`: reações que passam pelo painel, desenhadas para o projeto.
-- `frontend/projects/client/media`: vídeo mudo de cor lisa usado pelo `KeepAwake`.
+- `frontend/projects/client/media`: vídeo preto de 60 segundos, com trilha silenciosa e cerca de 50 kB, que o `KeepAwake` toca para a tela não apagar. O fundo que se vê no painel é um canvas (`backdrop.ts`).
 - `frontend/projects/brand`: cores e fonte (Fredoka, licença OFL em `fonts/OFL.txt`).
 
 O Angular 21 não dá suporte oficial ao Chromium 68. O `build:panel` converte o JavaScript e o CSS depois do build, e o CI barra qualquer mudança que quebre o painel.

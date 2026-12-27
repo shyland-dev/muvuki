@@ -322,7 +322,12 @@
     <h1 class="logo"><mv-logo /></h1>
     <p class="headline">{{ t.slogan }}</p>
     @if (notice(); as notice) {
-      <p class="notice" role="status">{{ notice }}</p>
+      <p class="notice" role="status">
+        {{ notice }}
+        @if (socket.error() === 'socket_blocked') {
+          <a href="compat">{{ t.diagnosis }}</a>
+        }
+      </p>
     }
     <button
       shyButton
@@ -340,5 +345,8 @@
     <p class="lead">
       {{ t.onDevice }} <a href="/play/">{{ t.enterRoom }}</a>
     </p>
+    <button shyButton type="button" variant="ghost" class="effects" (click)="effects.next()">
+      {{ t.effects }}: {{ t.effectChoices[effects.choice()] }}
+    </button>
   </main>
 }

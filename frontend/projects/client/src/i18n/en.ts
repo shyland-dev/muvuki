@@ -11,6 +11,8 @@ export const en: Messages = {
   soundHint: 'Press OK on the remote or click the screen to turn the sound on.',
   errors: {
     unreachable: 'Could not connect. Check your internet and try again.',
+    socket_blocked:
+      'This browser could not open the room connection. Update it or try another one.',
     invalid_message: 'Something went wrong. Try again.',
     room_not_found: 'Room not found. Check the code.',
     room_full: 'The room is full.',
@@ -36,6 +38,9 @@ export const en: Messages = {
   showRoom: 'Already have a room without a big screen?',
   showRoomNow: 'Show it here',
   fullscreen: 'Full screen',
+  diagnosis: 'See diagnosis',
+  effects: 'Effects',
+  effectChoices: { auto: 'automatic', full: 'full', light: 'light' },
   sound: 'Sound on this device',
   onDevice: 'Want to play on this device?',
   enterRoom: 'Join a room',
@@ -45,6 +50,7 @@ export const en: Messages = {
   avatar: 'Your avatar',
   join: 'Join',
   createHere: 'Create a room without a big screen',
+  createNew: 'Create room',
   createHereHint: 'Everyone plays on their own device, together or far apart.',
   or: 'or',
   invite: 'Invite friends',

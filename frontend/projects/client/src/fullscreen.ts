@@ -19,6 +19,7 @@ export class Fullscreen {
   readonly isOn = signal(false);
   /** Entrar no próximo toque. */
   private isDue = true;
+  private isRefused = readRefusal();
 
   constructor() {
     const update = () =>
@@ -41,18 +42,36 @@ export class Fullscreen {
     if (!this.isDue) return;
     // Uma vez por pedido: quem sai por conta própria não volta a cada toque.
     this.isDue = false;
-    if (!this.isOn() && localStorage.getItem(STORAGE_KEY) !== 'off') this.enter();
+    if (!this.isOn() && !this.isRefused) this.enter();
   }
 
   /** Escolha da própria pessoa: vale também para as próximas partidas. */
   toggle(): void {
     if (this.isOn()) {
-      localStorage.setItem(STORAGE_KEY, 'off');
+      this.remember(true);
       if (this.page.exitFullscreen) this.page.exitFullscreen().catch(() => undefined);
       else this.page.webkitExitFullscreen?.();
     } else {
-      localStorage.removeItem(STORAGE_KEY);
+      this.remember(false);
       this.enter();
     }
+  }
+
+  private remember(isRefused: boolean): void {
+    this.isRefused = isRefused;
+    try {
+      if (isRefused) localStorage.setItem(STORAGE_KEY, 'off');
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Armazenamento bloqueado: vale até a página fechar.
+    }
+  }
+}
+
+function readRefusal(): boolean {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === 'off';
+  } catch {
+    return false;
   }
 }

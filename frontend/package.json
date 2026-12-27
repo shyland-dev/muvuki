@@ -12,7 +12,8 @@
     "build:showcase": "node tools/showcase.mjs",
     "check:party": "node tools/party-check.mjs",
     "check:no-panel": "node tools/no-panel-check.mjs",
-    "check:site": "node tools/site-check.mjs"
+    "check:site": "node tools/site-check.mjs",
+    "check:weak-tv": "node tools/weak-tv-check.mjs"
   },
   "private": true,
   "dependencies": {

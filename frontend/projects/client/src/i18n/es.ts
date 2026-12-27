@@ -11,6 +11,8 @@ export const es: Messages = {
   soundHint: 'Presiona OK en el control o haz clic en la pantalla para encender el sonido.',
   errors: {
     unreachable: 'No se pudo conectar. Revisa tu internet e inténtalo de nuevo.',
+    socket_blocked:
+      'Este navegador no pudo abrir la conexión de la sala. Actualízalo o prueba otro.',
     invalid_message: 'Algo salió mal. Inténtalo de nuevo.',
     room_not_found: 'Sala no encontrada. Revisa el código.',
     room_full: 'La sala está llena.',
@@ -36,6 +38,9 @@ export const es: Messages = {
   showRoom: '¿Ya tienen una sala sin pantalla grande?',
   showRoomNow: 'Mostrar aquí',
   fullscreen: 'Pantalla completa',
+  diagnosis: 'Ver diagnóstico',
+  effects: 'Efectos',
+  effectChoices: { auto: 'automáticos', full: 'completos', light: 'ligeros' },
   sound: 'Sonido en este dispositivo',
   onDevice: '¿Quieres jugar en este dispositivo?',
   enterRoom: 'Entra en una sala',
@@ -45,6 +50,7 @@ export const es: Messages = {
   avatar: 'Tu avatar',
   join: 'Entrar',
   createHere: 'Crear sala sin pantalla grande',
+  createNew: 'Crear sala',
   createHereHint: 'Cada uno juega en su dispositivo, juntos o a distancia.',
   or: 'o',
   invite: 'Invitar amigos',

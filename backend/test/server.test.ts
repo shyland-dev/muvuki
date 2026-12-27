@@ -134,6 +134,8 @@ test('serves the site, the panel and the player app', async () => {
 
     assert.deepEqual(await get('/'), [200, 'home', undefined]);
     assert.deepEqual(await get('/', { 'user-agent': lg }), [302, '/panel/', undefined]);
+    const tcl = 'Mozilla/5.0 (Linux; Android 11; Smart TV Pro) AppleWebKit/537.36 Chrome/90.0';
+    assert.deepEqual(await get('/', { 'user-agent': tcl }), [302, '/panel/', undefined]);
     assert.deepEqual(await get('/jogos/domino', { 'user-agent': lg }), [
       200,
       'dominoes',

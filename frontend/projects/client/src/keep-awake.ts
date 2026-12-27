@@ -2,12 +2,14 @@ import { Injectable, effect, inject } from '@angular/core';
 import { CLIENT_ROLE, RoomSocket } from './room-socket';
 
 const WATCH_MS = 5_000;
+/** Um painel lento demora a tocar: recriar o vídeo sem parar só o atrasaria mais. */
+const MAX_WAIT_CHECKS = 12;
 
 /**
  * Impede o painel, sempre, e o aparelho, com sala aberta, de apagar ou bloquear a tela.
  * No aparelho usa o Wake Lock e, sem ele, um vídeo mudo atrás da página.
  * No painel o vídeo toca sempre: a LG só segura o protetor de tela com vídeo em tela cheia, e em algumas o pedido
- * de Wake Lock nunca responde. `data-awake` no <html> mostra o que está valendo.
+ * de Wake Lock nunca responde. É um vídeo preto e minúsculo: o que se vê é o `Backdrop`, por cima dele. `data-awake` no <html> mostra o que está valendo.
  */
 @Injectable({ providedIn: 'root' })
 export class KeepAwake {
@@ -17,6 +19,9 @@ export class KeepAwake {
   private video: HTMLVideoElement | null = null;
   private requesting = false;
   private lastTime = 0;
+  /** Checagens até recriar um vídeo parado: dobram a cada tentativa sem efeito. */
+  private patience = 1;
+  private stalled = 0;
   private watch: ReturnType<typeof setInterval> | undefined;
 
   constructor() {
@@ -67,8 +72,13 @@ export class KeepAwake {
     const { currentTime } = this.video;
     if (currentTime !== this.lastTime) {
       this.lastTime = currentTime;
+      this.patience = 1;
+      this.stalled = 0;
       return;
     }
+    if (++this.stalled < this.patience) return;
+    this.stalled = 0;
+    this.patience = Math.min(this.patience * 2, MAX_WAIT_CHECKS);
     this.stopVideo();
     void this.playVideo();
   }

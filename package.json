@@ -16,7 +16,8 @@
     "format:check": "prettier --check .",
     "check:party": "npm run check:party -w frontend",
     "check:no-panel": "npm run check:no-panel -w frontend",
-    "check:site": "npm run check:site -w frontend"
+    "check:site": "npm run check:site -w frontend",
+    "check:weak-tv": "npm run check:weak-tv -w frontend"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
