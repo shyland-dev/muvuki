@@ -12,6 +12,7 @@ import {
   PlayerChip,
   Reactions,
   RoomSocket,
+  Sound,
   formatDuration,
   matchTotals,
   OfflinePlayers,
@@ -60,7 +61,7 @@ import { TuneStage } from './games/tune-stage';
 import { DrawStage } from './games/draw-stage';
 import { FriendsStage } from './games/friends-stage';
 import { Lobby } from './lobby';
-import { Sound } from '../audio/sound';
+import { ShowRoom } from './show-room';
 
 /** O Chromium 68 só tem o nome com prefixo. */
 function enterFullscreen(): void {
@@ -119,6 +120,7 @@ function enterFullscreen(): void {
     Reactions,
     ReflexStage,
     OfflinePlayers,
+    ShowRoom,
     StartingBar,
     TeamScores,
     UpdateNotice,

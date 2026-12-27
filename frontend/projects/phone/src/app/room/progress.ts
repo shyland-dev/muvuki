@@ -43,12 +43,14 @@ export class Progress {
     if ('answered' in game) return game.answered;
     if ('done' in game) return game.done;
     if ('ready' in game) return game.ready;
+    if (game.phase === 'choosing' && 'chosen' in game) return game.chosen;
+    if (game.id === 'sumo') return game.phase === 'planning' ? game.planned : null;
     return null;
   });
   protected readonly players = computed(() => {
     const game = this.game();
     if (!this.done()) return [];
-    if (game.id === 'sequence') return game.alive;
+    if (game.id === 'sequence' || game.id === 'sumo') return game.alive;
     const idle = game.id === 'choice' ? game.authorId : game.id === 'tune' ? game.guideId : null;
     return game.players.filter((id) => id !== idle);
   });

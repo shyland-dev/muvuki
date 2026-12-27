@@ -1,5 +1,5 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { RoomSocket } from '@muvuki/client';
+import { CLIENT_ROLE, RoomSocket } from '../room-socket';
 import type { RoomView } from '@muvuki/shared';
 import { cuesBetween, hurryMs, sceneOf, type Cue } from './cues';
 import { EFFECTS } from './effects';
@@ -7,6 +7,7 @@ import { renderTune, type RenderedTune } from './render';
 import { playVoice } from './synth';
 import { SCENES, TUNES, type Scene } from './tunes';
 
+const STORAGE_KEY = 'muvuki.sound';
 const MUSIC_VOLUME = 0.4;
 const EFFECTS_VOLUME = 0.8;
 const FADE = 1.2;
@@ -26,6 +27,15 @@ const UNLOCK_MS = 1_500;
 /** Entre dois sons do mesmo instante. */
 const CUE_GAP = 0.5;
 
+function readChoice(): boolean | null {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved === null ? null : saved === 'true';
+  } catch {
+    return null;
+  }
+}
+
 interface Track {
   readonly scene: Scene;
   readonly sources: readonly AudioBufferSourceNode[];
@@ -34,7 +44,8 @@ interface Track {
 }
 
 /**
- * Músicas e efeitos da sala. Só a TV toca, para vários aparelhos não soarem fora de sincronia.
+ * Músicas e efeitos da sala. Só um aparelho toca, para vários não soarem fora de sincronia: a TV ou, sem ela, o
+ * celular do dono. Quem joga à distância pode ligar o som do próprio.
  * Tudo é gerado aqui, sem arquivos para baixar nem direitos autorais, com Web Audio: um segundo elemento de
  * mídia poderia parar o vídeo do `KeepAwake` nas TVs.
  * No <html>, `data-music` mostra o cenário que está tocando e `data-sound`, o último efeito.
@@ -42,6 +53,14 @@ interface Track {
 @Injectable({ providedIn: 'root' })
 export class Sound {
   private readonly socket = inject(RoomSocket);
+  private readonly role = inject(CLIENT_ROLE);
+  /** Escolha feita neste celular. Nulo: nenhuma. */
+  private readonly choice = signal(readChoice());
+  readonly isOn = computed(
+    () =>
+      this.role === 'screen' ||
+      (!this.socket.hasScreen() && (this.choice() ?? this.socket.you()?.host ?? false)),
+  );
   private readonly tunes = new Map<number, Promise<RenderedTune>>();
   /** Próxima música de cada cenário. */
   private readonly turns: Record<Scene, number> = { lobby: 0, guide: 0, game: 0, party: 0 };
@@ -63,7 +82,7 @@ export class Sound {
   });
 
   constructor() {
-    effect(() => this.update(this.socket.room()));
+    effect(() => this.update(this.isOn() ? this.socket.room() : null));
     // O navegador só libera o som depois de um toque ou tecla.
     for (const event of ['click', 'keydown'])
       document.addEventListener(event, () => void this.context?.resume());
@@ -71,6 +90,20 @@ export class Sound {
       if (document.visibilityState === 'visible') void this.context?.resume();
       else void this.context?.suspend();
     });
+  }
+
+  /** Liga ou desliga o som deste celular. É em um toque que o navegador libera o som. */
+  toggle(): void {
+    const value = !this.isOn();
+    this.choice.set(value);
+    try {
+      localStorage.setItem(STORAGE_KEY, String(value));
+    } catch {
+      // Armazenamento bloqueado: vale até a página fechar.
+    }
+    if (!value) return;
+    if (!this.context) this.open();
+    void this.context?.resume();
   }
 
   private update(room: RoomView | null): void {

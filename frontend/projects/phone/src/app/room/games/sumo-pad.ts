@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Arrow, Countdown, I18n, PlayerChip, RoomSocket, resetOn } from '@muvuki/client';
+import { Arrow, Countdown, I18n, PlayerChip, RoomSocket, resetOn, SumoRing } from '@muvuki/client';
 import { SUMO, type SumoView } from '@muvuki/shared';
 
 @Component({
   selector: 'app-sumo-pad',
-  imports: [Arrow, Countdown, PlayerChip],
+  imports: [SumoRing, Arrow, Countdown, PlayerChip],
   templateUrl: './sumo-pad.html',
   styleUrl: './sumo-pad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -12,7 +12,7 @@ import { SUMO, type SumoView } from '@muvuki/shared';
 export class SumoPad {
   readonly game = input.required<SumoView>();
   protected readonly i18n = inject(I18n);
-  private readonly socket = inject(RoomSocket);
+  protected readonly socket = inject(RoomSocket);
   protected readonly you = computed(() => this.socket.room()?.you ?? '');
   protected readonly slots = Array.from({ length: SUMO.moves }, (_, index) => index);
   /** 4 é ficar parado. */

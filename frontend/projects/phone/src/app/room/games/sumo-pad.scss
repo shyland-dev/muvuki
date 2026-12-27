@@ -86,3 +86,50 @@
     grid-column-start: auto;
   }
 }
+.plan {
+  display: grid;
+  row-gap: var(--muvuki-sheet-gap, calc(var(--shy-responsive-unit) * 10));
+}
+/* Com a plataforma na mesma tela, os botões ficam menores. */
+.plan.compact {
+  --muvuki-arrow-size: calc(var(--shy-responsive-unit) * 18);
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+  .slot {
+    width: calc(var(--shy-responsive-unit) * 24);
+    height: calc(var(--shy-responsive-unit) * 24);
+  }
+  .slots {
+    --muvuki-arrow-size: calc(var(--shy-responsive-unit) * 15);
+  }
+  .cross {
+    grid-template-columns: repeat(3, calc(var(--shy-responsive-unit) * 44));
+    grid-template-rows: repeat(3, calc(var(--shy-responsive-unit) * 30));
+    row-gap: calc(var(--shy-responsive-unit) * 3);
+  }
+  .cross .option {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+@media (min-aspect-ratio: 18/10) {
+  .plan.compact .to0 {
+    grid-row-start: 1;
+    grid-column-start: 2;
+  }
+  .plan.compact .to1 {
+    grid-row-start: 2;
+    grid-column-start: 3;
+  }
+  .plan.compact .to2 {
+    grid-row-start: 3;
+    grid-column-start: 2;
+  }
+  .plan.compact .to3 {
+    grid-row-start: 2;
+    grid-column-start: 1;
+  }
+  .plan.compact .to4 {
+    grid-row-start: 2;
+    grid-column-start: 2;
+  }
+}

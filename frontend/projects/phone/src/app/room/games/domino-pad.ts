@@ -1,10 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Countdown, Domino, I18n, PlayerChip, RoomSocket, resetOn } from '@muvuki/client';
+import {
+  Countdown,
+  Domino,
+  I18n,
+  PlayerChip,
+  RoomSocket,
+  resetOn,
+  DominoTable,
+} from '@muvuki/client';
 import { type DominoView } from '@muvuki/shared';
 
 @Component({
   selector: 'app-domino-pad',
-  imports: [Countdown, Domino, PlayerChip],
+  imports: [DominoTable, Countdown, Domino, PlayerChip],
   templateUrl: './domino-pad.html',
   styleUrl: './domino-pad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -12,7 +20,7 @@ import { type DominoView } from '@muvuki/shared';
 export class DominoPad {
   readonly game = input.required<DominoView>();
   protected readonly i18n = inject(I18n);
-  private readonly socket = inject(RoomSocket);
+  protected readonly socket = inject(RoomSocket);
   protected readonly you = computed(() => this.socket.room()?.you ?? '');
   protected readonly isYourTurn = computed(
     () => this.game().phase === 'playing' && this.game().turn === this.you(),

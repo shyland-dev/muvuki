@@ -93,3 +93,11 @@
     grid-template-columns: repeat(6, 1fr);
   }
 }
+.visitors {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 9);
+  display: block;
+  min-height: calc(var(--shy-responsive-unit) * 12);
+}
+.rooms .option:disabled {
+  color: inherit;
+}

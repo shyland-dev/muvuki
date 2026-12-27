@@ -11,63 +11,74 @@
   }
   <span>{{ t.tycoonLots(yourLots()) }}</span>
 </p>
-@switch (game().phase) {
-  @case ('choosing') {
-    <h1 class="headline">{{ game().yourPick === null ? t.raceYours : t.raceSent }}</h1>
-    <div class="steps">
-      @for (choice of choices(); track $index) {
-        <button
-          type="button"
-          class="option"
-          [attr.aria-pressed]="game().yourPick === $index"
-          [disabled]="game().yourPick !== null && game().yourPick !== $index"
-          (click)="choose($index)"
-        >
-          <strong>{{ choice.steps }}</strong>
-          @switch (choice.cell.kind) {
-            @case ('lot') {
-              @if (!choice.cell.owner) {
-                {{ t.tycoonFree(choice.cell.price) }}
-              } @else if (choice.cell.owner === you()) {
-                {{ t.tycoonYours }}
-              } @else {
-                <span>{{ t.tycoonRent(choice.rent) }}</span>
-                <mv-player mini [playerId]="choice.cell.owner" />
+<div class="field">
+  @if (!socket.hasScreen()) {
+    <mv-tycoon-city compact [game]="game()" />
+  }
+  <div class="choice">
+    @switch (game().phase) {
+      @case ('choosing') {
+        <h1 class="headline">{{ game().yourPick === null ? t.raceYours : t.raceSent }}</h1>
+        <div class="steps">
+          @for (choice of choices(); track $index) {
+            <button
+              type="button"
+              class="option"
+              [attr.aria-pressed]="game().yourPick === $index"
+              [disabled]="game().yourPick !== null && game().yourPick !== $index"
+              (click)="choose($index)"
+            >
+              <strong>{{ choice.steps }}</strong>
+              @switch (choice.cell.kind) {
+                @case ('lot') {
+                  @if (!choice.cell.owner) {
+                    {{ t.tycoonFree(choice.cell.price) }}
+                  } @else if (choice.cell.owner === you()) {
+                    {{ t.tycoonYours }}
+                  } @else {
+                    <span>{{ t.tycoonRent(choice.rent) }}</span>
+                    <mv-player mini [playerId]="choice.cell.owner" />
+                  }
+                }
+                @case ('tax') {
+                  {{ t.tycoonTax(values.tax) }}
+                }
+                @case ('gift') {
+                  {{ t.tycoonGift(values.gift) }}
+                }
+                @default {
+                  {{ t.tycoonStart(values.salary) }}
+                }
               }
-            }
-            @case ('tax') {
-              {{ t.tycoonTax(values.tax) }}
-            }
-            @case ('gift') {
-              {{ t.tycoonGift(values.gift) }}
-            }
-            @default {
-              {{ t.tycoonStart(values.salary) }}
-            }
+            </button>
           }
-        </button>
+        </div>
+        <p class="lead">{{ t.tycoonLap(values.salary) }}</p>
       }
-    </div>
-    <p class="lead">{{ t.tycoonLap(values.salary) }}</p>
-  }
-  @case ('buying') {
-    @if (game().yourOffer; as offer) {
-      <h1 class="headline">
-        {{ isBuilding() ? t.tycoonBuild(offer.price) : t.tycoonBuy(offer.price) }}
-      </h1>
-      <div class="steps">
-        <button type="button" class="option right" (click)="choose(1)">{{ t.tycoonYes }}</button>
-        <button type="button" class="option" (click)="choose(0)">{{ t.tycoonNo }}</button>
-      </div>
-      <p class="lead">{{ t.tycoonTie }}</p>
-    } @else {
-      <p class="lead">{{ t.tycoonWait }}</p>
+      @case ('buying') {
+        @if (game().yourOffer; as offer) {
+          <h1 class="headline">
+            {{ isBuilding() ? t.tycoonBuild(offer.price) : t.tycoonBuy(offer.price) }}
+          </h1>
+          <div class="steps">
+            <button type="button" class="option right" (click)="choose(1)">
+              {{ t.tycoonYes }}
+            </button>
+            <button type="button" class="option" (click)="choose(0)">{{ t.tycoonNo }}</button>
+          </div>
+          <p class="lead">{{ t.tycoonTie }}</p>
+        } @else {
+          <p class="lead">{{ t.tycoonWait }}</p>
+        }
+      }
+      @case ('moving') {
+        @if (socket.hasScreen()) {
+          <p class="secret">{{ t.raceMoving }}</p>
+        }
+      }
+      @default {
+        <p class="secret">{{ rank() === 1 ? t.fourYouWon : t.tycoonRank(rank()) }}</p>
+      }
     }
-  }
-  @case ('moving') {
-    <p class="secret">{{ t.raceMoving }}</p>
-  }
-  @default {
-    <p class="secret">{{ rank() === 1 ? t.fourYouWon : t.tycoonRank(rank()) }}</p>
-  }
-}
+  </div>
+</div>

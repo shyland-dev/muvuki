@@ -22,10 +22,7 @@ export class SettingsPanel {
   readonly room = input.required<RoomView>();
   protected readonly i18n = inject(I18n);
   private readonly socket = inject(RoomSocket);
-  /** O som sai da TV. */
-  protected readonly options = computed(() =>
-    OPTION_KEYS.filter((key) => this.room().hasScreen || (key !== 'music' && key !== 'sounds')),
-  );
+  protected readonly options = OPTION_KEYS;
   protected readonly game = computed(() => {
     const id = this.socket.you()?.vote ?? this.room().leadingVote;
     return GAMES.find((game) => game.id === id) ?? null;

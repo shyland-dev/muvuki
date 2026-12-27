@@ -763,9 +763,7 @@ export class Room {
     readonly id: Vote;
     readonly minPlayers: number;
     readonly humansOnly?: true;
-    readonly screenOnly?: true;
   }): boolean {
-    if (choice.screenOnly && !this.hasScreen) return false;
     if (choice.id === 'house' && this.house.length < HOUSE.min) return false;
     return this.playersFor(choice).length >= choice.minPlayers;
   }

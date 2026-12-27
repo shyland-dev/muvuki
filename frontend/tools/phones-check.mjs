@@ -19,7 +19,9 @@ const language = process.env.CHECK_LANGUAGE ?? 'pt';
 const t = { pt, en, es }[language];
 const PORT = 4490 + ['pt', 'en', 'es'].indexOf(language);
 const ORIGIN = `http://localhost:${PORT}`;
-const PHONE = { width: 360, height: 740, deviceScaleFactor: 2, mobile: true };
+/** `LANDSCAPE=1` faz as capturas com o celular deitado. */
+const [width, height] = process.env.LANDSCAPE ? [740, 360] : [360, 740];
+const PHONE = { width, height, deviceScaleFactor: 2, mobile: true };
 /** A última é a das capturas. */
 const SIZES = [
   [320, 568],
@@ -35,9 +37,9 @@ const GAME_MS = 12_000;
 const shots = process.env.SCREENSHOTS;
 if (shots) await mkdir(shots, { recursive: true });
 const only = process.env.ONLY?.split(',');
-const games = GAMES.filter(
-  ({ id, screenOnly }) => !screenOnly && id !== 'house' && (!only || only.includes(id)),
-).map(({ id }) => id);
+const games = GAMES.filter(({ id }) => id !== 'house' && (!only || only.includes(id))).map(
+  ({ id }) => id,
+);
 
 const chromium68 = process.env.CHROMIUM_68 ?? join(homedir(), '.cache/muvuki/chromium-68');
 const binary = [
@@ -53,6 +55,32 @@ const env = binary.startsWith('/usr/')
 const problems = [];
 const seen = new Set();
 
+/** Uma TV entra com o código, e o celular volta a ser só o controle. */
+async function showOnTv(code, page) {
+  const tv = await openBrowser({ name: 'tv', binary, env });
+  try {
+    await tv.send('Page.enable');
+    await tv.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `localStorage.setItem('muvuki.language', '${language}')`,
+    });
+    await tv.goto(ORIGIN);
+    await tv.waitFor(`!!document.querySelector('app-show-room input')`);
+    if (shots) await tv.screenshot(join(shots, 'tv-home.png'));
+    await tv.evaluate(`(() => {
+      document.querySelector('app-show-room input').value = '${code.toLowerCase()}';
+      document.querySelector('app-show-room button').click();
+    })()`);
+    await tv.waitFor(`document.body.innerText.includes('${code}')`);
+    await page.waitFor('window.lastRoom.hasScreen');
+    await page.waitFor(
+      `!document.querySelector('app-invite-panel, [data-testid="sound"]') && !document.documentElement.dataset.music`,
+    );
+    problems.push(...tv.errors);
+  } finally {
+    await tv.close();
+  }
+}
+
 async function playRoom(index) {
   const page = await openBrowser({ name: `phone ${index + 1}`, binary, env });
   let bots = [];
@@ -62,7 +90,9 @@ async function playRoom(index) {
     await page.send('Emulation.setTouchEmulationEnabled', { enabled: true });
     await page.send('Page.enable');
     await page.send('Page.addScriptToEvaluateOnNewDocument', {
+      // Só a primeira sala toca música: gerar a das seis ao mesmo tempo atrasa a conferência no CI.
       source: `localStorage.setItem('muvuki.language', '${language}');
+      if (${index > 0}) localStorage.setItem('muvuki.sound', 'false');
       window.WebSocket = class extends WebSocket {
         constructor(...args) {
           super(...args);
@@ -112,8 +142,28 @@ async function playRoom(index) {
     await page.waitFor(`window.lastRoom?.players.length === ${BOTS + 1}`);
     await check('lobby');
     const shown = await page.evaluate(`document.querySelectorAll('.catalog .game').length`);
-    const expected = GAMES.filter((game) => !game.screenOnly).length;
-    if (shown !== expected) problems.push(`lobby shows ${shown} games instead of ${expected}`);
+    if (shown !== GAMES.length)
+      problems.push(`lobby shows ${shown} games instead of ${GAMES.length}`);
+    // O som sai do celular do dono depois de um toque de verdade, e ele pode desligar.
+    const music = 'document.documentElement.dataset.music';
+    const tapSound = async (isOn) => {
+      const saved = `localStorage.getItem('muvuki.sound') === '${isOn}'`;
+      const [x, y] = await page.evaluate(`(() => {
+        const button = document.querySelector('[data-testid="sound"]');
+        button.scrollIntoView({ block: 'center', behavior: 'instant' });
+        const box = button.getBoundingClientRect();
+        return [box.x + box.width / 2, box.y + box.height / 2];
+      })()`);
+      for (const type of ['mousePressed', 'mouseReleased'])
+        await page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+      await page.waitFor(saved);
+    };
+    if (index === 0) {
+      await tapSound(false);
+      await page.waitFor(`!${music}`);
+      await tapSound(true);
+      await page.waitFor(`${music} === 'lobby'`);
+    }
     bots[0].send({ type: 'react', reaction: 'laugh' });
     await page.waitFor(`!!document.querySelector('mv-reactions img')`);
     // O guia já é conferido na festa com a TV.
@@ -145,6 +195,7 @@ async function playRoom(index) {
       await send({ type: 'host.lobby' });
       await page.waitFor(`window.lastRoom.phase === 'lobby'`);
     }
+    if (index === 0) await showOnTv(code, page);
     problems.push(...page.errors);
   } finally {
     for (const bot of bots) bot.socket.close();

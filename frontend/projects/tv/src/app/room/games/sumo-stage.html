@@ -16,20 +16,7 @@
       {{ t.sumoPlan }}
     }
   </h1>
-  <div
-    class="ring"
-    [class.small]="game().rows > 5"
-    [style.grid-template-columns]="'repeat(' + game().columns + ', auto)'"
-  >
-    @for (cell of cells(); track $index) {
-      <span class="cell" [class.shaking]="cell.shaking" [class.gone]="cell.gone"></span>
-    }
-    @for (token of tokens(); track token.playerId) {
-      <span class="token" [class.out]="token.isOut" [style.transform]="token.transform">
-        <mv-player mini [playerId]="token.playerId" />
-      </span>
-    }
-  </div>
+  <mv-sumo-ring [game]="game()" />
   <p class="lead">
     @if (game().phase === 'planning') {
       @for (id of game().alive; track id) {

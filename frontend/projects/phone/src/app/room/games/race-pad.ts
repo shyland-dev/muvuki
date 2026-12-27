@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Countdown, I18n, PlayerChip, RaceMark, RoomSocket } from '@muvuki/client';
+import { Countdown, I18n, PlayerChip, RaceMark, RoomSocket, RaceTrack } from '@muvuki/client';
 import { RACE, type RaceView } from '@muvuki/shared';
 
 @Component({
   selector: 'app-race-pad',
-  imports: [Countdown, PlayerChip, RaceMark],
+  imports: [RaceTrack, Countdown, PlayerChip, RaceMark],
   templateUrl: './race-pad.html',
   styleUrl: './race-pad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -12,7 +12,7 @@ import { RACE, type RaceView } from '@muvuki/shared';
 export class RacePad {
   readonly game = input.required<RaceView>();
   protected readonly i18n = inject(I18n);
-  private readonly socket = inject(RoomSocket);
+  protected readonly socket = inject(RoomSocket);
   protected readonly you = computed(() => this.socket.room()?.you ?? '');
   protected readonly kinds = ['boost', 'trap', 'star', 'swap'] as const;
   protected readonly cell = computed(() => {

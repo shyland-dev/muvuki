@@ -7,6 +7,14 @@
   <p class="secret">
     {{ game().winners.includes(you()) ? t.detectiveYouSolved : t.detectiveMissed }}
   </p>
+  @if (!socket.hasScreen()) {
+    <p class="lead">
+      {{ game().winners.length ? t.detectiveSolved : t.detectiveUnsolved }}
+      @for (id of game().winners; track id) {
+        <mv-player mini [playerId]="id" />
+      }
+    </p>
+  }
 } @else if (game().phase === 'moving') {
   @for (find of game().yourFinds; track find.card) {
     <p class="find">
@@ -20,6 +28,9 @@
   } @empty {
     <p class="secret">{{ t.detectiveNothing }}</p>
   }
+  @if (!socket.hasScreen()) {
+    <ng-container [ngTemplateOutlet]="rooms" />
+  }
 } @else if (game().yourChoice !== null) {
   <h1 class="headline">
     {{
@@ -28,6 +39,9 @@
         : t.detectiveGoing(t.detectiveCards[12 + $any(game().yourChoice)]!)
     }}
   </h1>
+  @if (!socket.hasScreen()) {
+    <ng-container [ngTemplateOutlet]="rooms" />
+  }
 } @else if (accusation()) {
   <h1 class="headline">{{ t.detectivePick }}</h1>
   <div class="pair">
@@ -40,18 +54,20 @@
   </div>
 } @else {
   <h1 class="headline">{{ t.detectiveWhere }}</h1>
-  <div class="rooms">
-    @for (room of rows; track room) {
-      <button type="button" class="option" (click)="visit(room)">
-        {{ t.detectiveCards[12 + room] }}
-      </button>
-    }
-  </div>
+  <ng-container [ngTemplateOutlet]="rooms" />
   @if (canAccuse()) {
     <button type="button" class="option right" (click)="accusation.set([null, null, null])">
       {{ t.detectiveAccuse }}
     </button>
   }
+}
+@if (!socket.hasScreen() && game().wrong.length) {
+  <p class="lead">
+    {{ t.detectiveWrong }}
+    @for (id of game().wrong; track id) {
+      <mv-player mini [playerId]="id" />
+    }
+  </p>
 }
 <div class="notes">
   @for (kind of kinds; track kind) {
@@ -74,3 +90,25 @@
   }
 </div>
 <p class="lead">{{ t.detectiveNotes }}</p>
+
+<ng-template #rooms>
+  <div class="rooms">
+    @for (room of rows; track room) {
+      <button
+        type="button"
+        class="option"
+        [disabled]="game().phase !== 'choosing' || game().yourChoice !== null"
+        (click)="visit(room)"
+      >
+        {{ t.detectiveCards[12 + room] }}
+        @if (!socket.hasScreen()) {
+          <span class="visitors">
+            @for (id of visitors(room); track id) {
+              <mv-player mini [playerId]="id" />
+            }
+          </span>
+        }
+      </button>
+    }
+  </div>
+</ng-template>
