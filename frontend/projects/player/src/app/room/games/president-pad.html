@@ -1,0 +1,69 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.president.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+<h1 class="headline" role="status">
+  @if (seat()?.place; as place) {
+    {{ t.presidentPlace(place + 1) }}
+  } @else if (seat()?.place === 0) {
+    {{ t.presidentYou }}
+  } @else if (isYourTurn()) {
+    {{ game().top ? t.presidentBeat(game().top!.cards.length) : t.presidentLead }}
+  } @else if (game().turn; as turn) {
+    <mv-player [playerId]="turn" /> {{ t.dominoTurn }}
+  } @else {
+    {{ t.roundOver }}
+  }
+</h1>
+@if (game().yourSwap; as swap) {
+  <p class="swap">
+    <span>{{ t.presidentGave }}</span>
+    @for (card of swap.gave; track $index) {
+      <mv-suit-card [card]="card" />
+    }
+    <span>{{ t.presidentGot }}</span>
+    @for (card of swap.got; track $index) {
+      <mv-suit-card [card]="card" />
+    }
+  </p>
+}
+@if (!socket.hasScreen()) {
+  <mv-president-table [game]="game()" />
+} @else if (game().top; as top) {
+  <div class="top">
+    @for (card of top.cards; track $index) {
+      <mv-suit-card [card]="card" />
+    }
+  </div>
+}
+<div class="hand">
+  @for (group of groups(); track group.power) {
+    <button
+      type="button"
+      class="group"
+      [class.dull]="isYourTurn() && !group.plays.length"
+      [class.picked]="picked() === group.power"
+      [disabled]="!group.plays.length"
+      (click)="pick(group.power, group.plays)"
+    >
+      <mv-suit-card [card]="group.card" />
+      @if (group.count > 1) {
+        <span class="times-badge">{{ group.count }}</span>
+      }
+    </button>
+  }
+</div>
+@if (plays().length) {
+  <p class="lead">{{ t.presidentCount }}</p>
+  <div class="counts">
+    @for (option of plays(); track option) {
+      <button shyButton type="button" size="lg" (click)="choose(option)">{{ $index + 1 }}</button>
+    }
+  </div>
+}
+@if (isYourTurn() && game().top) {
+  <button shyButton type="button" variant="outline" size="lg" block (click)="choose(pass)">
+    {{ t.pokerCheck }}
+  </button>
+}

@@ -1,0 +1,58 @@
+:host {
+  --muvuki-die-size: calc(var(--shy-responsive-unit) * 13);
+  /* A aposta já está no alto do aparelho. */
+  --muvuki-felt-display: none;
+
+  display: contents;
+}
+
+.bid {
+  --muvuki-die-size: calc(var(--shy-responsive-unit) * 17);
+
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+  justify-content: center;
+  font-size: calc(var(--shy-responsive-unit) * 12);
+}
+
+.dice {
+  --muvuki-die-size: calc(var(--shy-responsive-unit) * 27);
+
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+  justify-content: center;
+}
+
+.draft {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+}
+
+.count {
+  font-size: calc(var(--shy-responsive-unit) * 26);
+  line-height: 1;
+  text-align: center;
+}
+
+.face {
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  border-top-style: none;
+  border-right-style: none;
+  border-bottom-style: none;
+  border-left-style: none;
+  background-color: transparent;
+  color: inherit;
+  cursor: pointer;
+}

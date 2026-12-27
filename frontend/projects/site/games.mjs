@@ -238,6 +238,26 @@ export const GAME_PAGES = {
     'Brazil’s loudest card game: turned card, manilhas, the hand of eleven and plenty of bluffing. Play in pairs or one on one, at several tables at once, with every raise shown big on the panel so everyone feels the pressure.',
     'El truco brasileño de bar y de familia, con carta volteada, manilhas, mano de once y mucho farol. Se juega en parejas o uno contra uno, en varias mesas a la vez, y cada pedido aparece grande en el panel.',
   ],
+  president: [
+    'O jogo de cartas em que a sorte de uma rodada vira poder na outra. Livre-se de tudo antes dos outros, vire presidente e receba as melhores cartas de quem ficou por último. De três a doze pessoas, com troca automática e vaga garantida para a vingança.',
+    'The card game where one round’s luck becomes the next round’s power. Shed your hand first, become president and collect the best cards from whoever came last. Three to twelve people, automatic swaps and plenty of revenge.',
+    'El juego de cartas en el que la suerte de una ronda es poder en la siguiente. Líbrate de todo antes que los demás, sé presidente y recibe las mejores cartas de quien quedó último. De tres a doce personas, con cambio automático y mucha revancha.',
+  ],
+  yacht: [
+    'O clássico jogo de dados com cartela, sem papel, caneta nem dado perdido embaixo do sofá. Todos jogam ao mesmo tempo no próprio aparelho, o painel mostra os dados rolando, e a conta de cada linha já vem pronta.',
+    'The classic dice-and-scorecard game, with no paper, no pen and no die lost under the couch. Everyone rolls at once on their own device, the panel shows the dice, and every line is already added up.',
+    'El clásico juego de dados con cartilla, sin papel, sin bolígrafo y sin dados perdidos bajo el sofá. Todos tiran a la vez en su dispositivo, el panel muestra los dados, y la cuenta de cada línea ya viene hecha.',
+  ],
+  liar: [
+    'Cada pessoa vê só os próprios dados e aposta quantos há na mesa inteira. A aposta só sobe, até alguém ter coragem de duvidar. Aí o painel abre todos os dados e mostra quem mentiu. Para blefar olhando nos olhos.',
+    'Everyone sees only their own dice and bids on the whole table. Bids only go up, until someone dares to doubt. Then the panel opens every die and shows who lied. Best played while looking people in the eye.',
+    'Cada persona ve solo sus dados y apuesta cuántos hay en toda la mesa. La apuesta solo sube, hasta que alguien se atreve a dudar. Entonces el panel abre todos los dados y muestra quién mintió. Para farolear mirando a los ojos.',
+  ],
+  sticks: [
+    'A porrinha da mesa de bar, sem precisar de palito. Todos escondem de zero a três, e um por vez arrisca o total da roda. O painel guarda os palpites, abre as mãos juntas e mostra quem leu melhor a mesa.',
+    'A bar-table classic, no matchsticks needed. Everyone hides zero to three, then takes turns guessing the total. The panel keeps the guesses, opens all hands together and shows who read the table best.',
+    'El juego de los chinos de toda la vida, sin necesidad de palillos ni monedas. Todos esconden de cero a tres y, por turnos, dicen el total. El panel guarda los números, abre las manos a la vez y muestra quién leyó mejor la mesa.',
+  ],
   poker: [
     'Texas Hold’em com fichas de mentira, para até doze pessoas na mesma mesa. As cartas ficam no seu aparelho, a mesa no painel, e o jogo diz qual é a sua mão, então dá para jogar mesmo sem decorar as combinações.',
     'Texas Hold’em with pretend chips, for up to twelve people at one table. Your cards stay on your device, the table on the panel, and the game names your hand, so you can play without memorizing the rankings.',

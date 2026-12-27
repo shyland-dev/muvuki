@@ -35,6 +35,10 @@ const tiles = (...pairs: [number, number][]): Art => ({
 const sea = (shots: Sea['shots'], ships: Sea['ships'] = []): Art => ({
   sea: { shots, ships, left: 1 },
 });
+const dice = (values: readonly number[], lit: readonly number[] = []): Art => ({
+  dice: values,
+  lit,
+});
 const SUM: Art = { options: ['54', '56', '63', '58'], right: 1 };
 const LETTERS: Art = { options: ['A', 'B', 'C', 'D'], right: 2 };
 
@@ -420,6 +424,128 @@ export const SCENES: Record<GameId, readonly Scene[]> = {
       'Com 11 pontos, vocês veem as cartas um do outro e escolhem jogar valendo 3 ou correr. Sem truco!',
       'At 11 points you see each other’s cards and choose to play for 3 or run. No truco!',
       'Con 11 puntos ven las cartas de su pareja y eligen jugar por 3 o huir. ¡Sin truco!',
+    ),
+  ],
+  president: [
+    say(
+      [suits([3, 0], [4, 1], [10, 2], [13, 3], [14, 0], [2, 1])],
+      'O 3 é a carta mais fraca, e o 2 é a mais forte, acima do ás.',
+      'The 3 is the weakest card, and the 2 is the strongest, above the ace.',
+      'El 3 es la carta más débil, y el 2 la más fuerte, por encima del as.',
+    ),
+    yes(
+      [suits([7, 0], [7, 1]), '>', suits([9, 2], [9, 3])],
+      'Mesa com duas cartas iguais? Só duas iguais mais fortes vencem.',
+      'Two of a kind on the table? Only two stronger ones beat them.',
+      '¿Dos cartas iguales en la mesa? Solo dos iguales más fuertes ganan.',
+    ),
+    no(
+      [suits([7, 0], [7, 1]), '>', suits([13, 2])],
+      'Uma carta só não vence um par, mesmo sendo mais forte.',
+      'A single card never beats a pair, even a stronger one.',
+      'Una sola carta no gana a una pareja, aunque sea más fuerte.',
+    ),
+    say(
+      [suits([2, 1]), '>', '…', '>', suits([3, 0], [3, 2], [3, 1])],
+      'Passou? Só volta quando a mesa limpar. Se todos passam, quem jogou por último abre com o que quiser.',
+      'Passed? You are back when the table clears. If all pass, the last to play opens with anything.',
+      '¿Pasaste? Vuelves cuando se limpie la mesa. Si todos pasan, el último en jugar abre con lo que quiera.',
+    ),
+    say(
+      [people(['1º', '3º']), '<', suits([2, 0], [14, 3])],
+      'Na rodada seguinte, o último entrega as duas melhores cartas ao presidente e recebe as piores dele.',
+      'Next round, last place hands the president its two best cards and gets the worst ones back.',
+      'En la ronda siguiente, el último entrega sus dos mejores cartas al presidente y recibe las peores.',
+    ),
+  ],
+  yacht: [
+    say(
+      [dice([5, 2, 5, 1, 5], [0, 2, 4]), '>', dice([5, 6, 5, 5, 5])],
+      'Guarde os dados bons e jogue os outros de novo, até duas vezes.',
+      'Keep the good dice and roll the others again, up to twice.',
+      'Guarda los dados buenos y tira los otros otra vez, hasta dos veces.',
+    ),
+    say(
+      [dice([4, 4, 4, 1, 6], [0, 1, 2]), '=', '12'],
+      'Nas linhas de 1 a 6, some só os dados daquele número.',
+      'On lines 1 to 6, add up only the dice with that number.',
+      'En las líneas del 1 al 6, suma solo los dados de ese número.',
+    ),
+    yes(
+      [dice([1, 2, 3, 4, 5]), '=', '20'],
+      'Sequência vale 20: de 1 a 5 ou de 2 a 6.',
+      'A straight is worth 20: 1 to 5 or 2 to 6.',
+      'Escalera vale 20: del 1 al 5 o del 2 al 6.',
+    ),
+    yes(
+      [dice([3, 3, 3, 6, 6]), '=', '30'],
+      'Full, três iguais mais um par, vale 30. Quadra vale 40, e cinco iguais valem 50!',
+      'Full house, three plus a pair, is worth 30. Four of a kind, 40, and five of a kind, 50!',
+      'Full, tres iguales más una pareja, vale 30. Póker vale 40, ¡y cinco iguales, 50!',
+    ),
+    no(
+      [dice([1, 2, 4, 6, 6]), '=', '0'],
+      'Cada linha só pode ser usada uma vez. Deu tudo errado? Sacrifique a que faz menos falta.',
+      'Each line can be used only once. Bad luck? Sacrifice the one you will miss least.',
+      'Cada línea se usa una sola vez. ¿Mala suerte? Sacrifica la que menos te haga falta.',
+    ),
+  ],
+  liar: [
+    say(
+      [dice([1, 4, 4, 6, 2]), '+', dice([0, 0, 0, 0, 0])],
+      'Você vê só os seus dados. A aposta vale para os dados da mesa inteira.',
+      'You only see your own dice. Bids count the dice of the whole table.',
+      'Solo ves tus dados. La apuesta cuenta los dados de toda la mesa.',
+    ),
+    yes(
+      ['3 ×', dice([4]), '>', '3 ×', dice([6]), '>', '4 ×', dice([2])],
+      'Cada aposta sobe a quantidade ou, com a mesma quantidade, o número.',
+      'Each bid raises the amount or, with the same amount, the number.',
+      'Cada apuesta sube la cantidad o, con la misma cantidad, el número.',
+    ),
+    say(
+      ['3 ×', dice([4]), '=', dice([1, 4, 4], [0, 1, 2])],
+      'O 1 é curinga: conta como qualquer número.',
+      'Ones are wild: they count as any number.',
+      'El 1 es comodín: cuenta como cualquier número.',
+    ),
+    yes(
+      ['6 ×', dice([5]), '>', dice([5, 5, 1], [0, 1, 2]), '=', '3'],
+      'Duvidou e havia menos? Você leva 100. Quem mentiu fica sem nada e perde um dado.',
+      'Doubted and there were fewer? You take 100. The liar gets nothing and loses a die.',
+      '¿Dudaste y había menos? Te llevas 100. Quien mintió no gana nada y pierde un dado.',
+    ),
+    no(
+      ['2 ×', dice([3]), '>', dice([3, 3, 1], [0, 1, 2]), '=', '3'],
+      'Havia a quantidade ou mais? A aposta era verdade, e quem duvidou é que perde.',
+      'There were that many or more? The bid was true, and the doubter loses.',
+      '¿Había esa cantidad o más? La apuesta era verdad, y pierde quien dudó.',
+    ),
+  ],
+  sticks: [
+    say(
+      [{ sticks: [0, 1, 2, 3] }],
+      'Esconda de zero a três palitos na mão. Ninguém vê.',
+      'Hide zero to three matchsticks in your hand. Nobody sees.',
+      'Esconde de cero a tres palillos en la mano. Nadie los ve.',
+    ),
+    say(
+      [people(['5', '7', '4'])],
+      'Um por vez, digam quantos palitos há em todas as mãos. Não vale repetir o número de outro.',
+      'One at a time, say how many sticks all hands hold. No repeating a number.',
+      'Por turnos, digan cuántos palillos hay en todas las manos. No vale repetir un número.',
+    ),
+    yes(
+      [{ sticks: [2, 0, 3] }, '=', '5', '>', people(['5'], 0)],
+      'Acertou em cheio? 100 pontos. Se ninguém acertar, quem chegar mais perto leva 50.',
+      'Spot on? 100 points. If nobody is, the closest takes 50.',
+      '¿Exacto? 100 puntos. Si nadie acierta, quien quede más cerca se lleva 50.',
+    ),
+    say(
+      [people(['9', '?']), '>', { sticks: [3, null] }],
+      'Escute os palpites: um número alto pode ser de quem está com a mão cheia. Ou blefando!',
+      'Listen to the guesses: a high one may come from a full hand. Or from a bluffer!',
+      'Escucha los números: uno alto puede ser de una mano llena. ¡O de un farol!',
     ),
   ],
   poker: [

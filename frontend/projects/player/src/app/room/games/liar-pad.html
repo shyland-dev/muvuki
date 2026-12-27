@@ -1,0 +1,96 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.liar.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+<h1 class="headline" role="status">
+  @if (game().result; as result) {
+    @if (result.winnerId === you()) {
+      {{ t.fourYouWon }}
+    } @else if (result.loserId === you()) {
+      {{ t.liarLost }}
+    } @else {
+      {{ result.winnerId === result.doubterId ? t.liarLie : t.liarTruth }}
+    }
+  } @else if (isYourTurn()) {
+    {{ t.fourYourTurn }}
+  } @else if (game().turn; as turn) {
+    <mv-player [playerId]="turn" /> {{ t.dominoTurn }}
+  }
+</h1>
+@if (game().bid; as bid) {
+  <p class="bid" role="status">
+    <mv-player [playerId]="bid.playerId" /> <strong>{{ bid.count }} ×</strong>
+    <mv-die [value]="bid.face" />
+    @if (game().result; as result) {
+      <span>{{ t.liarThere(result.count) }}</span>
+    }
+  </p>
+} @else {
+  <p class="lead">{{ t.liarOpen(game().total) }}</p>
+}
+<p class="lead">{{ t.liarYours }}</p>
+<div class="dice">
+  @for (die of game().yourDice; track $index) {
+    <mv-die [value]="die" [tone]="die === 1 || die === shown() ? 'lit' : 'plain'" />
+  }
+</div>
+@if (isYourTurn()) {
+  @if (game().bid) {
+    <button shyButton type="button" size="lg" block class="doubt" (click)="doubt()">
+      {{ t.liarDoubt }}
+    </button>
+  }
+  <div class="draft">
+    <button
+      shyButton
+      type="button"
+      variant="outline"
+      size="lg"
+      [attr.aria-label]="t.liarLess"
+      [disabled]="draft().count <= 1"
+      (click)="change(-1)"
+    >
+      −
+    </button>
+    <strong class="count">{{ draft().count }}</strong>
+    <button
+      shyButton
+      type="button"
+      variant="outline"
+      size="lg"
+      [attr.aria-label]="t.liarMore"
+      [disabled]="draft().count >= top()"
+      (click)="change(1)"
+    >
+      +
+    </button>
+  </div>
+  <div class="dice">
+    @for (face of faces; track face) {
+      <button
+        type="button"
+        class="face"
+        [attr.aria-pressed]="draft().face === face"
+        [attr.aria-label]="t.yachtDie(face)"
+        (click)="setFace(face)"
+      >
+        <mv-die [value]="face" [tone]="draft().face === face ? 'lit' : 'plain'" />
+      </button>
+    }
+  </div>
+  <button
+    shyButton
+    type="button"
+    variant="outline"
+    size="lg"
+    block
+    [disabled]="!isValid()"
+    (click)="bet()"
+  >
+    {{ isValid() ? t.liarBet : t.liarHigher }}
+  </button>
+}
+@if (!socket.hasScreen()) {
+  <mv-liar-table [game]="game()" />
+}

@@ -1,0 +1,15 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.president.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    @if (game().turn; as turn) {
+      <mv-player [playerId]="turn" /> {{ t.dominoTurn }}
+    } @else {
+      <mv-player [playerId]="winner()" /> {{ t.presidentWon }}
+    }
+  </h1>
+  <mv-president-table [game]="game()" />
+</section>

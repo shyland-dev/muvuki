@@ -45,16 +45,18 @@ No aparelho de cada pessoa:
 
 <!-- jogos -->
 
-**64 jogos**, com nome e regras em três idiomas:
+**68 jogos**, com nome e regras em três idiomas:
 
 <details>
-<summary><b>Conversa e risada</b> (15)</summary>
+<summary><b>Conversa e risada</b> (17)</summary>
 
 |                                                                              | Jogo                    | Como é                                                   | Jogadores |
 | ---------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------- | --------- |
 | <img src="frontend/projects/client/games/cave.svg" alt="" width="40" />      | **Caverna Maldita**     | Siga pelo tesouro ou saia antes da maldição.             | 2 ou mais |
 | <img src="frontend/projects/client/games/bridge.svg" alt="" width="40" />    | **Ponte de Vidro**      | Só um vidro aguenta. Lembre onde quebrou.                | 2 ou mais |
 | <img src="frontend/projects/client/games/unique.svg" alt="" width="40" />    | **Só Eu!**              | Escolha um número que ninguém mais escolheu.             | 3 ou mais |
+| <img src="frontend/projects/client/games/liar.svg" alt="" width="40" />      | **Mentiroso**           | Aposte nos dados que ninguém vê. Ou duvide!              | 2 ou mais |
+| <img src="frontend/projects/client/games/sticks.svg" alt="" width="40" />    | **Porrinha**            | Quantos palitos há em todas as mãos?                     | 2 ou mais |
 | <img src="frontend/projects/client/games/telephone.svg" alt="" width="40" /> | **Telefone Desenhado**  | A frase vira desenho, que vira frase, que vira confusão. | 3 ou mais |
 | <img src="frontend/projects/client/games/draw.svg" alt="" width="40" />      | **Rabisco**             | Um desenha no aparelho, os outros adivinham.             | 3 ou mais |
 | <img src="frontend/projects/client/games/tune.svg" alt="" width="40" />      | **Sintonia**            | Uma dica, uma escala e um ponto secreto.                 | 3 ou mais |
@@ -101,7 +103,7 @@ No aparelho de cada pessoa:
 </details>
 
 <details>
-<summary><b>Tabuleiro e cartas</b> (17)</summary>
+<summary><b>Tabuleiro e cartas</b> (19)</summary>
 
 |                                                                              | Jogo                    | Como é                                                        | Jogadores |
 | ---------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------- | --------- |
@@ -117,6 +119,8 @@ No aparelho de cada pessoa:
 | <img src="frontend/projects/client/games/four.svg" alt="" width="40" />      | **Quatro em Linha**     | Um contra um, todas as duplas ao mesmo tempo.                 | 2 ou mais |
 | <img src="frontend/projects/client/games/golf.svg" alt="" width="40" />      | **Minigolfe**           | Mire, puxe e acerte em poucas tacadas.                        | 1 ou mais |
 | <img src="frontend/projects/client/games/truco.svg" alt="" width="40" />     | **Truco**               | Peça, blefe e corra. Truco paulista até 12.                   | 2 ou mais |
+| <img src="frontend/projects/client/games/president.svg" alt="" width="40" /> | **Presidente**          | Livre-se das cartas e mande na próxima rodada.                | 3 ou mais |
+| <img src="frontend/projects/client/games/yacht.svg" alt="" width="40" />     | **General**             | Jogue os dados, guarde os bons e encha a cartela.             | 1 ou mais |
 | <img src="frontend/projects/client/games/poker.svg" alt="" width="40" />     | **Pôquer**              | Aposte fichas de mentira e blefe de verdade.                  | 2 ou mais |
 | <img src="frontend/projects/client/games/chess.svg" alt="" width="40" />     | **Xadrez**              | O clássico, com todas as duplas ao mesmo tempo.               | 2 ou mais |
 | <img src="frontend/projects/client/games/checkers.svg" alt="" width="40" />  | **Damas**               | Pule, tome e vire dama. Regras brasileiras.                   | 2 ou mais |
