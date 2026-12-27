@@ -90,7 +90,9 @@ async function playRoom(index) {
     await page.send('Emulation.setTouchEmulationEnabled', { enabled: true });
     await page.send('Page.enable');
     await page.send('Page.addScriptToEvaluateOnNewDocument', {
+      // Só a primeira sala toca música: gerar a das seis ao mesmo tempo atrasa a conferência no CI.
       source: `localStorage.setItem('muvuki.language', '${language}');
+      if (${index > 0}) localStorage.setItem('muvuki.sound', 'false');
       window.WebSocket = class extends WebSocket {
         constructor(...args) {
           super(...args);
@@ -144,20 +146,22 @@ async function playRoom(index) {
       problems.push(`lobby shows ${shown} games instead of ${GAMES.length}`);
     // O som sai do celular do dono depois de um toque de verdade, e ele pode desligar.
     const music = 'document.documentElement.dataset.music';
-    const tapSound = async () => {
+    const tapSound = async (isOn) => {
+      const saved = `localStorage.getItem('muvuki.sound') === '${isOn}'`;
       const [x, y] = await page.evaluate(`(() => {
         const button = document.querySelector('[data-testid="sound"]');
-        button.scrollIntoView({ block: 'center' });
+        button.scrollIntoView({ block: 'center', behavior: 'instant' });
         const box = button.getBoundingClientRect();
         return [box.x + box.width / 2, box.y + box.height / 2];
       })()`);
       for (const type of ['mousePressed', 'mouseReleased'])
         await page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+      await page.waitFor(saved);
     };
     if (index === 0) {
-      await tapSound();
+      await tapSound(false);
       await page.waitFor(`!${music}`);
-      await tapSound();
+      await tapSound(true);
       await page.waitFor(`${music} === 'lobby'`);
     }
     bots[0].send({ type: 'react', reaction: 'laugh' });
