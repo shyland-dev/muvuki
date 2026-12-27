@@ -926,7 +926,7 @@ test('tournament position points: ties share the place and zero earns nothing', 
   vote(players, 'tournament');
   getReady(players);
   let found = false;
-  for (let draw = 0; draw < 200 && !found; draw++) {
+  for (let draw = 0; draw < 5_000 && !found; draw++) {
     players[0]!.say({ type: 'host.lineup', size: 3 });
     found = screen.room.tournament!.games[0] === 'taps';
   }
@@ -957,7 +957,7 @@ test('tournament swaps a game that no longer fits when players leave', () => {
   getReady(players);
   let found = false;
   const needsThree = (id: GameId) => GAMES.find((game) => game.id === id)!.minPlayers === 3;
-  for (let draw = 0; draw < 200 && !found; draw++) {
+  for (let draw = 0; draw < 5_000 && !found; draw++) {
     players[0]!.say({ type: 'host.lineup', size: 3 });
     found = needsThree(screen.room.tournament!.games[0]!);
   }

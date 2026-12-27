@@ -34,6 +34,8 @@ const ROOMS = 6;
 const BOTS = 5;
 /** Tempo de cada jogo. Os que não chegam ao fim nele param aqui. */
 const GAME_MS = 12_000;
+/** O álbum abre uma página por vez, e só interessa completo. */
+const ALBUM_MS = 45_000;
 const shots = process.env.SCREENSHOTS;
 if (shots) await mkdir(shots, { recursive: true });
 const only = process.env.ONLY?.split(',');
@@ -148,11 +150,15 @@ async function playRoom(index) {
     const music = 'document.documentElement.dataset.music';
     const tapSound = async (isOn) => {
       const saved = `localStorage.getItem('muvuki.sound') === '${isOn}'`;
-      const [x, y] = await page.evaluate(`(() => {
+      // Com a máquina ocupada, o salão ainda se ajusta depois da troca de tamanho: espera o botão parar.
+      const [x, y] = await page.waitFor(`(() => {
         const button = document.querySelector('[data-testid="sound"]');
         button.scrollIntoView({ block: 'center', behavior: 'instant' });
         const box = button.getBoundingClientRect();
-        return [box.x + box.width / 2, box.y + box.height / 2];
+        const point = [box.x + box.width / 2, box.y + box.height / 2];
+        const isStill = innerWidth === ${PHONE.width} && String(window.lastPoint) === String(point);
+        window.lastPoint = point;
+        return isStill && button.contains(document.elementFromPoint(...point)) && point;
       })()`);
       for (const type of ['mousePressed', 'mouseReleased'])
         await page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
@@ -179,7 +185,7 @@ async function playRoom(index) {
       await page.waitFor(`window.lastRoom.leadingVote === '${id}'`);
       await send({ type: 'host.start' });
       await page.waitFor(`window.lastRoom.phase === 'playing'`);
-      const deadline = Date.now() + GAME_MS;
+      const deadline = Date.now() + (id === 'telephone' ? ALBUM_MS : GAME_MS);
       let isOver = false;
       while (!isOver && Date.now() < deadline) {
         host.room = await page.evaluate('window.lastRoom');
@@ -187,9 +193,14 @@ async function playRoom(index) {
         if (phase !== 'playing') break;
         const isYours = [game.turn, game.holder, game.artistId, game.operatorId, game.guideId];
         const role = isYours.includes(host.room.you) ? '-yours' : '';
-        await check(`${id}-${game.phase}${role}`);
+        const task = game.task?.kind ? `-${game.task.kind}` : '';
+        const isOpening = game.album && !game.album.isComplete;
+        if (!isOpening) await check(`${id}-${game.phase}${role}${task}`);
         isOver = game.phase === 'reveal';
         host.play(game);
+        // O traço não gera um estado novo: é o "pronto" que faz os outros continuarem.
+        if (game.task?.kind === 'draw')
+          await send({ type: 'game.action', action: { type: 'seen' } });
         await sleep(100);
       }
       await send({ type: 'host.lobby' });
