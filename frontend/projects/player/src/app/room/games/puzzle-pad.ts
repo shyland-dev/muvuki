@@ -15,9 +15,10 @@ import {
   resetOn,
   stepPath,
   wrongQueens,
+  wrongSudoku,
   wrongSuns,
 } from '@muvuki/client';
-import type { PuzzleView } from '@muvuki/shared';
+import { slideTile, type BoardPuzzleView } from '@muvuki/shared';
 
 /** Um traço rápido passa por muitas casas: mandar uma por uma passaria do limite de mensagens. */
 const SEND_MS = 200;
@@ -30,7 +31,7 @@ const SEND_MS = 200;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PuzzlePad {
-  readonly game = input.required<PuzzleView>();
+  readonly game = input.required<BoardPuzzleView>();
   protected readonly i18n = inject(I18n);
   protected readonly socket = inject(RoomSocket);
   private readonly you = computed(() => this.socket.room()?.you ?? '');
@@ -53,8 +54,15 @@ export class PuzzlePad {
   protected readonly wrong = computed(() => {
     const game = this.game();
     if (game.id === 'queens') return wrongQueens(game, this.cells());
+    if (game.id === 'sudoku') return wrongSudoku(game, this.cells());
     return game.id === 'suns' ? wrongSuns(game, this.cells()) : [];
   });
+  /** A casa do Sudoku que recebe o próximo número. */
+  protected readonly selected = resetOn<number | null>(
+    () => this.game().round,
+    () => null,
+  );
+  protected readonly digits = [1, 2, 3, 4, 5, 6];
   private timer: ReturnType<typeof setTimeout> | undefined;
   private isDrawing = false;
   /** Onde o dedo estava, em casas. */
@@ -65,7 +73,12 @@ export class PuzzlePad {
   }
 
   protected tap(cell: number): void {
+    const game = this.game();
     const cells = this.cells();
+    if (game.id === 'sudoku') return this.selected.set(cell);
+    if (game.id === 'slide') return this.place(slideTile(game.size, cells, cell));
+    if (game.id === 'pipes')
+      return this.place(cells.map((turns, index) => (index === cell ? (turns + 1) % 4 : turns)));
     const without = (list: readonly number[]) => list.filter((item) => item !== cell);
     if (this.game().id === 'suns')
       return this.place(cells.map((value, index) => (index === cell ? (value + 1) % 3 : value)));
@@ -74,6 +87,12 @@ export class PuzzlePad {
     if (!this.marks().includes(cell)) return this.marks.update((marks) => [...marks, cell]);
     this.marks.update(without);
     if (cells.length < this.game().size) this.place([...cells, cell]);
+  }
+
+  protected write(digit: number): void {
+    const selected = this.selected();
+    if (selected !== null)
+      this.place(this.cells().map((value, cell) => (cell === selected ? digit : value)));
   }
 
   protected down(event: PointerEvent): void {
@@ -107,7 +126,8 @@ export class PuzzlePad {
 
   private start(): readonly number[] {
     const game = this.game();
-    if (game.id === 'suns') return game.given;
+    if (game.id === 'suns' || game.id === 'sudoku' || game.id === 'slide') return game.given;
+    if (game.id === 'pipes') return game.pipes.map(() => 0);
     return game.id === 'path' ? game.numbers.slice(0, 1) : [];
   }
 

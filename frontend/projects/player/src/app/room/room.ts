@@ -59,6 +59,7 @@ import { ImpostorPad } from './games/impostor-pad';
 import { ReflexPad } from './games/reflex-pad';
 import { StopPad } from './games/stop-pad';
 import { GroupsPad } from './games/groups-pad';
+import { CodePad } from './games/code-pad';
 import { PuzzlePad } from './games/puzzle-pad';
 import { GuideSteps } from '@muvuki/client/guide';
 import { ShirtsPad } from './games/shirts-pad';
@@ -82,6 +83,16 @@ import { SumoPad } from './games/sumo-pad';
 import { FleetPad } from './games/fleet-pad';
 import { DuelPad } from './games/duel-pad';
 import { CavePad } from './games/cave-pad';
+import { ChairsPad } from './games/chairs-pad';
+import { StatuePad } from './games/statue-pad';
+import { CupsPad } from './games/cups-pad';
+import { SlapPad } from './games/slap-pad';
+import { MinesPad } from './games/mines-pad';
+import { DotsPad } from './games/dots-pad';
+import { SnakesPad } from './games/snakes-pad';
+import { GreedPad } from './games/greed-pad';
+import { TrumpsPad } from './games/trumps-pad';
+import { LettersPad } from './games/letters-pad';
 import { BridgePad } from './games/bridge-pad';
 import { UniquePad } from './games/unique-pad';
 import { RpsPad } from './games/rps-pad';
@@ -127,6 +138,7 @@ import { Watch } from './watch';
     BluffPad,
     StopPad,
     GroupsPad,
+    CodePad,
     PuzzlePad,
     ShirtsPad,
     TalesPad,
@@ -147,6 +159,16 @@ import { Watch } from './watch';
     FleetPad,
     DuelPad,
     CavePad,
+    ChairsPad,
+    StatuePad,
+    CupsPad,
+    SlapPad,
+    MinesPad,
+    DotsPad,
+    SnakesPad,
+    GreedPad,
+    TrumpsPad,
+    LettersPad,
     BridgePad,
     UniquePad,
     RpsPad,

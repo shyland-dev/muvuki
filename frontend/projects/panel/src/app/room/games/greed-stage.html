@@ -1,0 +1,10 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.greed.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">{{ game().phase === 'reveal' ? t.greedOver : t.greedAsk }}</h1>
+  <mv-greed-table [game]="game()" />
+  <p class="lead">{{ t.greedHint }}</p>
+</section>

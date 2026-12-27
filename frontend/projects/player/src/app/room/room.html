@@ -49,6 +49,7 @@
           <app-poker-pad [game]="game" />
         } @else if (
           game.id === 'hearts' ||
+          game.id === 'bids' ||
           game.id === 'cheat' ||
           game.id === 'oldmaid' ||
           game.id === 'rummy'
@@ -78,7 +79,9 @@
           <app-bowling-pad [game]="game" />
         } @else if (game.id === 'pegs') {
           <app-pegs-pad [game]="game" />
-        } @else if (game.id === 'blackjack') {
+        } @else if (game.id === 'trumps') {
+          <app-trumps-pad [game]="game" />
+        } @else if (game.id === 'blackjack' || game.id === 'sevenhalf') {
           <app-blackjack-pad [game]="game" />
         } @else if (game.id === 'choice') {
           <app-choice-pad [game]="game" />
@@ -94,7 +97,16 @@
           <app-stop-pad [game]="game" />
         } @else if (game.id === 'groups') {
           <app-groups-pad [game]="game" />
-        } @else if (game.id === 'queens' || game.id === 'suns' || game.id === 'path') {
+        } @else if (game.id === 'code') {
+          <app-code-pad [game]="game" />
+        } @else if (
+          game.id === 'queens' ||
+          game.id === 'suns' ||
+          game.id === 'path' ||
+          game.id === 'sudoku' ||
+          game.id === 'slide' ||
+          game.id === 'pipes'
+        ) {
           <app-puzzle-pad [game]="game" />
         } @else if (game.id === 'shirts') {
           <app-shirts-pad [game]="game" />
@@ -126,6 +138,7 @@
           game.id === 'mancala' ||
           game.id === 'mill' ||
           game.id === 'briscola' ||
+          game.id === 'escopa' ||
           game.id === 'four' ||
           game.id === 'ultimate' ||
           game.id === 'chess' ||
@@ -141,6 +154,24 @@
           <app-cave-pad [game]="game" />
         } @else if (game.id === 'bridge') {
           <app-bridge-pad [game]="game" />
+        } @else if (game.id === 'chairs') {
+          <app-chairs-pad [game]="game" />
+        } @else if (game.id === 'statue') {
+          <app-statue-pad [game]="game" />
+        } @else if (game.id === 'cups') {
+          <app-cups-pad [game]="game" />
+        } @else if (game.id === 'slap') {
+          <app-slap-pad [game]="game" />
+        } @else if (game.id === 'mines') {
+          <app-mines-pad [game]="game" />
+        } @else if (game.id === 'dots') {
+          <app-dots-pad [game]="game" />
+        } @else if (game.id === 'snakes') {
+          <app-snakes-pad [game]="game" />
+        } @else if (game.id === 'greed') {
+          <app-greed-pad [game]="game" />
+        } @else if (game.id === 'letters') {
+          <app-letters-pad [game]="game" />
         } @else if (game.id === 'unique') {
           <app-unique-pad [game]="game" />
         } @else if (game.id === 'rps') {

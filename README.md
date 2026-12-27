@@ -45,20 +45,26 @@ No aparelho de cada pessoa:
 
 <!-- jogos -->
 
-**83 jogos**, com nome e regras em três idiomas:
+**100 jogos**, com nome e regras em três idiomas:
 
 <details>
-<summary><b>Conversa e risada</b> (24)</summary>
+<summary><b>Conversa e risada</b> (30)</summary>
 
 |                                                                              | Jogo                    | Como é                                                   | Jogadores |
 | ---------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------- | --------- |
 | <img src="frontend/projects/client/games/cave.svg" alt="" width="40" />      | **Caverna Maldita**     | Siga pelo tesouro ou saia antes da maldição.             | 2 ou mais |
 | <img src="frontend/projects/client/games/bridge.svg" alt="" width="40" />    | **Ponte de Vidro**      | Só um vidro aguenta. Lembre onde quebrou.                | 2 ou mais |
+| <img src="frontend/projects/client/games/chairs.svg" alt="" width="40" />    | **Dança das Cadeiras**  | A música parou? Ache uma cadeira antes dos outros!       | 2 ou mais |
+| <img src="frontend/projects/client/games/statue.svg" alt="" width="40" />    | **Batatinha Frita**     | Corra com a boneca de costas e pare quando ela olhar.    | 2 ou mais |
+| <img src="frontend/projects/client/games/cups.svg" alt="" width="40" />      | **Copo e Bolinha**      | Siga o copo certo com os olhos até o fim.                | 1 ou mais |
+| <img src="frontend/projects/client/games/greed.svg" alt="" width="40" />     | **Ganância**            | Jogue os dados de novo ou pare antes de perder tudo.     | 1 ou mais |
 | <img src="frontend/projects/client/games/unique.svg" alt="" width="40" />    | **Só Eu!**              | Escolha um número que ninguém mais escolheu.             | 3 ou mais |
 | <img src="frontend/projects/client/games/donkey.svg" alt="" width="40" />    | **Burro**               | Junte quatro iguais e bata na mesa. O último é o burro!  | 3 ou mais |
 | <img src="frontend/projects/client/games/bingo.svg" alt="" width="40" />     | **Bingo**               | Marque a sua cartela e grite antes de todo mundo.        | 2 ou mais |
 | <img src="frontend/projects/client/games/darts.svg" alt="" width="40" />     | **Dardos**              | Trave a mira na hora certa e acerte o centro.            | 1 ou mais |
 | <img src="frontend/projects/client/games/bowling.svg" alt="" width="40" />   | **Boliche**             | Trave o lado e a direção, e derrube os dez pinos.        | 1 ou mais |
+| <img src="frontend/projects/client/games/sevenhalf.svg" alt="" width="40" /> | **Sete e Meio**         | Peça cartas até perto de 7½ sem estourar.                | 2 ou mais |
+| <img src="frontend/projects/client/games/trumps.svg" alt="" width="40" />    | **Trunfo Animal**       | O seu bicho é mais rápido, mais pesado ou vive mais?     | 2 ou mais |
 | <img src="frontend/projects/client/games/cheat.svg" alt="" width="40" />     | **Duvido**              | Diga que tem a carta. Será que alguém duvida?            | 3 ou mais |
 | <img src="frontend/projects/client/games/oldmaid.svg" alt="" width="40" />   | **Mico**                | Forme pares e não termine com o mico na mão.             | 3 ou mais |
 | <img src="frontend/projects/client/games/penalty.svg" alt="" width="40" />   | **Pênaltis**            | Escolha o canto, pule no gol e saia para o abraço.       | 2 ou mais |
@@ -110,7 +116,7 @@ No aparelho de cada pessoa:
 </details>
 
 <details>
-<summary><b>Tabuleiro e cartas</b> (26)</summary>
+<summary><b>Tabuleiro e cartas</b> (30)</summary>
 
 |                                                                              | Jogo                    | Como é                                                        | Jogadores |
 | ---------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------- | --------- |
@@ -130,12 +136,16 @@ No aparelho de cada pessoa:
 | <img src="frontend/projects/client/games/pegs.svg" alt="" width="40" />      | **Resta Um**            | Pule e tire os pinos até sobrar um só.                        | 1 ou mais |
 | <img src="frontend/projects/client/games/briscola.svg" alt="" width="40" />  | **Bisca**               | Guarde o trunfo e leve as cartas que valem mais.              | 2 ou mais |
 | <img src="frontend/projects/client/games/hearts.svg" alt="" width="40" />    | **Copas**               | Fuja das cartas de copas e da dama de espadas.                | 3 ou mais |
+| <img src="frontend/projects/client/games/bids.svg" alt="" width="40" />      | **Vazas Contadas**      | Diga quantas vazas vai levar e leve exatamente isso.          | 2 ou mais |
+| <img src="frontend/projects/client/games/escopa.svg" alt="" width="40" />    | **Escopa**              | Some 15 com as cartas da mesa e varra tudo.                   | 2 ou mais |
 | <img src="frontend/projects/client/games/rummy.svg" alt="" width="40" />     | **Pife**                | Feche a mão em trincas e sequências.                          | 2 ou mais |
 | <img src="frontend/projects/client/games/ludo.svg" alt="" width="40" />      | **Ludo**                | Jogue o dado, capture e leve suas peças ao centro.            | 2 ou mais |
 | <img src="frontend/projects/client/games/mancala.svg" alt="" width="40" />   | **Mancala**             | Semeie, capture e encha o seu depósito.                       | 2 ou mais |
 | <img src="frontend/projects/client/games/president.svg" alt="" width="40" /> | **Presidente**          | Livre-se das cartas e mande na próxima rodada.                | 3 ou mais |
 | <img src="frontend/projects/client/games/yacht.svg" alt="" width="40" />     | **General**             | Jogue os dados, guarde os bons e encha a cartela.             | 1 ou mais |
 | <img src="frontend/projects/client/games/poker.svg" alt="" width="40" />     | **Pôquer**              | Aposte fichas de mentira e blefe de verdade.                  | 2 ou mais |
+| <img src="frontend/projects/client/games/mines.svg" alt="" width="40" />     | **Campo Minado**        | Aqui, achar a mina é bom. Quem acha joga de novo.             | 1 ou mais |
+| <img src="frontend/projects/client/games/dots.svg" alt="" width="40" />      | **Pontinhos**           | Ligue os pontos, feche quadrados e jogue de novo.             | 2 ou mais |
 | <img src="frontend/projects/client/games/chess.svg" alt="" width="40" />     | **Xadrez**              | O clássico, com todas as duplas ao mesmo tempo.               | 2 ou mais |
 | <img src="frontend/projects/client/games/checkers.svg" alt="" width="40" />  | **Damas**               | Pule, tome e vire dama. Regras brasileiras.                   | 2 ou mais |
 | <img src="frontend/projects/client/games/reversi.svg" alt="" width="40" />   | **Reversi**             | Cerque as peças do rival e vire todas.                        | 2 ou mais |
@@ -144,37 +154,44 @@ No aparelho de cada pessoa:
 </details>
 
 <details>
-<summary><b>Perguntas e palavras</b> (13)</summary>
+<summary><b>Perguntas e palavras</b> (18)</summary>
 
-|                                                                            | Jogo                   | Como é                                               | Jogadores |
-| -------------------------------------------------------------------------- | ---------------------- | ---------------------------------------------------- | --------- |
-| <img src="frontend/projects/client/games/guess.svg" alt="" width="40" />   | **Palpite**            | Chute o número mais perto da resposta.               | 1 ou mais |
-| <img src="frontend/projects/client/games/quiz.svg" alt="" width="40" />    | **Sabichão**           | Quatro opções, uma certa. Responda rápido.           | 1 ou mais |
-| <img src="frontend/projects/client/games/truth.svg" alt="" width="40" />   | **Verdade ou Mentira** | Um fato aparece. Aposte na sua certeza.              | 1 ou mais |
-| <img src="frontend/projects/client/games/word.svg" alt="" width="40" />    | **Palavra Secreta**    | Descubra a palavra de 5 letras em 6 tentativas.      | 1 ou mais |
-| <img src="frontend/projects/client/games/odd.svg" alt="" width="40" />     | **O Intruso**          | Quatro palavras, uma não combina.                    | 1 ou mais |
-| <img src="frontend/projects/client/games/groups.svg" alt="" width="40" />  | **Quatro Grupos**      | Separe 16 palavras em quatro grupos.                 | 1 ou mais |
-| <img src="frontend/projects/client/games/queens.svg" alt="" width="40" />  | **Rainhas**            | Um quebra-cabeça de lógica contra o relógio.         | 1 ou mais |
-| <img src="frontend/projects/client/games/suns.svg" alt="" width="40" />    | **Sol e Lua**          | Complete o céu sem três iguais seguidos.             | 1 ou mais |
-| <img src="frontend/projects/client/games/path.svg" alt="" width="40" />    | **Um Traço Só**        | Ligue os números e passe por todas as casas.         | 1 ou mais |
-| <img src="frontend/projects/client/games/math.svg" alt="" width="40" />    | **Conta Rápida**       | Faça a conta de cabeça antes dos outros.             | 1 ou mais |
-| <img src="frontend/projects/client/games/bomb.svg" alt="" width="40" />    | **Bomba-Relógio**      | Responda para passar a bomba adiante.                | 2 ou mais |
-| <img src="frontend/projects/client/games/house.svg" alt="" width="40" />   | **Perguntas da Casa**  | As perguntas que o dono escreveu.                    | 2 ou mais |
-| <img src="frontend/projects/client/games/hangman.svg" alt="" width="40" /> | **Forca**              | Adivinhe a palavra antes de o boneco ficar completo. | 1 ou mais |
+|                                                                            | Jogo                   | Como é                                                       | Jogadores |
+| -------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------ | --------- |
+| <img src="frontend/projects/client/games/guess.svg" alt="" width="40" />   | **Palpite**            | Chute o número mais perto da resposta.                       | 1 ou mais |
+| <img src="frontend/projects/client/games/quiz.svg" alt="" width="40" />    | **Sabichão**           | Quatro opções, uma certa. Responda rápido.                   | 1 ou mais |
+| <img src="frontend/projects/client/games/truth.svg" alt="" width="40" />   | **Verdade ou Mentira** | Um fato aparece. Aposte na sua certeza.                      | 1 ou mais |
+| <img src="frontend/projects/client/games/word.svg" alt="" width="40" />    | **Palavra Secreta**    | Descubra a palavra de 5 letras em 6 tentativas.              | 1 ou mais |
+| <img src="frontend/projects/client/games/odd.svg" alt="" width="40" />     | **O Intruso**          | Quatro palavras, uma não combina.                            | 1 ou mais |
+| <img src="frontend/projects/client/games/groups.svg" alt="" width="40" />  | **Quatro Grupos**      | Separe 16 palavras em quatro grupos.                         | 1 ou mais |
+| <img src="frontend/projects/client/games/queens.svg" alt="" width="40" />  | **Rainhas**            | Um quebra-cabeça de lógica contra o relógio.                 | 1 ou mais |
+| <img src="frontend/projects/client/games/suns.svg" alt="" width="40" />    | **Sol e Lua**          | Complete o céu sem três iguais seguidos.                     | 1 ou mais |
+| <img src="frontend/projects/client/games/sudoku.svg" alt="" width="40" />  | **Sudoku**             | O clássico dos números, em versão rápida de 1 a 6.           | 1 ou mais |
+| <img src="frontend/projects/client/games/slide.svg" alt="" width="40" />   | **Deslize**            | Empurre as peças até os números ficarem em ordem.            | 1 ou mais |
+| <img src="frontend/projects/client/games/pipes.svg" alt="" width="40" />   | **Encanamento**        | Gire os canos até a água chegar a todos.                     | 1 ou mais |
+| <img src="frontend/projects/client/games/code.svg" alt="" width="40" />    | **Senha**              | Descubra os quatro símbolos com as pistas de cada tentativa. | 1 ou mais |
+| <img src="frontend/projects/client/games/path.svg" alt="" width="40" />    | **Um Traço Só**        | Ligue os números e passe por todas as casas.                 | 1 ou mais |
+| <img src="frontend/projects/client/games/math.svg" alt="" width="40" />    | **Conta Rápida**       | Faça a conta de cabeça antes dos outros.                     | 1 ou mais |
+| <img src="frontend/projects/client/games/bomb.svg" alt="" width="40" />    | **Bomba-Relógio**      | Responda para passar a bomba adiante.                        | 2 ou mais |
+| <img src="frontend/projects/client/games/house.svg" alt="" width="40" />   | **Perguntas da Casa**  | As perguntas que o dono escreveu.                            | 2 ou mais |
+| <img src="frontend/projects/client/games/letters.svg" alt="" width="40" /> | **Letra Queimada**     | Uma palavra do tema por vez, sem repetir a primeira letra.   | 2 ou mais |
+| <img src="frontend/projects/client/games/hangman.svg" alt="" width="40" /> | **Forca**              | Adivinhe a palavra antes de o boneco ficar completo.         | 1 ou mais |
 
 </details>
 
 <details>
-<summary><b>Rapidez e reflexo</b> (6)</summary>
+<summary><b>Rapidez e reflexo</b> (8)</summary>
 
-|                                                                             | Jogo                       | Como é                                           | Jogadores |
-| --------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------ | --------- |
-| <img src="frontend/projects/client/games/taps.svg" alt="" width="40" />     | **Dedo Nervoso**           | Toque na tela o mais rápido que puder.           | 1 ou mais |
-| <img src="frontend/projects/client/games/reflex.svg" alt="" width="40" />   | **Reflexo**                | Toque assim que a tela mudar de cor.             | 1 ou mais |
-| <img src="frontend/projects/client/games/sequence.svg" alt="" width="40" /> | **Sequência**              | Decore as cores e repita. Cada rodada cresce.    | 1 ou mais |
-| <img src="frontend/projects/client/games/colors.svg" alt="" width="40" />   | **Cor Trocada**            | Escolha a cor da tinta, não a palavra escrita.   | 1 ou mais |
-| <img src="frontend/projects/client/games/rps.svg" alt="" width="40" />      | **Pedra, Papel e Tesoura** | Mata-mata: quem perde vira torcida do vencedor.  | 2 ou mais |
-| <img src="frontend/projects/client/games/duel.svg" alt="" width="40" />     | **Duelo**                  | Um contra um: quem vence fica, e o resto aposta. | 3 ou mais |
+|                                                                             | Jogo                       | Como é                                               | Jogadores |
+| --------------------------------------------------------------------------- | -------------------------- | ---------------------------------------------------- | --------- |
+| <img src="frontend/projects/client/games/taps.svg" alt="" width="40" />     | **Dedo Nervoso**           | Toque na tela o mais rápido que puder.               | 1 ou mais |
+| <img src="frontend/projects/client/games/reflex.svg" alt="" width="40" />   | **Reflexo**                | Toque assim que a tela mudar de cor.                 | 1 ou mais |
+| <img src="frontend/projects/client/games/sequence.svg" alt="" width="40" /> | **Sequência**              | Decore as cores e repita. Cada rodada cresce.        | 1 ou mais |
+| <img src="frontend/projects/client/games/colors.svg" alt="" width="40" />   | **Cor Trocada**            | Escolha a cor da tinta, não a palavra escrita.       | 1 ou mais |
+| <img src="frontend/projects/client/games/slap.svg" alt="" width="40" />     | **Tapão**                  | A carta bateu com a contagem? Dê o tapa primeiro!    | 2 ou mais |
+| <img src="frontend/projects/client/games/snakes.svg" alt="" width="40" />   | **Cobrinhas**              | Todas na mesma arena, crescendo sem parar. Não bata! | 2 ou mais |
+| <img src="frontend/projects/client/games/rps.svg" alt="" width="40" />      | **Pedra, Papel e Tesoura** | Mata-mata: quem perde vira torcida do vencedor.      | 2 ou mais |
+| <img src="frontend/projects/client/games/duel.svg" alt="" width="40" />     | **Duelo**                  | Um contra um: quem vence fica, e o resto aposta.     | 3 ou mais |
 
 </details>
 
@@ -299,7 +316,7 @@ O `build:showcase` refaz a lista de jogos deste README e, com `SCREENSHOTS` apon
 
 O `check:site` abre o site público do celular à TV e confere todos os endereços do `sitemap.xml`.
 
-O `check:party` joga uma festa inteira com 8 jogadores, ou 12 com `CHECK_PLAYERS=12`, no idioma de `CHECK_LANGUAGE` (`pt`, `en` ou `es`), com o painel no Chromium 68 e um aparelho em um Chromium atual. `CHECK_PART=1`, `2`, `3`, `4`, `5` ou `6` joga só uma das seis partes, que podem rodar ao mesmo tempo.
+O `check:party` joga uma festa inteira com 8 jogadores, ou 12 com `CHECK_PLAYERS=12`, no idioma de `CHECK_LANGUAGE` (`pt`, `en` ou `es`), com o painel no Chromium 68 e um aparelho em um Chromium atual. `CHECK_PART=1`, `2`, `3`, `4`, `5`, `6`, `7` ou `8` joga só uma das oito partes, que podem rodar ao mesmo tempo.
 
 ## Estrutura
 

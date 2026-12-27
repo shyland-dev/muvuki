@@ -5,7 +5,7 @@
 <section class="stage-center">
   <div
     class="boards"
-    [class.tall]="!['four', 'mancala', 'briscola'].includes(game().id)"
+    [class.tall]="!['four', 'mancala', 'briscola', 'escopa'].includes(game().id)"
     [class.wide]="game().id === 'mancala'"
     [class.one]="game().boards.length === 1"
     [class.square]="game().boards.length === 4"
@@ -36,6 +36,8 @@
             <mv-mill-board [board]="board" />
           } @else if (isBriscola(board)) {
             <mv-briscola-table [board]="board" />
+          } @else if (isEscopa(board)) {
+            <mv-escopa-table [board]="board" />
           } @else {
             <mv-four-board [board]="board" />
           }
@@ -58,7 +60,7 @@
               {{ t.tableTotals(board.totals[0], board.totals[1]) }}
             } @else if (isMancala(board)) {
               {{ t.tableTotals(board.cells[6]!, board.cells[13]!) }}
-            } @else if (isBriscola(board)) {
+            } @else if (isBriscola(board) || isEscopa(board)) {
               {{ t.tableTotals(board.points[0], board.points[1]) }}
             }
           }

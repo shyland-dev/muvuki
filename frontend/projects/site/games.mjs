@@ -48,6 +48,26 @@ export const GAME_PAGES = {
     'A binary logic puzzle with suns and moons. The rules fit in one sentence, every sky has a single solution, and everyone solves the same one at the same time.',
     'Un rompecabezas binario con soles y lunas. Las reglas caben en una frase, cada cielo tiene una única solución y todos resuelven el mismo a la vez.',
   ],
+  sudoku: [
+    'O quebra-cabeça de números mais famoso do mundo, em um tabuleiro de seis por seis que cabe entre dois jogos da festa. Todo mundo recebe o mesmo, com uma única solução.',
+    'The most famous number puzzle in the world, on a six by six board that fits between two party games. Everyone gets the same one, with a single solution.',
+    'El rompecabezas de números más famoso del mundo, en un tablero de seis por seis que cabe entre dos juegos de la fiesta. Todos reciben el mismo, con una única solución.',
+  ],
+  slide: [
+    'O jogo das peças que deslizam, aquele que vinha de brinde, agora em corrida. Começa com oito peças e vai a quinze nas rodadas seguintes, sempre com solução.',
+    'The sliding tile toy everyone had as a kid, now as a race. It starts with eight tiles, grows to fifteen in later rounds, and can always be solved.',
+    'El juego de fichas deslizantes de toda la vida, ahora en carrera. Empieza con ocho fichas, sube a quince en las rondas siguientes y siempre tiene solución.',
+  ],
+  pipes: [
+    'Um encanamento embaralhado e um toque por giro. Os canos vão ficando azuis conforme a água avança, e dá para ver no painel quem está mais perto de terminar.',
+    'A scrambled set of pipes and one tap per turn. They light up blue as the water moves on, and the big screen shows who is closest to finishing.',
+    'Una cañería mezclada y un toque por giro. Los caños se ponen azules a medida que avanza el agua, y en el panel se ve quién está más cerca de terminar.',
+  ],
+  code: [
+    'O clássico de quebrar a senha por eliminação. Cada pessoa testa as próprias combinações, no próprio aparelho, e a sala só vê quantas tentativas cada uma já gastou.',
+    'The classic of cracking a code by elimination. Everyone tests their own combinations on their own device, and the room only sees how many tries each one has used.',
+    'El clásico de descifrar una clave por eliminación. Cada persona prueba sus combinaciones en su dispositivo, y la sala solo ve cuántos intentos gastó cada una.',
+  ],
   path: [
     'Um quebra-cabeça de ligar números com o dedo, sem deixar casa vazia. É rápido de aprender, bom para jogar a sós e tenso quando a sala inteira corre junto.',
     'A connect the numbers puzzle where no square can stay empty. Quick to learn, relaxing on your own and tense when the whole room is racing.',
@@ -213,6 +233,41 @@ export const GAME_PAGES = {
     'A bridge of identical glass panes where only half can take the weight. Going first earns points and falls, and following takes a good memory, because broken panes come back whole.',
     'Un puente de cristales iguales en el que solo la mitad aguanta el peso. Ir delante da puntos y caídas, y seguir a los demás exige memoria, porque el cristal roto vuelve entero.',
   ],
+  chairs: [
+    'O clássico das festas de criança, agora sem empurrão. A música para de repente, as cadeiras aparecem espalhadas, e cada pessoa procura a sua no próprio aparelho.',
+    "The children's party classic, now without the shoving. The music stops out of nowhere, the chairs show up all over the place, and everyone looks for one on their own device.",
+    'El clásico de las fiestas infantiles, ahora sin empujones. La música para de repente, las sillas aparecen repartidas, y cada persona busca la suya en su dispositivo.',
+  ],
+  statue: [
+    'Batatinha frita, um, dois, três! A corrida é de segurar um botão, e o segredo é saber a hora de soltar. Quem tem pressa volta ao começo, e quem tem medo chega por último.',
+    'Red light, green light! You run by holding a button, and the trick is knowing when to let go. The hasty go back to the start and the timid arrive last.',
+    '¡Luz verde, luz roja! Se corre manteniendo un botón, y el truco es saber cuándo soltarlo. Quien tiene prisa vuelve al principio y quien tiene miedo llega último.',
+  ],
+  cups: [
+    'O truque das feiras, sem trapaça: a bolinha está mesmo onde deveria. Os olhos é que se perdem quando cinco copos trocam de lugar ao mesmo tempo que a sala inteira palpita.',
+    'The street fair trick without the cheating: the ball really is where it should be. It is your eyes that get lost when five cups swap places while the whole room shouts guesses.',
+    'El truco de feria, pero sin trampas: la bolita está donde debe. Los que se pierden son tus ojos, cuando cinco vasos cambian de lugar mientras toda la sala opina.',
+  ],
+  slap: [
+    'O jogo de baralho que machucava a mão, agora só machuca o orgulho. A contagem embala, a mão coça, e metade da sala bate na carta errada.',
+    'The card game that used to hurt your hand now only hurts your pride. The count lulls you, your hand itches, and half the room slaps the wrong card.',
+    'El juego de cartas que dejaba la mano roja ahora solo hiere el orgullo. La cuenta te lleva, la mano pica, y media sala golpea la carta equivocada.',
+  ],
+  snakes: [
+    'A cobrinha do celular antigo, só que com a sala inteira na mesma arena. Não há comida para pegar: o prato principal é o espaço dos outros.',
+    "The snake from old phones, except the whole room shares one arena. There is no food to grab: the main course is everyone else's space.",
+    'La serpiente de los móviles antiguos, pero con toda la sala en la misma arena. No hay comida: el plato principal es el espacio de los demás.',
+  ],
+  greed: [
+    'Dados e coragem. Parar com 300 pontos é sensato, e ver o vizinho parar com 1200 é insuportável. É desse sentimento que o jogo vive.',
+    'Dice and nerve. Stopping at 300 points is sensible, and watching your neighbor stop at 1200 is unbearable. The game lives on that feeling.',
+    'Dados y valor. Parar con 300 puntos es sensato, y ver a tu vecino parar con 1200 es insoportable. De ese sentimiento vive el juego.',
+  ],
+  letters: [
+    'Todo mundo sabe o nome de vinte animais, até faltarem dez segundos e só sobrarem o F e o V. As letras fáceis queimam primeiro, e o silêncio que vem depois é a melhor parte.',
+    'Everybody can name twenty animals, until ten seconds are left and only F and V remain. The easy letters burn first, and the silence that follows is the best part.',
+    'Todos sabemos veinte animales, hasta que quedan diez segundos y solo están la F y la V. Las letras fáciles se queman primero, y el silencio que sigue es lo mejor.',
+  ],
   unique: [
     'A regra cabe em uma frase: escolha um número que ninguém mais escolha. Números altos valem mais, e é por isso que todo mundo pensa neles. Ótimo para começar a festa.',
     'The rule fits in one sentence: pick a number nobody else picks. High numbers are worth more, which is why everyone thinks of them. A great way to start the party.',
@@ -272,6 +327,26 @@ export const GAME_PAGES = {
     'O Copas do computador antigo, agora com gente de verdade em volta. Cada pessoa vê só a própria mão, o aparelho mostra o que pode jogar, e o painel conta quem levou o quê. Entregar a dama de espadas para alguém nunca foi tão pessoal.',
     'The Hearts from your old computer, now with real people around you. Everyone sees only their own hand, your device shows what you can play, and the panel tracks who took what. Handing over the queen of spades has never been this personal.',
     'El Corazones del computador viejo, ahora con gente de verdad alrededor. Cada persona ve solo su mano, tu dispositivo muestra lo que puedes jugar, y el panel cuenta quién se llevó qué. Regalar la reina de picas nunca fue tan personal.',
+  ],
+  bids: [
+    'O jogo de baralho que o Brasil conhece como Fodinha, com um nome que dá para falar na frente das crianças. Todos dizem quantas vazas vão levar ao mesmo tempo, e o painel mostra quem está cumprindo a promessa.',
+    'The trick-taking classic also known as Oh Hell. Everyone calls their number at the same time on their own device, and the panel shows who is keeping the promise and who is about to be ruined by one extra trick.',
+    'El juego de bazas conocido como Oh Hell o Pocha. Todos dicen su número a la vez en su dispositivo, y el panel muestra quién cumple la promesa y a quién le va a sobrar justo una baza.',
+  ],
+  sevenhalf: [
+    'O Sete e Meio das festas de família, primo do Vinte e Um e muito mais traiçoeiro. A primeira carta de cada pessoa fica escondida no aparelho, e o painel mostra o resto: quem parou cedo está bem ou está fingindo?',
+    'A Mediterranean cousin of Twenty-One, and a much sneakier one. Everyone keeps their first card hidden on their device while the panel shows the rest, so an early stop might be a great hand or a great bluff.',
+    'El Siete y Medio de las fiestas en familia, primo del Veintiuno y mucho más traicionero. La primera carta de cada persona queda oculta en su dispositivo y el panel muestra las demás: ¿se plantó por buena mano o por farol?',
+  ],
+  trumps: [
+    'O jogo de comparar cartas do recreio, com quarenta bichos de verdade. Quem está na vez escolhe entre peso, velocidade, vida e tamanho, e todos jogam uma carta ao mesmo tempo. Dá para vencer sabendo bicho e dá para aprender perdendo.',
+    'The schoolyard card comparison game with forty real animals. The caller picks weight, speed, lifespan or size, and everyone plays a card at the same moment. Knowing your animals wins games, and losing teaches you a few new ones.',
+    'El juego de comparar cartas del recreo, con cuarenta animales de verdad. Quien tiene el turno elige entre peso, velocidad, vida y tamaño, y todos juegan una carta a la vez. Se gana sabiendo de animales y se aprende perdiendo.',
+  ],
+  escopa: [
+    'A Escopa dos avós italianos, em duelos ao mesmo tempo. O aparelho mostra tudo o que cada carta pode levar, então ninguém perde uma soma de 15, e o painel conta as cartas e as escopas de cada mesa.',
+    'The Italian fishing card game in its fifteen version, with every duel at the same time. Your device shows what each card can take, so nobody misses a sum, and the panel counts the cards and sweeps on every table.',
+    'La Escoba del quince de los abuelos, en duelos simultáneos. Tu dispositivo muestra todo lo que cada carta puede llevarse, así nadie pierde una suma, y el panel cuenta las cartas y las escobas de cada mesa.',
   ],
   cheat: [
     'O jogo de cartas de quem sabe mentir. Jogue as cartas viradas, diga o que são e segure a risada. Todos julgam ao mesmo tempo no próprio aparelho, e o painel abre as cartas na frente de todo mundo.',
@@ -337,6 +412,16 @@ export const GAME_PAGES = {
     'Texas Hold’em com fichas de mentira, para até doze pessoas na mesma mesa. As cartas ficam no seu aparelho, a mesa no painel, e o jogo diz qual é a sua mão, então dá para jogar mesmo sem decorar as combinações.',
     'Texas Hold’em with pretend chips, for up to twelve people at one table. Your cards stay on your device, the table on the panel, and the game names your hand, so you can play without memorizing the rankings.',
     'Texas Hold’em con fichas de mentira, para hasta doce personas en la misma mesa. Tus cartas están en tu dispositivo, la mesa en el panel, y el juego te dice qué mano tienes, así que puedes jugar sin memorizar las combinaciones.',
+  ],
+  mines: [
+    'O jogo que todo computador antigo tinha, virado do avesso. Em vez de fugir das minas, todos caçam as mesmas 21, e cada casa aberta sem querer entrega uma pista ao próximo.',
+    'The game every old computer had, turned inside out. Instead of avoiding mines, everyone hunts the same 21, and every empty cell hands a clue to the next player.',
+    'El juego que traía todo ordenador antiguo, del revés. En vez de huir de las minas, todos buscan las mismas 21, y cada casilla vacía le regala una pista al siguiente.',
+  ],
+  dots: [
+    'O jogo do caderno, daqueles feitos no fim da aula. As primeiras linhas parecem de graça, até que cada uma entrega um quadrado, e o próximo fecha cinco de uma vez.',
+    'The back-of-the-notebook classic. The first lines feel free, until each one gives a box away and the next player closes five in a row.',
+    'El juego del cuaderno, el del final de la clase. Las primeras líneas parecen gratis, hasta que cada una regala un cuadro y el siguiente cierra cinco seguidos.',
   ],
   chess: [
     'Xadrez com a casa cheia: todas as duplas jogam ao mesmo tempo, com relógio curto em cada lance e um rival novo a cada rodada. Serve para quem está aprendendo, porque o aparelho mostra aonde cada peça pode ir.',

@@ -4,12 +4,19 @@ import { WebSocket } from 'ws';
 import { solvePath } from './solve-path.mjs';
 import { solveQueens } from '../../backend/src/games/queens.ts';
 import { openCells } from '../../shared/src/protocol.ts';
+import { solveSudoku } from '../../backend/src/games/sudoku.ts';
+import { solvePipes } from '../../backend/src/games/pipes.ts';
+import { codesLeft } from '../../backend/src/games/code.ts';
 import { solveSuns } from '../../backend/src/games/suns.ts';
 
 /** A resposta de um quebra-cabeça, no formato de `cells`. */
 export function solutionOf(game) {
   if (game.id === 'suns') return solveSuns(game.given, game.signs)[0];
   if (game.id === 'path') return solvePath(game);
+  if (game.id === 'sudoku') return solveSudoku(game.given, 1)[0];
+  if (game.id === 'slide') return game.given.map((_, cell) => (cell + 1) % game.given.length);
+  if (game.id === 'pipes') return solvePipes(game.size, game.pipes);
+  if (game.id === 'code') return codesLeft(game.yourTries)[0];
   return solveQueens(game.size, game.regions)[0].map((column, row) => row * game.size + column);
 }
 
@@ -151,6 +158,8 @@ export function createBots({ port, language, problems, bots }) {
                 'pegs',
                 'briscola',
                 'hearts',
+                'bids',
+                'escopa',
                 'cheat',
                 'oldmaid',
                 'rummy',
@@ -203,6 +212,43 @@ export function createBots({ port, language, problems, bots }) {
         case 'bridge-choosing':
           if (this.waits || game.walkers.find((item) => item.playerId === you)?.place) return null;
           return { type: 'choose', round: game.step, option: (this.index + game.step) % 2 };
+        case 'mines-playing': {
+          const cell = game.cells.findIndex((value, at) => value < 0 && at % 3 === game.step % 3);
+          if (this.waits || game.turn !== you) return null;
+          const option = cell < 0 ? game.cells.indexOf(-1) : cell;
+          return { type: 'choose', round: game.step, option };
+        }
+        case 'dots-playing':
+          if (this.waits || game.turn !== you) return null;
+          return { type: 'choose', round: game.step, option: game.lines.indexOf(null) };
+        case 'greed-playing': {
+          const seat = game.seats.find((item) => item.playerId === you);
+          if (this.waits || seat.state !== 'rolling') return null;
+          return { type: 'choose', round: seat.step, option: seat.pot < 400 ? 1 : 0 };
+        }
+        case 'letters-playing': {
+          const free = game.letters.find((item) => !item.used);
+          if (this.waits || game.turn !== you) return null;
+          return { type: 'word', word: `${free.letter}alavra` };
+        }
+        case 'chairs-sitting': {
+          const free = game.chairs.filter((chair) => !chair.playerId);
+          if (this.waits || !game.alive.includes(you) || !free.length) return null;
+          return { type: 'choose', round: game.step, option: free[this.index % free.length].spot };
+        }
+        case 'statue-green':
+          if (this.waits || game.runners.find((item) => item.playerId === you)?.running)
+            return null;
+          return { type: 'choose', round: game.round, option: 1 };
+        case 'statue-turning':
+          if (this.waits || this.index % 4 === 3) return null;
+          return { type: 'choose', round: game.round, option: 0 };
+        case 'cups-choosing':
+          if (this.waits) return null;
+          return { type: 'choose', round: game.round, option: this.index % game.cups };
+        case 'slap-playing':
+          if (this.waits || game.card.rank !== game.count) return null;
+          return { type: 'tap', round: game.step, reactionMs: 250 + this.index * 40 };
         case 'unique-choosing':
           if (this.waits) return null;
           return { type: 'choose', round: game.round, option: 1 + (this.index % game.max) };
@@ -423,6 +469,24 @@ export function createBots({ port, language, problems, bots }) {
           if (game.yours.kick === null)
             return { type: 'choose', round: game.round, option: this.index % 6 };
           return { type: 'choose', round: game.round, option: 6 + (this.index % 3) };
+        case 'bids-bidding':
+          if (this.waits || game.bids.some((item) => item.playerId === you)) return null;
+          return { type: 'choose', round: game.step, option: this.index % 3 };
+        case 'escopa-playing': {
+          const board = game.boards.find((item) => item.players.includes(you));
+          if (this.waits || !board || board.result !== null) return null;
+          if (board.players[board.turn] !== you) return null;
+          return { type: 'choose', round: board.moves, option: 0 };
+        }
+        case 'trumps-calling':
+          if (this.waits || game.callerId !== you) return null;
+          return { type: 'choose', round: game.step, option: this.index % 4 };
+        case 'trumps-choosing':
+          if (this.waits || game.yourPick !== null) return null;
+          return { type: 'choose', round: game.step, option: 0 };
+        case 'sevenhalf-playing':
+          return { type: this.hand(game).total < 5 ? 'hit' : 'stand' };
+        case 'bids-playing':
         case 'hearts-playing':
           if (this.waits || !game.options.length) return null;
           return { type: 'choose', round: game.step, option: game.options[0] };
@@ -564,6 +628,10 @@ export function createBots({ port, language, problems, bots }) {
         case 'queens-playing':
         case 'suns-playing':
         case 'path-playing':
+        case 'sudoku-playing':
+        case 'slide-playing':
+        case 'pipes-playing':
+        case 'code-playing':
           return this.waits ? null : { type: 'cells', round: game.round, values: solutionOf(game) };
         case 'telephone-working': {
           const { kind, strokes } = game.task;

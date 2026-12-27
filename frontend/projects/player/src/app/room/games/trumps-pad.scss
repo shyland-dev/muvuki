@@ -1,0 +1,34 @@
+:host {
+  --muvuki-animal-text: calc(var(--shy-responsive-unit) * 7);
+  display: contents;
+}
+.stats,
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--shy-responsive-unit) * 74), 1fr));
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+}
+.cards button {
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  border-top-style: none;
+  border-right-style: none;
+  border-bottom-style: none;
+  border-left-style: none;
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
+  background-color: transparent;
+  cursor: pointer;
+  font-family: inherit;
+}
+.cards button:disabled {
+  cursor: default;
+}
+.cards .picked {
+  box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 3) var(--muvuki-accent-400);
+}

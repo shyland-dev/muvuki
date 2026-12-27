@@ -9,11 +9,16 @@ mv-ultimate-board {
   margin-right: auto;
   margin-left: auto;
 }
-mv-briscola-table {
+mv-briscola-table,
+mv-escopa-table {
   --muvuki-card-width: calc(var(--shy-responsive-unit) * 34);
   --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 9);
 
   font-size: calc(var(--shy-responsive-unit) * 8.5);
+}
+
+mv-escopa-table {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 27);
 }
 
 .hand {
@@ -39,6 +44,55 @@ mv-briscola-table {
   color: inherit;
   cursor: pointer;
   line-height: 0;
+}
+
+/* Esta carta leva alguma coisa da mesa. */
+.hand .takes {
+  box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 2) var(--muvuki-accent-400);
+}
+
+.hand .picked {
+  box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 3) var(--shy-primary-500);
+}
+
+.hand .takes,
+.hand .picked {
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
+}
+
+.picks {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 20);
+
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+}
+
+.picks button {
+  display: block;
+  min-height: calc(var(--shy-responsive-unit) * 38);
+  padding-top: calc(var(--shy-responsive-unit) * 4);
+  padding-right: calc(var(--shy-responsive-unit) * 4);
+  padding-bottom: calc(var(--shy-responsive-unit) * 4);
+  padding-left: calc(var(--shy-responsive-unit) * 4);
+  border-top-style: none;
+  border-right-style: none;
+  border-bottom-style: none;
+  border-left-style: none;
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
+  background-color: var(--shy-neutral-900);
+  color: inherit;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.picks mv-suit-card + mv-suit-card {
+  margin-left: calc(var(--shy-responsive-unit) * 4);
 }
 
 .hand button:disabled {
@@ -76,7 +130,8 @@ mv-briscola-table {
     row-gap: calc(var(--shy-responsive-unit) * 5);
     column-gap: calc(var(--shy-responsive-unit) * 10);
   }
-  :host(.cards) mv-briscola-table {
+  :host(.cards) mv-briscola-table,
+  :host(.cards) mv-escopa-table {
     grid-row-start: 1;
     grid-row-end: 6;
     grid-column-start: 2;

@@ -9,6 +9,8 @@
     {{ ending() }}
   } @else if (view.phase === 'trick') {
     <mv-player [playerId]="view.takerId ?? ''" /> {{ t.heartsTakes }}
+  } @else if (view.phase === 'bidding') {
+    {{ bid() === null ? t.bidsAsk : t.bidsWait(bid()!) }}
   } @else if (view.phase === 'doubting') {
     @if (view.claim?.playerId === you()) {
       {{ t.cheatWait }}
@@ -20,7 +22,7 @@
     <mv-player [playerId]="view.result?.takerId ?? ''" /> {{ t.cheatPile(view.result?.taken ?? 0) }}
   } @else if (!isYourTurn()) {
     <mv-player [playerId]="view.turn ?? ''" /> {{ t.dominoTurn }}
-  } @else if (view.id === 'hearts') {
+  } @else if (view.id === 'hearts' || view.id === 'bids') {
     {{ view.trick.length ? t.briscolaReply : t.briscolaLead }}
   } @else if (view.id === 'cheat') {
     {{ t.cheatYours(rankName(view.rank)) }}
@@ -31,12 +33,22 @@
   }
 </h1>
 @if (socket.hasScreen()) {
+  @if (view.id === 'bids' && view.phase !== 'reveal') {
+    <p class="lead drawn">{{ t.briscolaTrump }} <mv-suit-card [card]="view.trump" /></p>
+  }
   <ng-container [ngTemplateOutlet]="own" />
 } @else {
   <mv-card-table [game]="view"><ng-container [ngTemplateOutlet]="own" /></mv-card-table>
 }
 <ng-template #own>
   <div class="own">
+    @if (view.phase === 'bidding' && view.participating && bid() === null) {
+      <div class="calls">
+        @for (count of calls(); track count) {
+          <button shyButton type="button" size="lg" (click)="choose(count)">{{ count }}</button>
+        }
+      </div>
+    }
     @if (view.id === 'cheat' && canJudge()) {
       <div class="judge">
         <button shyButton type="button" size="lg" (click)="choose(cheat.doubt)">

@@ -1,0 +1,24 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.snakes.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <span>
+    {{
+      game().phase === 'waiting'
+        ? t.snakesReady
+        : game().phase === 'reveal'
+          ? t.snakesOver
+          : t.snakesHint
+    }}
+    @if (game().phase !== 'moving') {
+      <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+    }
+  </span>
+</header>
+<section class="stage-center">
+  <mv-snakes-arena [snakes]="paths()" [colors]="colors()" />
+  <p class="runners">
+    @for (snake of order(); track snake.playerId) {
+      <mv-player mini [class.gone]="snake.place && snake.place > 1" [playerId]="snake.playerId" />
+    }
+  </p>
+</section>

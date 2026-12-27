@@ -18,9 +18,13 @@ import type {
   UltimateBoard,
   WordMark,
 } from '@muvuki/shared';
-import { OLD_MAID } from '@muvuki/shared';
+import { MINES, OLD_MAID } from '@muvuki/shared';
 import { Arrow } from './arrow';
+import { CodeRow } from './boards/code-row';
 import { PathBoard } from './boards/path-board';
+import { PipesBoard } from './boards/pipes-board';
+import { SlideBoard } from './boards/slide-board';
+import { SudokuBoard } from './boards/sudoku-board';
 import { QueensBoard } from './boards/queens-board';
 import { SunsBoard } from './boards/suns-board';
 import { BombIcon } from './bomb-icon';
@@ -33,7 +37,13 @@ import { BingoCard } from './bingo-card';
 import { BowlingPins } from './bowling-pins';
 import { Dartboard } from './dartboard';
 import { Die } from './die';
+import { Chair } from './chairs-room';
+import { Cup } from './cups-table';
+import { AnimalCard } from './animal-card';
+import { Doll } from './statue-track';
 import { Gallows } from './gallows';
+import { MinesBoard } from './mines-board';
+import { SnakesArena } from './snakes-arena';
 import { MillBoardView } from './mill-board';
 import { Goal } from './goal';
 import { PegsBoard } from './pegs-board';
@@ -125,6 +135,24 @@ export type Art =
       readonly signs?: readonly SunSign[];
       readonly wrong?: readonly number[];
     }
+  /** Um bloco do Sudoku. */
+  | { readonly digits: readonly number[]; readonly wrong?: readonly number[] }
+  | { readonly slide: readonly number[] }
+  | { readonly pipes: readonly number[] }
+  /** Lugares com ou sem cadeira. */
+  | { readonly chairs: readonly boolean[] }
+  /** A boneca da Batatinha Frita, olhando ou de costas. */
+  | { readonly doll: boolean }
+  | { readonly cups: number; readonly ball?: number }
+  /** Cartas do Trunfo Animal, só com uma linha. */
+  | { readonly animals: readonly number[]; readonly stat?: number }
+  /** Um pedaço de 3 por 3 do Campo Minado: `.` fechada, um número ou `*` mina achada. */
+  | { readonly field: string }
+  /** Dois quadrados de Pontinhos lado a lado, com as linhas feitas. `owner`: de quem é o primeiro. */
+  | { readonly dots: readonly number[]; readonly owner?: number }
+  /** Cobras em uma arena de 8 por 5. */
+  | { readonly snakes: readonly (readonly number[])[] }
+  | { readonly code: readonly number[]; readonly exact?: number; readonly near?: number }
   /** Um pedaço do Um Traço Só. */
   | {
       readonly route: readonly number[];
@@ -256,6 +284,26 @@ export const ART: Record<GameId, readonly [Art, Art, Art]> = {
     },
     { bubbles: ['+125', '+150', '0'], best: 1 },
   ],
+  sudoku: [
+    { digits: [1, 2, 3, 4, 0, 6] },
+    { digits: [1, 2, 3, 4, 5, 6] },
+    { bubbles: ['+125', '+150', '0'], best: 1 },
+  ],
+  slide: [
+    { slide: [1, 2, 3, 4, 0, 6, 7, 5, 8] },
+    { slide: [1, 2, 3, 4, 5, 6, 7, 0, 8] },
+    { bubbles: ['+125', '+150', '0'], best: 1 },
+  ],
+  pipes: [
+    { pipes: [2, 12, 4, 2, 15, 9, 1, 3, 8] },
+    { pipes: [2, 12, 4, 2, 15, 9, 2, 11, 8] },
+    { bubbles: ['+125', '+150', '0'], best: 1 },
+  ],
+  code: [
+    { code: [0, 3, 3, 5] },
+    { code: [0, 1, 5, 2], exact: 1, near: 1 },
+    { bubbles: ['+125', '+150', '0'], best: 1 },
+  ],
   path: [
     { side: 3, numbers: [0, 4, 6], route: [0, 1, 2, 5, 4] },
     { side: 3, numbers: [0, 4, 6], route: [0, 1, 2, 5, 8, 7, 4, 3, 6] },
@@ -301,6 +349,38 @@ export const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { grid: ['f...', 'p...'] },
     { grid: ['.f.X', '..p.'] },
     { bubbles: ['+100', '+75', '+50'], best: 0 },
+  ],
+  chairs: [
+    { bubbles: ['♪', '♫', '♪'] },
+    { chairs: [true, false, true] },
+    { bubbles: ['+50', '+100', '0'], best: 1 },
+  ],
+  statue: [{ screen: 'go' }, { doll: true }, { bubbles: ['+100', '+75', '+50'], best: 0 }],
+  cups: [{ cups: 3, ball: 1 }, { cups: 3 }, { bubbles: ['+150', '+125', '0'], best: 0 }],
+  slap: [
+    { text: 'A 2 3 4' },
+    { suits: [{ rank: 4, suit: 1 }] },
+    { bubbles: ['+30', '+20', '-10'], best: 0 },
+  ],
+  snakes: [
+    { snakes: [[24, 28]] },
+    {
+      snakes: [
+        [24, 28, 12],
+        [3, 1, 17],
+      ],
+    },
+    { bubbles: ['+50', '+100', '0'], best: 1 },
+  ],
+  greed: [
+    { dice: [1, 5, 3], lit: [0, 1] },
+    { dice: [4, 4, 4], lit: [0, 1, 2] },
+    { dice: [2, 3, 6] },
+  ],
+  letters: [
+    { text: 'A B C' },
+    { letters: 'BOLA', marks: [2, null, null, null] },
+    { bubbles: ['+50', '+100', '0'], best: 1 },
   ],
   unique: [
     { options: ['4', '5', '6', '7'], right: 2 },
@@ -394,6 +474,12 @@ export const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { inks: [3, 3, 3, 3] },
     { bubbles: ['0', '+100', '+50'], best: 1 },
   ],
+  mines: [
+    { field: '.1..11.10' },
+    { field: '.1..*1.10' },
+    { bubbles: ['+30', '+50', '+20'], best: 1 },
+  ],
+  dots: [{ dots: [0, 4] }, { dots: [0, 2, 4, 5], owner: 1 }, { bubbles: ['+90', '+140'], best: 1 }],
   chess: [
     tableArt('chess', ['.k..', '....', '.P..', '.K..']),
     tableArt('chess', ['k...', '.Q..', '..K.', '....'], [13, 5], true),
@@ -460,6 +546,22 @@ export const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { suits: [suit(5, 2), suit(12, 2), suit(9, 2)] },
     { suits: [suit(14, 1), suit(4, 1), suit(12, 0)] },
     { bubbles: ['0', '3', '8'], best: 0 },
+  ],
+  bids: [
+    { bubbles: ['2', '0', '1'] },
+    { suits: [suit(5, 2), suit(13, 2), suit(3, 1)] },
+    { bubbles: ['+120', '+30', '0'], best: 0 },
+  ],
+  sevenhalf: [
+    { suits: [null, suit(3, 1)] },
+    { suits: [suit(14, 0), suit(12, 1)] },
+    { bubbles: ['7½', '6', '9'], best: 0 },
+  ],
+  trumps: [{ animals: [3] }, { animals: [0, 37] }, { bubbles: ['320', '110', '40'], best: 0 }],
+  escopa: [
+    { suits: [suit(7, 3), suit(5, 1), suit(3, 0)] },
+    { suits: [suit(11, 0), suit(12, 1), suit(13, 2)] },
+    { bubbles: ['5', '3'], best: 0 },
   ],
   cheat: [
     { suits: [null, null] },
@@ -649,7 +751,15 @@ function widthOf(art: Art | string): number {
   if ('terrains' in art) return row(art.terrains.length, 26);
   if ('point' in art) return 120;
   if ('rope' in art) return 90;
-  if ('regions' in art) return 50;
+  if ('regions' in art || 'digits' in art || 'slide' in art || 'pipes' in art) return 50;
+  if ('code' in art) return 96;
+  if ('chairs' in art) return row(art.chairs.length, 30);
+  if ('animals' in art) return row(art.animals.length, 74);
+  if ('cups' in art) return row(art.cups, 24);
+  if ('doll' in art) return 44;
+  if ('field' in art) return 48;
+  if ('dots' in art) return 64;
+  if ('snakes' in art) return 80;
   if ('ultimate' in art) return 58;
   if ('table' in art) return 50;
   if ('screen' in art) return 28;
@@ -671,12 +781,22 @@ const ROOM = 128;
     Dartboard,
     PegsBoard,
     Die,
+    Chair,
+    AnimalCard,
+    Cup,
+    Doll,
     Gallows,
+    MinesBoard,
+    SnakesArena,
     MillBoardView,
     Goal,
     MancalaBoardView,
     StickHand,
+    CodeRow,
     PathBoard,
+    PipesBoard,
+    SlideBoard,
+    SudokuBoard,
     QueensBoard,
     SunsBoard,
     Shirt,
@@ -730,6 +850,19 @@ const ROOM = 128;
           [regions]="art.regions"
           [queens]="art.queens"
           [wrong]="art.wrong ?? []"
+        />
+      } @else if ('digits' in art) {
+        <mv-sudoku-board [given]="art.digits" [columns]="3" [wrong]="art.wrong ?? []" />
+      } @else if ('slide' in art) {
+        <mv-slide-board [size]="3" [tiles]="art.slide" />
+      } @else if ('pipes' in art) {
+        <mv-pipes-board [size]="3" [pipes]="art.pipes" />
+      } @else if ('code' in art) {
+        <mv-code-row
+          [values]="art.code"
+          [marked]="art.exact !== undefined"
+          [exact]="art.exact ?? 0"
+          [near]="art.near ?? 0"
         />
       } @else if ('sky' in art) {
         <mv-suns-board
@@ -819,6 +952,40 @@ const ROOM = 128;
         <mv-mill-board [board]="art.mill" [colors]="inks" />
       } @else if ('bingo' in art) {
         <mv-bingo-card [card]="art.bingo" [marks]="art.line" [line]="art.line" />
+      } @else if ('chairs' in art) {
+        @for (chair of art.chairs; track $index) {
+          <mv-chair [class.missing]="!chair" />
+        }
+      } @else if ('field' in art) {
+        <mv-mines-board [cells]="fieldOf(art.field)" [side]="3" [colors]="inks" />
+      } @else if ('dots' in art) {
+        <svg class="dots" viewBox="-6 -6 92 52">
+          @if (art.owner !== undefined) {
+            <rect width="40" height="40" [style.fill]="inks[art.owner]" />
+          }
+          @for (line of dotLines; track $index) {
+            <path
+              [attr.d]="line"
+              [style.stroke]="art.dots.includes($index) ? 'white' : 'rgba(255, 255, 255, 0.16)'"
+            />
+          }
+          @for (dot of [0, 40, 80]; track dot) {
+            <circle [attr.cx]="dot" cy="0" r="5" />
+            <circle [attr.cx]="dot" cy="40" r="5" />
+          }
+        </svg>
+      } @else if ('snakes' in art) {
+        <mv-snakes-arena [snakes]="art.snakes" [width]="8" [height]="5" [colors]="inks" />
+      } @else if ('doll' in art) {
+        <mv-doll [watching]="art.doll" />
+      } @else if ('animals' in art) {
+        @for (animal of art.animals; track animal) {
+          <mv-animal-card only [animal]="animal" [stat]="art.stat ?? 1" />
+        }
+      } @else if ('cups' in art) {
+        @for (cup of cupsOf(art.cups); track cup) {
+          <mv-cup [open]="cup === art.ball" />
+        }
       } @else if ('gallows' in art) {
         <mv-gallows [misses]="art.gallows" />
       } @else if ('darts' in art) {
@@ -885,6 +1052,37 @@ const ROOM = 128;
       width: calc(var(--muvuki-piece) * 42);
     }
 
+    mv-chair {
+      width: calc(var(--muvuki-piece) * 30);
+    }
+
+    mv-chair.missing {
+      opacity: 0.18;
+    }
+
+    mv-mines-board {
+      width: calc(var(--muvuki-piece) * 48);
+    }
+
+    mv-snakes-arena {
+      width: calc(var(--muvuki-piece) * 80);
+    }
+
+    .dots {
+      width: calc(var(--muvuki-piece) * 64);
+      fill: white;
+      stroke-width: 5;
+      stroke-linecap: round;
+    }
+
+    mv-cup {
+      width: calc(var(--muvuki-piece) * 24);
+    }
+
+    mv-doll {
+      width: calc(var(--muvuki-piece) * 44);
+    }
+
     mv-gallows {
       width: calc(var(--muvuki-piece) * 40);
     }
@@ -905,8 +1103,15 @@ const ROOM = 128;
     mv-table-board,
     mv-queens-board,
     mv-suns-board,
+    mv-sudoku-board,
+    mv-slide-board,
+    mv-pipes-board,
     mv-path-board {
       width: calc(var(--muvuki-piece) * 50);
+    }
+
+    mv-code-row {
+      --muvuki-peg: calc(var(--muvuki-piece) * 18);
     }
 
     mv-ultimate-board {
@@ -1211,6 +1416,24 @@ export class GuideArt {
   protected readonly avatarOf = PIECES;
   protected readonly marks = MARKS;
   protected readonly inks = ['var(--muvuki-ink-1)', 'var(--muvuki-ink-3)'];
+  /** As quatro linhas deitadas e as três em pé de dois quadrados: `dots` usa esta ordem. */
+  protected readonly dotLines = [
+    'M0 0h40',
+    'M40 0h40',
+    'M0 40h40',
+    'M40 40h40',
+    'M0 0v40',
+    'M40 0v40',
+    'M80 0v40',
+  ];
+  protected fieldOf(field: string): readonly number[] {
+    return [...field].map((mark) =>
+      mark === '*' ? MINES.found : mark === '.' ? MINES.hidden : Number(mark),
+    );
+  }
+  protected cupsOf(count: number): readonly number[] {
+    return Array.from({ length: count }, (_, cup) => cup);
+  }
   protected dartsOf(points: readonly (readonly [number, number])[]) {
     return points.map(([x, y], index) => ({ x, y, color: this.inks[index]! }));
   }

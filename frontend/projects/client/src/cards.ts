@@ -19,6 +19,9 @@ const SUITS = [
 ];
 
 const RANKS: Record<number, string> = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
+/** Pontos com meio, como 7½. Nulo: escondido. */
+export const halfText = (total: number | null) =>
+  total === null ? '?' : total % 1 ? `${Math.floor(total) || ''}½` : String(total);
 export const rankName = (rank: number) => RANKS[rank] ?? String(rank);
 
 /** Uma forma por cor, para quem não distingue as cores. */

@@ -9,10 +9,12 @@ export abstract class PuzzleGame<
   Puzzle extends { readonly solution: readonly number[] },
 > extends Game {
   protected puzzle!: Puzzle;
-  private round = 0;
+  protected round = 0;
   private phase: PuzzleBase['phase'] = 'playing';
   private readonly placed = new Map<string, readonly number[]>();
   private readonly solved = new Set<string>();
+  /** Quem resolveu ou não tem mais o que fazer na rodada. */
+  protected readonly done = new Set<string>();
   private readonly earned = new Map<string, number>();
 
   constructor(context: GameContext, now: number) {
@@ -26,16 +28,16 @@ export abstract class PuzzleGame<
   protected abstract fits(values: readonly number[]): boolean;
   protected abstract isSolved(values: readonly number[]): boolean;
   /** Quanto já foi preenchido, para os outros acompanharem. */
-  protected abstract count(values: readonly number[]): number;
+  protected abstract count(values: readonly number[], playerId: string): number;
   /** Um robô que ainda não terminou manda isto. */
   protected abstract unfinished(): readonly number[];
 
   override act(playerId: string, action: GameAction, now: number): void {
-    if (action.type !== 'cells' || action.round !== this.round + 1) return;
-    if (this.phase !== 'playing' || this.solved.has(playerId) || !this.fits(action.values)) return;
+    if (action.type !== 'cells' || !this.accepts(playerId, action)) return;
     this.placed.set(playerId, action.values);
     if (!this.isSolved(action.values)) return;
     this.solved.add(playerId);
+    this.done.add(playerId);
     this.register(playerId, now);
     this.settle(now);
   }
@@ -54,7 +56,7 @@ export abstract class PuzzleGame<
   }
 
   override settle(now: number): void {
-    if (this.phase === 'playing' && this.everyoneIn(this.solved)) this.advance(now);
+    if (this.phase === 'playing' && this.everyoneIn(this.done)) this.advance(now);
   }
 
   override advance(now: number): void {
@@ -76,6 +78,17 @@ export abstract class PuzzleGame<
     }
   }
 
+  protected isOpen(playerId: string): boolean {
+    return this.phase === 'playing' && !this.done.has(playerId);
+  }
+
+  protected accepts(
+    playerId: string,
+    { round, values }: { readonly round: number; readonly values: readonly number[] },
+  ): boolean {
+    return round === this.round + 1 && this.isOpen(playerId) && this.fits(values);
+  }
+
   protected base(viewer: string | null, now: number): PuzzleBase {
     const participating = this.isPlaying(viewer);
     return {
@@ -87,7 +100,7 @@ export abstract class PuzzleGame<
       rounds: this.rounds,
       boards: this.context.players.map((playerId) => ({
         playerId,
-        count: this.count(this.placed.get(playerId) ?? []),
+        count: this.count(this.placed.get(playerId) ?? [], playerId),
         timeMs: this.timeOf(playerId),
         points: this.phase === 'reveal' ? (this.earned.get(playerId) ?? 0) : null,
       })),
@@ -100,6 +113,7 @@ export abstract class PuzzleGame<
     this.puzzle = this.create(this.round);
     this.placed.clear();
     this.solved.clear();
+    this.done.clear();
     this.earned.clear();
     this.phase = 'playing';
     this.openAnswers(now);

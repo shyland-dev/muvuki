@@ -1,0 +1,41 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.letters.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (game().phase === 'reveal') {
+  <p class="secret">{{ place() ? t.place(place()!) : t.lettersOver }}</p>
+} @else {
+  <h1 class="headline">{{ t.lettersTopic }}: {{ game().topic }}</h1>
+  @if (isYours()) {
+    <form class="stack" (ngSubmit)="send()">
+      <shy-form-field [label]="t.lettersYours" [hint]="problem()">
+        <input
+          shyInput
+          name="word"
+          autocomplete="off"
+          maxlength="24"
+          [ngModel]="word()"
+          (ngModelChange)="word.set($event)"
+        />
+      </shy-form-field>
+      <button shyButton type="submit" size="lg" block [disabled]="!canSend()">{{ t.send }}</button>
+    </form>
+  } @else if (place()) {
+    <p class="lead">{{ t.lettersOut }}</p>
+  } @else if (game().turn; as turn) {
+    <p class="lead">{{ t.turnOf }} <mv-player [playerId]="turn" /></p>
+  }
+  <mv-letter-ring [letters]="game().letters" />
+}
+@if (game().last; as last) {
+  <p class="lead last">
+    <mv-player [playerId]="last.playerId" /> <strong>{{ last.word }}</strong>
+  </p>
+  @if (game().vetoes.length) {
+    <p class="lead">{{ t.lettersVetoes(game().vetoes.length, game().needed) }}</p>
+  }
+  @if (game().canVeto) {
+    <button type="button" class="option" (click)="veto()">{{ t.lettersVeto }}</button>
+  }
+}

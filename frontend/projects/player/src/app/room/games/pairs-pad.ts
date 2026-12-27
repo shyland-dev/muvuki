@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import {
   BriscolaTable,
   Countdown,
+  EscopaTable,
   FourBoardView,
   I18n,
   MancalaBoardView,
@@ -12,10 +13,12 @@ import {
   TableBoardView,
   UltimateBoardView,
   isBriscola,
+  isEscopa,
   isMancala,
   isMill,
   isTable,
   isUltimate,
+  resetOn,
 } from '@muvuki/client';
 import type { DuelBoardView, MancalaBoard, PairBoard, TableView } from '@muvuki/shared';
 
@@ -24,6 +27,7 @@ import type { DuelBoardView, MancalaBoard, PairBoard, TableView } from '@muvuki/
   imports: [
     BriscolaTable,
     Countdown,
+    EscopaTable,
     FourBoardView,
     MancalaBoardView,
     MillBoardView,
@@ -35,8 +39,8 @@ import type { DuelBoardView, MancalaBoard, PairBoard, TableView } from '@muvuki/
   templateUrl: './pairs-pad.html',
   styleUrl: './pairs-pad.scss',
   host: {
-    '[class.tall]': "!['four', 'mancala', 'briscola'].includes(game().id) && !!board()",
-    '[class.cards]': "game().id === 'briscola' && !!board()",
+    '[class.tall]': "!['four', 'mancala', 'briscola', 'escopa'].includes(game().id) && !!board()",
+    '[class.cards]': "['briscola', 'escopa'].includes(game().id) && !!board()",
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -50,6 +54,7 @@ export class PairsPad {
   protected readonly isMancala = isMancala;
   protected readonly isMill = isMill;
   protected readonly isBriscola = isBriscola;
+  protected readonly isEscopa = isEscopa;
   /** Só existe com um tabuleiro de Xadrez, Damas ou Reversi. */
   protected readonly table = computed(() => this.game().id as TableView['id']);
   protected readonly board = computed(() =>
@@ -65,11 +70,34 @@ export class PairsPad {
     return !!board && board.result === null && board.players[board.turn] === this.you();
   });
 
-  /** As cartas da Bisca. */
+  /** As cartas da Bisca e da Escopa. */
   protected readonly hand = computed(() => {
     const game = this.game();
-    return game.id === 'briscola' ? game.yourHand : [];
+    return game.id === 'briscola' || game.id === 'escopa' ? game.yourHand : [];
   });
+  /** A carta da Escopa à espera de decidir o que leva. */
+  protected readonly picked = resetOn<number | null>(
+    computed(() => this.board()?.moves),
+    () => null,
+  );
+  /** Tudo o que cada carta da mão pode levar. */
+  protected readonly takes = computed(() => {
+    const game = this.game();
+    const board = this.board();
+    if (game.id !== 'escopa' || !board || !isEscopa(board)) return [];
+    const plays = game.yourPlays.map(({ card, takes }, option) => ({
+      card,
+      option,
+      cards: takes.map((cell) => board.table[cell]!),
+    }));
+    return game.yourHand.map((_, index) => plays.filter(({ card }) => card === index));
+  });
+
+  protected playCard(index: number): void {
+    const plays = this.takes()[index]!;
+    if (plays.length === 1) this.play(plays[0]!.option);
+    else this.picked.set(index);
+  }
 
   protected play(option: number): void {
     this.socket.act({ type: 'choose', round: this.board()!.moves, option });

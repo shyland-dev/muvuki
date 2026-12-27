@@ -1,7 +1,7 @@
 // Festa completa contra o servidor real: painel no Chromium 68, um aparelho em um Chromium atual e mais 7 ou 11 jogadores simulados.
 // Falha com erro de JS, tela do painel cortada, aparelho com rolagem lateral ou segredo aparecendo no painel.
 // CHECK_LANGUAGE=pt|en|es escolhe o idioma da partida (padrão: pt).
-// CHECK_PART=1|2|3|4|5|6 joga só uma das seis partes, que somadas são a festa inteira.
+// CHECK_PART=1|2|3|4|5|6|7|8 joga só uma das oito partes, que somadas são a festa inteira.
 // SCREENSHOTS=<pasta> grava as telas e abre o painel com janela: o headless do Chromium 68 sobrepõe letras.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -395,6 +395,37 @@ try {
   await device.evaluate(`${option}.click()`);
   await panel.waitFor(`${music} === 'lobby'`, 15_000);
 
+  const autoplay = (selector) =>
+    device.evaluate(
+      `window.autoplay = setInterval(() => document.querySelector('${selector}')?.click(), 200)`,
+    );
+  const showGame = async (game) => {
+    const { room } = bots[0];
+    await show(panel, { ...room, you: null, game: { ...game, participating: false } });
+    await show(device, {
+      ...room,
+      you: room.players.find((player) => player.host).id,
+      game: { ...game, participating: true },
+    });
+  };
+  const pause = async () => {
+    await device.evaluate('clearInterval(window.autoplay)');
+    for (const bot of bots) bot.waits = true;
+    while (bots[0].room.game.phase !== 'choosing') await sleep(50);
+    return bots[0].room.game;
+  };
+  /** Para onde está, em qualquer etapa: os estados novos do servidor esperam. */
+  const freeze = async () => {
+    isHeld = true;
+    for (const bot of bots) bot.waits = true;
+    return bots[0].room.game;
+  };
+  const resume = async () => {
+    if (isHeld) hold(false);
+    for (const bot of bots) bot.waits = false;
+    await endGame();
+  };
+
   if (isPart(1)) {
     // Tela acesa: Wake Lock no aparelho e vídeo no painel, cujo navegador não tem o recurso
     await panel.waitFor(`document.documentElement.dataset.awake === 'video'`);
@@ -771,30 +802,6 @@ try {
     await endGame();
 
     // Três jogos de decisão: o estado mais cheio de cada um também precisa caber
-    const autoplay = (selector) =>
-      device.evaluate(
-        `window.autoplay = setInterval(() => document.querySelector('${selector}')?.click(), 200)`,
-      );
-    const showGame = async (game) => {
-      const { room } = bots[0];
-      await show(panel, { ...room, you: null, game: { ...game, participating: false } });
-      await show(device, {
-        ...room,
-        you: room.players.find((player) => player.host).id,
-        game: { ...game, participating: true },
-      });
-    };
-    const pause = async () => {
-      await device.evaluate('clearInterval(window.autoplay)');
-      for (const bot of bots) bot.waits = true;
-      while (bots[0].room.game.phase !== 'choosing') await sleep(50);
-      return bots[0].room.game;
-    };
-    const resume = async () => {
-      for (const bot of bots) bot.waits = false;
-      await endGame();
-    };
-
     await play('cave');
     await stage('cave-choosing');
     await autoplay('.doors .option:not(:disabled)');
@@ -902,6 +909,269 @@ try {
   };
 
   const face = (rank, suit) => ({ rank, suit });
+  if (isPart(8)) {
+    // As mesas de cartas mais novas
+    const heart = (rank) => ({ rank, suit: 1 });
+    hold(true);
+    await play('bids');
+    await stage('bids-bidding');
+    hold(false);
+    await stage('bids-trick', 60_000);
+    const bids = await freeze();
+    const called = bids.players.map((playerId, i) => ({ playerId, bid: i % 4 }));
+    await showGame({
+      ...bids,
+      phase: 'playing',
+      bids: called,
+      takerId: null,
+      turn: bids.players[0],
+      trick: bids.players.slice(1).map((playerId, i) => ({ playerId, card: heart(2 + i) })),
+      yourHand: [2, 4, 6, 8, 10, 12, 14].map(heart),
+      options: [0, 1],
+    });
+    await stage('bids-playing', undefined, 'bids-full');
+    await showGame({
+      ...bids,
+      phase: 'reveal',
+      bids: called,
+      turn: null,
+      trick: [],
+      yourHand: [],
+      seats: bids.seats.map((seat, place) => ({ ...seat, cards: 0, score: 2, place })),
+    });
+    await stage('bids-reveal');
+    await resume();
+
+    await play('sevenhalf');
+    await stage('sevenhalf-playing');
+    await stage('sevenhalf-reveal', 60_000);
+    const seven = await freeze();
+    const long = [14, 14, 14, 11, 11, 12, 12, 13].map(heart);
+    await showGame({
+      ...seven,
+      phase: 'playing',
+      hands: seven.hands.map((hand, i) => ({
+        ...hand,
+        cards: i % 2 ? [null, ...long.slice(1)] : long,
+        total: i % 2 ? null : 5.5,
+        status: 'playing',
+        points: null,
+      })),
+    });
+    await stage('sevenhalf-playing', undefined, 'sevenhalf-full');
+    await resume();
+
+    hold(true);
+    await play('trumps');
+    await stage('trumps-calling');
+    hold(false);
+    await stage('trumps-showing', 60_000);
+    const trumps = await freeze();
+    const zoo = { ...trumps, yourHand: [32, 30, 29, 27, 28], yourPick: null };
+    await showGame({
+      ...zoo,
+      phase: 'calling',
+      stat: null,
+      callerId: bots[0].room.players.find((player) => player.host).id,
+      seats: trumps.seats.map((seat) => ({ ...seat, animal: null, isBest: false })),
+    });
+    await stage('trumps-calling', undefined, 'trumps-yours');
+    await showGame({ ...zoo, phase: 'choosing', stat: 0 });
+    await stage('trumps-choosing', undefined, 'trumps-full');
+    await showGame({ ...zoo, phase: 'reveal' });
+    await stage('trumps-reveal');
+    await resume();
+
+    hold(true);
+    await play('escopa');
+    await stage('escopa-playing');
+    const escopa = await freeze();
+    const sevens = [7, 6, 5, 4, 3, 2, 14, 11, 12, 13].map((rank, i) => ({ rank, suit: i % 4 }));
+    const owner = bots[0].room.players.find((player) => player.host).id;
+    const full = escopa.boards.map((board) => ({
+      ...board,
+      turn: Math.max(0, board.players.indexOf(owner)),
+      table: sevens,
+      taken: [14, 12],
+      points: [3, 1],
+      last: { side: 0, card: heart(7), taken: [heart(5), heart(3)], isSweep: true },
+    }));
+    const plays = [
+      { card: 0, takes: [7] },
+      { card: 0, takes: [1, 5] },
+      { card: 0, takes: [2, 4] },
+      { card: 1, takes: [] },
+    ];
+    await showGame({ ...escopa, boards: full, yourHand: [heart(7), heart(2)], yourPlays: plays });
+    await device.evaluate(`document.querySelector('.hand .takes').click()`);
+    await device.waitFor(`document.querySelectorAll('.picks button').length === 3`);
+    await stage('escopa-playing', undefined, 'escopa-full');
+    await showGame({
+      ...escopa,
+      phase: 'reveal',
+      remainingMs: 7_000,
+      boards: full.map((board, i) => ({ ...board, table: [], result: i % 2 })),
+    });
+    await stage('escopa-reveal');
+    await resume();
+  }
+
+  if (isPart(7)) {
+    // Jogos da sala inteira ao mesmo tempo e tabuleiros para todos
+    // Os robôs sentam no mesmo instante: esperam a tela ser conferida.
+    hold(true);
+    await play('chairs');
+    await stage('chairs-dancing');
+    await stage('chairs-sitting');
+    hold(false);
+    await stage('chairs-showing');
+    const chairs = await freeze();
+    const seated = chairs.players.map((playerId, spot) => ({ playerId, spot }));
+    await showGame({
+      ...chairs,
+      phase: 'sitting',
+      alive: chairs.players,
+      places: [],
+      count: 12,
+      chairs: seated,
+    });
+    await stage('chairs-sitting', undefined, 'chairs-full');
+    const places = chairs.players.map((playerId, i) => ({ playerId, place: i + 1 }));
+    await showGame({
+      ...chairs,
+      phase: 'reveal',
+      alive: chairs.players.slice(0, 1),
+      places,
+      chairs: [],
+    });
+    await stage('chairs-reveal');
+    await resume();
+
+    await play('statue');
+    await stage('statue-green');
+    await stage('statue-turning');
+    await stage('statue-red');
+    const statue = await freeze();
+    const runners = statue.players.map((playerId, i) => ({
+      playerId,
+      progress: i < 3 ? 100 : i * 8,
+      running: false,
+      caught: false,
+      place: i < 3 ? i + 1 : null,
+    }));
+    await showGame({ ...statue, phase: 'reveal', runners });
+    await stage('statue-reveal');
+    await resume();
+
+    await play('cups');
+    await stage('cups-showing');
+    await stage('cups-mixing');
+    await stage('cups-choosing');
+    await device.evaluate(`document.querySelector('mv-cups-table button').click()`);
+    await stage('cups-reveal');
+    const cups = await freeze();
+    const bets = cups.players.map((playerId, i) => ({ playerId, option: i % 5, points: 100 }));
+    await showGame({
+      ...cups,
+      phase: 'reveal',
+      cups: 5,
+      swaps: [],
+      start: 2,
+      ball: 2,
+      picks: bets,
+    });
+    await stage('cups-reveal', undefined, 'cups-full');
+    await resume();
+
+    await play('slap');
+    await stage('slap-playing');
+    await stage('slap-showing', 60_000);
+    const slap = await freeze();
+    const slapped = slap.players.map((playerId, i) => ({
+      playerId,
+      reactionMs: 210 + i * 35,
+      points: 10,
+    }));
+    await showGame({ ...slap, phase: 'showing', result: slapped });
+    await stage('slap-showing', undefined, 'slap-full');
+    await resume();
+
+    // Tabuleiros da sala inteira: o fim vem montado, com todas as cores.
+    for (const [id, target] of [
+      ['mines', 'mv-mines-board button:not(:disabled)'],
+      ['dots', 'mv-dots-board .target'],
+    ]) {
+      await play(id);
+      await stage(`${id}-playing`);
+      const { step } = bots[0].room.game;
+      await device.waitFor(`!!document.querySelector('${target}')`, 90_000);
+      await device.evaluate(
+        `document.querySelector('${target}').dispatchEvent(new MouseEvent('click', { bubbles: true }))`,
+      );
+      while (bots[0].room.game.step <= step + 1) await sleep(100);
+      const game = await freeze();
+      const { players } = game;
+      const owners = Array.from({ length: 100 }, (_, i) => (i * 7) % players.length);
+      const full =
+        id === 'mines'
+          ? { cells: owners.map((owner, i) => (i % 5 ? (i % 9) % 6 : 9 + owner)), left: 0 }
+          : { lines: owners.slice(0, 60), boxes: owners.slice(0, 25) };
+      const totals = players.map((playerId, i) => ({ playerId, count: i }));
+      await showGame({ ...game, ...full, phase: 'reveal', turn: null, totals });
+      await stage(`${id}-reveal`);
+      await resume();
+    }
+
+    await play('snakes');
+    await stage('snakes-waiting');
+    await stage('snakes-moving');
+    const snakes = await freeze();
+    const paths = snakes.players.map((playerId, i) => ({
+      playerId,
+      path: [i * 32 + 2, i * 32 + 20 + i],
+      heading: 1,
+      place: i ? 2 : 1,
+    }));
+    await showGame({ ...snakes, phase: 'reveal', snakes: paths });
+    await stage('snakes-reveal');
+    await resume();
+
+    await play('greed');
+    await stage('greed-playing');
+    await stage('greed-reveal', 60_000);
+    const greed = await freeze();
+    const seats = greed.seats.map((seat, i) => ({
+      ...seat,
+      dice: [1, 2, 3, 4, 5, 6],
+      kept: [true, false, false, false, true, false],
+      pot: 1_250,
+      total: 12_350 - i * 50,
+      state: ['rolling', 'stopped', 'bust'][i % 3],
+    }));
+    await showGame({ ...greed, phase: 'playing', seats });
+    await stage('greed-playing', undefined, 'greed-full');
+    await showGame({ ...greed, phase: 'reveal', round: greed.rounds, seats });
+    await stage('greed-reveal', undefined, 'greed-over');
+    await resume();
+
+    await play('letters');
+    await stage('letters-playing');
+    while (!bots[0].room.game.last) await sleep(100);
+    const letters = await freeze();
+    const you = bots[0].room.players.find((player) => player.host).id;
+    const spoken = {
+      ...letters.last,
+      playerId: letters.players[1],
+      word: 'Constantinopolitana 1234',
+    };
+    await showGame({ ...letters, turn: you, last: spoken, vetoes: letters.players.slice(2, 6), canVeto: true }); // prettier-ignore
+    await stage('letters-playing', undefined, 'letters-yours');
+    const ranked = letters.players.map((playerId, i) => ({ playerId, place: i + 1 }));
+    await showGame({ ...letters, phase: 'reveal', turn: null, places: ranked });
+    await stage('letters-reveal');
+    await resume();
+  }
+
   if (isPart(2)) {
     // Quatro em Linha: todas as duplas ao mesmo tempo
     for (const bot of bots) bot.waits = true;
@@ -2000,6 +2270,75 @@ try {
       });
     await device.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await finishPuzzle('path');
+
+    // Sudoku: a casa e depois o número, com o repetido em vermelho
+    const pressCell = (board, cell) =>
+      device.evaluate(`document.querySelectorAll('mv-${board}-board button')[${cell}].click()`);
+    await play('sudoku');
+    await stage('sudoku-playing');
+    const { given } = bots[0].room.game;
+    const digits = `document.querySelectorAll('.digits button')`;
+    const blank = given.indexOf(0);
+    const row = Math.floor(blank / 6) * 6;
+    const repeated = given.slice(row, row + 6).find(Boolean) ?? given[(blank + 6) % 36];
+    const write = async (cell, digit) => {
+      await pressCell('sudoku', cell);
+      await device.waitFor(`!${digits}[0].disabled`);
+      await device.evaluate(`${digits}[${digit - 1}].click()`);
+    };
+    if (repeated) {
+      await write(blank, repeated);
+      await device.waitFor(`!!document.querySelector('mv-sudoku-board .wrong')`);
+    }
+    await stage('sudoku-playing', undefined, 'sudoku-wrong');
+    for (const [cell, digit] of solutionOf(bots[0].room.game).entries())
+      if (!given[cell]) await write(cell, digit);
+    await finishPuzzle('sudoku');
+
+    // Deslize: um toque de verdade; o resto da solução vai direto pela conexão
+    await play('slide');
+    await stage('slide-playing');
+    const tiles = bots[0].room.game.given;
+    const beside = [0, 1, 2].map((x) => Math.floor(tiles.indexOf(0) / 3) * 3 + x).find((cell) => tiles[cell]); // prettier-ignore
+    await pressCell('slide', beside);
+    await device.waitFor(
+      `document.querySelectorAll('mv-slide-board button')[${beside}].className.includes('hole')`,
+    );
+    await sleep(300);
+    const sendCells = (values) =>
+      device.evaluate(
+        `window.lastSocket.send(JSON.stringify({ type: 'game.action', action: { type: 'cells', round: 1, values: ${JSON.stringify(values)} } }))`,
+      );
+    await sendCells(solutionOf(bots[0].room.game));
+    await finishPuzzle('slide');
+
+    // Encanamento: os toques de verdade até a água chegar a todos
+    await play('pipes');
+    await stage('pipes-playing');
+    for (const [cell, turns] of solutionOf(bots[0].room.game).entries())
+      for (let turn = 0; turn < turns; turn++) await pressCell('pipes', cell);
+    await finishPuzzle('pipes');
+
+    // Senha: uma tentativa montada na tela e a lista cheia
+    await play('code');
+    await stage('code-playing');
+    await device.evaluate(`document.querySelectorAll('.palette button')[0].click()`);
+    await device.evaluate(`document.querySelectorAll('.slots button')[0].click()`);
+    for (const symbol of [0, 1, 2, 3])
+      await device.evaluate(`document.querySelectorAll('.palette button')[${symbol}].click()`);
+    await tap(t.codeTry);
+    await device.waitFor(`document.querySelectorAll('.tries li').length === 1`);
+    for (let index = 0; index < 6; index++) await sendCells([index, index, 5, 4]);
+    await device.waitFor(`document.querySelectorAll('.tries li').length === 7`);
+    await stage('code-playing', undefined, 'code-tries');
+    await sendCells([5, 4, 5, 4]);
+    await device.waitFor(`!document.querySelector('.palette')`);
+    for (const bot of bots) {
+      bot.waits = false;
+      bot.play(bot.room.game);
+    }
+    await stage('code-reveal');
+    await endGame();
     for (const bot of bots) bot.waits = false;
 
     // Super Jogo da Velha: a moldura mostra de quem é a vez, no painel e no aparelho
