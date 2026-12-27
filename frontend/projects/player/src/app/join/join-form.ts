@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Logo, I18n, RoomSocket } from '@muvuki/client';
 import { AVATARS, CODE_LENGTH, LIMITS, type Avatar } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
@@ -16,13 +17,15 @@ const PROFILE_KEY = 'muvuki.profile';
 
 @Component({
   selector: 'app-join-form',
-  imports: [Logo, ButtonComponent, FormFieldComponent, FormsModule, InputComponent],
+  imports: [Logo, ButtonComponent, FormFieldComponent, FormsModule, InputComponent, RouterLink],
   templateUrl: './join-form.html',
   styleUrl: './join-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class JoinForm {
   readonly code = input<string>();
+  /** Só cria a sala: não pede código nem repete a escolha. */
+  readonly isNew = input(false);
   protected readonly i18n = inject(I18n);
   protected readonly socket = inject(RoomSocket);
   protected readonly avatars = AVATARS;
@@ -63,6 +66,7 @@ export class JoinForm {
   }
 
   protected create(): void {
+    if (!this.name().trim()) return;
     this.socket.connect({
       type: 'room.create',
       ...this.saveProfile(),

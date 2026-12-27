@@ -17,9 +17,11 @@ const MAX_BUFFERED_BYTES = 1_000_000;
 const BURST = 20;
 /** Só este endereço entra nas buscas: o de teste mostra o mesmo site. */
 const PUBLIC_HOST = 'muvuki.party';
-/** Quem digita o endereço em uma TV quer o painel, e não o site. */
+/** Entre dois registros de conexão recusada: basta um exemplo, e ninguém enche o log de propósito. */
+const REFUSAL_LOG_MS = 10_000;
+/** Quem digita o endereço em uma TV quer o painel, e não o site. `TV` solto cobre os navegadores de Android. */
 const TV_AGENT =
-  /Web0S|SmartTV|SMART-TV|Tizen|NetCast|BRAVIA|Android TV|GoogleTV|Google TV|CrKey|\bAFT|VIDAA|HbbTV|Roku/;
+  /Web0S|SmartTV|SMART-TV|Tizen|NetCast|BRAVIA|GoogleTV|\bTV\b|CrKey|\bAFT|VIDAA|HbbTV|Roku/;
 
 export interface ServerOptions {
   /** Pasta com os builds `panel`, `player` e `site`. Sem ela, só a API e o WebSocket sobem (desenvolvimento). */
@@ -166,20 +168,30 @@ export async function createServer({
     );
   };
 
-  const refuse = (socket: Duplex, status: string) =>
+  let refusalLoggedAt = 0;
+  /** O navegador não conta à página por que foi recusado: o motivo fica no log, sem o IP. */
+  const refuse = (socket: Duplex, status: string, { headers }: IncomingMessage) => {
     socket.end(`HTTP/1.1 ${status}\r\nConnection: close\r\n\r\n`);
+    if (Date.now() - refusalLoggedAt < REFUSAL_LOG_MS) return;
+    refusalLoggedAt = Date.now();
+    const cut = (text = '') => text.slice(0, 300);
+    app.log.warn(
+      { status, origin: cut(headers.origin), agent: cut(headers['user-agent']) },
+      'WebSocket refused',
+    );
+  };
 
   app.server.on('upgrade', (request, socket, head) => {
     socket.on('error', () => socket.destroy());
     const { origin, host } = request.headers;
-    if (request.url !== '/ws') return refuse(socket, '404 Not Found');
+    if (request.url !== '/ws') return refuse(socket, '404 Not Found', request);
     if (!origin || !URL.canParse(origin) || new URL(origin).host !== host)
-      return refuse(socket, '403 Forbidden');
+      return refuse(socket, '403 Forbidden', request);
     const ip = clientIp(request);
     if (sockets.clients.size >= LIMITS.connections)
-      return refuse(socket, '503 Service Unavailable');
+      return refuse(socket, '503 Service Unavailable', request);
     if ((connectionsPerIp.get(ip) ?? 0) >= LIMITS.connectionsPerIp)
-      return refuse(socket, '429 Too Many Requests');
+      return refuse(socket, '429 Too Many Requests', request);
     sockets.handleUpgrade(request, socket, head, (client) => accept(client, ip));
   });
 

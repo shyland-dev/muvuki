@@ -3,6 +3,7 @@ import {
   Logo,
   Confetti,
   Countdown,
+  EffectsMode,
   Elapsed,
   Fullscreen,
   GuideSteps,
@@ -147,6 +148,7 @@ export class RoomPage {
   protected readonly i18n = inject(I18n);
   protected readonly socket = inject(RoomSocket);
   protected readonly sound = inject(Sound);
+  protected readonly effects = inject(EffectsMode);
   protected readonly notice = computed(() => {
     const closed = this.socket.closed();
     const error = this.socket.error();

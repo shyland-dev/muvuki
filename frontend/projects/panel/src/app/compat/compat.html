@@ -10,6 +10,12 @@
       Chromium <strong data-testid="engine">{{ engine }}</strong>
     </p>
     <p>Tela: {{ viewport() }}</p>
+    <p>Aparelho: {{ hardware }}</p>
+    <p>
+      Fluidez: {{ fps() ?? '...' }} quadros/s, efeitos
+      {{ effects.isLight() ? 'leves' : 'completos' }}
+    </p>
+    <p>Armazenamento: {{ storage }}</p>
     <p>
       WebSocket: <strong data-testid="socket">{{ socketLabel() }}</strong>
     </p>
@@ -37,9 +43,9 @@
   </shy-card>
 
   <figure class="qr">
-    <svg [attr.viewBox]="qr.viewBox" role="img" aria-label="QR Code desta página">
-      <path [attr.d]="qr.path" />
+    <svg [attr.viewBox]="qr().viewBox" role="img" aria-label="QR Code com este diagnóstico">
+      <path [attr.d]="qr().path" />
     </svg>
-    <figcaption>Leia com o celular</figcaption>
+    <figcaption>Leia com o celular para copiar este diagnóstico</figcaption>
   </figure>
 </main>

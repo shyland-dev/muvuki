@@ -96,7 +96,7 @@ ${body}
 }
 
 const buttons = (site) => `<p class="actions">
-          <a class="button devices" href="/play/">${escape(site.withoutPanel)}</a>
+          <a class="button devices" href="/play/new">${escape(site.withoutPanel)}</a>
           <a class="button screen" href="/panel/">${escape(site.onPanel)}</a>
         </p>`;
 
