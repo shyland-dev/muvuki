@@ -201,7 +201,7 @@ export class FleetGame extends Game {
         shots.add(cell);
         this.last[target].push(cell);
         this.tally.add(id, 'right', ship ? 1 : 0, 1);
-        if (ship) this.award(id, PER_HIT + (this.isSunk(target, ship) ? PER_SUNK : 0));
+        if (ship) this.award(id, PER_HIT + (this.isSunk(target, ship) ? PER_SUNK : 0), 'hits');
       }
     }
     this.phase = 'showing';
@@ -218,7 +218,7 @@ export class FleetGame extends Game {
 
   private close(winner: Team | null, now: number): void {
     this.winner = winner;
-    if (winner !== null) for (const id of this.sides[winner]) this.award(id, PER_WIN);
+    if (winner !== null) for (const id of this.sides[winner]) this.award(id, PER_WIN, 'win');
     this.endRound();
     this.phase = 'reveal';
     this.deadline = now + REVEAL_MS;

@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import type { MatchRounds } from '@muvuki/shared';
+import type { MatchRounds, PlayerPoints } from '@muvuki/shared';
 import { I18n } from './i18n/i18n';
 import { PlayerChip } from './player-chip';
+import { PointParts } from './point-parts';
 
 /** Soma das rodadas encerradas, do maior para o menor. */
 export function matchTotals(rounds: MatchRounds): { playerId: string; points: number }[] {
@@ -19,7 +20,7 @@ const COLUMNS = 5;
 /** Tabela da partida: pontos de cada jogador por rodada e o total. */
 @Component({
   selector: 'mv-match-scores',
-  imports: [PlayerChip],
+  imports: [PlayerChip, PointParts],
   template: `
     <table [class.compact]="isCompact()">
       <thead>
@@ -34,15 +35,28 @@ const COLUMNS = 5;
       <tbody>
         @for (row of rows(); track row.playerId) {
           <tr>
-            <th scope="row"><mv-player [mini]="isCompact()" [playerId]="row.playerId" /></th>
+            <th scope="row">
+              {{ i18n.text().place(row.position) }}
+              <mv-player [mini]="isCompact()" [playerId]="row.playerId" />
+            </th>
             @for (points of row.rounds; track $index) {
               <td [class.best]="points > 0 && points === best()[$index]">{{ points }}</td>
             }
             <td class="total">{{ row.points }}</td>
           </tr>
+          @if (points().length) {
+            <tr>
+              <td class="why" [colSpan]="columns().length + 2">
+                <mv-point-parts [playerId]="row.playerId" [from]="points()" />
+              </td>
+            </tr>
+          }
         }
       </tbody>
     </table>
+    @if (hasTie()) {
+      <p>{{ i18n.text().tieNote }}</p>
+    }
   `,
   styles: `
     table {
@@ -68,9 +82,23 @@ const COLUMNS = 5;
     }
 
     th[scope='row'] {
-      max-width: calc(var(--shy-responsive-unit) * 70);
+      max-width: calc(var(--shy-responsive-unit) * 84);
       padding-left: 0;
       text-align: left;
+    }
+
+    .why {
+      padding-top: 0;
+      padding-bottom: calc(var(--shy-responsive-unit) * 4);
+      padding-left: 0;
+      text-align: left;
+    }
+
+    p {
+      margin-top: calc(var(--shy-responsive-unit) * 2);
+      margin-bottom: 0;
+      color: var(--shy-color-text-muted);
+      font-size: calc(var(--shy-responsive-unit) * 7);
     }
 
     .best {
@@ -87,6 +115,8 @@ const COLUMNS = 5;
 export class MatchScores {
   readonly rounds = input.required<MatchRounds>();
   readonly limit = input(COLUMNS);
+  /** De onde vieram os pontos. Vazio: a tabela só mostra os números. */
+  readonly points = input<readonly PlayerPoints[]>([]);
   protected readonly i18n = inject(I18n);
   protected readonly columns = computed(() =>
     this.rounds()
@@ -101,12 +131,17 @@ export class MatchScores {
     ),
   );
   protected readonly rows = computed(() =>
-    matchTotals(this.rounds()).map((total) => ({
+    matchTotals(this.rounds()).map((total, _, all) => ({
       ...total,
+      // Quem empata divide a posição.
+      position: all.filter((other) => other.points > total.points).length + 1,
       rounds: this.columns().map(
         (column) =>
           this.rounds()[column]!.find((entry) => entry.playerId === total.playerId)?.points ?? 0,
       ),
     })),
+  );
+  protected readonly hasTie = computed(
+    () => new Set(this.rows().map(({ position }) => position)).size < this.rows().length,
   );
 }

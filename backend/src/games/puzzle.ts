@@ -63,9 +63,8 @@ export abstract class PuzzleGame<
       const bonuses = this.speedBonus(isRight);
       this.noteAnswers(isRight);
       for (const id of this.solved) {
-        const points = SOLVED + (bonuses.get(id) ?? 0);
-        this.earned.set(id, points);
-        this.award(id, points);
+        const speed = bonuses.get(id) ?? 0;
+        this.earned.set(id, this.awardParts(id, { right: SOLVED, speed }));
       }
       this.endRound();
       this.phase = 'reveal';

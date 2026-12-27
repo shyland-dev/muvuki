@@ -137,7 +137,7 @@ export class RaceGame extends Game {
     const cell = this.cells.get(id)!;
     if (kind === 'boost') this.cells.set(id, Math.min(LAST, cell + 2));
     if (kind === 'trap') this.cells.set(id, Math.max(0, cell - 2));
-    if (kind === 'star') this.award(id, PER_STAR);
+    if (kind === 'star') this.award(id, PER_STAR, 'bonus');
     if (kind !== 'swap') return;
     // Troca com quem está logo à frente, menos com quem já chegou.
     const [ahead] = [...this.cells]
@@ -160,7 +160,8 @@ export class RaceGame extends Game {
     const best = Math.max(...this.cells.values());
     for (const [id, cell] of this.cells) {
       if (cell === best) this.winners.push(id);
-      this.award(id, cell === best ? PER_FINISH : cell * PER_CELL);
+      if (cell === best) this.award(id, PER_FINISH, 'win');
+      else this.award(id, cell * PER_CELL, 'cells');
     }
     this.endRound();
     this.frames = [this.frame()];

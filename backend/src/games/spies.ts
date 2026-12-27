@@ -137,7 +137,7 @@ export class SpiesGame extends Game {
     const isRight = word.owner === this.turn;
     for (const [id, vote] of this.votes)
       if (vote === option) this.tally.add(id, 'right', isRight ? 1 : 0, 1);
-    if (isRight) for (const id of this.sides[this.turn]) this.award(id, PER_WORD);
+    if (isRight) for (const id of this.sides[this.turn]) this.award(id, PER_WORD, 'right');
     const rival: Team = this.turn ? 0 : 1;
     if (word.owner === 'bomb') return this.close(rival, now);
     for (const team of [0, 1] as const) if (!this.left(team)) return this.close(team, now);
@@ -168,7 +168,7 @@ export class SpiesGame extends Game {
 
   private close(winner: Team | null, now: number): void {
     this.winner = winner;
-    if (winner !== null) for (const id of this.sides[winner]) this.award(id, PER_ROUND);
+    if (winner !== null) for (const id of this.sides[winner]) this.award(id, PER_ROUND, 'win');
     this.endRound();
     this.votes.clear();
     this.phase = 'reveal';

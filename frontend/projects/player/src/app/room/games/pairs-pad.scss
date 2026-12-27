@@ -1,0 +1,30 @@
+:host {
+  display: contents;
+}
+mv-four-board,
+mv-ultimate-board {
+  max-width: calc(var(--shy-responsive-unit) * 240);
+  margin-right: auto;
+  margin-left: auto;
+}
+@media (min-aspect-ratio: 18/10) {
+  mv-four-board {
+    max-width: calc(var(--shy-responsive-unit) * 120);
+  }
+
+  /* O tabuleiro grande fica ao lado do texto, inteiro na altura da tela: rolar na própria vez atrapalha. */
+  :host(.tall) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: repeat(4, auto) 1fr;
+    row-gap: calc(var(--shy-responsive-unit) * 6);
+    column-gap: calc(var(--shy-responsive-unit) * 10);
+  }
+  :host(.tall) mv-ultimate-board {
+    grid-row-start: 1;
+    grid-row-end: 6;
+    grid-column-start: 2;
+    width: calc(var(--shy-dynamic-height-unit) * 86);
+    max-width: none;
+  }
+}

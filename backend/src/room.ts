@@ -503,6 +503,8 @@ export class Room {
       this.gameId = saved.gameId;
       this.results = saved.results && {
         ...saved.results,
+        // Falta nas salas guardadas por versões anteriores.
+        points: saved.results.points ?? [],
         highlights: saved.results.highlights.map(({ playerId, items }) => ({
           playerId,
           items: items.filter((item) => HIGHLIGHT_KINDS.includes(item.kind)),
@@ -939,6 +941,7 @@ export class Room {
       scores,
       durationMs,
       rounds: this.game!.history,
+      points: this.game!.explained,
       highlights: tally.highlights(scores.map((entry) => entry.playerId)),
     };
     this.game = null;
@@ -1272,6 +1275,7 @@ export class Room {
       match: this.game && {
         elapsedMs: now - this.gameStartedAt,
         rounds: this.game.history,
+        points: this.game.explained,
       },
       results: this.results,
       history: playing ? [] : this.history,

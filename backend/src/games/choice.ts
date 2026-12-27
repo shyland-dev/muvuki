@@ -122,8 +122,15 @@ export class ChoiceGame extends Game {
     const entries = this.context.players.map((playerId) => {
       const bet = this.bets.get(playerId) ?? null;
       const { right, wrong } = bet === null ? { right: CORRECT, wrong: 0 } : TRUTH_BETS[bet]!;
-      const points = isRight(playerId) ? right + (bonuses.get(playerId) ?? 0) : wrong;
-      this.award(playerId, points);
+      const points = this.awardParts(
+        playerId,
+        isRight(playerId)
+          ? {
+              [this.round.correct ? 'right' : 'majority']: right,
+              speed: bonuses.get(playerId) ?? 0,
+            }
+          : { wrong },
+      );
       const choice = this.choices.get(playerId) ?? null;
       return { playerId, choice, bet, timeMs: this.timeOf(playerId), points };
     });

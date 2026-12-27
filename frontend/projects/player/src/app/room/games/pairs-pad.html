@@ -1,0 +1,35 @@
+@let t = i18n.text();
+<p class="lead">{{ t.games[game().id].name }} {{ game().round }}/{{ game().rounds }}</p>
+@if (board(); as board) {
+  <p class="lead">{{ t.fourAgainst }} <mv-player [playerId]="rival()" /></p>
+  <h1 class="headline" role="status">
+    @if (board.result === 'draw') {
+      {{ t.fourDraw }}
+    } @else if (board.result !== null) {
+      {{ board.players[board.result] === you() ? t.fourYouWon : t.fourYouLost }}
+    } @else {
+      {{ isYourTurn() ? t.fourYourTurn : t.fourTheirTurn }}
+      <mv-countdown [remainingMs]="board.remainingMs" /> s
+    }
+  </h1>
+  @if (isUltimate(board)) {
+    @if (isYourTurn()) {
+      <p class="lead">{{ board.target === null ? t.ultimateFree : t.ultimateTarget }}</p>
+    }
+    <mv-ultimate-board [board]="board" [playable]="isYourTurn()" (pick)="play($event)" />
+  } @else {
+    <mv-four-board [board]="board" [playable]="isYourTurn()" (pick)="play($event)" />
+  }
+} @else {
+  <p class="secret">{{ t.fourYouRest }}</p>
+  @for (board of game().boards; track board.players[0]) {
+    <p class="lead">
+      <mv-player [playerId]="board.players[0]" /> × <mv-player [playerId]="board.players[1]" />
+    </p>
+    @if (isUltimate(board)) {
+      <mv-ultimate-board [board]="board" />
+    } @else {
+      <mv-four-board [board]="board" />
+    }
+  }
+}

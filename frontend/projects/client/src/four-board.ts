@@ -7,7 +7,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { FOUR, type FourBoard } from '@muvuki/shared';
+import { FOUR, type PairBoard } from '@muvuki/shared';
 import { RoomSocket } from './room-socket';
 import { I18n } from './i18n/i18n';
 
@@ -110,17 +110,14 @@ import { I18n } from './i18n/i18n';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FourBoardView {
-  readonly board = input.required<FourBoard>();
+  readonly board = input.required<PairBoard>();
   readonly playable = input(false, { transform: booleanAttribute });
   readonly pick = output<number>();
   protected readonly i18n = inject(I18n);
   private readonly socket = inject(RoomSocket);
   protected readonly columns = Array.from({ length: FOUR.columns }, (_, column) => column);
   protected readonly colors = computed(() =>
-    this.board().players.map((id) => {
-      const player = this.socket.room()?.players.find((item) => item.id === id);
-      return `var(--muvuki-player-${player?.color ?? 0})`;
-    }),
+    this.board().players.map((id) => this.socket.colorOf(id)),
   );
   protected readonly row = (index: number) => Math.floor(index / FOUR.columns);
 }

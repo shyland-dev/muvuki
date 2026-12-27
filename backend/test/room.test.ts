@@ -32,6 +32,8 @@ import type {
   TreasureView,
   TugView,
   TycoonView,
+  UltimateBoard,
+  UltimateView,
   Vote,
 } from '@muvuki/shared';
 import {
@@ -41,6 +43,7 @@ import {
   MEMORY_PAIRS,
   REACTIONS,
   TOURNAMENT,
+  openCells,
   type SeenQuestions,
 } from '@muvuki/shared';
 import { giveAwards } from '../src/awards.ts';
@@ -56,6 +59,8 @@ import { BLUFF_QUESTIONS } from '../src/games/bluff-questions.ts';
 import { placeShips } from '../src/games/fleet.ts';
 import { auctionWinner, clueFor } from '../src/games/auction.ts';
 import { landing, lineAt } from '../src/games/four.ts';
+import type { GameContext } from '../src/games/game.ts';
+import { UltimateGame, place } from '../src/games/ultimate.ts';
 import { buildMaze } from '../src/games/maze.ts';
 import { raceMoves } from '../src/games/race.ts';
 import { buildIsland, candidates } from '../src/games/treasure.ts';
@@ -1648,6 +1653,93 @@ test('four in a row: pairs play at the same time, the odd one rests and slow tur
   assert.ok(score(resting!) >= 50);
 });
 
+const emptyUltimate: UltimateBoard = {
+  players: ['a', 'b'],
+  cells: Array(81).fill(0),
+  owners: Array(9).fill(0),
+  target: null,
+  last: null,
+  turn: 0,
+  moves: 0,
+  remainingMs: 0,
+  result: null,
+  line: [],
+};
+
+test('ultimate: a move picks the next small board, and a decided one frees the choice', () => {
+  assert.equal(openCells(emptyUltimate).length, 81);
+  // Casa 2 do tabuleiro 4: o outro joga no tabuleiro 2.
+  const sent = place(emptyUltimate, 4 * 9 + 2);
+  assert.equal(sent.target, 2);
+  assert.deepEqual(openCells(sent), [18, 19, 20, 21, 22, 23, 24, 25, 26]);
+  // Vencer o tabuleiro 0 pela casa 0 manda para ele mesmo, já decidido: escolha livre, menos nele.
+  const cells = emptyUltimate.cells.with(1, 1).with(2, 1);
+  const free = place({ ...emptyUltimate, cells }, 0);
+  assert.equal(free.owners[0], 1);
+  assert.equal(free.target, null);
+  assert.equal(openCells(free).length, 72);
+});
+
+test('ultimate: three small boards in a row win, and ties belong to nobody', () => {
+  const cells = emptyUltimate.cells.with(18, 1).with(19, 1);
+  const owned = (owners: number[]) => place({ ...emptyUltimate, cells, owners }, 20);
+  const won = owned([1, 1, 0, 0, 0, 0, 0, 0, 0]);
+  assert.equal(won.result, 0);
+  assert.deepEqual(won.line, [0, 1, 2]);
+  assert.equal(owned([3, 3, 0, 0, 0, 0, 0, 0, 0]).result, null);
+  assert.equal(owned([2, 1, 0, 1, 2, 2, 2, 1, 1]).result, 'draw');
+  // Um tabuleiro cheio e sem linha não é de ninguém.
+  const full = [1, 2, 1, 1, 2, 2, 2, 1, 0];
+  assert.equal(place({ ...emptyUltimate, cells: [...full, ...Array(72).fill(0)] }, 8).owners[0], 3);
+});
+
+test('ultimate: only the player on turn moves, only where allowed, and who left stops delaying', () => {
+  const players = ['Ana', 'Bia'].map(join);
+  play('ultimate', players);
+  const board = () => (screen.room.game as UltimateView).boards[0]!;
+  const [first, second] = board().players.map((id) =>
+    players.find((peer) => peer.room.you === id)!,
+  );
+  const mark = (peer: FakePeer, option: number) =>
+    peer.say({ type: 'game.action', action: { type: 'choose', round: board().moves, option } });
+  mark(second!, 0);
+  assert.equal(board().moves, 0);
+  mark(first!, 2);
+  assert.equal(board().target, 2);
+  mark(second!, 0);
+  assert.equal(board().moves, 1);
+  mark(second!, 18);
+  assert.equal(board().moves, 2);
+  // Sem ninguém jogando, as duas primeiras jogadas de cada um usam o tempo todo, e as outras não.
+  for (let second = 0; second < 84; second++) mock.timers.tick(1_000);
+  const { moves } = board();
+  for (let second = 0; second < 21; second++) mock.timers.tick(1_000);
+  assert.ok(board().moves >= moves + 3);
+});
+
+test('ultimate: a robot takes the winning cell and beats random moves', () => {
+  let seed = 7;
+  const random = () => (seed = (seed * 48_271) % 2_147_483_647) / 2_147_483_647;
+  const context = {
+    players: ['a', 'b'],
+    rules: { seconds: 20, rounds: 1 },
+    random,
+  } as unknown as GameContext;
+  let wins = 0;
+  for (let match = 0; match < 6; match++) {
+    const game = new UltimateGame(context, 0);
+    const view = () => game.view(null, 0);
+    while (view().phase === 'playing') {
+      const { players, turn } = view().boards[0]!;
+      const id = players[turn];
+      game.act(id, game.robotMove(id, id === 'a' ? 1 : 0)!.action(), 0);
+    }
+    const { players, result } = view().boards[0]!;
+    if (result !== null && result !== 'draw' && players[result] === 'a') wins++;
+  }
+  assert.ok(wins >= 5, `won ${wins} of 6`);
+});
+
 test('conquest: a right answer takes a touching cell, and the screen has no question', () => {
   const [ana, bia] = [join('Ana'), join('Bia')];
   play('conquest', [ana, bia]);
@@ -2655,4 +2747,34 @@ test('telephone: albums change hands and end in likes', () => {
   assert.ok(liked >= 6);
   const points = screen.room.results!.scores.reduce((sum, score) => sum + score.points, 0);
   assert.equal(points, liked * 50);
+});
+
+test('the scoreboard explains every point, and only of finished rounds', () => {
+  const players = ['Ana', 'Bia'].map(join);
+  play('conquest', players);
+  while (screen.room.game) {
+    const { rounds, points } = screen.room.match!;
+    for (const { playerId, parts } of points) {
+      const total = rounds
+        .flat()
+        .reduce((sum, e) => sum + (e.playerId === playerId ? e.points : 0), 0);
+      assert.equal(
+        parts.reduce((sum, part) => sum + part.points, 0),
+        total,
+      );
+    }
+    for (const peer of players) {
+      const { step, challenge, targets } = peer.room.game as ConquestView;
+      const option = challenge ? 0 : (targets[0] ?? 0);
+      peer.say({ type: 'game.action', action: { type: 'choose', round: step, option } });
+    }
+    mock.timers.tick(1_000);
+  }
+  const { points, scores } = screen.room.results!;
+  assert.ok(points.some(({ parts }) => parts.some(({ reason }) => reason === 'cells')));
+  for (const { playerId, parts } of points)
+    assert.equal(
+      parts.reduce((sum, part) => sum + part.points, 0),
+      scores.find((entry) => entry.playerId === playerId)!.points,
+    );
 });

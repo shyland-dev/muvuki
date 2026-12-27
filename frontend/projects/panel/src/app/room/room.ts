@@ -4,8 +4,11 @@ import {
   Confetti,
   Countdown,
   Elapsed,
+  Fullscreen,
   GuideSteps,
   GameIcon,
+  PointParts,
+  TurnFrame,
   Highlights,
   I18n,
   KeepAwake,
@@ -59,7 +62,7 @@ import { SpiesStage } from './games/spies-stage';
 import { ShipStage } from './games/ship-stage';
 import { MazeStage } from './games/maze-stage';
 import { SilentStage } from './games/silent-stage';
-import { FourStage } from './games/four-stage';
+import { PairsStage } from './games/pairs-stage';
 import { ConquestStage } from './games/conquest-stage';
 import { DefuseStage } from './games/defuse-stage';
 import { TuneStage } from './games/tune-stage';
@@ -67,13 +70,6 @@ import { DrawStage } from './games/draw-stage';
 import { FriendsStage } from './games/friends-stage';
 import { Lobby } from './lobby';
 import { ShowRoom } from './show-room';
-
-/** O Chromium 68 só tem o nome com prefixo. */
-function enterFullscreen(): void {
-  const page = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
-  if (page.requestFullscreen) page.requestFullscreen().catch(() => undefined);
-  else page.webkitRequestFullscreen?.();
-}
 
 @Component({
   selector: 'app-room',
@@ -107,7 +103,9 @@ function enterFullscreen(): void {
     ShipStage,
     MazeStage,
     SilentStage,
-    FourStage,
+    PairsStage,
+    PointParts,
+    TurnFrame,
     ConquestStage,
     EscapeStage,
     DefuseStage,
@@ -175,9 +173,10 @@ export class RoomPage {
 
   constructor() {
     inject(KeepAwake);
+    const fullscreen = inject(Fullscreen);
     // O primeiro toque ou tecla põe a página em tela cheia: some a barra do navegador e o vídeo do `KeepAwake` cobre a tela.
     for (const event of ['click', 'keydown'])
-      document.addEventListener(event, enterFullscreen, { once: true });
+      document.addEventListener(event, () => fullscreen.enter(), { once: true });
     if (this.socket.session()) this.socket.connect();
   }
 

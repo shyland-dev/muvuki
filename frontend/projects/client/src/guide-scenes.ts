@@ -1,5 +1,5 @@
 import type { ColorCard, GameId, Localized, Sea, SuitCard } from '@muvuki/shared';
-import { FISH, type Art } from './guide-art';
+import { FISH, superBoard, type Art } from './guide-art';
 
 /** Uma situação do jogo: as peças, da esquerda para a direita, e o que acontece. */
 export interface Scene {
@@ -882,6 +882,44 @@ export const SCENES: Record<GameId, readonly Scene[]> = {
       'Tabuleiro cheio sem linha: empate, 50 para cada um.',
       'Full board, no line: a tie, 50 each.',
       'Tablero lleno sin línea: empate, 50 para cada uno.',
+    ),
+  ],
+  ultimate: [
+    yes(
+      [grid('XXX', 'OO.', '...')],
+      'Três em linha: o tabuleiro pequeno é seu.',
+      'Three in a row: the small board is yours.',
+      'Tres en línea: el tablero pequeño es tuyo.',
+    ),
+    say(
+      [{ ultimate: superBoard({ 4: '..X......' }, '', 2, 38) }],
+      'Jogou no canto de cima à direita? O rival vai para o tabuleiro desse canto.',
+      'Played the top right cell? Your rival goes to the top right board.',
+      '¿Jugaste arriba a la derecha? El rival va al tablero de esa esquina.',
+    ),
+    say(
+      [{ ultimate: superBoard({ 4: 'X........' }, 'O........', null, 36) }],
+      'O tabuleiro de destino já acabou? A escolha é livre.',
+      'Is that board already finished? Then play anywhere.',
+      '¿Ese tablero ya terminó? Se juega donde sea.',
+    ),
+    yes(
+      [{ ultimate: superBoard({}, 'XO.OX...X', -1) }],
+      'Três tabuleiros seus em linha: venceu o jogo!',
+      'Three of your boards in a row: you win the game!',
+      'Tres tableros tuyos en línea: ¡ganaste el juego!',
+    ),
+    no(
+      [{ ultimate: superBoard({ 2: 'OO.......', 4: '..X......' }, '', 2, 38) }],
+      'Cuidado: não mande o rival para onde ele já tem duas.',
+      'Careful: do not send your rival where they already have two.',
+      'Cuidado: no mandes al rival a donde ya tiene dos.',
+    ),
+    say(
+      [people(['+50', '+50'])],
+      'Acabaram as casas sem ninguém fechar a linha: empate, 50 para cada um.',
+      'No cells left and no line: a tie, 50 each.',
+      'Se acabaron las casillas sin línea: empate, 50 para cada uno.',
     ),
   ],
   conquest: [

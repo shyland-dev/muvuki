@@ -1,10 +1,11 @@
 @let t = i18n.text();
 <header class="stage-header">
-  <span>{{ t.games.four.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <span>{{ t.games[game().id].name }} {{ game().round }}/{{ game().rounds }}</span>
 </header>
 <section class="stage-center">
   <div
     class="boards"
+    [class.tall]="game().id === 'ultimate'"
     [class.one]="game().boards.length === 1"
     [class.square]="game().boards.length === 4"
     [class.many]="game().boards.length > 3"
@@ -23,7 +24,13 @@
             </span>
           }
         </p>
-        <mv-four-board [board]="board" />
+        <div class="table" [style.color]="colorOf(board)">
+          @if (isUltimate(board)) {
+            <mv-ultimate-board [board]="board" />
+          } @else {
+            <mv-four-board [board]="board" />
+          }
+        </div>
         <p class="state">
           @if (board.result === null) {
             <mv-countdown [remainingMs]="board.remainingMs" />

@@ -166,7 +166,7 @@ export class BossGame extends Game {
     if (isRight) {
       fighter.hits++;
       this.life--;
-      this.award(playerId, PER_HIT);
+      this.award(playerId, PER_HIT, 'hits');
       if (this.life <= 0) this.end(true, now);
     } else {
       fighter.lockedUntil = now + LOCK_MS;
@@ -180,7 +180,7 @@ export class BossGame extends Game {
     for (const id of this.context.players) {
       if (this.defenses.get(id) === this.attackColor) {
         this.fighters.get(id)!.blocks++;
-        this.award(id, PER_BLOCK);
+        this.award(id, PER_BLOCK, 'hits');
         this.tally.add(id, 'blocks', 1);
       } else damage += UNBLOCKED / this.context.players.length;
     }
@@ -197,7 +197,7 @@ export class BossGame extends Game {
 
   private end(won: boolean, now: number): void {
     this.won = won;
-    if (won) for (const id of this.context.players) this.award(id, PER_BOSS);
+    if (won) for (const id of this.context.players) this.award(id, PER_BOSS, 'win');
     this.endRound();
     this.phase = 'reveal';
     this.deadline = now + REVEAL_MS;

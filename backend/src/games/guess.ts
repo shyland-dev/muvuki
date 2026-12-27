@@ -96,8 +96,8 @@ export class GuessGame extends Game {
       const accuracy = Math.round(100 * Math.max(0, 1 - error / tolerance));
       this.tally.add(playerId, 'accuracy', accuracy);
       if (error === best) this.tally.add(playerId, 'closest', 1);
-      const points = accuracy + (bonuses.get(playerId) ?? 0);
-      this.award(playerId, points);
+      const closest = bonuses.get(playerId) ?? 0;
+      const points = this.awardParts(playerId, { accuracy, closest });
       return {
         playerId,
         guess: this.guesses.get(playerId)!,

@@ -49,7 +49,7 @@ export class EscapeGame extends Game {
       if (this.deadline <= now) this.end(false, now);
       return;
     }
-    for (const id of this.context.players) this.award(id, PER_LOCK);
+    for (const id of this.context.players) this.award(id, PER_LOCK, 'mission');
     this.opened++;
     this.step++;
     if (this.opened === this.puzzles.length) this.end(true, now);
@@ -126,7 +126,7 @@ export class EscapeGame extends Game {
     this.won = won;
     this.holders.clear();
     for (const id of this.context.players) {
-      if (won) this.award(id, PER_ESCAPE);
+      if (won) this.award(id, PER_ESCAPE, 'win');
       this.tally.add(id, 'opened', this.opened, this.puzzles.length);
     }
     this.endRound();
