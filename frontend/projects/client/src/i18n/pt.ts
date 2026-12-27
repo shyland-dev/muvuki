@@ -11,6 +11,7 @@ import type {
   Vote,
   GameTag,
   TableView,
+  PenaltyResult,
   PokerMove,
 } from '@muvuki/shared';
 import type { ClientError } from '../room-socket';
@@ -209,6 +210,12 @@ export const pt = {
     yacht: { name: 'General', description: 'Jogue os dados, guarde os bons e encha a cartela.' },
     liar: { name: 'Mentiroso', description: 'Aposte nos dados que ninguém vê. Ou duvide!' },
     sticks: { name: 'Porrinha', description: 'Quantos palitos há em todas as mãos?' },
+    ludo: { name: 'Ludo', description: 'Jogue o dado, capture e leve suas peças ao centro.' },
+    mancala: { name: 'Mancala', description: 'Semeie, capture e encha o seu depósito.' },
+    penalty: {
+      name: 'Pênaltis',
+      description: 'Escolha o canto, pule no gol e saia para o abraço.',
+    },
     rps: {
       name: 'Pedra, Papel e Tesoura',
       description: 'Mata-mata: quem perde vira torcida do vencedor.',
@@ -333,6 +340,8 @@ export const pt = {
     money: 'Dinheiro',
     place: 'Colocação',
     dice: 'Dados',
+    goal: 'Gols',
+    save: 'Defesas',
     bonus: 'Bônus',
     wrong: 'Erros',
   } as Record<PointReason, string>,
@@ -602,6 +611,42 @@ export const pt = {
   pokerLoan: (count: number) => `${count} emprestadas`,
   pokerWon: (count: number) => `Você ganhou ${count}!`,
   pokerShow: 'Mostrando as cartas',
+  // Ludo
+  ludoRoll: 'Jogar o dado',
+  ludoPick: 'Qual peça anda?',
+  ludoFront: 'Peça da frente',
+  ludoBack: 'Peça de trás',
+  ludoLeave: 'Tirar da base',
+  ludoHit: 'Voltou para a base!',
+  ludoStuck: 'Sem jogada',
+  ludoWalks: 'está andando',
+  // Mancala
+  mancalaPick: 'Escolha uma casa do seu lado, a de baixo',
+  mancalaScore: 'O seu depósito é o da direita',
+  mancalaAgain: 'Caiu no depósito: joga de novo!',
+  mancalaTook: (count: number) => `Capturou ${count}!`,
+  mancalaPit: (pit: number, count: number) => `Casa ${pit}, ${count} sementes`,
+  // Pênaltis
+  penaltyKick: 'Onde você chuta?',
+  penaltyDive: 'Para onde você pula?',
+  penaltyKeeper: 'No gol:',
+  penaltyKicker: 'Quem chuta:',
+  penaltyYou: 'No seu gol:',
+  penaltyHint: 'Alto passa pelo goleiro, mas pode ir para fora.',
+  penaltyResults: { goal: 'Gol!', saved: 'Defendeu!', missed: 'Para fora!' } as Record<
+    PenaltyResult,
+    string
+  >,
+  penaltyZones: [
+    'Alto à esquerda',
+    'Alto no meio',
+    'Alto à direita',
+    'Baixo à esquerda',
+    'Baixo no meio',
+    'Baixo à direita',
+  ],
+  penaltySides: ['Esquerda', 'Meio', 'Direita'],
+  penaltyTotals: (goals: number, saves: number) => `Seus gols: ${goals} · Suas defesas: ${saves}`,
   // Presidente
   presidentClear: 'Mesa limpa',
   presidentOwner: 'dono da mesa',
@@ -1472,6 +1517,21 @@ export const pt = {
       'Todos escondem de zero a três palitos na mão.',
       'Um por vez, digam o total de palitos da roda, sem repetir número.',
       'As mãos abrem. Acertar vale 100, e o mais perto leva 50.',
+    ],
+    ludo: [
+      'Jogue o dado e ande com uma das suas duas peças.',
+      'Cair em cima de um rival manda a peça dele para a base e dá mais uma jogada.',
+      'Vence quem levar as duas peças ao centro primeiro.',
+    ],
+    mancala: [
+      'Um contra um. Escolha uma casa sua e semeie para a direita, uma semente em cada casa.',
+      'Terminar no seu depósito dá outra jogada. Terminar em uma casa sua vazia captura as da frente.',
+      'Quem juntar mais sementes vence.',
+    ],
+    penalty: [
+      'Todos chutam e defendem na mesma rodada.',
+      'Baixo entra se o goleiro errar o lado. Alto passa por ele, mas pode ir para fora.',
+      'Cada gol e cada defesa vale 50 pontos.',
     ],
     rps: [
       'Todos jogam ao mesmo tempo, cada um com um adversário.',

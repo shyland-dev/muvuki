@@ -1,7 +1,14 @@
 import type { DuelBoardView, FleetView, GameView, GolfView, RoomView } from '@muvuki/shared';
 import type { Scene } from './tunes';
 
-const DUEL_BOARDS: readonly string[] = ['four', 'ultimate', 'chess', 'checkers', 'reversi'];
+const DUEL_BOARDS: readonly string[] = [
+  'four',
+  'ultimate',
+  'chess',
+  'checkers',
+  'reversi',
+  'mancala',
+];
 const isPairs = (game: GameView): game is DuelBoardView => DUEL_BOARDS.includes(game.id);
 
 export type Cue =
@@ -281,6 +288,15 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
     case 'president':
       if (before.id !== 'president' || after.step === before.step) return [];
       return [after.top && after.top.playerId === before.turn ? 'flip' : 'answer'];
+    case 'ludo': {
+      if (before.id !== 'ludo') return [];
+      const moved = after.tables.filter((table, i) => table.step !== before.tables[i]?.step);
+      if (moved.some(({ move }) => move?.hits.length)) return ['boom'];
+      if (moved.some(({ phase }) => phase === 'over')) return ['right'];
+      return moved.some(({ die }) => die) ? ['flip'] : [];
+    }
+    case 'penalty':
+      return grew((game) => (game.id === 'penalty' ? game.ready.length : 0)) ? ['answer'] : [];
     case 'yacht': {
       const marked = (game: GameView) =>
         game.id === 'yacht' ? game.seats.filter(({ line }) => line !== null).length : 0;
@@ -327,6 +343,7 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
     case 'chess':
     case 'checkers':
     case 'reversi':
+    case 'mancala':
       if (grew((game) => (isPairs(game) ? game.boards.filter((b) => b.result !== null).length : 0)))
         return ['right'];
       return grew((game) =>

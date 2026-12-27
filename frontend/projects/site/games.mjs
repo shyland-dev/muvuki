@@ -238,6 +238,21 @@ export const GAME_PAGES = {
     'Brazil’s loudest card game: turned card, manilhas, the hand of eleven and plenty of bluffing. Play in pairs or one on one, at several tables at once, with every raise shown big on the panel so everyone feels the pressure.',
     'El truco brasileño de bar y de familia, con carta volteada, manilhas, mano de once y mucho farol. Se juega en parejas o uno contra uno, en varias mesas a la vez, y cada pedido aparece grande en el panel.',
   ],
+  ludo: [
+    'O ludo da infância em versão rápida: duas peças por pessoa, volta mais curta e nada de esperar uma eternidade pelo 6. O dado rola no seu aparelho, a peça anda no painel, e a captura dói do mesmo jeito. Com mais de quatro pessoas, abrem outras mesas ao mesmo tempo.',
+    'Childhood ludo, sped up: two pieces each, a shorter lap and no endless wait for a 6. You roll on your device, the piece walks on the panel, and getting captured hurts just the same. With more than four people, extra tables open at once.',
+    'El ludo de la infancia en versión rápida: dos piezas por persona, una vuelta más corta y sin esperar eternamente el 6. Tiras el dado en tu dispositivo, la pieza camina en el panel, y la captura duele igual. Con más de cuatro personas, se abren otras mesas a la vez.',
+  ],
+  mancala: [
+    'Um dos jogos mais antigos do mundo, nascido na África, em partidas de dois minutos. Semeie, planeje jogadas em sequência e capture as sementes da frente. As regras cabem em três frases, e a estratégia dura a vida toda.',
+    'One of the oldest games in the world, born in Africa, in two-minute matches. Sow, chain extra turns and capture the seeds across the board. The rules fit in three sentences, and the strategy lasts a lifetime.',
+    'Uno de los juegos más antiguos del mundo, nacido en África, en partidas de dos minutos. Siembra, encadena turnos y captura las semillas de enfrente. Las reglas caben en tres frases, y la estrategia dura toda la vida.',
+  ],
+  penalty: [
+    'Disputa de pênaltis com todo mundo junto: na mesma rodada você chuta contra uma pessoa e defende o chute de outra. Baixo e seguro, ou alto e arriscado? O painel mostra todas as cobranças ao mesmo tempo, e o grito de gol é por sua conta.',
+    'A penalty shoot-out with everyone at once: in the same round you shoot against one person and keep goal against another. Low and safe, or high and risky? The panel shows every kick at the same time; the shouting is up to you.',
+    'Una tanda de penaltis con todos a la vez: en la misma ronda disparas contra una persona y paras el tiro de otra. ¿Bajo y seguro, o alto y arriesgado? El panel muestra todos los tiros al mismo tiempo, y el grito de gol lo pones tú.',
+  ],
   president: [
     'O jogo de cartas em que a sorte de uma rodada vira poder na outra. Livre-se de tudo antes dos outros, vire presidente e receba as melhores cartas de quem ficou por último. De três a doze pessoas, com troca automática e vaga garantida para a vingança.',
     'The card game where one round’s luck becomes the next round’s power. Shed your hand first, become president and collect the best cards from whoever came last. Three to twelve people, automatic swaps and plenty of revenge.',

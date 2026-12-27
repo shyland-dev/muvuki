@@ -71,3 +71,6 @@ export * from './president-table';
 export * from './yacht-table';
 export * from './liar-table';
 export * from './sticks-table';
+export * from './goal';
+export * from './ludo-board';
+export * from './mancala-board';
