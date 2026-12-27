@@ -32,6 +32,8 @@ export function playVoice(
   output: AudioNode,
   voice: Voice,
   start: number,
+  /** Muda a altura, em semitons: a mesma jogada nunca soa idêntica. */
+  shift = 0,
 ): void {
   const at = start + (voice.at ?? 0);
   const end = at + voice.seconds;
@@ -46,7 +48,7 @@ export function playVoice(
     source.buffer = noiseOf(context);
     source.loop = true;
     filter.type = 'bandpass';
-    filter.frequency.value = voice.noise ?? 3_000;
+    filter.frequency.value = (voice.noise ?? 3_000) * 2 ** (shift / 12);
     source.connect(filter);
     filter.connect(envelope);
     source.start(at, Math.random() * 0.5);
@@ -55,9 +57,9 @@ export function playVoice(
   }
   const oscillator = context.createOscillator();
   oscillator.type = voice.type ?? 'sine';
-  oscillator.frequency.setValueAtTime(frequency(voice.note), at);
+  oscillator.frequency.setValueAtTime(frequency(voice.note + shift), at);
   if (voice.slideTo !== undefined)
-    oscillator.frequency.exponentialRampToValueAtTime(frequency(voice.slideTo), end);
+    oscillator.frequency.exponentialRampToValueAtTime(frequency(voice.slideTo + shift), end);
   oscillator.connect(envelope);
   oscillator.start(at);
   oscillator.stop(end);
