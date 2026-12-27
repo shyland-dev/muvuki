@@ -37,6 +37,7 @@ import { GuessPad } from './games/guess-pad';
 import { GolfPad } from './games/golf-pad';
 import { TrucoPad } from './games/truco-pad';
 import { PokerPad } from './games/poker-pad';
+import { CardPad } from './games/card-pad';
 import { PresidentPad } from './games/president-pad';
 import { YachtPad } from './games/yacht-pad';
 import { LiarPad } from './games/liar-pad';
@@ -115,6 +116,7 @@ import { Watch } from './watch';
     PegsPad,
     LudoPad,
     PenaltyPad,
+    CardPad,
     PresidentPad,
     YachtPad,
     LiarPad,

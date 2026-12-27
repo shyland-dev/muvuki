@@ -1,0 +1,90 @@
+:host {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 27);
+  --muvuki-trick-card: calc(var(--shy-responsive-unit) * 17);
+  --muvuki-small-card: calc(var(--shy-responsive-unit) * 14);
+
+  display: contents;
+}
+
+mv-card-table {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 20);
+}
+
+.own {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 27);
+
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 8);
+  width: 100%;
+}
+
+.hand {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, calc(var(--shy-responsive-unit) * 27));
+  row-gap: calc(var(--shy-responsive-unit) * 6);
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+  justify-content: center;
+}
+
+.piles {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 34);
+
+  grid-template-columns: repeat(2, calc(var(--shy-responsive-unit) * 60));
+}
+
+.hand button {
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  border-top-style: none;
+  border-right-style: none;
+  border-bottom-style: none;
+  border-left-style: none;
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 4);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 4);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 4);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 4);
+  background-color: transparent;
+  color: inherit;
+  font-size: calc(var(--shy-responsive-unit) * 9);
+  line-height: 0;
+  cursor: pointer;
+}
+
+.piles span {
+  display: block;
+  line-height: calc(var(--shy-responsive-unit) * 14);
+}
+
+.hand .dull {
+  opacity: 0.4;
+}
+
+.hand .melded {
+  box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 1.5) var(--muvuki-ink-1);
+}
+
+.hand .fresh {
+  box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 2) var(--shy-primary-500);
+}
+
+.hand .picked {
+  box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 2.5) var(--muvuki-accent-400);
+}
+
+.judge {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+}
+
+.drawn {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 17);
+
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+  align-items: center;
+  justify-content: center;
+}

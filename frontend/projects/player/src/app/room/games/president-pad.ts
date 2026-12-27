@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, signal, inject, input } from '@angular/core';
 import {
   Countdown,
@@ -12,7 +13,7 @@ import { ButtonComponent } from '@shyland-dev/ui';
 
 @Component({
   selector: 'app-president-pad',
-  imports: [Countdown, PlayerChip, PresidentTable, SuitCardFace, ButtonComponent],
+  imports: [NgTemplateOutlet, Countdown, PlayerChip, PresidentTable, SuitCardFace, ButtonComponent],
   templateUrl: './president-pad.html',
   styleUrl: './president-pad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

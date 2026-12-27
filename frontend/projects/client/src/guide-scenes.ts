@@ -1,3 +1,4 @@
+import { OLD_MAID } from '@muvuki/shared';
 import type { ColorCard, GameId, Localized, Sea, SuitCard } from '@muvuki/shared';
 import { BINGO_ART, FISH, mancalaArt, millArt, superBoard, tableArt, type Art } from './guide-art';
 
@@ -624,6 +625,128 @@ export const SCENES: Record<GameId, readonly Scene[]> = {
       'Quanto menos pinos sobrarem, mais pontos. Um só vale 100!',
       'The fewer pegs left, the more points. A single one is worth 100!',
       'Cuantas menos fichas queden, más puntos. ¡Una sola vale 100!',
+    ),
+  ],
+  hearts: [
+    yes(
+      [suits([5, 2]), '>', suits([12, 2])],
+      'A vaza abriu com paus? Quem tem paus joga paus, e a maior carta leva todas.',
+      'The trick opened with clubs? If you have clubs, play clubs, and the highest takes them all.',
+      '¿La baza abrió con tréboles? Quien tiene tréboles juega tréboles, y la más alta se las lleva.',
+    ),
+    say(
+      [suits([5, 2]), '>', suits([12, 0])],
+      'Não tem o naipe? Jogue o que quiser. É a hora de se livrar da dama de espadas!',
+      'Out of that suit? Play anything. It is time to dump the queen of spades!',
+      '¿No tienes el palo? Juega lo que quieras. ¡Es hora de soltar la reina de picas!',
+    ),
+    no(
+      [suits([4, 1])],
+      'Não dá para abrir com copas antes de alguém jogar a primeira, a não ser que só reste copas.',
+      'You cannot open with a heart before someone plays the first one, unless hearts are all you have.',
+      'No puedes abrir con corazones antes de que salga el primero, salvo que solo te queden corazones.',
+    ),
+    yes(
+      [people(['0', '3', '8'], 0)],
+      'Cada copas pesa 1, e a dama de espadas pesa 5. Quanto menos você levar, melhor.',
+      'Each heart weighs 1, and the queen of spades weighs 5. The less you take, the better.',
+      'Cada corazón pesa 1, y la reina de picas pesa 5. Cuanto menos te lleves, mejor.',
+    ),
+    yes(
+      [suits([14, 1], [13, 1], [12, 0]), '>', people(['+100'], 0)],
+      'Levou todas as cartas que pesam? A rodada vira: 100 para você e zero para o resto.',
+      'Took every card that weighs? The round flips: 100 for you and zero for everyone else.',
+      '¿Te llevaste todas las cartas que pesan? La ronda se da vuelta: 100 para ti y cero para el resto.',
+    ),
+  ],
+  cheat: [
+    say(
+      [people(['A', '2', '3'])],
+      'O valor pedido muda a cada vez: ás, dois, três… até o rei, e começa de novo.',
+      'The rank asked for changes every turn: ace, two, three… up to the king, and over again.',
+      'El valor pedido cambia en cada turno: as, dos, tres… hasta el rey, y vuelta a empezar.',
+    ),
+    yes(
+      [suits(null, null), '>', { text: '2 × 7' }],
+      'Jogue até quatro cartas viradas e diga que são desse valor. Podem ser, ou não.',
+      'Play up to four cards face down and say they are that rank. They may be, or not.',
+      'Juega hasta cuatro cartas boca abajo y di que son de ese valor. Pueden serlo, o no.',
+    ),
+    no(
+      [suits([7, 0], [4, 1])],
+      'Alguém duvidou e uma das cartas era outra? Você leva o monte inteiro.',
+      'Someone doubted and one of the cards was different? You take the whole pile.',
+      '¿Alguien desconfió y una de las cartas era otra? Te llevas todo el montón.',
+    ),
+    no(
+      [suits([7, 0], [7, 1])],
+      'Duvidou e era verdade? Quem leva o monte é você.',
+      'You doubted and it was true? You take the pile.',
+      '¿Desconfiaste y era verdad? El montón te lo llevas tú.',
+    ),
+    yes(
+      [people(['0', '4', '9'], 0)],
+      'Ficou sem cartas e ninguém pegou a mentira? Você venceu.',
+      'Out of cards and nobody caught the lie? You win.',
+      '¿Te quedaste sin cartas y nadie descubrió la mentira? Ganaste.',
+    ),
+  ],
+  oldmaid: [
+    say(
+      [suits(null, null, null)],
+      'Na sua vez, toque em uma das cartas viradas da pessoa seguinte.',
+      'On your turn, tap one of the hidden cards of the next person.',
+      'En tu turno, toca una de las cartas ocultas de la persona siguiente.',
+    ),
+    yes(
+      [suits([9, 0], [9, 1])],
+      'Formou um par? As duas cartas saem da sua mão sozinhas.',
+      'Got a pair? Both cards leave your hand on their own.',
+      '¿Formaste una pareja? Las dos cartas salen solas de tu mano.',
+    ),
+    say(
+      [{ suits: [OLD_MAID] }],
+      'Só uma carta não tem par: o mico. Se ele chegar, faça cara de paisagem.',
+      'Only one card has no pair: the monkey. If it comes to you, keep a straight face.',
+      'Solo una carta no tiene pareja: la mona. Si te llega, pon cara de nada.',
+    ),
+    yes(
+      [people(['1º', '2º', '3º'], 0)],
+      'Quem fica sem cartas escapa. Quanto antes, mais pontos.',
+      'Run out of cards and you are safe. The sooner, the more points.',
+      'Quien se queda sin cartas se salva. Cuanto antes, más puntos.',
+    ),
+  ],
+  rummy: [
+    say(
+      [suits(null, [8, 3])],
+      'Compre uma carta do monte ou pegue a última que alguém descartou. Depois, descarte uma.',
+      'Draw a card from the stock or take the last one someone discarded. Then discard one.',
+      'Roba una carta del mazo o toma la última que alguien descartó. Después, descarta una.',
+    ),
+    yes(
+      [suits([7, 0], [7, 1], [7, 2])],
+      'Trinca: três ou quatro cartas do mesmo valor, cada uma de um naipe.',
+      'Set: three or four cards of the same rank, each of a different suit.',
+      'Trío: tres o cuatro cartas del mismo valor, cada una de un palo.',
+    ),
+    yes(
+      [suits([4, 3], [5, 3], [6, 3])],
+      'Sequência: três ou mais seguidas do mesmo naipe. O ás vale antes do 2 e depois do rei.',
+      'Run: three or more in a row of the same suit. The ace goes before the 2 and after the king.',
+      'Escalera: tres o más seguidas del mismo palo. El as va antes del 2 y después del rey.',
+    ),
+    no(
+      [suits([13, 1], [14, 1], [2, 1])],
+      'A sequência não dá a volta: rei, ás e dois não formam jogo.',
+      'Runs do not wrap around: king, ace and two do not match.',
+      'La escalera no da la vuelta: rey, as y dos no forman juego.',
+    ),
+    yes(
+      [people(['9', '6', '3'], 0)],
+      'O aparelho separa os jogos prontos. Com as nove cartas em jogos, a rodada acaba na hora.',
+      'Your device sorts what already matches. With all nine cards matched, the round ends at once.',
+      'Tu dispositivo separa los juegos listos. Con las nueve cartas en juegos, la ronda termina al instante.',
     ),
   ],
   briscola: [

@@ -150,6 +150,10 @@ export function createBots({ port, language, problems, bots }) {
                 'bowling',
                 'pegs',
                 'briscola',
+                'hearts',
+                'cheat',
+                'oldmaid',
+                'rummy',
                 'penalty',
                 'yacht',
                 'liar',
@@ -419,6 +423,25 @@ export function createBots({ port, language, problems, bots }) {
           if (game.yours.kick === null)
             return { type: 'choose', round: game.round, option: this.index % 6 };
           return { type: 'choose', round: game.round, option: 6 + (this.index % 3) };
+        case 'hearts-playing':
+          if (this.waits || !game.options.length) return null;
+          return { type: 'choose', round: game.step, option: game.options[0] };
+        case 'cheat-playing':
+          if (this.waits || game.turn !== you) return null;
+          return { type: 'cells', round: game.step, values: [0] };
+        case 'cheat-doubting':
+          if (this.waits || game.claim.playerId === you) return null;
+          return { type: 'choose', round: game.step, option: game.pile % 7 === 6 ? 1 : 0 };
+        case 'oldmaid-playing':
+          if (this.waits || game.turn !== you) return null;
+          return { type: 'choose', round: game.step, option: 0 };
+        case 'rummy-playing':
+          if (this.waits || game.turn !== you) return null;
+          return {
+            type: 'choose',
+            round: game.step,
+            option: game.pick === 'draw' ? 0 : game.yourHand.length - 1,
+          };
         case 'president-playing':
           if (this.waits || !game.options.length) return null;
           return { type: 'choose', round: game.step, option: game.options[0] };

@@ -34,6 +34,7 @@ import { GuessStage } from './games/guess-stage';
 import { GolfStage } from './games/golf-stage';
 import { TrucoStage } from './games/truco-stage';
 import { PokerStage } from './games/poker-stage';
+import { CardStage } from './games/card-stage';
 import { PresidentStage } from './games/president-stage';
 import { YachtStage } from './games/yacht-stage';
 import { LiarStage } from './games/liar-stage';
@@ -110,6 +111,7 @@ import { ShowRoom } from './show-room';
     PegsStage,
     LudoStage,
     PenaltyStage,
+    CardStage,
     PresidentStage,
     YachtStage,
     LiarStage,

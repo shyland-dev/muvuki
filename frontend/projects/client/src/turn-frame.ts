@@ -22,6 +22,10 @@ export function turnOf(game: GameView, viewer: string | null): Turn | null {
     case 'domino':
     case 'poker':
     case 'president':
+    case 'hearts':
+    case 'cheat':
+    case 'oldmaid':
+    case 'rummy':
     case 'liar':
     case 'sticks':
       return one(game.turn);

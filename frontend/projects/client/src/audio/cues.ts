@@ -291,6 +291,15 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
     case 'president':
       if (before.id !== 'president' || after.step === before.step) return [];
       return [after.top && after.top.playerId === before.turn ? 'flip' : 'answer'];
+    case 'hearts':
+    case 'cheat':
+    case 'oldmaid':
+    case 'rummy': {
+      if (before.id !== after.id || after.step === before.step) return [];
+      if (after.phase === 'reveal') return ['right'];
+      if (after.phase === 'opened') return ['boom'];
+      return after.id === 'oldmaid' && after.drawn?.isPair ? ['answer'] : ['flip'];
+    }
     case 'ludo': {
       if (before.id !== 'ludo') return [];
       const moved = after.tables.filter((table, i) => table.step !== before.tables[i]?.step);
