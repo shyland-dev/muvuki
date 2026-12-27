@@ -15,6 +15,7 @@ for (const [path, content] of renderSite()) {
 }
 await cp('projects/brand/icons', out, { recursive: true });
 await cp('projects/client/games', join(out, 'game-icons'), { recursive: true });
+await cp('projects/client/flags', join(out, 'flags'), { recursive: true });
 await cp('projects/site/images', join(out, 'images'), { recursive: true });
 
 // A página inicial também precisa abrir no navegador das TVs antigas.

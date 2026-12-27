@@ -108,8 +108,7 @@ li::marker {
 .sections {
   display: none;
 }
-.sections a,
-.languages a {
+.sections a {
   color: var(--shy-color-text-muted);
   text-decoration-line: none;
   padding-top: calc(var(--shy-responsive-unit) * 4);
@@ -117,14 +116,51 @@ li::marker {
   padding-bottom: calc(var(--shy-responsive-unit) * 4);
   padding-left: calc(var(--shy-responsive-unit) * 0);
 }
+/* As mesmas bandeiras redondas do jogo. */
 .languages {
   justify-content: end;
-  column-gap: calc(var(--shy-responsive-unit) * 7);
-  font-size: calc(var(--shy-responsive-unit) * 7.5);
+  column-gap: calc(var(--shy-responsive-unit) * 3);
 }
+.languages a {
+  padding-top: calc(var(--shy-responsive-unit) * 2);
+  padding-right: calc(var(--shy-responsive-unit) * 2);
+  padding-bottom: calc(var(--shy-responsive-unit) * 2);
+  padding-left: calc(var(--shy-responsive-unit) * 2);
+  border-top-width: calc(var(--shy-responsive-unit) * 1);
+  border-top-style: solid;
+  border-right-width: calc(var(--shy-responsive-unit) * 1);
+  border-right-style: solid;
+  border-bottom-width: calc(var(--shy-responsive-unit) * 1);
+  border-bottom-style: solid;
+  border-left-width: calc(var(--shy-responsive-unit) * 1);
+  border-left-style: solid;
+  border-top-color: transparent;
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+  border-top-left-radius: 50%;
+  border-top-right-radius: 50%;
+  border-bottom-right-radius: 50%;
+  border-bottom-left-radius: 50%;
+  opacity: 0.6;
+}
+.languages a:hover,
+.languages a:focus,
 .languages [aria-current] {
-  color: var(--muvuki-accent-400);
-  font-weight: 600;
+  border-top-color: var(--muvuki-accent-400);
+  border-right-color: var(--muvuki-accent-400);
+  border-bottom-color: var(--muvuki-accent-400);
+  border-left-color: var(--muvuki-accent-400);
+  opacity: 1;
+}
+.languages img {
+  display: block;
+  width: calc(var(--shy-responsive-unit) * 14);
+  height: calc(var(--shy-responsive-unit) * 14);
+  border-top-left-radius: 50%;
+  border-top-right-radius: 50%;
+  border-bottom-right-radius: 50%;
+  border-bottom-left-radius: 50%;
 }
 
 /* Abertura */

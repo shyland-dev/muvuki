@@ -1,0 +1,137 @@
+@let t = i18n.text();
+<nav>
+  <button
+    type="button"
+    data-testid="people"
+    [attr.aria-label]="t.people"
+    [attr.aria-expanded]="open() === 'people'"
+    (click)="toggle('people')"
+  >
+    <strong>{{ room().code }}</strong>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="9" cy="8" r="4" />
+      <path d="M2 20q0-7 7-7t7 7M16 4.500a4 4 0 0 1 0 7M18 13.500q4 1 4 6.500" />
+    </svg>
+    <span>{{ online() }}/{{ maxPlayers }}</span>
+  </button>
+  @if (room().phase === 'lobby') {
+    <span class="vote" [attr.aria-label]="t.votesCount">
+      @if (room().leadingVote; as vote) {
+        @if (vote === 'random' || vote === 'tournament') {
+          <mv-special-icon [kind]="vote" />
+        } @else {
+          <mv-game-icon [game]="vote" />
+        }
+      }
+      {{ votes() }}/{{ online() }}
+    </span>
+  }
+  <button
+    type="button"
+    class="flag"
+    data-testid="language"
+    [disabled]="!canTranslate()"
+    [attr.aria-label]="t.language"
+    [attr.aria-expanded]="open() === 'language'"
+    (click)="toggle('language')"
+  >
+    <img alt="" [src]="'flags/' + room().language + '.svg'" />
+  </button>
+  @if (room().settings.options.chat) {
+    <button
+      type="button"
+      data-testid="chat"
+      [attr.aria-label]="t.chat"
+      [attr.aria-expanded]="open() === 'chat'"
+      (click)="toggle('chat')"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 5h16v11H11l-5 4v-4H4z" />
+      </svg>
+      @if (unread(); as count) {
+        <b>{{ count > 9 ? '9+' : count }}</b>
+      }
+    </button>
+  }
+</nav>
+@if (open(); as panel) {
+  <section class="drawer" role="dialog" [attr.aria-label]="t[panel]">
+    <header>
+      <strong>{{ t[panel] }}</strong>
+      <button
+        type="button"
+        data-testid="close"
+        [attr.aria-label]="t.close"
+        (click)="open.set(null)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+      </button>
+    </header>
+    @switch (panel) {
+      @case ('people') {
+        <ul>
+          @for (player of room().players; track player.id) {
+            <li>
+              <mv-player [playerId]="player.id" />
+              <span class="lead">
+                {{
+                  player.robot !== null ? t.robotLevels[player.robot] : player.ready ? t.ready : ''
+                }}
+              </span>
+              <strong>{{ player.score || '' }}</strong>
+            </li>
+          }
+          @for (guest of room().audience; track guest.id) {
+            <li>
+              <mv-player [playerId]="guest.id" />
+              <span class="lead">{{ t.audience }}</span>
+            </li>
+          }
+        </ul>
+      }
+      @case ('language') {
+        <ul>
+          @for (language of languages; track language) {
+            <li>
+              <button
+                type="button"
+                class="option"
+                [lang]="language"
+                [attr.aria-pressed]="language === room().language"
+                (click)="changeLanguage(language)"
+              >
+                <img alt="" [src]="'flags/' + language + '.svg'" /> {{ languageNames[language] }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      @case ('chat') {
+        <ul #list class="messages" aria-live="polite">
+          @for (message of socket.chat(); track message.id) {
+            <li [class.own]="message.playerId === room().you">
+              <b>{{ message.name }}</b>
+              <span>{{ message.text }}</span>
+            </li>
+          } @empty {
+            <li class="lead">{{ t.chatEmpty }}</li>
+          }
+        </ul>
+        <form (ngSubmit)="send()">
+          <input
+            shyInput
+            name="message"
+            autocomplete="off"
+            enterkeyhint="send"
+            [attr.aria-label]="t.chatField"
+            [placeholder]="t.chatField"
+            [maxlength]="maxLength"
+            [ngModel]="text()"
+            (ngModelChange)="text.set($event)"
+          />
+          <button shyButton type="submit" [disabled]="!text().trim()">{{ t.send }}</button>
+        </form>
+      }
+    }
+  </section>
+}

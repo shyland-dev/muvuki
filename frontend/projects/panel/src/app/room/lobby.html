@@ -23,14 +23,14 @@
       @for (player of room().players; track player.id) {
         <li>
           <mv-player [playerId]="player.id" />
-          <strong class="score">{{ player.score || '' }}</strong>
-          <span class="status">
+          <strong class="score">{{ (player.leavesInMs === null && player.score) || '' }}</strong>
+          <span class="status" [class.leaving]="player.leavesInMs !== null">
             @if (player.leavesInMs !== null) {
               {{ t.leavesIn }} <mv-elapsed countdown [ms]="player.leavesInMs" />
             } @else if (player.robot !== null) {
               {{ t.robotLevels[player.robot] }}
             } @else {
-              {{ player.ready ? t.readyStatus : player.host ? t.hostStatus : '' }}
+              {{ player.ready ? t.readyStatus : '' }}
             }
           </span>
         </li>

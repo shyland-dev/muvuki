@@ -77,10 +77,15 @@ export async function openBrowser({ name, binary, env = {}, args = [], headless 
       browser.stderr,
       /DevTools listening on ws:\/\/([^/]+)\//,
     );
-    const targets = await (await fetch(`http://${devtools}/json`)).json();
-    const socket = new WebSocket(
-      targets.find((target) => target.type === 'page').webSocketDebuggerUrl,
-    );
+    // Com a máquina ocupada, o navegador responde antes de a aba existir.
+    let tab;
+    for (let attempt = 0; !tab && attempt < 50; attempt++) {
+      if (attempt) await new Promise((resolve) => setTimeout(resolve, 100));
+      const targets = await (await fetch(`http://${devtools}/json`)).json();
+      tab = targets.find((target) => target.type === 'page');
+    }
+    if (!tab) throw new Error(`${name}: the browser opened no tab`);
+    const socket = new WebSocket(tab.webSocketDebuggerUrl);
     await once(socket, 'open');
 
     const pending = new Map();

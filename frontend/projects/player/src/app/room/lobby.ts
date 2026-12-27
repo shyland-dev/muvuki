@@ -1,13 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import {
   GameIcon,
   Logo,
   Elapsed,
   I18n,
-  LANGUAGE_NAMES,
   PlayerChip,
   RoomSocket,
   SpecialIcon,
+  matchGame,
 } from '@muvuki/client';
 import {
   CHOICES,
@@ -15,17 +16,18 @@ import {
   ROBOT_LEVELS,
   countPlayers,
   GAMES,
+  GAME_TAGS,
   HOUSE,
-  LANGUAGES,
   SPECIAL_VOTES,
+  TAGS_OF,
   TEAMS,
-  type Language,
+  type GameTag,
   type RobotLevel,
   type RoomView,
   type Team,
   type Vote,
 } from '@muvuki/shared';
-import { ButtonComponent } from '@shyland-dev/ui';
+import { ButtonComponent, InputComponent } from '@shyland-dev/ui';
 import { HistoryPanel } from './history-panel';
 import { HousePanel } from './house-panel';
 import { InvitePanel } from './invite-panel';
@@ -39,8 +41,10 @@ import { SettingsPanel } from './settings-panel';
     Logo,
     ButtonComponent,
     Elapsed,
+    FormsModule,
     HistoryPanel,
     HousePanel,
+    InputComponent,
     InvitePanel,
     PlayerChip,
     ReactionBar,
@@ -55,13 +59,34 @@ export class Lobby {
   readonly room = input.required<RoomView>();
   protected readonly i18n = inject(I18n);
   protected readonly socket = inject(RoomSocket);
-  protected readonly languages = LANGUAGES;
   protected readonly teams = TEAMS;
   protected readonly robotLevels = ROBOT_LEVELS;
   protected readonly maxPlayers = LIMITS.playersPerRoom;
-  protected readonly languageNames = LANGUAGE_NAMES;
   /** Sem painel, só os jogos que cabem no aparelho. */
-  protected readonly games = computed(() => this.tally(GAMES));
+  protected readonly games = computed(() => {
+    const [tag, size, search] = [this.tag(), this.size(), this.search().trim()];
+    const byTag = GAMES.filter(({ id }) => !tag || TAGS_OF[id].includes(tag));
+    // Quem bate pelo nome vem antes de quem bate só pela descrição.
+    const found = search
+      ? ([2, 1] as const).flatMap((rank) =>
+          byTag.filter(({ id }) => matchGame(id, search) === rank),
+        )
+      : byTag;
+    return this.tally(found).filter(
+      ({ minPlayers, missing, questions }) =>
+        size === 'all' || (size === 'now' ? !missing && !questions : minPlayers === size),
+    );
+  });
+  protected readonly search = signal('');
+  protected readonly tags = [null, ...GAME_TAGS] as const;
+  protected readonly tag = signal<GameTag | null>(null);
+  /** Pelo mínimo de jogadores ou só os que cabem em quem está na sala. */
+  protected readonly sizes = [
+    'all' as const,
+    'now' as const,
+    ...[...new Set(GAMES.map((game) => game.minPlayers))].sort((a, b) => a - b),
+  ];
+  protected readonly size = signal<'all' | 'now' | number>('all');
   /** Aleatório e Torneio, separados dos jogos. */
   protected readonly specials = computed(() =>
     this.tally(SPECIAL_VOTES.map((id) => ({ ...CHOICES.find((choice) => choice.id === id)!, id }))),
@@ -82,10 +107,6 @@ export class Lobby {
       questions: choice.id === 'house' ? Math.max(0, HOUSE.min - this.room().houseCount) : 0,
       votes: online.filter((player) => player.vote === choice.id).length,
     }));
-  }
-
-  protected changeLanguage(language: Language): void {
-    this.socket.send({ type: 'host.language', language });
   }
 
   protected addRobot(level: RobotLevel): void {

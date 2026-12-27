@@ -3,24 +3,7 @@
   <main class="sheet wide">
     <header class="header">
       <mv-logo />
-      @if (you.host) {
-        <div class="languages" role="group" [attr.aria-label]="t.language">
-          @for (language of languages; track language) {
-            <button
-              type="button"
-              class="language"
-              [lang]="language"
-              [attr.aria-label]="languageNames[language]"
-              [attr.aria-pressed]="language === room().language"
-              (click)="changeLanguage(language)"
-            >
-              <img alt="" [src]="'flags/' + language + '.svg'" />
-            </button>
-          }
-        </div>
-      }
       <mv-player [playerId]="you.id" />
-      <span class="lead">{{ t.room(room().code) }}{{ you.host ? ' · ' + t.youAreHost : '' }}</span>
       @if (room().elapsedMs; as elapsed) {
         <span class="lead">{{ t.party }} <mv-elapsed [ms]="elapsed" /></span>
       }
@@ -121,6 +104,38 @@
     <h1 class="headline">
       {{ t.voteTitle }} <span class="votes">{{ t.gameCount(games().length) }}</span>
     </h1>
+    <input
+      shyInput
+      type="search"
+      autocomplete="off"
+      enterkeyhint="search"
+      [attr.aria-label]="t.searchGames"
+      [placeholder]="t.searchGames"
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
+    />
+    <div class="filters" role="group" [attr.aria-label]="t.filterTag">
+      @for (item of tags; track item) {
+        <button type="button" [attr.aria-pressed]="tag() === item" (click)="tag.set(item)">
+          {{ item ? t.tags[item] : t.all }}
+        </button>
+      }
+    </div>
+    <div class="filters" role="group" [attr.aria-label]="t.filterPlayers">
+      @for (item of sizes; track item) {
+        <button type="button" [attr.aria-pressed]="size() === item" (click)="size.set(item)">
+          {{
+            item === 'all'
+              ? t.all
+              : item === 'now'
+                ? t.fitsNow
+                : item === 1
+                  ? t.solo
+                  : t.minPlayers(item)
+          }}
+        </button>
+      }
+    </div>
     <div class="specials">
       @for (choice of specials(); track choice.id) {
         <button
@@ -164,6 +179,8 @@
             {{ game.minPlayers === 1 ? t.solo : t.minPlayers(game.minPlayers) }}
           </span>
         </button>
+      } @empty {
+        <p class="lead">{{ t.noGames }}</p>
       }
     </div>
 

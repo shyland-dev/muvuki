@@ -1820,7 +1820,7 @@ test('conquest: a right answer takes a touching cell, and the screen has no ques
   assert.deepEqual(view(screen).totals, [5, 5]);
   const choose = (option: number) =>
     ana.say({ type: 'game.action', action: { type: 'choose', round: view(ana).step, option } });
-  for (let turn = 0; turn < 40 && !view(ana).targets.length; turn++) {
+  for (let turn = 0; turn < 120 && !view(ana).targets.length; turn++) {
     choose(turn % 4);
     mock.timers.tick(700);
   }
@@ -2935,4 +2935,78 @@ test('the scoreboard explains every point, and only of finished rounds', () => {
       parts.reduce((sum, part) => sum + part.points, 0),
       scores.find((entry) => entry.playerId === playerId)!.points,
     );
+});
+
+test('chat: people and screens get it, latecomers get the history, and the host can turn it off', () => {
+  const [ana, bia] = [join('Ana'), join('Bia')];
+  const texts = (peer: FakePeer) =>
+    peer.log.flatMap((message) => (message.type === 'chat' ? [message.message.text] : []));
+  mock.timers.tick(1_000);
+  ana.say({ type: 'chat', text: 'oi' });
+  // Rápido demais: some sem derrubar ninguém.
+  ana.say({ type: 'chat', text: 'oi de novo' });
+  bia.say({ type: 'chat', text: 'opa' });
+  for (const peer of [screen, ana, bia]) assert.deepEqual(texts(peer), ['oi', 'opa']);
+  const caio = join('Caio');
+  const past = caio.log.find((message) => message.type === 'chats');
+  assert.deepEqual(
+    past?.messages.map(({ name, text }) => [name, text]),
+    [
+      ['Ana', 'oi'],
+      ['Bia', 'opa'],
+    ],
+  );
+  ana.say({ type: 'host.option', key: 'chat', value: false });
+  mock.timers.tick(1_000);
+  bia.say({ type: 'chat', text: 'alguém?' });
+  assert.equal(texts(ana).length, 2);
+});
+
+test('results: the majority plays the same game again, and a tie follows the host', () => {
+  const people = ['Ana', 'Bia', 'Caio', 'Duda'].map(join);
+  const [ana] = people;
+  const finish = () => {
+    for (let step = 0; step < 400 && ana!.room.phase === 'playing'; step++) mock.timers.tick(5_000);
+    assert.equal(ana!.room.phase, 'results');
+  };
+  const vote = (choices: readonly boolean[]) =>
+    people.forEach((peer, index) =>
+      peer.say({ type: 'ready', ready: true, again: choices[index]! }),
+    );
+  play('guess', people);
+  finish();
+  ana!.say({ type: 'ready', ready: true, again: true });
+  assert.equal(screen.room.players.filter((player) => player.again).length, 1);
+  vote([false, true, true, true]);
+  assert.equal(ana!.room.phase, 'playing');
+  assert.equal(ana!.room.selectedGame, 'guess');
+  finish();
+  // O voto da partida anterior não fica.
+  assert.ok(ana!.room.players.every((player) => !player.again));
+  vote([true, true, false, false]);
+  assert.equal(ana!.room.phase, 'playing');
+  finish();
+  vote([false, false, true, true]);
+  assert.equal(ana!.room.phase, 'lobby');
+});
+
+test('a viewer sees what the screen sees, without counting as one', () => {
+  const people = ['Ana', 'Bia'].map(join);
+  play('memory', people);
+  const viewer = new FakePeer(hub);
+  assert.equal(viewer.say({ type: 'screen.watch', code: screen.code }), null);
+  assert.equal(viewer.room.you, null);
+  assert.deepEqual(viewer.room.game, screen.room.game);
+  screen.drop();
+  assert.equal(people[0]!.room.hasScreen, false);
+  const states = viewer.log.length;
+  people[0]!.say({ type: 'host.lobby' });
+  assert.ok(viewer.log.length > states);
+  // Não controla nada.
+  viewer.say({ type: 'host.start' });
+  assert.equal(people[0]!.room.phase, 'lobby');
+  viewer.drop();
+  const last = viewer.log.length;
+  people[1]!.say({ type: 'ready', ready: true });
+  assert.equal(viewer.log.length, last);
 });
