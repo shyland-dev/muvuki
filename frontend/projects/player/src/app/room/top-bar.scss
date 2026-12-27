@@ -108,23 +108,28 @@ nav b {
 
 /* Cobre a página em pé e vira uma coluna à direita em telas largas. */
 .drawer {
-  display: grid;
   position: fixed;
   top: 0;
   right: 0;
   z-index: 3;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  box-sizing: border-box;
   width: 100%;
   max-width: calc(var(--shy-responsive-unit) * 220);
-  height: calc(var(--shy-dynamic-height-unit) * 100);
+  height: 100%;
+  background-color: var(--shy-color-surface);
+  animation-name: slide;
+  animation-duration: 180ms;
+}
+
+/* A parte do painel que o teclado não cobre. */
+.visible {
+  display: grid;
+  position: relative;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  box-sizing: border-box;
   padding-top: var(--shy-safe-area-top);
   padding-right: calc(var(--shy-responsive-unit) * 8);
   padding-bottom: calc(var(--shy-responsive-unit) * 8 + var(--shy-safe-area-bottom));
   padding-left: calc(var(--shy-responsive-unit) * 8);
-  background-color: var(--shy-color-surface);
-  animation-name: slide;
-  animation-duration: 180ms;
 }
 
 header {

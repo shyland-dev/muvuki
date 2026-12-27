@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   afterRenderEffect,
   computed,
@@ -40,6 +41,9 @@ export class TopBar {
   protected readonly maxLength = LIMITS.chatLength;
   protected readonly open = signal<'people' | 'language' | 'chat' | null>(null);
   protected readonly text = signal('');
+  /** Parte da tela que o teclado deixa livre, em % da altura. */
+  protected readonly visible = signal({ top: 0, height: 100 });
+  private readonly drawer = viewChild<ElementRef<HTMLElement>>('drawer');
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
   private readonly readId = signal(0);
   protected readonly online = computed(
@@ -64,10 +68,34 @@ export class TopBar {
     afterRenderEffect(() => {
       const last = this.socket.chat().at(-1);
       const list = this.list()?.nativeElement;
+      // O teclado encurta a lista.
+      this.visible();
       if (!list) return;
       list.scrollTop = list.scrollHeight;
       this.readId.set(last?.id ?? 0);
     });
+    afterRenderEffect(() => {
+      if (this.drawer()) this.fit();
+    });
+    // O teclado cobre a página sem mudar a altura dela: só a área visível avisa.
+    const viewport = visualViewport;
+    const onChange = () => this.fit();
+    for (const event of ['resize', 'scroll']) viewport?.addEventListener(event, onChange);
+    inject(DestroyRef).onDestroy(() => {
+      for (const event of ['resize', 'scroll']) viewport?.removeEventListener(event, onChange);
+    });
+  }
+
+  private fit(): void {
+    const total = this.drawer()?.nativeElement.clientHeight;
+    if (!total || !visualViewport) return;
+    const { offsetTop, height, scale } = visualViewport;
+    // Com zoom, a área visível também encolhe, e o painel não deve acompanhar.
+    const isZoomed = scale > 1.01;
+    const top = isZoomed ? 0 : (offsetTop / total) * 100;
+    const size = isZoomed ? 100 : Math.min(100, (height / total) * 100);
+    const visible = this.visible();
+    if (visible.top !== top || visible.height !== size) this.visible.set({ top, height: size });
   }
 
   protected toggle(panel: 'people' | 'language' | 'chat'): void {

@@ -292,3 +292,15 @@ body {
   --muvuki-team-0: var(--shy-color-primary-text);
   --muvuki-team-1: var(--muvuki-accent-400);
 }
+
+/* Efeitos leves: a TV já mal dá conta de trocar de tela, e os textos aparecem prontos. */
+[data-light] {
+  .headline,
+  .lead,
+  .people li,
+  .huge,
+  .board li,
+  .stage-footer strong {
+    animation-name: none;
+  }
+}
