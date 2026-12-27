@@ -1,0 +1,75 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>
+    {{ t.games.shirts.name }}
+    @if (game().phase === 'drawing') {
+      {{ game().step }}/{{ game().steps }}
+    }
+    @if (game().duel; as duel) {
+      · {{ t.shirtsDuel(duel.index, duel.count) }}
+    }
+  </span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  @if (game().duel; as duel) {
+    <div class="duel">
+      @for (shirt of duel.shirts; track shirt.fabric; let index = $index) {
+        <div class="side" [class.lost]="duel.winner !== null && duel.winner !== index">
+          <mv-shirt [shirt]="shirt" />
+          @if (shirt.credits; as credits) {
+            <strong class="count">{{ duel.votes[index].length }}</strong>
+            <span class="voters">
+              @for (id of duel.votes[index]; track id) {
+                <mv-player mini [playerId]="id" />
+              }
+            </span>
+            <mv-player [playerId]="credits.playerId" />
+          }
+        </div>
+      }
+    </div>
+    @if (duel.winner === null) {
+      <h1 class="headline">{{ t.shirtsVote }}</h1>
+      <ul class="people">
+        @for (id of duel.voters; track id) {
+          <li [class.pending]="!game().done.includes(id)"><mv-player [playerId]="id" /></li>
+        }
+      </ul>
+    }
+  } @else if (game().result; as result) {
+    <h1 class="headline">{{ t.shirtsChampion }}</h1>
+    <div class="champion">
+      <mv-shirt [shirt]="result.shirt" />
+      @if (result.shirt.credits; as credits) {
+        <dl>
+          <dt>{{ t.shirtsMaker }}</dt>
+          <dd><mv-player [playerId]="credits.playerId" /></dd>
+          <dt>{{ t.shirtsArtist }}</dt>
+          <dd><mv-player [playerId]="credits.artistId" /></dd>
+          @if (credits.writerId; as writerId) {
+            <dt>{{ t.shirtsWriter }}</dt>
+            <dd><mv-player [playerId]="writerId" /></dd>
+          }
+        </dl>
+      }
+    </div>
+    <ul class="people">
+      @for (entry of result.entries; track entry.playerId) {
+        <li>
+          <!-- Com muita gente, só os avatares: com os nomes, a lista passaria de duas linhas. -->
+          <mv-player [mini]="game().players.length > 8" [playerId]="entry.playerId" />
+          <strong class="points">+{{ entry.points }}</strong>
+        </li>
+      }
+    </ul>
+  } @else {
+    <h1 class="headline big">{{ task() }}</h1>
+    <p class="lead">{{ t.telephoneSecret }}</p>
+    <ul class="people">
+      @for (id of game().players; track id) {
+        <li [class.pending]="!game().done.includes(id)"><mv-player [playerId]="id" /></li>
+      }
+    </ul>
+  }
+</section>

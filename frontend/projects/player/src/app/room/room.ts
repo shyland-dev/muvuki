@@ -13,7 +13,6 @@ import {
   Elapsed,
   GameIcon,
   Fullscreen,
-  GuideSteps,
   TurnFrame,
   Highlights,
   I18n,
@@ -45,6 +44,9 @@ import { ReflexPad } from './games/reflex-pad';
 import { StopPad } from './games/stop-pad';
 import { GroupsPad } from './games/groups-pad';
 import { PuzzlePad } from './games/puzzle-pad';
+import { GuideSteps } from '@muvuki/client/guide';
+import { ShirtsPad } from './games/shirts-pad';
+import { TalesPad } from './games/tales-pad';
 import { TelephonePad } from './games/telephone-pad';
 import { TabooPad } from './games/taboo-pad';
 import { BluffPad } from './games/bluff-pad';
@@ -89,6 +91,8 @@ import { ReactionBar } from './reaction-bar';
     StopPad,
     GroupsPad,
     PuzzlePad,
+    ShirtsPad,
+    TalesPad,
     TelephonePad,
     TabooPad,
     MemoryPad,

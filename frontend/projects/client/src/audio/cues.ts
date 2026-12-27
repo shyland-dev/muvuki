@@ -57,6 +57,9 @@ const TIMED = new Set([
   'planning',
   'aiming',
   'buying',
+  'picking',
+  'pairing',
+  'duel',
   'bidding',
   'go',
 ]);
@@ -129,6 +132,10 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
       return grew((game) => ('done' in game ? game.done.length : 0)) ? ['answer'] : [];
     case 'bluff':
     case 'quips':
+    case 'tales':
+    case 'shirts':
+      if ('step' in before && 'step' in after && before.step !== after.step) return ['turn'];
+      if (after.phase === 'verdict' && before.phase !== 'verdict') return ['right'];
       if (after.phase !== before.phase) return [expired ? 'timeUp' : 'turn'];
       return grew((game) => ('done' in game ? game.done.length : 0)) ? ['answer'] : [];
     case 'stop':
@@ -337,6 +344,7 @@ function outcome(game: GameView): Cue {
     case 'choice':
     case 'bluff':
     case 'quips':
+    case 'tales':
       return game.result?.entries.some((entry) => entry.points > 0) ? 'right' : 'wrong';
     case 'impostor':
       return game.result?.caught && !game.result.guessedWord ? 'right' : 'wrong';

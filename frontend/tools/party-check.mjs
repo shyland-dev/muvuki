@@ -1326,6 +1326,20 @@ try {
     await device.evaluate('clearInterval(window.autoplay)');
     await endGame();
 
+    const scribble = async () => {
+      const paper = await device.evaluate(`(() => {
+        const paper = document.querySelector('.paper');
+        paper.scrollIntoView({ block: 'center' });
+        const { left, top } = paper.getBoundingClientRect();
+        return { left, top };
+      })()`);
+      for (const step of [1, 2, 3, 4])
+        await device.send('Input.dispatchTouchEvent', {
+          type: step > 1 ? 'touchMove' : 'touchStart',
+          touchPoints: [{ x: paper.left + 30 * step, y: paper.top + 20 * step }],
+        });
+      await device.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
     // Telefone Desenhado: escrever, desenhar, descrever e escolher no álbum
     await play('telephone');
     await stage('telephone-working');
@@ -1333,18 +1347,7 @@ try {
     await tap(t.send);
     await device.waitFor(`!!document.querySelector('app-sketch-pad')`);
     await stage('telephone-working');
-    const paper = await device.evaluate(`(() => {
-      const paper = document.querySelector('.paper');
-      paper.scrollIntoView({ block: 'center' });
-      const { left, top } = paper.getBoundingClientRect();
-      return { left, top };
-    })()`);
-    for (const step of [1, 2, 3, 4])
-      await device.send('Input.dispatchTouchEvent', {
-        type: step > 1 ? 'touchMove' : 'touchStart',
-        touchPoints: [{ x: paper.left + 30 * step, y: paper.top + 20 * step }],
-      });
-    await device.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await scribble();
     await tap(t.ready);
     await device.waitFor(`!!document.querySelector('mv-drawing.paper + form')`);
     await stage('telephone-working');
@@ -1384,6 +1387,55 @@ try {
       bot.play(bot.room.game);
     }
     await stage('telephone-reveal');
+    await endGame();
+
+    // Camiseta Campeã: desenhar, escrever, montar com o que é dos outros e votar até sobrar uma
+    await play('shirts');
+    const noSecrets = async () =>
+      assert(!(await panel.evaluate(`!!document.querySelector('mv-drawing')`)), 'a drawing leaked');
+    for (let drawing = 1; drawing <= 2; drawing++) {
+      await device.waitFor(`!!document.querySelector('app-sketch-pad')`);
+      await stage('shirts-drawing');
+      await scribble();
+      await noSecrets();
+      await tap(t.ready);
+      if (drawing === 1)
+        await device.waitFor(
+          `window.lastRoom?.game?.step === 2 || document.body.innerText.includes('2/2')`,
+        );
+    }
+    await device.waitFor(`!!document.querySelector('input[name="line"]')`);
+    for (const bot of bots) bot.waits = true;
+    await stage('shirts-writing');
+    for (const line of ['só mais cinco minutos', 'eu avisei', 'campeão de nada']) {
+      await type('line', line);
+      await tap(t.send);
+      await device.waitFor(`!document.querySelector('input[name="line"]')?.value`);
+    }
+    await stage('shirts-pairing');
+    await noSecrets();
+    await device.evaluate(`document.querySelectorAll('.choice')[1].click()`);
+    await device.evaluate(`document.querySelectorAll('.option')[2].click()`);
+    await device.waitFor(`!!document.querySelector('.choice:nth-child(2)[aria-pressed="true"]')`);
+    await stage('shirts-pairing', undefined, 'shirts-pairing-chosen');
+    await tap(t.send);
+    const releaseBots = () => {
+      for (const bot of bots) {
+        bot.waits = false;
+        bot.play(bot.room.game);
+      }
+    };
+    releaseBots();
+    for (const bot of bots) bot.waits = true;
+    await stage('shirts-duel');
+    await device.evaluate(`document.querySelector('.side:not(:disabled)')?.click()`);
+    releaseBots();
+    await stage('shirts-verdict');
+    await device.evaluate(
+      `window.autoplay = setInterval(() => document.querySelector('.side:not(:disabled):not([aria-pressed="true"])')?.click(), 700)`,
+    );
+    await stage('shirts-reveal', 120_000);
+    await device.evaluate('clearInterval(window.autoplay)');
     await endGame();
   }
   if (isPart(3)) {
@@ -1602,6 +1654,62 @@ try {
     await device.waitFor(`document.querySelectorAll('.option:disabled').length === 1`);
     await device.evaluate(`document.querySelector('.option:not(:disabled)').click()`);
     await stage('bluff-reveal');
+    await endGame();
+
+    // Mil Histórias: as cartas só chegam à mesa na votação, e sem dono. Os robôs esperam cada tela ser conferida.
+    const release = () => {
+      for (const bot of bots) {
+        bot.waits = false;
+        bot.play(bot.room.game);
+      }
+    };
+    const hold = () => {
+      for (const bot of bots) bot.waits = true;
+    };
+    hold();
+    await play('tales');
+    await stage('tales-clue');
+    const tellsTale = bots[0].room.game.tellerId === 'p1';
+    const pickCard = (index) =>
+      device.evaluate(`document.querySelectorAll('.card')[${index}].click()`);
+    if (!tellsTale) {
+      // O servidor não conhece este papel: serve só para conferir a tela de quem conta.
+      const teller = bots.find((bot) => bot.room.you === bot.room.game.tellerId);
+      const { room } = teller;
+      const state = { type: 'state', room: { ...room, you: 'p1' } };
+      state.room.game = { ...room.game, tellerId: 'p1' };
+      const data = JSON.stringify(JSON.stringify(state));
+      await device.evaluate(
+        `window.lastSocket.onmessage(new MessageEvent('message', { data: ${data} }))`,
+      );
+      await device.waitFor(`!!document.querySelector('input[name="clue"]')`);
+      await stage('tales-clue', undefined, 'tales-teller');
+      teller.waits = false;
+      teller.play(teller.room.game);
+    } else {
+      await pickCard(1);
+      await device.evaluate(`document.querySelector('.ideas button').click()`);
+      await stage('tales-clue', undefined, 'tales-teller');
+      await tap(t.send);
+    }
+    await stage('tales-picking');
+    assert(
+      !(await panel.evaluate(`!!document.querySelector('mv-tale-card')`)),
+      'the cards leaked to the panel',
+    );
+    if (!tellsTale) {
+      await pickCard(1);
+      await tap(t.send);
+    }
+    release();
+    hold();
+    await stage('tales-voting');
+    if (!tellsTale) {
+      await device.waitFor(`document.querySelectorAll('.card:disabled').length === 1`);
+      await device.evaluate(`document.querySelector('.card:not(:disabled)').click()`);
+    }
+    release();
+    await stage('tales-reveal');
     await endGame();
 
     // Rabisco: o painel mostra o desenho e nunca a palavra. O aparelho é conferido nos dois papéis:

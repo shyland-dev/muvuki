@@ -14,7 +14,10 @@
     "importHelpers": true,
     "target": "ES2022",
     "module": "preserve",
-    "paths": { "@muvuki/client": ["./projects/client/src/index.ts"] }
+    "paths": {
+      "@muvuki/client": ["./projects/client/src/index.ts"],
+      "@muvuki/client/guide": ["./projects/client/src/guide-steps.ts"]
+    }
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,

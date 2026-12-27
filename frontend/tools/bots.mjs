@@ -104,6 +104,9 @@ export function createBots({ port, language, problems, bots }) {
         game.yourFound?.length,
         game.task?.strokes.length,
         game.album?.isComplete,
+        game.duel?.index,
+        game.phrases?.length,
+        game.id === 'shirts' && game.strokes.length,
         this.hand(game)?.cards?.length,
       ];
       const step = [this.room.selectedGame, game.phase, game.round, game.turn, ...moves].join('-');
@@ -280,6 +283,45 @@ export function createBots({ port, language, problems, bots }) {
             question: `Qual destas coisas ${BOTS[this.index]} levaria para uma ilha bem deserta?`,
             right: 'Um violão velho e cordas',
             wrong: ['Uma caixa de chocolates', 'Um livro de mil páginas'],
+          };
+        case 'shirts-drawing':
+          if (game.strokes.length) return { type: 'seen' };
+          return {
+            type: 'stroke',
+            round: game.step,
+            isNew: true,
+            stroke: {
+              color: this.index % 6,
+              wide: true,
+              points: [100, 100, 500, 600, 900, 100 + this.index * 40, 300, 400],
+            },
+          };
+        case 'shirts-writing':
+          return { type: 'lie', text: `uma frase bem comprida para estampar mesmo ${this.index}` };
+        case 'shirts-pairing':
+          return this.waits
+            ? null
+            : { type: 'shirt', drawing: this.index % 3, phrase: this.index % 3 };
+        case 'shirts-duel':
+          if (this.waits || game.yourOption !== null) return null;
+          return { type: 'choose', round: game.duel.index, option: this.index % 2 };
+        case 'tales-clue':
+          if (game.tellerId !== you || this.waits) return null;
+          return {
+            type: 'tale',
+            round: game.round,
+            card: game.hand[0],
+            clue: 'uma pista bem comprida para uma carta estranha',
+          };
+        case 'tales-picking':
+          if (game.tellerId === you || this.waits) return null;
+          return { type: 'tale', round: game.round, card: game.hand[0] };
+        case 'tales-voting':
+          if (game.tellerId === you || this.waits) return null;
+          return {
+            type: 'choose',
+            round: game.round,
+            option: (game.yourOption + 1 + (this.index % 3)) % game.table.length,
           };
         case 'quips-writing':
           return { type: 'lie', text: `uma resposta engraçada e bem comprida mesmo ${this.index}` };
