@@ -83,4 +83,5 @@ export * from './mill-board';
 export * from './bowling-lane';
 export * from './bowling-pins';
 export * from './briscola-table';
+export * from './card-table';
 export * from './pegs-board';

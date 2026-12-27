@@ -18,6 +18,7 @@ import type {
   UltimateBoard,
   WordMark,
 } from '@muvuki/shared';
+import { OLD_MAID } from '@muvuki/shared';
 import { Arrow } from './arrow';
 import { PathBoard } from './boards/path-board';
 import { QueensBoard } from './boards/queens-board';
@@ -455,6 +456,22 @@ export const ART: Record<GameId, readonly [Art, Art, Art]> = {
   darts: [{ darts: [[8, 20]] }, { darts: [[0, -59], [3, 2], [30, 60]] }, { bubbles: ['140', '85'], best: 0 }], // prettier-ignore
   bowling: [{ pins: [] }, { pins: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }, { bubbles: ['X', '7 /', '8 1'], best: 0 }], // prettier-ignore
   pegs: [{ pegs: [10, 17, 22, 23, 24, 25, 26, 31, 38] }, { pegs: [10, 24, 26] }, { pegs: [24] }],
+  hearts: [
+    { suits: [suit(5, 2), suit(12, 2), suit(9, 2)] },
+    { suits: [suit(14, 1), suit(4, 1), suit(12, 0)] },
+    { bubbles: ['0', '3', '8'], best: 0 },
+  ],
+  cheat: [
+    { suits: [null, null] },
+    { suits: [suit(7, 0), suit(4, 1)] },
+    { bubbles: ['0', '4', '9'], best: 0 },
+  ],
+  oldmaid: [{ suits: [null, null, null] }, { suits: [suit(9, 0), suit(9, 1)] }, { suits: [OLD_MAID] }], // prettier-ignore
+  rummy: [
+    { suits: [null, suit(8, 3)] },
+    { suits: [suit(7, 0), suit(7, 1), suit(7, 2)] },
+    { suits: [suit(4, 3), suit(5, 3), suit(6, 3)] },
+  ],
   briscola: [
     { suits: [suit(14, 3), suit(4, 0), suit(12, 1)] },
     { suits: [suit(14, 0), suit(2, 3)] },

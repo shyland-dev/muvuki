@@ -1,0 +1,29 @@
+@let t = i18n.text();
+@let view = game();
+<header class="stage-header">
+  <span>{{ t.games[view.id].name }} {{ view.round }}/{{ view.rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="view.remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    @if (view.phase === 'reveal') {
+      @if (view.id === 'oldmaid') {
+        <mv-player [playerId]="loser()" /> {{ t.oldmaidLost }}
+      } @else if (winner(); as winner) {
+        <mv-player [playerId]="winner" /> {{ t.cardsWon }}
+      } @else {
+        {{ t.roundOver }}
+      }
+    } @else if (view.phase === 'trick') {
+      <mv-player [playerId]="view.takerId ?? ''" /> {{ t.heartsTakes }}
+    } @else if (view.phase === 'doubting') {
+      {{ t.cheatAsk }}
+    } @else if (view.phase === 'opened') {
+      <mv-player [playerId]="view.result?.takerId ?? ''" />
+      {{ t.cheatPile(view.result?.taken ?? 0) }}
+    } @else {
+      <mv-player [playerId]="view.turn ?? ''" /> {{ t.dominoTurn }}
+    }
+  </h1>
+  <mv-card-table [game]="view" />
+</section>

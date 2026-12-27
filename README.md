@@ -45,10 +45,10 @@ No aparelho de cada pessoa:
 
 <!-- jogos -->
 
-**79 jogos**, com nome e regras em três idiomas:
+**83 jogos**, com nome e regras em três idiomas:
 
 <details>
-<summary><b>Conversa e risada</b> (22)</summary>
+<summary><b>Conversa e risada</b> (24)</summary>
 
 |                                                                              | Jogo                    | Como é                                                   | Jogadores |
 | ---------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------- | --------- |
@@ -59,6 +59,8 @@ No aparelho de cada pessoa:
 | <img src="frontend/projects/client/games/bingo.svg" alt="" width="40" />     | **Bingo**               | Marque a sua cartela e grite antes de todo mundo.        | 2 ou mais |
 | <img src="frontend/projects/client/games/darts.svg" alt="" width="40" />     | **Dardos**              | Trave a mira na hora certa e acerte o centro.            | 1 ou mais |
 | <img src="frontend/projects/client/games/bowling.svg" alt="" width="40" />   | **Boliche**             | Trave o lado e a direção, e derrube os dez pinos.        | 1 ou mais |
+| <img src="frontend/projects/client/games/cheat.svg" alt="" width="40" />     | **Duvido**              | Diga que tem a carta. Será que alguém duvida?            | 3 ou mais |
+| <img src="frontend/projects/client/games/oldmaid.svg" alt="" width="40" />   | **Mico**                | Forme pares e não termine com o mico na mão.             | 3 ou mais |
 | <img src="frontend/projects/client/games/penalty.svg" alt="" width="40" />   | **Pênaltis**            | Escolha o canto, pule no gol e saia para o abraço.       | 2 ou mais |
 | <img src="frontend/projects/client/games/liar.svg" alt="" width="40" />      | **Mentiroso**           | Aposte nos dados que ninguém vê. Ou duvide!              | 2 ou mais |
 | <img src="frontend/projects/client/games/sticks.svg" alt="" width="40" />    | **Porrinha**            | Quantos palitos há em todas as mãos?                     | 2 ou mais |
@@ -108,7 +110,7 @@ No aparelho de cada pessoa:
 </details>
 
 <details>
-<summary><b>Tabuleiro e cartas</b> (24)</summary>
+<summary><b>Tabuleiro e cartas</b> (26)</summary>
 
 |                                                                              | Jogo                    | Como é                                                        | Jogadores |
 | ---------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------- | --------- |
@@ -127,6 +129,8 @@ No aparelho de cada pessoa:
 | <img src="frontend/projects/client/games/mill.svg" alt="" width="40" />      | **Trilha**              | Forme trincas, tire peças e encurrale o rival.                | 2 ou mais |
 | <img src="frontend/projects/client/games/pegs.svg" alt="" width="40" />      | **Resta Um**            | Pule e tire os pinos até sobrar um só.                        | 1 ou mais |
 | <img src="frontend/projects/client/games/briscola.svg" alt="" width="40" />  | **Bisca**               | Guarde o trunfo e leve as cartas que valem mais.              | 2 ou mais |
+| <img src="frontend/projects/client/games/hearts.svg" alt="" width="40" />    | **Copas**               | Fuja das cartas de copas e da dama de espadas.                | 3 ou mais |
+| <img src="frontend/projects/client/games/rummy.svg" alt="" width="40" />     | **Pife**                | Feche a mão em trincas e sequências.                          | 2 ou mais |
 | <img src="frontend/projects/client/games/ludo.svg" alt="" width="40" />      | **Ludo**                | Jogue o dado, capture e leve suas peças ao centro.            | 2 ou mais |
 | <img src="frontend/projects/client/games/mancala.svg" alt="" width="40" />   | **Mancala**             | Semeie, capture e encha o seu depósito.                       | 2 ou mais |
 | <img src="frontend/projects/client/games/president.svg" alt="" width="40" /> | **Presidente**          | Livre-se das cartas e mande na próxima rodada.                | 3 ou mais |
@@ -267,7 +271,7 @@ O `build:showcase` refaz a lista de jogos deste README e, com `SCREENSHOTS` apon
 
 O `check:site` abre o site público do celular à TV e confere todos os endereços do `sitemap.xml`.
 
-O `check:party` joga uma festa inteira com 8 jogadores, ou 12 com `CHECK_PLAYERS=12`, no idioma de `CHECK_LANGUAGE` (`pt`, `en` ou `es`), com o painel no Chromium 68 e um aparelho em um Chromium atual. `CHECK_PART=1`, `2`, `3`, `4` ou `5` joga só uma das cinco partes, que podem rodar ao mesmo tempo.
+O `check:party` joga uma festa inteira com 8 jogadores, ou 12 com `CHECK_PLAYERS=12`, no idioma de `CHECK_LANGUAGE` (`pt`, `en` ou `es`), com o painel no Chromium 68 e um aparelho em um Chromium atual. `CHECK_PART=1`, `2`, `3`, `4`, `5` ou `6` joga só uma das seis partes, que podem rodar ao mesmo tempo.
 
 ## Estrutura
 

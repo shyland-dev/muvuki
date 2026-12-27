@@ -30,6 +30,12 @@
   font-size: calc(var(--shy-responsive-unit) * 8);
 }
 
+.own {
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 8);
+  width: 100%;
+}
+
 .hand {
   display: grid;
   grid-template-columns: repeat(auto-fit, calc(var(--shy-responsive-unit) * 27));

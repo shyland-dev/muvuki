@@ -21,6 +21,8 @@ import { SEATS } from './seat-styles';
         <span>{{ t.presidentClear }}</span>
       }
     </div>
+    <!-- A mão de quem joga sem painel: antes das pessoas, para não sair da tela. -->
+    <ng-content />
     <ol class="seats">
       @for (seat of game().seats; track seat.playerId) {
         <li

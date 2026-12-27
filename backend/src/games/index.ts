@@ -37,6 +37,10 @@ import { DartsGame } from './darts.ts';
 import { BowlingGame } from './bowling.ts';
 import { PegsGame } from './pegs.ts';
 import { BriscolaGame } from './briscola.ts';
+import { HeartsGame } from './hearts.ts';
+import { CheatGame } from './cheat.ts';
+import { OldMaidGame } from './old-maid.ts';
+import { RummyGame } from './rummy.ts';
 import { LudoGame } from './ludo.ts';
 import { MancalaGame } from './mancala.ts';
 import { PenaltyGame } from './penalty.ts';
@@ -135,6 +139,10 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   bowling: (context, now) => new BowlingGame(context, now),
   pegs: (context, now) => new PegsGame(context, now),
   briscola: (context, now) => new BriscolaGame(context, now),
+  hearts: (context, now) => new HeartsGame(context, now),
+  cheat: (context, now) => new CheatGame(context, now),
+  oldmaid: (context, now) => new OldMaidGame(context, now),
+  rummy: (context, now) => new RummyGame(context, now),
   poker: (context, now) => new PokerGame(context, now),
   chess: (context, now) => new ChessGame(context, now),
   checkers: (context, now) => new CheckersGame(context, now),

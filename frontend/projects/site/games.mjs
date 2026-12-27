@@ -268,6 +268,26 @@ export const GAME_PAGES = {
     'The wooden puzzle from your grandparents’ house, now with an audience. Everyone starts with the same board, and the panel shows how many pegs each one has left. You can undo moves, but not the clock.',
     'El rompecabezas de madera de la casa de los abuelos, ahora con público. Todos empiezan con el mismo tablero, y el panel muestra cuántas fichas le quedan a cada uno. Puedes deshacer, pero el reloj no vuelve.',
   ],
+  hearts: [
+    'O Copas do computador antigo, agora com gente de verdade em volta. Cada pessoa vê só a própria mão, o aparelho mostra o que pode jogar, e o painel conta quem levou o quê. Entregar a dama de espadas para alguém nunca foi tão pessoal.',
+    'The Hearts from your old computer, now with real people around you. Everyone sees only their own hand, your device shows what you can play, and the panel tracks who took what. Handing over the queen of spades has never been this personal.',
+    'El Corazones del computador viejo, ahora con gente de verdad alrededor. Cada persona ve solo su mano, tu dispositivo muestra lo que puedes jugar, y el panel cuenta quién se llevó qué. Regalar la reina de picas nunca fue tan personal.',
+  ],
+  cheat: [
+    'O jogo de cartas de quem sabe mentir. Jogue as cartas viradas, diga o que são e segure a risada. Todos julgam ao mesmo tempo no próprio aparelho, e o painel abre as cartas na frente de todo mundo.',
+    'The card game for good liars, also known as BS or I Doubt It. Play your cards face down, say what they are and hold your laughter. Everyone judges at once on their own device, and the panel opens the cards in front of the whole room.',
+    'El juego de cartas de quien sabe mentir. Juega las cartas boca abajo, di qué son y aguanta la risa. Todos juzgan a la vez en su dispositivo, y el panel abre las cartas delante de todo el mundo.',
+  ],
+  oldmaid: [
+    'O Mico da infância, com o macaco e tudo. Puxe uma carta escondida, torça por um par e não deixe ninguém perceber quem está com o mico. De três a doze pessoas, e os pares saem da mão sozinhos.',
+    'The Old Maid of your childhood, with a monkey in the leading role. Draw a hidden card, hope for a pair and never let anyone notice who is holding the monkey. Three to twelve people, and pairs leave your hand on their own.',
+    'La Mona de la infancia, con mona y todo. Roba una carta oculta, cruza los dedos por una pareja y que nadie note quién la tiene. De tres a doce personas, y las parejas salen solas de la mano.',
+  ],
+  rummy: [
+    'O Pife de domingo, sem ninguém para embaralhar. O aparelho organiza a sua mão e destaca as trincas e sequências prontas, o painel mostra o monte e o descarte, e a rodada acaba no instante em que alguém fecha as nove cartas.',
+    'Sunday Rummy, with nobody stuck shuffling. Your device sorts your hand and highlights the sets and runs you already have, the panel shows the stock and the discard pile, and the round ends the moment someone matches all nine cards.',
+    'El Rummy de los domingos, sin nadie condenado a barajar. Tu dispositivo ordena la mano y destaca los tríos y escaleras listos, el panel muestra el mazo y el descarte, y la ronda termina en cuanto alguien cierra las nueve cartas.',
+  ],
   briscola: [
     'A Bisca das tardes em família, em duelos ao mesmo tempo. A sua mão fica só no seu aparelho, e o painel mostra as mesas, o trunfo e os pontos. Guardar o sete para a hora certa é meio jogo.',
     'The Mediterranean card classic, in duels all at once. Your hand stays on your device, and the panel shows the tables, the trump and the points. Saving your seven for the right moment is half the game.',

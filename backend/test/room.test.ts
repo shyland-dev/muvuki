@@ -49,6 +49,12 @@ import {
   type BingoView,
   type BowlingView,
   type BriscolaView,
+  type CardTableView,
+  type CheatView,
+  type HeartsView,
+  type OldMaidView,
+  type RummyView,
+  type SuitCard,
   type PegsView,
   type DartsView,
   type DonkeyView,
@@ -65,6 +71,10 @@ import {
 } from '@muvuki/shared';
 import { frameScore, knock, BowlingGame } from '../src/games/bowling.ts';
 import { beatsLead, BriscolaGame } from '../src/games/briscola.ts';
+import { HeartsGame, heartsOptions, penaltyOf } from '../src/games/hearts.ts';
+import { CheatGame, cheatRank } from '../src/games/cheat.ts';
+import { OldMaidGame, dropPairs } from '../src/games/old-maid.ts';
+import { RummyGame, bestMelds, isMeld } from '../src/games/rummy.ts';
 import { jump, pegSteps, PEG_BOARDS, PegsGame } from '../src/games/pegs.ts';
 import { giveAwards } from '../src/awards.ts';
 import { GROUP_SETS } from '../src/games/group-sets.ts';
@@ -3890,6 +3900,118 @@ test('briscola: trumps, secret hands and 120 points in every match', () => {
       for (const board of view.boards) {
         if (board.result !== null) assert.equal(board.points[0] + board.points[1], 120);
       }
+    });
+  }
+});
+
+/** Cartas como '7h': o valor e o naipe em inglês. */
+const cardsOf = (text: string): SuitCard[] =>
+  text.split(' ').map((item) => {
+    const ranks: Record<string, number> = { A: 14, K: 13, Q: 12, J: 11 };
+    const rank = item.slice(0, -1);
+    return { rank: ranks[rank] ?? Number(rank), suit: 'shcd'.indexOf(item.at(-1)!) };
+  });
+
+/** O painel nunca recebe mãos, e a colocação do fim começa em zero. */
+function checkCards(game: Game) {
+  const view = game.view(null, 0) as CardTableView;
+  assert.equal(view.yourHand.length, 0);
+  if (view.phase !== 'reveal') return view;
+  assert.equal(Math.min(...view.seats.map(({ place }) => place!)), 0);
+  assert.equal(view.turn, null);
+  return view;
+}
+
+test('hearts: follow the suit, hearts wait to be broken and the round is played out', () => {
+  const hand = cardsOf('4s Qs 9h 2c');
+  assert.deepEqual(heartsOptions(hand, 0, false), [0, 1]);
+  assert.deepEqual(heartsOptions(hand, 3, false), [0, 1, 2, 3]);
+  assert.deepEqual(heartsOptions(hand, null, false), [0, 1, 3]);
+  assert.deepEqual(heartsOptions(hand, null, true), [0, 1, 2, 3]);
+  assert.deepEqual(heartsOptions(cardsOf('4h 9h'), null, false), [0, 1]);
+  assert.deepEqual(hand.map(penaltyOf), [0, 5, 1, 0]);
+  for (const count of [3, 4, 7, 12]) {
+    const context = contextOf(count, 2);
+    const game = new HeartsGame(context, 0);
+    playOut(game, context.players, () => {
+      const view = checkCards(game) as HeartsView;
+      assert.ok(view.trick.length <= count);
+      if (view.phase === 'reveal') assert.ok(view.seats.every(({ cards }) => cards === 0));
+    });
+    assert.equal(game.history.length, 2);
+    for (const round of game.history)
+      assert.ok(round.every(({ points }) => points >= 0 && points <= 100));
+  }
+});
+
+test('cheat: a caught lie takes the pile, a wrong doubt pays for it', () => {
+  assert.deepEqual([0, 1, 9, 12, 13].map(cheatRank), [14, 2, 10, 13, 14]);
+  for (const isLie of [true, false]) {
+    // Procura uma mão que tenha, ou não, o ás que abre a rodada.
+    for (;;) {
+      const context = contextOf(4, 1);
+      const game = new CheatGame(context, 0);
+      const [liar] = context.players.filter((id) => (game.view(id, 0) as CheatView).turn === id);
+      const doubter = context.players.find((id) => id !== liar)!;
+      const { yourHand } = game.view(liar!, 0) as CheatView;
+      const index = yourHand.findIndex(({ rank }) => (rank !== 14) === isLie);
+      if (index < 0) continue;
+      const { step } = game.view(null, 0) as CheatView;
+      game.act(liar!, { type: 'cells', round: step, values: [index] }, 0);
+      const waiting = game.view(null, 0) as CheatView;
+      assert.equal(waiting.phase, 'doubting');
+      assert.deepEqual(waiting.claim, { playerId: liar, count: 1, rank: 14 });
+      assert.equal(waiting.result, null);
+      game.act(liar!, { type: 'choose', round: waiting.step, option: 1 }, 0);
+      assert.equal((game.view(null, 0) as CheatView).phase, 'doubting');
+      game.act(doubter, { type: 'choose', round: waiting.step, option: 1 }, 0);
+      const { result, phase } = game.view(null, 0) as CheatView;
+      assert.equal(phase, 'opened');
+      assert.equal(result!.takerId, isLie ? liar : doubter);
+      break;
+    }
+  }
+  for (const count of [3, 6, 12]) {
+    const context = contextOf(count, 1);
+    const game = new CheatGame(context, 0);
+    playOut(game, context.players, () => checkCards(game));
+    assert.equal(Math.max(...game.history[0]!.map(({ points }) => points)), 100);
+  }
+});
+
+test('old maid: pairs leave, the odd card stays with the last one', () => {
+  assert.deepEqual(dropPairs(cardsOf('4s 9h 4h 4c 9d')), cardsOf('4c'));
+  for (const count of [3, 5, 12]) {
+    const context = contextOf(count, 2);
+    const game = new OldMaidGame(context, 0);
+    playOut(game, context.players, () => {
+      const view = checkCards(game) as OldMaidView;
+      if (view.drawn && !view.drawn.isPair) assert.equal(view.drawn.card, null);
+      if (view.phase !== 'reveal') return;
+      const loser = view.seats.find(({ place }) => place === count - 1)!;
+      assert.deepEqual((game.view(loser.playerId, 0) as OldMaidView).yourHand, [{ rank: 0, suit: 0 }]); // prettier-ignore
+      assert.equal(view.seats.filter(({ cards }) => cards).length, 1);
+    });
+    assert.equal(game.history.length, 2);
+  }
+});
+
+test('rummy: sets, runs with the ace on both ends and a hand that closes', () => {
+  const melds = ['7s 7h 7c', '4d 5d 6d', 'As 2s 3s', 'Qh Kh Ah', '7s 7h 7c 7d'];
+  assert.ok(melds.every((text) => isMeld(cardsOf(text))));
+  const wrong = ['7s 7h', '7s 7h 7s', '4d 5d 7d', '4d 5h 6d', 'Kh Ah 2h'];
+  assert.ok(!wrong.some((text) => isMeld(cardsOf(text))));
+  // O 7 de ouros serve aos dois jogos, e só um arranjo usa as nove cartas.
+  assert.equal(bestMelds(cardsOf('7s 7h 7c 7d 5d 6d Js Jh Jc')).flat().length, 9);
+  assert.equal(bestMelds(cardsOf('4d 5d 6d 7d 8d 9d 2s 9h Kc')).flat().length, 6);
+  for (const count of [2, 5, 12]) {
+    const context = contextOf(count, 1);
+    const game = new RummyGame(context, 0);
+    playOut(game, context.players, () => {
+      const view = checkCards(game) as RummyView;
+      if (view.phase === 'reveal' && view.winnerMelds)
+        assert.equal(view.winnerMelds.flat().length, 9);
+      else assert.equal(view.winnerMelds, null);
     });
   }
 });
