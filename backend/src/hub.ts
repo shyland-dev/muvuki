@@ -85,6 +85,8 @@ export class Hub {
             : room.addPlayer(peer, message.name, message.avatar),
         );
       }
+      case 'screen.watch':
+        return this.enter(peer, this.rooms.get(message.code), (room) => room.addViewer(peer));
       case 'screen.join':
         return this.enter(peer, this.rooms.get(message.code), (room) =>
           room.addScreen(peer, message.token),

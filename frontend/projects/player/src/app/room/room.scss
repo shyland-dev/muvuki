@@ -44,3 +44,17 @@
   margin-left: calc(var(--shy-responsive-unit) * 4);
   color: var(--muvuki-accent-400);
 }
+
+.ballot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+
+  .option {
+    display: grid;
+    align-content: start;
+    row-gap: calc(var(--shy-responsive-unit) * 4);
+    min-height: calc(var(--shy-responsive-unit) * 40);
+    text-align: center;
+  }
+}

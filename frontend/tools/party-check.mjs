@@ -164,7 +164,7 @@ try {
       );
       if (height > 1 || width > 1)
         problems.push(
-          `panel ${screenWidth}x${screenHeight} overflows on ${name}: ${height}px, ${width}px`,
+          `panel ${screenWidth}x${screenHeight} overflows on ${label}: ${height}px, ${width}px`,
         );
     }
     // Os outros aparelhos, uma vez por etapa.
@@ -331,7 +331,9 @@ try {
   if (isPart(1)) {
     // O dono troca o idioma e as duas telas mudam juntas. Termina no idioma da partida.
     for (const next of [...LANGUAGES.filter((item) => item !== language), language]) {
-      await device.evaluate(`document.querySelector('.language[lang="${next}"]').click()`);
+      await device.evaluate(`document.querySelector('[data-testid="language"]').click()`);
+      await device.waitFor(`!!document.querySelector('.drawer [lang="${next}"]')`);
+      await device.evaluate(`document.querySelector('.drawer [lang="${next}"]').click()`);
       for (const [page, text] of [
         [panel, MESSAGES[next].gamesTitle],
         [device, MESSAGES[next].voteTitle],
@@ -413,6 +415,37 @@ try {
     await panel.waitFor(`document.querySelectorAll('mv-reactions img').length === ${PLAYERS} * 2`);
     await stage('lobby');
     await panel.waitFor(`!document.querySelector('mv-reactions div')`);
+
+    // Chat: a mensagem mais longa cabe nas duas telas, e o contador some ao abrir
+    const longest = 'mensagem bem comprida '.repeat(6).slice(0, 119);
+    for (const bot of bots.slice(0, 3)) bot.send({ type: 'chat', text: longest });
+    await device.waitFor(`document.querySelector('[data-testid="chat"] b')?.innerText === '3'`);
+    await panel.waitFor(`document.querySelectorAll('app-chat-feed p').length === 2`);
+    await device.evaluate(`document.querySelector('[data-testid="chat"]').click()`);
+    await device.waitFor(`document.querySelectorAll('.messages li').length === 3`);
+    await stage('lobby');
+    await device.waitFor(`!document.querySelector('[data-testid="chat"] b')`);
+    await device.evaluate(`document.querySelector('[data-testid="people"]').click()`);
+    await device.waitFor(`document.querySelectorAll('.drawer li').length === ${PLAYERS}`);
+    await stage('lobby');
+    await device.evaluate(`document.querySelector('[data-testid="close"]').click()`);
+
+    // Busca: em qualquer idioma, com ou sem acento
+    const search = (value) =>
+      device.evaluate(`(() => {
+        const input = document.querySelector('input[type="search"]');
+        input.value = ${JSON.stringify(value)};
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      })()`);
+    for (const { games } of Object.values(MESSAGES)) {
+      await search(games.memory.name.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase());
+      await device.waitFor(
+        `document.querySelector('.catalog .game strong')?.innerText === ${JSON.stringify(t.games.memory.name)}`,
+      );
+    }
+    await search('zzzz');
+    await device.waitFor(`document.body.innerText.includes(${JSON.stringify(t.noGames)})`);
+    await search('');
 
     // Jogos votados ficam fixos no painel: primeiro dois, depois um para cada jogador
     const pinned = async (ids) => {
@@ -1982,7 +2015,10 @@ try {
     bots[0].send({ type: 'ready', ready: true });
     bots[0].send({ type: 'ready', ready: false });
     // Repete o mesmo jogo e volta ao salão
+    // O placar pode guardar o voto do estado montado: vale o do servidor.
+    await device.waitFor(`!${button(t.playAgain)}?.matches('[aria-pressed="true"]')`);
     await tap(t.playAgain);
+    for (const bot of bots) bot.send({ type: 'ready', ready: true, again: true });
     await stage('impostor-secret');
     await endGame();
     // Prêmios da festa: um para cada jogador

@@ -12,6 +12,9 @@
   @if (!room.hasScreen) {
     <mv-reactions />
   }
+  @if (hasBar()) {
+    <app-top-bar [class.playing]="room.phase === 'playing'" [room]="room" />
+  }
   @if (socket.watcher(); as watcher) {
     <app-audience [room]="room" [you]="watcher" />
   } @else if (room.game; as game) {
@@ -25,7 +28,8 @@
     } @else {
       <main class="sheet">
         @if (!game.participating && !isPresenting) {
-          <h1 class="headline">{{ t.gameRunning }}</h1>
+          <h1 class="headline">{{ t.watching }}</h1>
+          <app-watch [code]="room.code" />
           <p class="lead">
             {{
               room.selectedGame === 'house' && socket.you()?.host ? t.housePresenter : t.watchPanel
@@ -328,22 +332,46 @@
         {{ formatDuration(results.durationMs) }}
       </h2>
       <mv-match-scores [rounds]="results.rounds" [points]="results.points" />
-      @if (socket.you()?.host && !room.tournament) {
-        <button shyButton type="button" size="lg" block (click)="replay()">
-          {{ t.playAgain }}
-        </button>
-      }
       @let ready = socket.you()?.ready ?? false;
-      <button
-        shyButton
-        type="button"
-        size="lg"
-        block
-        [variant]="ready || (socket.you()?.host && !room.tournament) ? 'outline' : 'solid'"
-        (click)="toggleReady(!ready)"
-      >
-        {{ ready ? t.waitingOthers : t.nextGame }}
-      </button>
+      @if (room.tournament) {
+        <button
+          shyButton
+          type="button"
+          size="lg"
+          block
+          [variant]="ready ? 'outline' : 'solid'"
+          (click)="toggleReady(!ready)"
+        >
+          {{ ready ? t.waitingOthers : t.nextGame }}
+        </button>
+      } @else {
+        <!-- A maioria decide. Tocar de novo na mesma escolha retira o voto. -->
+        <div class="ballot" role="group">
+          @for (again of [true, false]; track again) {
+            @let isChosen = ready && socket.you()?.again === again;
+            <button
+              type="button"
+              class="option"
+              [attr.aria-pressed]="isChosen"
+              (click)="toggleReady(!isChosen, again)"
+            >
+              <strong>{{ again ? t.playAgain : t.nextGame }}</strong>
+              <span>
+                @for (player of room.players; track player.id) {
+                  @if (player.ready && player.robot === null && player.again === again) {
+                    <mv-player mini [playerId]="player.id" />
+                  }
+                }
+              </span>
+            </button>
+          }
+        </div>
+        @if (socket.you()?.host) {
+          <button shyButton type="button" variant="soft" block (click)="startNow()">
+            {{ t.startNow }}
+          </button>
+        }
+      }
       @if (!next && socket.you()?.host) {
         <button shyButton type="button" variant="soft" block (click)="openAwards()">
           {{ t.awards }}

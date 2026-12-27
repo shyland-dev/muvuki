@@ -3,8 +3,8 @@
 // SCREENSHOTS=<pasta com as capturas do check:party em pt> refaz também a galeria.
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { GAMES } from '@muvuki/shared';
-import { GAME_PAGES, KINDS } from '../projects/site/games.mjs';
+import { GAMES, TAGS_OF } from '@muvuki/shared';
+import { KINDS } from '../projects/site/games.mjs';
 import { SITE } from '../projects/site/texts.mjs';
 import { currentChromium, openBrowser } from './browser.mjs';
 
@@ -142,7 +142,7 @@ const { app, kinds } = SITE.pt;
 const row = ({ id, minPlayers }) =>
   `| <img src="frontend/projects/client/games/${id}.svg" alt="" width="40" /> | **${app.games[id].name}** | ${app.games[id].description} | ${minPlayers === 1 ? '1 ou mais' : `${minPlayers} ou mais`} |`;
 const lists = KINDS.map((kind) => {
-  const games = GAMES.filter(({ id }) => GAME_PAGES[id][0] === kind);
+  const games = GAMES.filter(({ id }) => TAGS_OF[id][0] === kind);
   return `<details>
 <summary><b>${kinds[kind][0]}</b> (${games.length})</summary>
 

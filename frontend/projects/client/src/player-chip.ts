@@ -28,6 +28,16 @@ import { RoomSocket } from './room-socket';
           [alt]="mini() ? player.name : ''"
           [src]="'avatars/' + player.avatar + '.svg'"
         />
+        @if (player.host) {
+          <svg
+            class="crown"
+            viewBox="0 0 24 18"
+            role="img"
+            [attr.aria-label]="i18n.text().hostStatus"
+          >
+            <path d="M2 16L1 4l6 4 5-7 5 7 6-4-1 12z" />
+          </svg>
+        }
         @if (!mini()) {
           <span class="name">{{ player.name }}</span>
         }
@@ -38,6 +48,7 @@ import { RoomSocket } from './room-socket';
   `,
   styles: `
     .chip {
+      position: relative;
       display: inline-grid;
       grid-auto-flow: column;
       align-items: center;
@@ -69,6 +80,20 @@ import { RoomSocket } from './room-socket';
     .avatar {
       width: var(--muvuki-avatar-size, calc(var(--shy-responsive-unit) * 10));
       height: var(--muvuki-avatar-size, calc(var(--shy-responsive-unit) * 10));
+    }
+
+    /* Por cima da borda, para não mudar a largura de nenhuma lista. */
+    .crown {
+      position: absolute;
+      top: calc(var(--shy-responsive-unit) * -4);
+      left: calc(var(--shy-responsive-unit) * -1);
+      width: calc(var(--shy-responsive-unit) * 10);
+      height: calc(var(--shy-responsive-unit) * 7.5);
+      transform: rotate(-14deg);
+      fill: #ffd23f;
+      stroke: #7a4a00;
+      stroke-width: 1.5;
+      stroke-linejoin: round;
     }
 
     .mini {
@@ -119,12 +144,13 @@ export class PlayerChip {
         avatar: 'bot',
         color: 0,
         connected: true,
+        host: false,
         team: null,
       };
     const room = this.socket.room();
     const guest = room?.audience.find((person) => person.id === id);
     return guest
-      ? { ...guest, color: 0, team: null }
+      ? { ...guest, color: 0, host: false, team: null }
       : room?.players.find((player) => player.id === id);
   });
 }

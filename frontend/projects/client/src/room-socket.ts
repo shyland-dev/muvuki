@@ -1,6 +1,8 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import { LIMITS } from '@muvuki/shared';
 import { addStroke } from './drawing';
 import type {
+  ChatMessage,
   ClientMessage,
   CloseReason,
   ErrorCode,
@@ -28,6 +30,8 @@ const HOUSE_KEY = 'muvuki.house';
 /** Quanto uma reação fica no painel, e quantas cabem ao mesmo tempo. */
 export const REACTION_MS = 3_500;
 const REACTIONS_SHOWN = 16;
+/** Quanto uma mensagem do chat fica no painel. */
+const CHAT_MS = 9_000;
 const RETRY_MS = [500, 1_000, 2_000, 4_000, 8_000];
 /** Tentativas da primeira conexão antes de avisar que ela não abre. */
 const FIRST_RETRIES = 3;
@@ -64,6 +68,11 @@ export class RoomSocket {
     readonly { readonly id: number; readonly playerId: string; readonly reaction: Reaction }[]
   >([]);
   private reactionCount = 0;
+  readonly chat = signal<readonly ChatMessage[]>([]);
+  /** As que acabaram de chegar, para o painel mostrar por um instante. */
+  readonly recentChat = signal<readonly ChatMessage[]>([]);
+  /** Sala que esta página só assiste, sem sessão guardada. */
+  watched: string | null = null;
   readonly you = computed(
     () => this.room()?.players.find((player) => player.id === this.room()?.you) ?? null,
   );
@@ -138,6 +147,12 @@ export class RoomSocket {
     this.open();
   }
 
+  /** Assiste à partida como o painel a vê. */
+  watch(code: string): void {
+    this.watched = code;
+    this.connect();
+  }
+
   send(message: ClientMessage): void {
     if (this.socket?.readyState !== WebSocket.OPEN) return;
     this.error.set(null);
@@ -152,7 +167,11 @@ export class RoomSocket {
     clearTimeout(this.retryTimer);
     this.detach();
     const session = this.session();
-    const message = this.opening ?? (session && this.resumeMessage(session));
+    const message =
+      this.opening ??
+      (this.watched
+        ? { type: 'screen.watch' as const, code: this.watched }
+        : session && this.resumeMessage(session));
     if (!message) return this.end();
 
     const socket = new WebSocket(
@@ -178,7 +197,8 @@ export class RoomSocket {
       case 'welcome':
         this.opening = null;
         this.retries = 0;
-        this.store({ code: message.code, token: message.token });
+        if (!this.watched) this.store({ code: message.code, token: message.token });
+        this.chat.set([]);
         this.reloadIfOutdated(message.version);
         break;
       case 'state':
@@ -203,6 +223,19 @@ export class RoomSocket {
         setTimeout(
           () => this.reactions.update((list) => list.filter((item) => item.id !== id)),
           REACTION_MS,
+        );
+        break;
+      }
+      case 'chats':
+        this.chat.set(message.messages);
+        break;
+      case 'chat': {
+        const { id } = message.message;
+        this.chat.update((list) => [...list, message.message].slice(-LIMITS.chatHistory));
+        this.recentChat.update((list) => [...list.slice(-1), message.message]);
+        setTimeout(
+          () => this.recentChat.update((list) => list.filter((item) => item.id !== id)),
+          CHAT_MS,
         );
         break;
       }
@@ -288,7 +321,7 @@ export class RoomSocket {
     clearTimeout(this.retryTimer);
     this.detach();
     this.opening = null;
-    if (!keepSession) this.store(null);
+    if (!keepSession && !this.watched) this.store(null);
     this.room.set(null);
     this.status.set('idle');
   }

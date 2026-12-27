@@ -72,6 +72,46 @@ async function showOnPanel(code, page) {
   }
 }
 
+/** Quem chega no meio da partida assiste a ela pelo próprio aparelho. */
+async function watchMatch(code, host, send) {
+  await send({ type: 'vote', choice: 'memory' });
+  await send({ type: 'host.start' });
+  await host.waitFor(`window.lastRoom.phase === 'playing'`);
+  const page = await openBrowser({ name: 'latecomer', binary, env });
+  try {
+    await page.send('Page.enable');
+    await page.send('Emulation.setDeviceMetricsOverride', DEVICE);
+    await page.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `localStorage.setItem('muvuki.language', '${language}')`,
+    });
+    await page.goto(`${ORIGIN}/play/${code}`);
+    await page.waitFor(`!!document.querySelector('input[name="name"]')`);
+    await page.evaluate(`(() => {
+      const input = document.querySelector('input[name="name"]');
+      input.value = 'Zeca';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+    await page.waitFor(`!document.querySelector('form button[type="submit"]').disabled`);
+    await page.evaluate(`document.querySelector('form button[type="submit"]').click()`);
+    await page.waitFor(
+      `!!document.querySelector('app-watch iframe')?.contentDocument?.querySelector('app-memory-stage')`,
+    );
+    if (shots) {
+      await sleep(1_000);
+      await page.screenshot(join(shots, 'watch.png'));
+    }
+    const extra = await page.evaluate('document.documentElement.scrollWidth - innerWidth');
+    if (extra > 1) problems.push(`overflows on watch: ${extra}px`);
+    if (await host.evaluate('window.lastRoom.hasScreen'))
+      problems.push('a viewer must not count as a panel');
+    problems.push(...page.errors);
+  } finally {
+    await page.close();
+  }
+  await send({ type: 'host.lobby' });
+  await host.waitFor(`window.lastRoom.phase === 'lobby'`);
+}
+
 async function playRoom(index) {
   const page = await openBrowser({ name: `device ${index + 1}`, binary, env });
   let bots = [];
@@ -199,7 +239,10 @@ async function playRoom(index) {
       await send({ type: 'host.lobby' });
       await page.waitFor(`window.lastRoom.phase === 'lobby'`);
     }
-    if (index === 0) await showOnPanel(code, page);
+    if (index === 0) {
+      await watchMatch(code, page, send);
+      await showOnPanel(code, page);
+    }
     problems.push(...page.errors);
   } finally {
     for (const bot of bots) bot.socket.close();

@@ -42,13 +42,37 @@ body {
   row-gap: var(--muvuki-sheet-gap, calc(var(--shy-responsive-unit) * 10));
   box-sizing: border-box;
   max-width: var(--muvuki-sheet-width, calc(var(--shy-responsive-unit) * 260));
-  min-height: calc(var(--shy-dynamic-height-unit) * 100);
+  min-height: calc(var(--shy-dynamic-height-unit) * 100 - var(--muvuki-bar-height));
   margin-right: auto;
   margin-left: auto;
-  padding-top: calc(var(--shy-responsive-unit) * 10 + var(--shy-safe-area-top));
+  padding-top: var(
+    --muvuki-sheet-top,
+    calc(var(--shy-responsive-unit) * 10 + var(--shy-safe-area-top))
+  );
   padding-right: calc(var(--shy-responsive-unit) * 10);
   padding-bottom: calc(var(--shy-responsive-unit) * 10 + var(--shy-safe-area-bottom));
   padding-left: calc(var(--shy-responsive-unit) * 10);
+}
+
+/* Telas sem a faixa do topo, como a de entrada. */
+body {
+  --muvuki-bar-height: calc(var(--shy-responsive-unit) * 0);
+}
+
+/* A faixa do topo já afasta a página do entalhe da tela. */
+app-top-bar ~ * {
+  --muvuki-bar-height: calc(var(--shy-responsive-unit) * 20 + var(--shy-safe-area-top));
+  --muvuki-sheet-top: calc(var(--shy-responsive-unit) * 10);
+}
+
+/* Com alguém na vez, a página começa abaixo da etiqueta. */
+mv-turn-frame:not(:empty) ~ * {
+  --muvuki-sheet-top: calc(var(--shy-responsive-unit) * 20);
+}
+
+/* A etiqueta de quem está na vez fica logo abaixo da faixa. */
+mv-turn-frame {
+  --muvuki-turn-top: calc(var(--shy-responsive-unit) * 20 + var(--shy-safe-area-top));
 }
 
 /* Listas em grade: em tablets e computadores, usam a largura da tela. */

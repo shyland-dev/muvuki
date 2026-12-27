@@ -13,6 +13,9 @@
     <mv-offline-players />
   }
   <mv-reactions />
+  @if (room.phase !== 'playing') {
+    <app-chat-feed />
+  }
   <mv-turn-frame />
   @if (room.game; as game) {
     <main
@@ -309,7 +312,16 @@
             }
           </p>
         } @else {
-          <p class="lead">{{ t.scoreboardHint }}</p>
+          <p class="lead">
+            @if (again().length) {
+              {{ t.playAgain }}
+              @for (player of again(); track player.id) {
+                <mv-player mini [playerId]="player.id" />
+              }
+            } @else {
+              {{ t.scoreboardHint }}
+            }
+          </p>
         }
       </section>
       <footer class="stage-footer">
@@ -323,7 +335,7 @@
   } @else {
     <app-lobby [room]="room" />
   }
-} @else {
+} @else if (!watched) {
   <main class="welcome" [attr.data-stage]="'home'">
     <h1 class="logo"><mv-logo /></h1>
     <p class="headline">{{ t.slogan }}</p>

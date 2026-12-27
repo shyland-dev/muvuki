@@ -161,9 +161,14 @@ Com uma sala aberta, o painel e os aparelhos não apagam a tela, e o painel tamb
 - **Guia:** antes do jogo, o painel e os aparelhos mostram três passos ilustrados (`client/src/guide-art.ts`). Começa quando todos tocam em "Entendi!", quando o dono começa ou em 90 s. O dono pode desligar.
 - **Sala sem painel:** em `/play/`, qualquer pessoa cria a sala e convida pelo link ou pelo QR Code. Sem uma tela na sala (`hasScreen`), cada aparelho mostra também o que ficaria no painel. Os tabuleiros são os mesmos do painel (`client/src/boards`), com `compact` nas telas pequenas. Um painel pode entrar depois, com o código da sala.
 - **Votação:** os jogos com voto ficam fixos no painel, com o avatar de quem votou. Os outros passam nos lugares que sobram.
+- **Escolha do jogo:** o salão filtra por categoria (`TAGS_OF`) e por número de jogadores, e a busca aceita os nomes em português, inglês e espanhol ao mesmo tempo, com ou sem acento.
+- **Faixa do topo:** no aparelho, código, pessoas, votação, idioma e chat ficam à vista durante a rolagem (`top-bar.ts`). A coroa marca o dono.
+- **Chat:** as últimas 40 mensagens ficam na sala, para quem chega depois. O painel mostra as novas por alguns segundos, fora das partidas. O dono pode desligar.
 - **Robôs:** o dono completa a sala com robôs fáceis, médios ou difíceis. Cada jogo diz o que eles fazem em `robotMove`, e `humansOnly` (`GAMES`) marca os jogos de conversa, que eles não jogam.
 - **Perguntas da Casa:** o dono escreve as próprias perguntas no aparelho. Elas ficam guardadas só no painel dele, e com três ou mais o jogo entra na votação.
 - **Plateia:** com as 12 vagas ocupadas, até 20 pessoas entram pelo mesmo QR Code para reagir e apostar em quem vai ganhar. Quando abre uma vaga no salão, qualquer uma delas pode pegar.
+- **Assistir:** quem está fora da partida a vê no próprio aparelho. É a página do painel em um quadro (`/panel/watch/<código>`), que recebe só o que o painel recebe e não conta como painel.
+- **Jogar de novo:** no placar, cada um vota entre repetir o jogo e ir para o próximo. A maioria decide, e no empate vale o voto do dono.
 - **Prêmios da festa:** o dono pede no salão ou no placar, e cada jogador recebe um pelo que fez na festa.
 - **Aleatório e Torneio:** não são jogos, mas também recebem votos. O Aleatório sorteia um jogo. O Torneio sorteia 3, 5 ou 7 que cabem no número de jogadores e joga todos em sequência: cada um vale até 1000 pontos, pela posição, e o último vale o dobro.
 - **Início automático:** com mais de 75% prontos, a sala segue em 5 segundos sem esperar os outros. Com todos prontos, segue na hora.
@@ -231,6 +236,8 @@ node backend/tools/load.ts         # carga no limite de salas; servidor com TRUS
 ```
 
 O `check:no-panel` joga em salas sem painel, com um aparelho em um Chromium atual, todos os jogos (cerca de 1 minuto).
+
+**Regra:** o site e o README mostram sempre todos os jogos. O site sai da lista `GAMES`, e um teste falha se faltar algum no README ou se o nome mudar: rode o `build:showcase` a cada jogo novo.
 
 O `build:showcase` refaz o banner de quem compartilha o link e, com `SCREENSHOTS` apontando para as capturas do `check:party`, a prévia e a lista de jogos deste README.
 

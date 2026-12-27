@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import {
+  CHAT_GAP_MS,
   CHOICES,
   GAMES,
   HIGHLIGHT_KINDS,
@@ -8,6 +9,7 @@ import {
   SEAT_MS,
   TOURNAMENT,
   type Avatar,
+  type ChatMessage,
   type Face,
   HOUSE,
   type HouseQuestion,
@@ -90,6 +92,7 @@ interface Watcher {
   peer: Peer | null;
   offlineSince: number;
   reactedAt: number;
+  chattedAt: number;
   score: number;
   /** Em quem apostou nesta partida. */
   pick: string | null;
@@ -110,10 +113,13 @@ interface Player {
   peer: Peer | null;
   offlineSince: number;
   ready: boolean;
+  /** No placar, quer o mesmo jogo de novo. Só conta com `ready`. */
+  again: boolean;
   vote: Vote | null;
   /** Sempre definido, para os times poderem ser ligados a qualquer momento. */
   team: Team;
   reactedAt: number;
+  chattedAt: number;
   /** Nulo em pessoas. Um robô nunca tem conexão. */
   readonly robot: RobotLevel | null;
 }
@@ -138,7 +144,7 @@ export interface RoomSnapshot {
   /** `team` e `robot` faltam nas salas guardadas antes deles. */
   readonly players: readonly (Omit<
     Player,
-    'peer' | 'offlineSince' | 'ready' | 'team' | 'reactedAt' | 'robot'
+    'peer' | 'offlineSince' | 'ready' | 'again' | 'team' | 'reactedAt' | 'chattedAt' | 'robot'
   > & { readonly team?: Team; readonly robot?: RobotLevel | null })[];
   readonly hostId: string | null;
   readonly nextId: number;
@@ -158,7 +164,12 @@ export interface RoomSnapshot {
   readonly boards: readonly (readonly [string, readonly (readonly [string, ScoreRecord])[]])[];
   readonly gameBoardKey: string;
   /** Ausentes nas salas guardadas antes da plateia e dos prêmios. */
-  readonly audience?: readonly Omit<Watcher, 'peer' | 'offlineSince' | 'pick' | 'reactedAt'>[];
+  readonly audience?: readonly Omit<
+    Watcher,
+    'peer' | 'offlineSince' | 'pick' | 'reactedAt' | 'chattedAt'
+  >[];
+  /** Ausente nas salas guardadas antes do chat. */
+  readonly chat?: readonly ChatMessage[];
   readonly partyTally?: SavedTally;
   readonly house?: readonly HouseQuestion[];
   /** Ausente nas salas guardadas pela v0.15. */
@@ -178,6 +189,7 @@ const defaultSettings = (): RoomSettings => ({
     sounds: true,
     speedBonus: true,
     resetScores: true,
+    chat: true,
   },
   rules: {},
 });
@@ -209,6 +221,9 @@ export class Room {
   private awards: RoomView['awards'] = null;
   private awardsUntil = 0;
   private readonly screens = new Map<string, Peer>();
+  /** Aparelhos que só assistem à partida. Recebem o que o painel recebe, mas a sala não os conta como painel. */
+  private readonly viewers = new Set<Peer>();
+  private chat: ChatMessage[] = [];
   private hostId: string | null = null;
   private nextId = 1;
   private phase: RoomView['phase'] = 'lobby';
@@ -258,9 +273,23 @@ export class Room {
     else if (!known && this.screens.size >= LIMITS.screensPerRoom) return 'screens_full';
     const key = known ? token : newToken();
     this.screens.set(key, peer);
-    peer.send({ type: 'welcome', code: this.code, token: key });
+    this.greet(peer, key);
     this.update();
     return null;
+  }
+
+  /** Quem está fora da partida e quer assistir pelo próprio aparelho. */
+  addViewer(peer: Peer): ErrorCode | null {
+    if (this.viewers.size >= LIMITS.watchersPerRoom) return 'screens_full';
+    this.viewers.add(peer);
+    peer.send({ type: 'welcome', code: this.code, token: '' });
+    peer.send({ type: 'state', room: this.view(null) });
+    return null;
+  }
+
+  private greet(peer: Peer, token: string): void {
+    peer.send({ type: 'welcome', code: this.code, token });
+    if (this.chat.length) peer.send({ type: 'chats', messages: this.chat });
   }
 
   addPlayer(peer: Peer, name: string, avatar: Avatar): ErrorCode | null {
@@ -276,7 +305,7 @@ export class Room {
     }
     const player = this.seat(peer, name, avatar, null);
     this.hostId ??= player.id;
-    peer.send({ type: 'welcome', code: this.code, token: player.token });
+    this.greet(peer, player.token);
     this.update();
     return null;
   }
@@ -292,11 +321,12 @@ export class Room {
       peer,
       offlineSince: 0,
       reactedAt: 0,
+      chattedAt: 0,
       score: 0,
       pick: null,
     };
     this.audience.push(watcher);
-    peer.send({ type: 'welcome', code: this.code, token: watcher.token });
+    this.greet(peer, watcher.token);
     this.update();
     return null;
   }
@@ -320,9 +350,11 @@ export class Room {
       peer,
       offlineSince: 0,
       ready: false,
+      again: false,
       vote: null,
       team: this.smallerTeam,
       reactedAt: 0,
+      chattedAt: 0,
       robot,
     };
     this.players.push(player);
@@ -344,14 +376,14 @@ export class Room {
     const previous = player.peer;
     player.peer = peer;
     if (previous && previous !== peer) previous.close('replaced');
-    peer.send({ type: 'welcome', code: this.code, token });
+    this.greet(peer, token);
     this.update();
     return null;
   }
 
   /** A conexão caiu: o painel sai na hora e o jogador fica com a vaga guardada. */
   disconnect(peer: Peer): void {
-    if (this.closed) return;
+    if (this.closed || this.viewers.delete(peer)) return;
     for (const [token, screen] of this.screens) if (screen === peer) this.screens.delete(token);
     const watcher = this.audience.find((item) => item.peer === peer);
     if (watcher) {
@@ -443,6 +475,7 @@ export class Room {
       })),
       partyTally: this.partyTally.save(),
       house: this.house,
+      chat: this.chat,
     };
   }
 
@@ -457,6 +490,8 @@ export class Room {
       // Os robôs de salas guardadas antes usavam o avatar dos jogadores.
       avatar: typeof player.robot === 'number' ? 'bot' : player.avatar,
       reactedAt: 0,
+      chattedAt: 0,
+      again: false,
       vote: exists(player.vote) ? player.vote : null,
       peer: null,
       offlineSince: now,
@@ -467,10 +502,12 @@ export class Room {
       peer: null,
       offlineSince: now,
       reactedAt: 0,
+      chattedAt: 0,
       pick: null,
     }));
     this.partyTally = Tally.from(saved.partyTally ?? []);
     this.loadHouse(saved.house ?? []);
+    this.chat = [...(saved.chat ?? [])];
     this.hostId = saved.hostId;
     this.nextId = saved.nextId;
     this.settings = {
@@ -537,17 +574,21 @@ export class Room {
         // Nada mudou na sala: não precisa mandar o estado a todos.
         this.react(player, message.reaction);
         return null;
+      case 'chat':
+        this.say(player, message.text);
+        return null;
       case 'team':
         if (this.phase === 'lobby') player.team = message.team;
         break;
       case 'ready':
         if (this.phase === 'playing') break;
         player.ready = message.ready;
+        player.again = message.again ?? player.again;
         this.startWhenReady();
         break;
       case 'host.start':
         if (!isHost) break;
-        if (this.phase !== 'playing' && this.phase !== 'results') this.advance();
+        if (this.phase !== 'playing') this.advance();
         break;
       case 'host.lineup':
         if (isHost && this.phase === 'lineup') this.openLineup(message.size);
@@ -636,6 +677,9 @@ export class Room {
       case 'react':
         this.react(watcher, message.reaction);
         return null;
+      case 'chat':
+        this.say(watcher, message.text);
+        return null;
       case 'audience.pick':
         if (this.betsMs !== null && this.online.some((player) => player.id === message.playerId))
           watcher.pick = message.playerId;
@@ -663,6 +707,7 @@ export class Room {
     else
       for (const { id, peer } of [...this.players, ...this.audience])
         if (id !== exceptId) peer?.send(message);
+    for (const viewer of this.viewers) viewer.send(message);
   }
 
   /** Quem guarda a memória da sala para as próximas festas: as telas ou, sem nenhuma, o dono. */
@@ -680,6 +725,17 @@ export class Room {
     if (now - person.reactedAt < REACTION_GAP_MS) return;
     person.reactedAt = now;
     this.toViewers({ type: 'reaction', playerId: person.id, reaction });
+  }
+
+  private say(person: Player | Watcher, text: string): void {
+    const now = Date.now();
+    if (!this.settings.options.chat || now - person.chattedAt < CHAT_GAP_MS) return;
+    person.chattedAt = now;
+    const { id: playerId, name } = person;
+    const message = { id: (this.chat.at(-1)?.id ?? 0) + 1, playerId, name, text };
+    this.chat = [...this.chat, message].slice(-LIMITS.chatHistory);
+    for (const peer of [...this.screens.values(), ...this.people])
+      peer.send({ type: 'chat', message });
   }
 
   private dismiss(watcher: Watcher, reason: CloseReason): void {
@@ -806,7 +862,16 @@ export class Room {
     else if (this.phase !== 'results') return;
     else if (tournament && tournament.index + 1 < tournament.games.length)
       this.openTournamentGame(tournament.index + 1);
+    else if (!tournament && this.wantsAgain) this.start();
     else this.backToLobby();
+  }
+
+  /** O que a maioria dos prontos pediu no placar. No empate, vale o voto do dono. */
+  private get wantsAgain(): boolean {
+    const ready = this.humans.filter((player) => player.ready);
+    const again = ready.filter((player) => player.again);
+    if (again.length * 2 !== ready.length) return again.length * 2 > ready.length;
+    return again.some((player) => player.id === this.hostId);
   }
 
   /** Segue a escolha mais votada. */
@@ -1191,13 +1256,18 @@ export class Room {
   }
 
   private *peers(): Iterable<Peer> {
-    yield* [...this.screens.values()];
-    for (const { peer } of [...this.players, ...this.audience]) if (peer) yield peer;
+    yield* [...this.screens.values(), ...this.viewers, ...this.people];
+  }
+
+  /** Os aparelhos conectados, de quem joga e da plateia. */
+  private get people(): Peer[] {
+    return [...this.players, ...this.audience].flatMap(({ peer }) => peer ?? []);
   }
 
   private broadcast(): void {
-    for (const screen of this.screens.values())
-      screen.send({ type: 'state', room: this.view(null) });
+    const watching = [...this.screens.values(), ...this.viewers];
+    const room = watching.length ? this.view(null) : null;
+    if (room) for (const peer of watching) peer.send({ type: 'state', room });
     for (const { id, peer } of [...this.players, ...this.audience])
       peer?.send({ type: 'state', room: this.view(id) });
   }
@@ -1228,6 +1298,7 @@ export class Room {
             ? null
             : Math.max(0, player.offlineSince + TIMES.seat - now),
         ready: player.ready || player.robot !== null,
+        again: player.ready && player.again,
         host: player.id === this.hostId,
         score: board?.get(nameKey(player.name))?.points ?? 0,
         vote: player.vote,
