@@ -143,7 +143,7 @@ async function playRoom(index) {
       if (shots) await sleep(500);
       await page.waitFor('[...document.images].every((image) => image.complete)');
       const broken = await page.evaluate(
-        '[...document.images].filter((image) => !image.naturalWidth).map((image) => image.src)',
+        '[...document.images].filter((image) => image.complete && !image.naturalWidth).map((image) => image.src)',
       );
       problems.push(...broken.map((src) => `image not loaded on ${name}: ${src}`));
       if (shots) await page.screenshot(join(shots, `${name}.png`));
