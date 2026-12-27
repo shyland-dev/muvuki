@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { I18n, RoomSocket } from '@muvuki/client';
-import { CODE_LENGTH } from '@muvuki/shared';
+import { CODE_LENGTH, LIMITS } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 
 /** Transforma esta tela no painel de uma sala criada em um aparelho. */
@@ -9,7 +9,7 @@ import { ButtonComponent } from '@shyland-dev/ui';
   imports: [ButtonComponent],
   template: `
     @let t = i18n.text();
-    <form (submit)="show($event, code.value)">
+    <form [class.locked]="isLocked()" (submit)="show($event, code.value, password.value)">
       <label for="code">{{ t.showRoom }}</label>
       <input
         #code
@@ -22,6 +22,19 @@ import { ButtonComponent } from '@shyland-dev/ui';
         [placeholder]="t.roomCode"
         [minLength]="codeLength"
         [maxLength]="codeLength"
+      />
+      <input
+        #password
+        type="text"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        class="password"
+        [hidden]="!isLocked()"
+        [required]="isLocked()"
+        [placeholder]="t.roomPassword"
+        [attr.aria-label]="t.roomPassword"
+        [maxLength]="passwordLength"
       />
       <button shyButton type="submit" variant="soft" [disabled]="socket.status() !== 'idle'">
         {{ t.showRoomNow }}
@@ -36,6 +49,16 @@ import { ButtonComponent } from '@shyland-dev/ui';
       column-gap: calc(var(--shy-responsive-unit) * 8);
       font-size: calc(var(--shy-responsive-unit) * 11);
     }
+    .locked {
+      grid-template-columns:
+        auto calc(var(--shy-responsive-unit) * 80) calc(var(--shy-responsive-unit) * 100)
+        auto;
+    }
+
+    [hidden] {
+      display: none;
+    }
+
     button {
       font-size: calc(var(--shy-responsive-unit) * 11);
     }
@@ -70,6 +93,10 @@ import { ButtonComponent } from '@shyland-dev/ui';
       text-align: center;
       text-transform: uppercase;
     }
+
+    .password {
+      text-transform: none;
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -78,8 +105,23 @@ export class ShowRoom {
   protected readonly socket = inject(RoomSocket);
   protected readonly codeLength = CODE_LENGTH;
 
-  protected show(event: Event, code: string): void {
+  protected readonly passwordLength = LIMITS.passwordMax;
+  /** O campo da senha só aparece depois que o servidor a pede. */
+  protected readonly isLocked = signal(false);
+
+  constructor() {
+    effect(() => {
+      const error = this.socket.error();
+      if (error === 'password_needed' || error === 'wrong_password') this.isLocked.set(true);
+    });
+  }
+
+  protected show(event: Event, code: string, password: string): void {
     event.preventDefault();
-    this.socket.connect({ type: 'screen.join', code: code.trim().toUpperCase() });
+    this.socket.connect({
+      type: 'screen.join',
+      code: code.trim().toUpperCase(),
+      password: password.trim() || undefined,
+    });
   }
 }

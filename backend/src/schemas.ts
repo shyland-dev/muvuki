@@ -12,6 +12,7 @@ import {
   PAPER,
   REACTIONS,
   ROBOT_LEVELS,
+  ROOM_ACCESS,
   RULE_KEYS,
   SPECIAL_VOTES,
   SPIES,
@@ -28,6 +29,10 @@ const code = z
   .toUpperCase()
   .regex(new RegExp(`^[${CODE_ALPHABET}]{${CODE_LENGTH}}$`));
 const token = z.string().length(43);
+/** A chave do aparelho tem o mesmo formato de um token. */
+export const key = z.string().regex(/^[\w-]{43}$/);
+const password = z.string().trim().min(LIMITS.passwordMin).max(LIMITS.passwordMax);
+const access = z.enum(ROOM_ACCESS);
 const playerId = z.string().min(1).max(8);
 
 /** Texto digitado por jogador: sem caracteres invisíveis e com espaços simples. */
@@ -177,15 +182,36 @@ const memory = {
   seen: z.record(z.string().max(20), z.string().max(400)).optional().catch(undefined),
   house: z.array(houseQuestion).max(HOUSE.max).optional().catch(undefined),
 };
-const profile = { name: text(LIMITS.nameLength), avatar: z.enum(AVATARS) };
+const profile = {
+  name: text(LIMITS.nameLength),
+  avatar: z.enum(AVATARS),
+  // Chave estragada no navegador não pode impedir ninguém de jogar.
+  key: key.optional().catch(undefined),
+};
 
 const message = z.discriminatedUnion('type', [
   z.object({ type: z.literal('screen.create'), ...memory }),
-  z.object({ type: z.literal('room.create'), ...profile, ...memory }),
-  z.object({ type: z.literal('screen.watch'), code }),
+  z.object({
+    type: z.literal('room.create'),
+    ...profile,
+    ...memory,
+    access: access.optional(),
+    password: password.optional(),
+  }),
+  z.object({
+    type: z.literal('screen.watch'),
+    code,
+    token: token.optional(),
+    password: password.optional(),
+  }),
   z.object({ type: z.literal('chat'), text: text(LIMITS.chatLength) }),
-  z.object({ type: z.literal('screen.join'), code, token: token.optional() }),
-  z.object({ type: z.literal('player.join'), code, ...profile }),
+  z.object({
+    type: z.literal('screen.join'),
+    code,
+    token: token.optional(),
+    password: password.optional(),
+  }),
+  z.object({ type: z.literal('player.join'), code, ...profile, password: password.optional() }),
   z.object({ type: z.literal('player.resume'), code, token }),
   z.object({ type: z.literal('player.leave') }),
   z.object({ type: z.literal('vote'), choice: z.enum([...SPECIAL_VOTES, ...GAME_IDS]) }),
@@ -206,6 +232,7 @@ const message = z.discriminatedUnion('type', [
   z.object({ type: z.literal('audience.pick'), playerId }),
   z.object({ type: z.literal('audience.seat') }),
   z.object({ type: z.literal('host.robot'), level: z.literal(ROBOT_LEVELS) }),
+  z.object({ type: z.literal('host.access'), access, password: password.optional() }),
   z.object({ type: z.literal('host.language'), language: z.enum(LANGUAGES) }),
   z.object({ type: z.literal('host.replay') }),
   z.object({ type: z.literal('host.option'), key: z.enum(OPTION_KEYS), value: z.boolean() }),

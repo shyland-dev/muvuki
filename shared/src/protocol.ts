@@ -27,7 +27,64 @@ export const LIMITS = {
   chatHistory: 40,
   /** Quem só assiste à partida pelo aparelho. */
   watchersPerRoom: 32,
+  /** Das salas todas, quantas podem aparecer na lista: as de amigos sempre têm onde abrir. */
+  listedRooms: 30,
+  listedRoomsPerIp: 2,
+  passwordMin: 4,
+  passwordMax: 20,
 } as const;
+
+/** Quem encontra a sala. `code`: só com o código. As outras aparecem na lista, e `password` pede a senha. */
+export const ROOM_ACCESS = ['code', 'public', 'password'] as const;
+export type RoomAccess = (typeof ROOM_ACCESS)[number];
+
+/** Uma sala na lista de `/api/rooms`. */
+export interface RoomListing {
+  readonly code: string;
+  readonly access: Exclude<RoomAccess, 'code'>;
+  readonly language: Language;
+  readonly host: { readonly name: string; readonly tag: string | null; readonly avatar: Avatar };
+  readonly players: number;
+  readonly max: number;
+  /** O jogo da partida em andamento. Nulo no salão. */
+  readonly game: GameId | null;
+}
+
+/** Ranking do mês ou de todos os tempos. */
+export const RANKING_PERIODS = ['month', 'all'] as const;
+export type RankingPeriod = (typeof RANKING_PERIODS)[number];
+
+/** Os pontos do ranking não são os do jogo: valem quantas pessoas ficaram para trás. */
+export const RANKING = {
+  /** Por terminar uma partida com pontos. */
+  played: 2,
+  /** Por pessoa que ficou atrás. */
+  beaten: 3,
+  /** Por vencer, ou por conseguir juntos em um jogo cooperativo. */
+  won: 5,
+  /** Teto por dia: ninguém sobe jogando sozinho com dois aparelhos. */
+  perDay: 200,
+  /** Partida mais curta que isso não conta. */
+  minMs: 20_000,
+} as const;
+
+export interface RankingEntry {
+  readonly position: number;
+  readonly name: string;
+  readonly tag: string;
+  readonly avatar: Avatar;
+  readonly points: number;
+  readonly wins: number;
+  readonly matches: number;
+}
+
+/** O perfil do aparelho. Uma posição nula: ainda sem pontos no período. */
+export interface OwnProfile {
+  readonly name: string;
+  readonly tag: string;
+  readonly avatar: Avatar;
+  readonly ranking: Readonly<Record<RankingPeriod, RankingEntry | null>>;
+}
 
 /** Vaga guardada para quem caiu ou bloqueou o aparelho. */
 export const SEAT_MS = 120_000;
@@ -733,18 +790,35 @@ export type ClientMessage =
       readonly type: 'room.create';
       readonly name: string;
       readonly avatar: Avatar;
+      /** Segredo do aparelho: é o que prova que o perfil é dele. */
+      readonly key?: string | undefined;
+      readonly access?: RoomAccess | undefined;
+      readonly password?: string | undefined;
       readonly language?: Language | undefined;
       readonly seen?: SeenQuestions | undefined;
       readonly house?: readonly HouseQuestion[] | undefined;
     }
   /** Vê a partida como o painel vê, sem contar como painel. */
-  | { readonly type: 'screen.watch'; readonly code: string }
-  | { readonly type: 'screen.join'; readonly code: string; readonly token?: string | undefined }
+  | {
+      readonly type: 'screen.watch';
+      readonly code: string;
+      /** De quem já está na sala: dispensa a senha. */
+      readonly token?: string | undefined;
+      readonly password?: string | undefined;
+    }
+  | {
+      readonly type: 'screen.join';
+      readonly code: string;
+      readonly token?: string | undefined;
+      readonly password?: string | undefined;
+    }
   | {
       readonly type: 'player.join';
       readonly code: string;
       readonly name: string;
       readonly avatar: Avatar;
+      readonly key?: string | undefined;
+      readonly password?: string | undefined;
     }
   | { readonly type: 'player.resume'; readonly code: string; readonly token: string }
   | { readonly type: 'player.leave' }
@@ -771,6 +845,11 @@ export type ClientMessage =
   /** Põe um robô em uma vaga livre, no salão. Sai como qualquer jogador, com `host.kick`. */
   | { readonly type: 'host.robot'; readonly level: RobotLevel }
   | { readonly type: 'host.language'; readonly language: Language }
+  | {
+      readonly type: 'host.access';
+      readonly access: RoomAccess;
+      readonly password?: string | undefined;
+    }
   /** Repete o jogo que acabou. */
   | { readonly type: 'host.replay' }
   | { readonly type: 'host.option'; readonly key: OptionKey; readonly value: boolean }
@@ -795,6 +874,12 @@ export type ErrorCode =
   | 'server_full'
   | 'too_many_rooms'
   | 'session_expired'
+  | 'list_full'
+  | 'password_needed'
+  | 'wrong_password'
+  | 'too_many_tries'
+  | 'banned'
+  | 'rude_name'
   | 'clue_reveals_word'
   | 'lie_is_truth'
   | 'answers_repeat'
@@ -841,6 +926,8 @@ export type ServerMessage =
 export interface PlayerView {
   readonly id: string;
   readonly name: string;
+  /** O que diferencia dois perfis com o mesmo apelido. Nulo em robôs e em quem entrou sem perfil. */
+  readonly tag: string | null;
   readonly avatar: Face;
   /** De 1 a 8, igual a `--muvuki-player-N`. */
   readonly color: number;
@@ -863,6 +950,7 @@ export interface PlayerView {
 export interface AudienceView {
   readonly id: string;
   readonly name: string;
+  readonly tag: string | null;
   readonly avatar: Avatar;
   readonly connected: boolean;
   /** Apostas certas na festa. */
@@ -899,6 +987,7 @@ export interface Award {
 
 export interface RoomView {
   readonly code: string;
+  readonly access: RoomAccess;
   readonly language: Language;
   /** Falso nas salas sem painel: cada um vê no próprio aparelho o que ficaria no painel. */
   readonly hasScreen: boolean;

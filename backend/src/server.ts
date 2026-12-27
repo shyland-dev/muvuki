@@ -4,12 +4,13 @@ import type { IncomingMessage } from 'node:http';
 import { join } from 'node:path';
 import type { Duplex } from 'node:stream';
 import fastifyStatic from '@fastify/static';
-import { LIMITS, type ServerMessage } from '@muvuki/shared';
+import { LIMITS, RANKING_PERIODS, type ServerMessage } from '@muvuki/shared';
 import Fastify from 'fastify';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { Hub, type HubSnapshot } from './hub.ts';
+import { Profiles } from './profiles.ts';
 import type { Peer } from './room.ts';
-import { parseMessage } from './schemas.ts';
+import { key as keySchema, parseMessage } from './schemas.ts';
 
 const HEARTBEAT_MS = 15_000;
 const MAX_BUFFERED_BYTES = 1_000_000;
@@ -30,6 +31,8 @@ export interface ServerOptions {
   readonly trustProxy: boolean;
   /** Arquivo em que as salas passam de uma versão do servidor para a outra. Sem ele, reiniciar derruba as salas. */
   readonly stateFile?: string | undefined;
+  /** Banco dos perfis. Sem ele, os perfis duram até o servidor reiniciar. */
+  readonly dataFile?: string | undefined;
   /** Versão publicada, que aparece ao lado do nome. */
   readonly release?: string | undefined;
 }
@@ -41,6 +44,16 @@ async function restoreRooms(hub: Hub, file: string): Promise<void> {
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
       console.error('Could not restore the rooms:', error);
+  }
+}
+
+/** Um problema no banco não impede ninguém de jogar: os perfis passam a durar até o servidor reiniciar. */
+function openProfiles(file: string | undefined): Profiles {
+  try {
+    return new Profiles(file);
+  } catch (error) {
+    console.error('Could not open the profiles:', error);
+    return new Profiles();
   }
 }
 
@@ -89,10 +102,12 @@ export async function createServer({
   clientDir,
   trustProxy,
   stateFile,
+  dataFile,
   release = 'dev',
 }: ServerOptions) {
   const app = Fastify({ logger: { level: 'warn' } });
-  const hub = new Hub();
+  const profiles = openProfiles(dataFile);
+  const hub = new Hub(profiles);
   if (stateFile) {
     await restoreRooms(hub, stateFile);
     // Só apaga depois de estar no ar: se a versão nova não subir, a anterior volta e encontra as salas.
@@ -118,6 +133,31 @@ export async function createServer({
     rooms: hub.roomCount,
     connections: sockets.clients.size,
   }));
+
+  app.get('/api/rooms', async (_request, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    return { rooms: hub.listRooms() };
+  });
+
+  app.get<{ Querystring: { period?: string } }>('/api/ranking', async ({ query }, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    const period = RANKING_PERIODS.find((item) => item === query.period) ?? 'month';
+    return { entries: profiles.ranking(period) };
+  });
+
+  // A chave vai no corpo: em um endereço, ela ficaria nos registros do proxy.
+  for (const action of ['own', 'delete'] as const)
+    app.post<{ Body: { key?: unknown } | null }>(
+      `/api/profile/${action}`,
+      { bodyLimit: 1_000 },
+      async ({ body }, reply) => {
+        reply.header('Cache-Control', 'no-store');
+        const { data: key } = keySchema.safeParse(body?.key);
+        if (!key) return reply.code(400).send({ error: 'invalid_key' });
+        if (action === 'own') return { profile: profiles.own(key) };
+        return { deleted: profiles.remove(key) };
+      },
+    );
 
   if (clientDir && pages) {
     const site = await loadSite(join(clientDir, 'site'));
@@ -248,6 +288,7 @@ export async function createServer({
     if (!(stateFile && (await saveRooms(stateFile)))) hub.closeAll('server_restart');
     for (const client of sockets.clients) client.close(1001);
   });
+  app.addHook('onClose', async () => profiles.close());
 
   async function saveRooms(file: string): Promise<boolean> {
     try {

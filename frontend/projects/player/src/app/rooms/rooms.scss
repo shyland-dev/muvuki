@@ -1,0 +1,97 @@
+.logo {
+  --muvuki-logo-size: calc(var(--shy-responsive-unit) * 24);
+
+  text-align: center;
+}
+
+.notice {
+  color: var(--muvuki-accent-400);
+}
+
+.rooms {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--shy-responsive-unit) * 135), 1fr));
+  row-gap: calc(var(--shy-responsive-unit) * 6);
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  list-style-type: none;
+}
+
+.room {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  row-gap: calc(var(--shy-responsive-unit) * 2);
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+  padding-top: calc(var(--shy-responsive-unit) * 7);
+  padding-right: calc(var(--shy-responsive-unit) * 7);
+  padding-bottom: calc(var(--shy-responsive-unit) * 7);
+  padding-left: calc(var(--shy-responsive-unit) * 7);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 6);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
+  background-color: var(--shy-color-surface);
+  color: inherit;
+  text-decoration-line: none;
+}
+
+.room:focus-visible,
+.room:hover {
+  box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 1) var(--muvuki-accent-400);
+}
+
+.room .avatar {
+  grid-row-start: 1;
+  grid-row-end: 3;
+  width: calc(var(--shy-responsive-unit) * 24);
+  height: calc(var(--shy-responsive-unit) * 24);
+}
+
+.room .lead {
+  grid-column-start: 2;
+  grid-row-start: 2;
+}
+
+.tag {
+  color: var(--shy-color-text-muted);
+  font-size: calc(var(--shy-responsive-unit) * 7);
+  font-weight: 400;
+}
+
+.count {
+  color: var(--muvuki-accent-400);
+  font-weight: 700;
+}
+
+.flag {
+  display: inline-block;
+  border-top-left-radius: 50%;
+  border-top-right-radius: 50%;
+  border-bottom-right-radius: 50%;
+  border-bottom-left-radius: 50%;
+  width: calc(var(--shy-responsive-unit) * 9);
+  height: calc(var(--shy-responsive-unit) * 9);
+  vertical-align: middle;
+}
+
+.lock {
+  grid-column-start: 3;
+  grid-row-start: 2;
+  justify-self: end;
+  width: calc(var(--shy-responsive-unit) * 11);
+  height: calc(var(--shy-responsive-unit) * 11);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.or {
+  margin-top: 0;
+  margin-bottom: 0;
+  color: var(--shy-color-text-muted);
+  text-align: center;
+}

@@ -90,6 +90,9 @@ jobs:
       - run: npm run check:no-panel
         env:
           CHECK_LANGUAGE: ${{ matrix.language }}
+      - run: npm run check:rooms
+        env:
+          CHECK_LANGUAGE: ${{ matrix.language }}
       - run: npm run check:site
         if: matrix.language == 'pt'
 

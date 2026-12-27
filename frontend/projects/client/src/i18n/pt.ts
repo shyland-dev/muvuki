@@ -14,6 +14,8 @@ import type {
   MillBoard,
   PenaltyResult,
   PokerMove,
+  RankingPeriod,
+  RoomAccess,
 } from '@muvuki/shared';
 import type { ClientError } from '../room-socket';
 
@@ -45,6 +47,12 @@ export const pt = {
     lie_is_truth: 'A resposta verdadeira é essa! Invente outra.',
     answers_repeat: 'As três respostas precisam ser diferentes.',
     unknown_word: 'Essa palavra não existe. A tentativa não foi gasta.',
+    list_full: 'Já tem salas demais na lista. Crie uma só com o código ou tente mais tarde.',
+    password_needed: 'Esta sala pede uma senha.',
+    wrong_password: 'Senha errada. Confira com quem criou a sala.',
+    too_many_tries: 'Tentativas demais. Espere dez minutos.',
+    banned: 'Você não pode voltar para esta sala.',
+    rude_name: 'Esse apelido não pode ser usado em salas públicas.',
   } as Record<ClientError, string>,
   closed: {
     kicked: 'O dono tirou você da sala.',
@@ -569,6 +577,55 @@ export const pt = {
     quiz: 'Perguntas e lógica',
     speed: 'Rapidez',
   } as Record<GameTag, string>,
+  // Salas abertas e perfis
+  whoJoins: 'Quem pode entrar',
+  access: {
+    code: { name: 'Por código', hint: 'Só entra quem receber o código ou o convite.' },
+    public: { name: 'Pública', hint: 'Aparece na lista. Qualquer pessoa pode entrar.' },
+    password: {
+      name: 'Com senha',
+      hint: 'Aparece na lista com um cadeado. Só entra quem souber a senha.',
+    },
+  } as Record<RoomAccess, { name: string; hint: string }>,
+  save: 'Salvar',
+  roomPassword: 'Senha da sala',
+  roomPasswordHint: (min: number) => `De ${min} a 20 letras ou números. Não use uma senha sua.`,
+  nicknameHint: 'Ao lado dele vai uma etiqueta só sua, para ninguém se passar por você.',
+  openRooms: 'Salas abertas',
+  roomOf: (name: string) => `Sala de ${name}`,
+  playingNow: (game: string) => `Jogando ${game}`,
+  inLobby: 'No salão',
+  fullRoom: 'cheia, dá para assistir',
+  noRooms: 'Nenhuma sala aberta agora. Crie a primeira!',
+  strangersHint:
+    'Nas salas públicas você pode encontrar desconhecidos. Não passe dados pessoais no chat.',
+  mute: 'Silenciar',
+  unmute: 'Ouvir de novo',
+  invitePassword: 'Quem entrar precisa também da senha.',
+  // Ranking e perfil
+  ranking: 'Ranking',
+  rankingPeriods: { month: 'Este mês', all: 'Sempre' } as Record<RankingPeriod, string>,
+  rankingEmpty: 'Ninguém pontuou ainda. Joguem uma partida com pelo menos duas pessoas!',
+  rankingMatches: (matches: number, wins: number) =>
+    `${matches} ${matches === 1 ? 'partida' : 'partidas'}, ${wins} ${wins === 1 ? 'vitória' : 'vitórias'}`,
+  rankingHow: (beaten: number, won: number, perDay: number) =>
+    `Cada partida entre pessoas dá ${beaten} pontos por quem ficou atrás de você e mais ${won} pela vitória, até ${perDay} por dia. Robôs não contam.`,
+  rankingPlace: (position: number, points: number) => `${position}º lugar, com ${points} pontos`,
+  rankingNone: 'Ainda sem pontos neste período',
+  profileTitle: 'Seu perfil',
+  profileHint:
+    'Não tem senha: o perfil mora neste navegador. Guarde o link dele para usar em outro aparelho ou recuperar se limpar os dados.',
+  profileMove: 'Mostrar o link do perfil',
+  profileSecret: 'Quem tiver este link joga como você. Não mostre nem envie a ninguém.',
+  profileCopy: 'Copiar o link',
+  profileOffer: 'Usar este perfil aqui?',
+  profileReplaces: (name: string) =>
+    `Ele fica no lugar de ${name}. Sem o link, não dá para voltar a esse.`,
+  profileUse: 'Usar este perfil',
+  profileKeep: 'Deixar como está',
+  profileBadLink: 'Este link de perfil não vale mais.',
+  profileDelete: 'Apagar o perfil',
+  profileDeleteSure: 'O perfil sai do ranking com todos os pontos, e não dá para desfazer.',
   // Minigolfe
   golfHole: (round: number, rounds: number) => `Buraco ${round}/${rounds}`,
   golfStrokes: (count: number, of: number) => `Tacadas ${count}/${of}`,

@@ -180,7 +180,7 @@ function home(key) {
           <h1>${escape(site.h1)}</h1>
           <p class="lead">${escape(site.lead(count))}</p>
           ${buttons(site)}
-          <p><a href="/play/">${escape(site.haveCode)}</a></p>
+          <p><a href="/play/">${escape(site.haveCode)}</a> · <a href="/play/rooms">${escape(site.openRooms)}</a> · <a href="/play/ranking">${escape(site.ranking)}</a></p>
         </div>
         <div class="shots">
           ${shot('screen', 0, 1280, 720)}

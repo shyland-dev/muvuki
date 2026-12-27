@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { I18n, buildQr } from '@muvuki/client';
+import type { RoomAccess } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 
 /** Nas salas sem painel, o convite que ficaria nele. */
@@ -17,7 +18,12 @@ import { ButtonComponent } from '@shyland-dev/ui';
         {{ copied() ? t.inviteCopied : t.invite }}
       </button>
     </div>
-    <p class="hint">{{ t.inviteHint }}</p>
+    <p class="hint">
+      {{ t.inviteHint }}
+      @if (access() === 'password') {
+        {{ t.invitePassword }}
+      }
+    </p>
   `,
   styles: `
     :host {
@@ -76,6 +82,7 @@ import { ButtonComponent } from '@shyland-dev/ui';
 })
 export class InvitePanel {
   readonly code = input.required<string>();
+  readonly access = input.required<RoomAccess>();
   protected readonly i18n = inject(I18n);
   private readonly link = computed(() => `${location.origin}/play/${this.code()}`);
   protected readonly qr = computed(() => buildQr(this.link()));

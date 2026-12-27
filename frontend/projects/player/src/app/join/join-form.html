@@ -18,8 +18,22 @@
           (ngModelChange)="roomCode.set($event)"
         />
       </shy-form-field>
+      @if (isLocked()) {
+        <shy-form-field [label]="t.roomPassword">
+          <input
+            shyInput
+            name="password"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            [maxlength]="passwordLength"
+            [ngModel]="password()"
+            (ngModelChange)="password.set($event)"
+          />
+        </shy-form-field>
+      }
     }
-    <shy-form-field [label]="t.nickname">
+    <shy-form-field [label]="t.nickname" [hint]="t.nicknameHint">
       <input
         shyInput
         name="name"
@@ -44,6 +58,7 @@
       }
     </fieldset>
     @if (isNew()) {
+      <app-access-picker [(access)]="access" [(password)]="password" />
       <button
         shyButton
         data-enter
@@ -51,14 +66,15 @@
         size="lg"
         block
         data-testid="create"
-        [disabled]="!name().trim()"
+        [disabled]="!canCreate()"
         [loading]="socket.status() !== 'idle'"
       >
         {{ t.createNew }}
       </button>
       <p class="or">{{ t.createHereHint }}</p>
       <p class="or">
-        <a routerLink="/">{{ t.enterRoom }}</a>
+        <a routerLink="/">{{ t.enterRoom }}</a> · <a routerLink="/rooms">{{ t.openRooms }}</a> ·
+        <a routerLink="/ranking">{{ t.ranking }}</a>
       </p>
     } @else {
       <button
@@ -73,6 +89,9 @@
         {{ t.join }}
       </button>
       @if (!code() || notice()) {
+        <a shyButton variant="outline" size="lg" block routerLink="/rooms" data-testid="rooms">
+          {{ t.openRooms }}
+        </a>
         <p class="or">{{ t.or }}</p>
         <button
           shyButton
@@ -88,6 +107,9 @@
           {{ t.createHere }}
         </button>
         <p class="or">{{ t.createHereHint }}</p>
+        <p class="or">
+          <a routerLink="/ranking">{{ t.ranking }}</a>
+        </p>
       }
     }
   </form>

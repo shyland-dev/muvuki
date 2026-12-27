@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { I18n, RoomSocket } from '@muvuki/client';
 import {
   GAMES,
@@ -6,14 +14,16 @@ import {
   RULE_KEYS,
   type OptionKey,
   type RoomView,
+  type RoomAccess,
   type RuleKey,
 } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
+import { AccessPicker, isAccessReady } from '../join/access-picker';
 
 /** Ajustes do dono: opções da sala e regras do jogo em que ele votou. */
 @Component({
   selector: 'app-settings-panel',
-  imports: [ButtonComponent],
+  imports: [AccessPicker, ButtonComponent],
   templateUrl: './settings-panel.html',
   styleUrl: './settings-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,6 +56,22 @@ export class SettingsPanel {
       ];
     });
   });
+
+  protected readonly access = linkedSignal<RoomAccess>(() => this.room().access);
+  protected readonly password = signal('');
+  /** Trocar a senha também conta como mudança. */
+  protected readonly canSaveAccess = computed(
+    () =>
+      isAccessReady(this.access(), this.password()) &&
+      (this.access() !== this.room().access || this.access() === 'password'),
+  );
+
+  protected saveAccess(): void {
+    const access = this.access();
+    const password = access === 'password' ? this.password().trim() : undefined;
+    this.socket.send({ type: 'host.access', access, password });
+    this.password.set('');
+  }
 
   protected toggle(key: OptionKey): void {
     this.socket.send({ type: 'host.option', key, value: !this.room().settings.options[key] });
