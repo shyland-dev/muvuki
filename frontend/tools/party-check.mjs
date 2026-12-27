@@ -28,6 +28,12 @@ if (!t) throw new Error(`Unknown CHECK_LANGUAGE: ${language}`);
 const part = Number(process.env.CHECK_PART ?? 0);
 const isPart = (number) => !part || part === number;
 const PORT = 4390 + LANGUAGES.indexOf(language) + part * 10;
+/** O painel sem a lista de cartas já resolvidas: a atual entra nela se alguém acertar durante a conferência. */
+const WITHOUT_LOG = `(() => {
+  const page = document.documentElement.cloneNode(true);
+  for (const log of page.querySelectorAll('.log')) log.remove();
+  return page.outerHTML;
+})()`;
 const LONG_MESSAGE = 'mensagem bem comprida '.repeat(6).slice(0, 119);
 const DEVICE = { width: 360, height: 740, deviceScaleFactor: 2, mobile: true };
 const PANEL = { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false };
@@ -2212,7 +2218,7 @@ try {
     const card = cards.find(Boolean);
     assert(card && cards.some((item) => !item), 'only the rivals and the speaker see the card');
     assert(
-      !(await panel.evaluate('document.documentElement.outerHTML')).includes(`>${card.word}<`),
+      !(await panel.evaluate(WITHOUT_LOG)).includes(`>${card.word}<`),
       'the card leaked to the panel',
     );
     await endGame();
@@ -2229,7 +2235,7 @@ try {
       const speaker = bots.find((bot) => bot.room.you === bot.room.game.speakerId);
       if (speaker && id === 'whoami') assert(!speaker.room.game.card, 'the guesser saw the name');
       assert(
-        !(await panel.evaluate('document.documentElement.outerHTML')).includes(`>${word}<`),
+        !(await panel.evaluate(WITHOUT_LOG)).includes(`>${word}<`),
         `the card of ${id} leaked to the panel`,
       );
       await endGame();
