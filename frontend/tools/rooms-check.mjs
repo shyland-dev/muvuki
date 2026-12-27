@@ -2,9 +2,11 @@
 // CHECK_LANGUAGE=pt|en|es escolhe o idioma. SCREENSHOTS=<pasta> grava as telas. LANDSCAPE=1 deita o aparelho.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { Profiles } from '../../backend/src/profiles.ts';
 import { en } from '../projects/client/src/i18n/en.ts';
 import { es } from '../projects/client/src/i18n/es.ts';
 import { pt } from '../projects/client/src/i18n/pt.ts';
@@ -182,15 +184,65 @@ async function run() {
     const { rooms } = await (await fetch(`${ORIGIN}/api/rooms`)).json();
     if (rooms.length !== 1 || rooms[0].code !== secret)
       problems.push(`the list should only have ${secret}: ${JSON.stringify(rooms)}`);
+    await checkRanking(guest, locked);
     for (const { page } of pages) problems.push(...page.errors);
   } finally {
     await Promise.all(pages.map(({ page }) => page.close()));
   }
 }
 
+/** O ranking, o perfil levado para outro aparelho por link e o perfil apagado. */
+async function checkRanking(guest, other) {
+  const ownTag = `document.querySelector('[data-testid="own"] .tag')?.textContent`;
+  await guest.page.goto(`${ORIGIN}/play/ranking`);
+  await guest.page.waitFor(`document.querySelectorAll('.entries li').length === 12`);
+  await guest.check('ranking');
+  await guest.click('[data-testid="period-all"]');
+  await guest.page.waitFor(`document.querySelectorAll('.entries li').length === 13`);
+  await guest.click('[data-testid="move"]');
+  await guest.check('profile-link');
+  const tag = await guest.page.waitFor(ownTag);
+
+  const key = await guest.page.evaluate(`localStorage.getItem('muvuki.key')`);
+  await other.page.goto(`${ORIGIN}/play/ranking#key=${key}`);
+  await other.page.waitFor(`!!document.querySelector('.offer .lead')`);
+  if (await other.page.evaluate('location.hash')) problems.push('the key stays in the address');
+  await other.check('profile-offer');
+  await other.click('[data-testid="accept"]');
+  await other.page.waitFor(`${ownTag} === ${JSON.stringify(tag)}`);
+
+  await other.click('[data-testid="delete"]');
+  await other.click('[data-testid="delete-sure"]');
+  await other.page.waitFor(`!document.querySelector('[data-testid="own"]')`);
+  await other.page.goto(`${ORIGIN}/play/ranking#key=${key.slice(1)}`);
+  await other.shows(t.profileBadLink);
+}
+
+/** Um ranking com gente deste mês e uma pessoa de um mês antigo. */
+function fillRanking(file) {
+  const profiles = new Profiles(file);
+  const names = ['Fernandinha Souza', 'Ana', 'Bia', 'Caio', 'Duda', 'Eva', 'Gil', 'Hugo'];
+  for (let index = 0; index < 13; index++) {
+    const name = names[index % names.length];
+    const { id } = profiles.identify(`${index}`.padEnd(43, 'x'), name, 'fox', 'check');
+    const at = Date.now() - (index === 12 ? 40 * 86_400_000 : 0);
+    profiles.addMatch([{ profileId: id, points: 190 - index * 13, won: index < 5 }], at);
+  }
+  profiles.close();
+}
+
 const started = Date.now();
+const folder = await mkdtemp(join(tmpdir(), 'muvuki-rooms-'));
+const dataFile = join(folder, 'muvuki.db');
+fillRanking(dataFile);
 const server = spawn(process.execPath, ['../backend/src/main.ts'], {
-  env: { ...process.env, PORT: String(PORT), CLIENT_DIR: '../dist', RELEASE: 'v0.0' },
+  env: {
+    ...process.env,
+    PORT: String(PORT),
+    CLIENT_DIR: '../dist',
+    RELEASE: 'v0.0',
+    DATA_FILE: dataFile,
+  },
 });
 server.stderr.pipe(process.stderr);
 try {
@@ -201,6 +253,7 @@ try {
 } finally {
   server.kill();
   if (server.exitCode === null) await once(server, 'exit');
+  await rm(folder, { recursive: true });
 }
 if (problems.length) {
   console.error([...new Set(problems)].join('\n'));

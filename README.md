@@ -226,6 +226,14 @@ Sem cadastro, senha ou e-mail. O aparelho cria uma chave secreta (`muvuki.key`, 
 
 O banco é um arquivo SQLite (`DATA_FILE`, por padrão `muvuki.db` ao lado do `STATE_FILE`) com o resumo da chave, o apelido, a etiqueta, o avatar e a data do último uso. Um perfil parado há um ano é apagado. Sem o arquivo, os perfis duram até o servidor reiniciar.
 
+Em `/play/ranking`, cada pessoa pode levar o próprio perfil para outro aparelho, por um link ou QR Code com a chave, e pode apagá-lo. A chave vai depois do `#`: o navegador não a envia ao servidor ao abrir o link.
+
+## Ranking
+
+Reúne as partidas de todas as salas, por mês e desde sempre. Os pontos não são os do jogo, que mudam muito de um para outro (`RANKING`, em `shared`): 2 por terminar com pontos, 3 por pessoa que ficou atrás e 5 pela vitória. Nos jogos cooperativos, todos ganham o mesmo.
+
+Só contam partidas com dois perfis diferentes e pelo menos 20 segundos. Robôs não contam, e ninguém passa de 200 pontos por dia. É um ranking entre amigos: quem insistir em jogar contra si mesmo com dois aparelhos ainda consegue pontos, até esse teto.
+
 ## Atualizações
 
 Publicar uma versão não derruba a festa quando o servidor tem `STATE_FILE`, em um volume:
@@ -251,6 +259,7 @@ Português, inglês e espanhol. O idioma é da sala: o dono troca no salão, pel
 - `/panel/`: painel. O endereço antigo, `/tv/`, redireciona para ele.
 - `/play/` e `/play/<código>`: aparelho de quem joga.
 - `/play/rooms`: salas abertas, que a página busca em `/api/rooms`.
+- `/play/ranking`: ranking (`/api/ranking`) e perfil do aparelho (`/api/profile/own` e `/api/profile/delete`, com a chave no corpo).
 - Só `muvuki.party` pode aparecer nas buscas: qualquer outro endereço, o painel e as salas respondem com `X-Robots-Tag: noindex`.
 
 ## Desenvolvimento
@@ -282,7 +291,7 @@ node backend/tools/load.ts         # carga no limite de conexões; servidor com 
 
 O `check:no-panel` joga em salas sem painel, com um aparelho em um Chromium atual, todos os jogos (cerca de 1 minuto).
 
-O `check:rooms` cria salas públicas e com senha, e confere a lista, a senha, o painel, as etiquetas e o silenciar.
+O `check:rooms` cria salas públicas e com senha, e confere a lista, a senha, o painel, as etiquetas, o silenciar, o ranking e o perfil levado para outro aparelho.
 
 **Regra:** o site e o README mostram sempre todos os jogos. O site sai da lista `GAMES`, e um teste falha se faltar algum no README ou se o nome mudar: rode o `build:showcase` a cada jogo novo.
 

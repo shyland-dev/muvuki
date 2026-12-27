@@ -13,6 +13,7 @@ import {
 } from '@muvuki/shared';
 import { isRude } from './moderation.ts';
 import { Profiles, type Profile } from './profiles.ts';
+import type { MatchGain } from './ranking.ts';
 import { Room, type Origin, type Peer, type RoomSnapshot } from './room.ts';
 
 /** Sem a troca nesse tempo, ela falhou: as salas voltam ao normal. */
@@ -159,6 +160,15 @@ export class Hub {
     for (const room of [...this.rooms.values()]) room.close(reason);
   }
 
+  /** Sem o banco, a partida termina igual: só não conta no ranking. */
+  private addMatch(gains: readonly MatchGain[]): void {
+    try {
+      this.profiles.addMatch(gains);
+    } catch (error) {
+      console.error('Could not save the ranking:', error);
+    }
+  }
+
   private originOf(
     { key, name, avatar }: { key?: string | undefined; name: string; avatar: Avatar },
     ip: string,
@@ -238,13 +248,14 @@ export class Hub {
   }
 
   private open(code: string, language: Language, ip: string): Room {
-    const room = new Room(code, language, () => {
+    const onEmpty = () => {
       this.rooms.delete(code);
       this.owners.delete(room);
       const left = (this.roomsPerIp.get(ip) ?? 1) - 1;
       if (left) this.roomsPerIp.set(ip, left);
       else this.roomsPerIp.delete(ip);
-    });
+    };
+    const room = new Room(code, language, onEmpty, (gains) => this.addMatch(gains));
     this.rooms.set(code, room);
     this.owners.set(room, ip);
     this.roomsPerIp.set(ip, (this.roomsPerIp.get(ip) ?? 0) + 1);

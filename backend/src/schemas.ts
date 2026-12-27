@@ -30,7 +30,7 @@ const code = z
   .regex(new RegExp(`^[${CODE_ALPHABET}]{${CODE_LENGTH}}$`));
 const token = z.string().length(43);
 /** A chave do aparelho tem o mesmo formato de um token. */
-const key = z.string().regex(/^[\w-]{43}$/);
+export const key = z.string().regex(/^[\w-]{43}$/);
 const password = z.string().trim().min(LIMITS.passwordMin).max(LIMITS.passwordMax);
 const access = z.enum(ROOM_ACCESS);
 const playerId = z.string().min(1).max(8);

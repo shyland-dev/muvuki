@@ -5,8 +5,10 @@ import {
   GAMES,
   HIGHLIGHT_KINDS,
   LIMITS,
+  RANKING,
   REACTION_GAP_MS,
   SEAT_MS,
+  TAGS_OF,
   TOURNAMENT,
   type Avatar,
   type ChatMessage,
@@ -37,6 +39,7 @@ import {
 import { loadSeen, saveSeen } from './games/banks.ts';
 import { isRude, maskText } from './moderation.ts';
 import type { Profile } from './profiles.ts';
+import { gainsOf, type MatchGain } from './ranking.ts';
 import { giveAwards } from './awards.ts';
 import { plain, ActionError, shuffle, type Game, type RobotMove } from './games/game.ts';
 import { Tally, type SavedTally } from './games/tally.ts';
@@ -252,6 +255,8 @@ export class Room {
   private readonly banned = new Set<number | string>();
   private language: Language;
   private readonly onEmpty: () => void;
+  /** Pontos do ranking de cada partida que valeu. */
+  private readonly onMatch: (gains: readonly MatchGain[]) => void;
   private readonly random: () => number;
   private players: Player[] = [];
   private audience: Watcher[] = [];
@@ -299,11 +304,13 @@ export class Room {
     code: string,
     language: Language,
     onEmpty: () => void,
+    onMatch: (gains: readonly MatchGain[]) => void = () => {},
     random: () => number = Math.random,
   ) {
     this.code = code;
     this.language = language;
     this.onEmpty = onEmpty;
+    this.onMatch = onMatch;
     this.random = random;
     this.schedule();
   }
@@ -1151,6 +1158,7 @@ export class Room {
       tournament?.scores.set(nameKey(name), (tournament.scores.get(nameKey(name)) ?? 0) + points);
     }
     const durationMs = Date.now() - this.gameStartedAt;
+    if (durationMs >= RANKING.minMs) this.noteRanking();
     this.history.unshift({ gameId: this.gameId!, durationMs, scores: records });
     this.history.splice(HISTORY);
     this.results = {
@@ -1164,6 +1172,14 @@ export class Room {
     this.game = null;
     this.phase = 'results';
     this.resultsUntil = Date.now() + (tournament && !isLast ? TIMES.between : TIMES.results);
+  }
+
+  private noteRanking(): void {
+    const profileOf = (id: string) =>
+      this.players.find((player) => player.id === id)?.origin.profile?.id ?? null;
+    const isCoop = TAGS_OF[this.gameId!].includes('coop');
+    const gains = gainsOf(this.game!.scores(), profileOf, isCoop);
+    if (gains.length) this.onMatch(gains);
   }
 
   private keyOf(id: string): string | null {

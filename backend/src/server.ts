@@ -4,13 +4,13 @@ import type { IncomingMessage } from 'node:http';
 import { join } from 'node:path';
 import type { Duplex } from 'node:stream';
 import fastifyStatic from '@fastify/static';
-import { LIMITS, type ServerMessage } from '@muvuki/shared';
+import { LIMITS, RANKING_PERIODS, type ServerMessage } from '@muvuki/shared';
 import Fastify from 'fastify';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { Hub, type HubSnapshot } from './hub.ts';
 import { Profiles } from './profiles.ts';
 import type { Peer } from './room.ts';
-import { parseMessage } from './schemas.ts';
+import { key as keySchema, parseMessage } from './schemas.ts';
 
 const HEARTBEAT_MS = 15_000;
 const MAX_BUFFERED_BYTES = 1_000_000;
@@ -138,6 +138,26 @@ export async function createServer({
     reply.header('Cache-Control', 'no-store');
     return { rooms: hub.listRooms() };
   });
+
+  app.get<{ Querystring: { period?: string } }>('/api/ranking', async ({ query }, reply) => {
+    reply.header('Cache-Control', 'no-store');
+    const period = RANKING_PERIODS.find((item) => item === query.period) ?? 'month';
+    return { entries: profiles.ranking(period) };
+  });
+
+  // A chave vai no corpo: em um endereço, ela ficaria nos registros do proxy.
+  for (const action of ['own', 'delete'] as const)
+    app.post<{ Body: { key?: unknown } | null }>(
+      `/api/profile/${action}`,
+      { bodyLimit: 1_000 },
+      async ({ body }, reply) => {
+        reply.header('Cache-Control', 'no-store');
+        const { data: key } = keySchema.safeParse(body?.key);
+        if (!key) return reply.code(400).send({ error: 'invalid_key' });
+        if (action === 'own') return { profile: profiles.own(key) };
+        return { deleted: profiles.remove(key) };
+      },
+    );
 
   if (clientDir && pages) {
     const site = await loadSite(join(clientDir, 'site'));
