@@ -22,7 +22,7 @@ Com uma sala aberta, a TV e o celular não apagam a tela, e a TV também não ap
 ## Sala
 
 - **Guia:** antes do jogo, a TV e os celulares mostram três passos ilustrados (`client/src/guide-art.ts`). Começa quando todos tocam em "Entendi!", quando o dono começa ou em 90 s. O dono pode desligar.
-- **Sala só de celulares:** em `/play/`, qualquer pessoa cria a sala e convida pelo link ou pelo QR Code. Sem uma tela na sala (`hasScreen`), cada celular mostra também o que ficaria na TV. Os tabuleiros são os mesmos da TV (`client/src/boards`), com `compact` no celular. Ainda não tem som.
+- **Sala só de celulares:** em `/play/`, qualquer pessoa cria a sala e convida pelo link ou pelo QR Code. Sem uma tela na sala (`hasScreen`), cada celular mostra também o que ficaria na TV. Os tabuleiros são os mesmos da TV (`client/src/boards`), com `compact` no celular. Uma TV pode entrar depois, com o código da sala.
 - **Votação:** os jogos com voto ficam fixos no painel, com o avatar de quem votou. Os outros passam nos lugares que sobram.
 - **Robôs:** o dono completa a sala com robôs fáceis, médios ou difíceis. Cada jogo diz o que eles fazem em `robotMove`, e `humansOnly` (`GAMES`) marca os jogos de conversa, que eles não jogam.
 - **Perguntas da Casa:** o dono escreve as próprias perguntas no celular. Elas ficam guardadas só na TV dele, e com três ou mais o jogo entra na votação.
@@ -37,7 +37,7 @@ Com uma sala aberta, a TV e o celular não apagam a tela, e a TV também não ap
 - **Placar:** é do grupo. Quando alguém entra ou sai, começa outro; o mesmo grupo de volta reencontra os pontos.
 - **Perguntas:** os jogos sorteiam com `context.draw`, que não repete o que a sala já viu até o banco acabar. A TV guarda isso entre as festas, pela posição no banco: perguntas novas entram sempre no fim.
 - **Destaques:** o placar mostra por que cada um pontuou (acertos, tempo, quem enganou), com estrela em quem foi o melhor. Cada jogo anota em `tally` (`backend/src/games/tally.ts`), e o torneio junta as anotações de todos.
-- **Som:** só a TV toca, com música para cada cenário (salão, guia, jogo e fim do torneio) e efeitos para o que acontece na sala. Nos últimos segundos a música acelera e ganha uma camada de tensão. Tudo é gerado no navegador (`tv/src/app/audio`), sem arquivos: `cues.ts` decide o som de cada mudança e `effects.ts`, como ele soa. O dono desliga música e efeitos nos ajustes ou durante o jogo.
+- **Som:** toca na TV ou, sem ela, no celular do dono (cada um liga ou desliga o do próprio), com música para cada cenário (salão, guia, jogo e fim do torneio) e efeitos para o que acontece na sala. Nos últimos segundos a música acelera e ganha uma camada de tensão. Tudo é gerado no navegador (`client/src/audio`), sem arquivos: `cues.ts` decide o som de cada mudança e `effects.ts`, como ele soa. O dono desliga música e efeitos nos ajustes ou durante o jogo.
 - **Rodadas:** todo jogo chama `endRound()` ao dar pontos. É o que alimenta o placar da partida e o histórico.
 
 ## Atualizações

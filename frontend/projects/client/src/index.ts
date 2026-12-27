@@ -41,6 +41,7 @@ export * from './chest';
 export * from './island-map';
 export * from './terrain-icon';
 export * from './reactions';
+export * from './audio/sound';
 export * from './boards/domino-table';
 export * from './boards/maze-map';
 export * from './boards/race-track';

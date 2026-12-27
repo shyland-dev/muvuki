@@ -48,6 +48,9 @@ export const pt = {
   // Entrada
   slogan: 'A TV é o painel. O celular é o controle.',
   createRoom: 'Criar sala nesta tela',
+  showRoom: 'Já tem uma sala nos celulares?',
+  showRoomNow: 'Mostrar aqui',
+  sound: 'Som neste celular',
   onPhone: 'Está no celular?',
   enterRoom: 'Entre em uma sala',
   roomCode: 'Código da sala',
@@ -812,8 +815,8 @@ export const pt = {
   options: {
     teams: 'Jogar em dois times',
     guide: 'Guia antes de cada jogo',
-    music: 'Música na TV',
-    sounds: 'Efeitos sonoros na TV',
+    music: 'Música',
+    sounds: 'Efeitos sonoros',
     speedBonus: 'Bônus para quem responde antes',
     resetScores: 'Placar novo quando alguém entra ou sai',
   } as Record<OptionKey, string>,

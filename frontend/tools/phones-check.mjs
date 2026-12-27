@@ -55,6 +55,32 @@ const env = binary.startsWith('/usr/')
 const problems = [];
 const seen = new Set();
 
+/** Uma TV entra com o código, e o celular volta a ser só o controle. */
+async function showOnTv(code, page) {
+  const tv = await openBrowser({ name: 'tv', binary, env });
+  try {
+    await tv.send('Page.enable');
+    await tv.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `localStorage.setItem('muvuki.language', '${language}')`,
+    });
+    await tv.goto(ORIGIN);
+    await tv.waitFor(`!!document.querySelector('app-show-room input')`);
+    if (shots) await tv.screenshot(join(shots, 'tv-home.png'));
+    await tv.evaluate(`(() => {
+      document.querySelector('app-show-room input').value = '${code.toLowerCase()}';
+      document.querySelector('app-show-room button').click();
+    })()`);
+    await tv.waitFor(`document.body.innerText.includes('${code}')`);
+    await page.waitFor('window.lastRoom.hasScreen');
+    await page.waitFor(
+      `!document.querySelector('app-invite-panel, [data-testid="sound"]') && !document.documentElement.dataset.music`,
+    );
+    problems.push(...tv.errors);
+  } finally {
+    await tv.close();
+  }
+}
+
 async function playRoom(index) {
   const page = await openBrowser({ name: `phone ${index + 1}`, binary, env });
   let bots = [];
@@ -116,6 +142,24 @@ async function playRoom(index) {
     const shown = await page.evaluate(`document.querySelectorAll('.catalog .game').length`);
     if (shown !== GAMES.length)
       problems.push(`lobby shows ${shown} games instead of ${GAMES.length}`);
+    // O som sai do celular do dono depois de um toque de verdade, e ele pode desligar.
+    const music = 'document.documentElement.dataset.music';
+    const tapSound = async () => {
+      const [x, y] = await page.evaluate(`(() => {
+        const button = document.querySelector('[data-testid="sound"]');
+        button.scrollIntoView({ block: 'center' });
+        const box = button.getBoundingClientRect();
+        return [box.x + box.width / 2, box.y + box.height / 2];
+      })()`);
+      for (const type of ['mousePressed', 'mouseReleased'])
+        await page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+    };
+    if (index === 0) {
+      await tapSound();
+      await page.waitFor(`!${music}`);
+      await tapSound();
+      await page.waitFor(`${music} === 'lobby'`);
+    }
     bots[0].send({ type: 'react', reaction: 'laugh' });
     await page.waitFor(`!!document.querySelector('mv-reactions img')`);
     // O guia já é conferido na festa com a TV.
@@ -147,6 +191,7 @@ async function playRoom(index) {
       await send({ type: 'host.lobby' });
       await page.waitFor(`window.lastRoom.phase === 'lobby'`);
     }
+    if (index === 0) await showOnTv(code, page);
     problems.push(...page.errors);
   } finally {
     for (const bot of bots) bot.socket.close();
