@@ -25,6 +25,8 @@ import { ColorCardFace, Ink, SuitCardFace } from './cards';
 import { Drawing } from './drawing';
 import { Domino } from './domino-tile';
 import { Chest } from './chest';
+import { Die } from './die';
+import { StickHand } from './stick-hand';
 import { Glyph } from './glyph';
 import { UltimateBoardView } from './ultimate-board';
 import { Shirt } from './shirt';
@@ -73,6 +75,10 @@ export type Art =
   | { readonly chest: 'open' | 'closed' }
   | { readonly terrains: readonly number[] }
   | { readonly dominoes: readonly DominoTile[] }
+  /** Dados. Zero: escondido. `lit`: os que contam. */
+  | { readonly dice: readonly number[]; readonly lit?: readonly number[] }
+  /** Mãos da Porrinha. Nula: fechada. */
+  | { readonly sticks: readonly (number | null)[] }
   | { readonly marks: readonly RaceCell[]; readonly race: true }
   | { readonly sea: Sea }
   | { readonly hands: readonly Hand[] }
@@ -364,6 +370,22 @@ export const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { suits: [suit(7, 2), suit(7, 1), suit(7, 0)] },
     { bubbles: ['1', '3', '6', '9', '12'], best: 4 },
   ],
+  president: [
+    { suits: [suit(3, 0), suit(9, 1), suit(13, 2), suit(14, 0), suit(2, 1)] },
+    { suits: [suit(8, 0), suit(8, 1)] },
+    { bubbles: ['1º', '2º', '3º'], best: 0 },
+  ],
+  yacht: [
+    { dice: [5, 2, 5, 5, 1] },
+    { dice: [5, 5, 5, 3, 3], lit: [0, 1, 2, 3, 4] },
+    { bubbles: ['85', '60', '110'], best: 2 },
+  ],
+  liar: [
+    { dice: [0, 0, 0, 0, 0] },
+    { bubbles: ['4×', '5×', '6×'] },
+    { dice: [1, 4, 4, 2, 6], lit: [0, 1, 2] },
+  ],
+  sticks: [{ sticks: [0, 1, 3] }, { bubbles: ['4', '7', '5'] }, { sticks: [2, 0, 3] }],
   poker: [
     { suits: [suit(14, 0), suit(14, 1)] },
     { suits: [suit(14, 2), suit(9, 3), suit(9, 0), suit(4, 1), null] },
@@ -495,6 +517,8 @@ function widthOf(art: Art | string): number {
   if ('symbols' in art) return row(art.symbols.length, 32);
   if ('arrows' in art) return row(art.arrows.length, 26);
   if ('hands' in art) return row(art.hands.length, 34);
+  if ('dice' in art) return row(art.dice.length, 22);
+  if ('sticks' in art) return row(art.sticks.length, 34);
   if ('dominoes' in art) return row(art.dominoes.length, 56);
   if ('terrains' in art) return row(art.terrains.length, 26);
   if ('point' in art) return 120;
@@ -516,6 +540,8 @@ const ROOM = 128;
     TableBoardView,
     UltimateBoardView,
     Chest,
+    Die,
+    StickHand,
     PathBoard,
     QueensBoard,
     SunsBoard,
@@ -653,6 +679,14 @@ const ROOM = 128;
         @for (hand of art.hands; track $index) {
           <mv-hand [hand]="hand" />
         }
+      } @else if ('dice' in art) {
+        @for (die of art.dice; track $index) {
+          <mv-die [value]="die" [tone]="art.lit?.includes($index) ? 'lit' : 'plain'" />
+        }
+      } @else if ('sticks' in art) {
+        @for (count of art.sticks; track $index) {
+          <mv-stick-hand [count]="count" />
+        }
       } @else if ('dominoes' in art) {
         @for (tile of art.dominoes; track $index) {
           <mv-domino [tile]="tile" />
@@ -727,6 +761,7 @@ const ROOM = 128;
       --muvuki-boss-size: calc(var(--muvuki-piece) * 54);
       --muvuki-hand-size: calc(var(--muvuki-piece) * 34);
       --muvuki-domino-size: calc(var(--muvuki-piece) * 28);
+      --muvuki-die-size: calc(var(--muvuki-piece) * 22);
       --muvuki-mark-size: calc(var(--muvuki-piece) * 24);
       --muvuki-cell-size: calc(var(--muvuki-piece) * 7.5);
       --muvuki-chest-size: calc(var(--muvuki-piece) * 50);

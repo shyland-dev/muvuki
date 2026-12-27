@@ -56,6 +56,7 @@ const TIMED = new Set([
   'choosing',
   'planning',
   'aiming',
+  'hiding',
   'buying',
   'picking',
   'pairing',
@@ -277,6 +278,24 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
       if (before.id !== 'poker' || after.step === before.step) return [];
       if (after.community.length > before.community.length) return ['flip'];
       return [after.seats.some(({ move }) => move === 'allin') ? 'boom' : 'answer'];
+    case 'president':
+      if (before.id !== 'president' || after.step === before.step) return [];
+      return [after.top && after.top.playerId === before.turn ? 'flip' : 'answer'];
+    case 'yacht': {
+      const marked = (game: GameView) =>
+        game.id === 'yacht' ? game.seats.filter(({ line }) => line !== null).length : 0;
+      if (marked(after) > marked(before)) return ['answer'];
+      const rolls = (game: GameView) =>
+        game.id === 'yacht' ? game.seats.reduce((sum, seat) => sum + seat.rolls, 0) : 0;
+      return rolls(after) > rolls(before) ? ['flip'] : [];
+    }
+    case 'liar':
+      return before.id === 'liar' && after.step !== before.step ? ['answer'] : [];
+    case 'sticks': {
+      if (before.id !== 'sticks') return [];
+      const ready = (game: typeof after) => game.seats.filter((seat) => seat.ready).length;
+      return after.step !== before.step || ready(after) > ready(before) ? ['answer'] : [];
+    }
     case 'domino':
       if (before.id !== 'domino' || after.step === before.step) return [];
       return [after.events.some(({ passed }) => passed) ? 'foul' : 'flip'];

@@ -1,0 +1,83 @@
+:host {
+  --muvuki-hand-size: calc(var(--shy-responsive-unit) * 24);
+
+  display: contents;
+}
+
+.hands {
+  --muvuki-hand-size: calc(var(--shy-responsive-unit) * 52);
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: calc(var(--shy-responsive-unit) * 6);
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+}
+
+.hand,
+.guess {
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  border-top-style: none;
+  border-right-style: none;
+  border-bottom-style: none;
+  border-left-style: none;
+  background-color: transparent;
+  color: inherit;
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 8);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 8);
+  background-color: var(--shy-neutral-900);
+  cursor: pointer;
+}
+
+.hand {
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 3);
+  justify-items: center;
+  padding-top: calc(var(--shy-responsive-unit) * 6);
+  padding-right: calc(var(--shy-responsive-unit) * 6);
+  padding-bottom: calc(var(--shy-responsive-unit) * 6);
+  padding-left: calc(var(--shy-responsive-unit) * 6);
+  font-size: calc(var(--shy-responsive-unit) * 13);
+}
+
+.hand[aria-pressed='true'] {
+  box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 2.5) var(--muvuki-accent-400);
+}
+
+.own {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 7);
+  justify-content: center;
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+}
+
+.own strong {
+  margin-left: calc(var(--shy-responsive-unit) * 4);
+  color: var(--muvuki-accent-400);
+}
+
+.guesses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--shy-responsive-unit) * 26), 1fr));
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+}
+
+.guess {
+  min-height: calc(var(--shy-responsive-unit) * 26);
+  font-size: calc(var(--shy-responsive-unit) * 13);
+  font-weight: 700;
+}
+
+.guess:disabled {
+  opacity: 0.25;
+}

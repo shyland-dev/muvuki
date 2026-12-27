@@ -36,7 +36,10 @@ import type {
   TycoonView,
   UltimateBoard,
   TableView,
+  LiarView,
   PokerView,
+  PresidentView,
+  SticksView,
   TrucoView,
   UltimateView,
   UniqueView,
@@ -65,7 +68,7 @@ import { BLUFF_QUESTIONS } from '../src/games/bluff-questions.ts';
 import { placeShips } from '../src/games/fleet.ts';
 import { auctionWinner, clueFor } from '../src/games/auction.ts';
 import { landing, lineAt } from '../src/games/four.ts';
-import type { GameContext } from '../src/games/game.ts';
+import type { Game, GameContext } from '../src/games/game.ts';
 import {
   START,
   describe as describeChess,
@@ -79,6 +82,10 @@ import { encode } from '../src/games/table.ts';
 import { GolfGame, roll } from '../src/games/golf.ts';
 import { COURSES, flipped } from '../src/games/golf-courses.ts';
 import { TrucoGame, handWinner, manilhaOf, strengthOf } from '../src/games/truco.ts';
+import { PresidentGame } from '../src/games/president.ts';
+import { YachtGame, worthOf } from '../src/games/yacht.ts';
+import { LiarGame, isHigher, countFace } from '../src/games/liar.ts';
+import { SticksGame } from '../src/games/sticks.ts';
 import { PokerGame, categoryOf, handScore, sharePot } from '../src/games/poker.ts';
 import { UltimateGame, place } from '../src/games/ultimate.ts';
 import { buildMaze } from '../src/games/maze.ts';
@@ -3250,11 +3257,7 @@ const contextOf = (count: number, rounds: number): GameContext => ({
 });
 
 /** Robôs jogam até o fim. `check` olha o painel depois de cada passo. */
-function playOut(
-  game: TrucoGame | PokerGame | GolfGame,
-  players: readonly string[],
-  check: () => void,
-) {
+function playOut(game: Game, players: readonly string[], check: () => void) {
   let now = 0;
   for (let step = 0; step < 20_000 && !game.finished; step++) {
     const moves = players.flatMap((id) => {
@@ -3438,4 +3441,137 @@ test('golf: whole matches end, with at most six strokes a hole', () => {
     assert.ok(game.view(null, 0).balls.every(({ strokes }) => strokes <= 6)),
   );
   assert.equal(game.history.length, 9);
+});
+
+test('president: every card is dealt, the table clears and the last hands over the best cards', () => {
+  for (const count of [3, 4, 7, 12]) {
+    const context = contextOf(count, 3);
+    const game = new PresidentGame(context, 0);
+    const hands = () =>
+      context.players.map((id) => (game.view(id, 0) as PresidentView).yourHand.length);
+    const dealt = hands().reduce((sum, size) => sum + size, 0);
+    assert.equal(dealt, count > 6 ? 104 : 52);
+    playOut(game, context.players, () => {
+      const view = game.view(null, 0) as PresidentView;
+      assert.equal(view.yourHand.length + view.options.length, 0);
+      if (view.phase !== 'reveal') return;
+      const places = view.seats.map(({ place }) => place!).sort((a, b) => a - b);
+      assert.deepEqual(places, places.map((_, index) => index)); // prettier-ignore
+    });
+    assert.equal(game.history.length, 3);
+    for (const round of game.history) {
+      const points = round.map((entry) => entry.points).sort((a, b) => a - b);
+      assert.deepEqual([points[0], points.at(-1)], [0, 100]);
+    }
+  }
+});
+
+test('president: only the same amount of a stronger card beats the table', () => {
+  const context = contextOf(4, 1);
+  const game = new PresidentGame(context, 0);
+  const view = (id: string | null = null) => game.view(id, 0) as PresidentView;
+  const opener = view().turn!;
+  assert.ok(!view(opener).options.includes(120));
+  const [open] = view(opener).options;
+  game.act(opener, { type: 'choose', round: view().step, option: 120 }, 0);
+  assert.equal(view().turn, opener);
+  game.act(opener, { type: 'choose', round: view().step, option: open! }, 0);
+  const next = view().turn!;
+  assert.notEqual(next, opener);
+  assert.equal(view().top!.cards.length, 1);
+  const { options } = view(next);
+  assert.equal(options.at(-1), 120);
+  assert.ok(options.slice(0, -1).every((option) => option % 8 === 0 && option > open!));
+  for (let turn = 0; turn < 3; turn++)
+    game.act(view().turn!, { type: 'choose', round: view().step, option: 120 }, 0);
+  assert.deepEqual([view().turn, view().top], [opener, null]);
+});
+
+test('yacht: what the dice are worth and robots filling the card', () => {
+  const worth = (dice: number[]) => Array.from({ length: 10 }, (_, line) => worthOf(dice, line));
+  assert.deepEqual(worth([1, 2, 3, 4, 5]), [1, 2, 3, 4, 5, 0, 20, 0, 0, 0]);
+  assert.deepEqual(worth([6, 2, 3, 4, 5]).slice(6), [20, 0, 0, 0]);
+  assert.deepEqual(worth([1, 2, 3, 4, 6]).slice(6), [0, 0, 0, 0]);
+  assert.deepEqual(worth([3, 3, 3, 5, 5]), [0, 0, 9, 0, 10, 0, 0, 30, 0, 0]);
+  assert.deepEqual(worth([4, 4, 4, 4, 1]).slice(6), [0, 0, 40, 0]);
+  assert.deepEqual(worth([6, 6, 6, 6, 6]), [0, 0, 0, 0, 0, 30, 0, 0, 40, 50]);
+  for (const count of [1, 12]) {
+    const context = contextOf(count, 10);
+    const game = new YachtGame(context, 0);
+    playOut(game, context.players, () => {
+      assert.ok(game.view(null, 0).seats.every(({ rolls }) => rolls <= 3));
+    });
+    assert.ok(game.scores().every(({ points }) => points > 0));
+  }
+});
+
+test('yacht: held dice stay and a repeated tap does nothing', () => {
+  const game = new YachtGame(contextOf(2, 3), 0);
+  const seat = () => game.view('p0', 0).seats[0]!;
+  const before = seat().dice;
+  const { step } = game.view('p0', 0).yours!;
+  game.act('p0', { type: 'choose', round: step, option: 0b00101 }, 0);
+  assert.deepEqual([seat().dice[0], seat().dice[2]], [before[0], before[2]]);
+  game.act('p0', { type: 'choose', round: step, option: 0 }, 0);
+  assert.equal(seat().rolls, 2);
+  game.act('p0', { type: 'choose', round: step + 1, option: 0 }, 0);
+  game.act('p0', { type: 'choose', round: step + 2, option: 0 }, 0);
+  assert.equal(seat().rolls, 3);
+  game.act('p0', { type: 'choose', round: step + 2, option: 32 + 5 }, 0);
+  assert.equal(seat().line, 5);
+});
+
+test('liar: ones are wild, bids only go up and dice stay secret until a doubt', () => {
+  assert.equal(countFace([1, 1, 4, 4, 6], 4), 4);
+  assert.ok(isHigher({ count: 3, face: 2 }, { count: 2, face: 6 }));
+  assert.ok(isHigher({ count: 3, face: 5 }, { count: 3, face: 4 }));
+  assert.ok(!isHigher({ count: 3, face: 4 }, { count: 3, face: 4 }));
+  for (const count of [2, 5, 12]) {
+    const context = contextOf(count, 6);
+    const game = new LiarGame(context, 0);
+    let before: LiarView['bid'] = null;
+    playOut(game, context.players, () => {
+      const { phase, seats, bid, yourDice } = game.view(null, 0);
+      assert.equal(yourDice.length, 0);
+      assert.ok(seats.every(({ dice }) => (dice === null) === (phase === 'playing')));
+      if (bid && before && bid !== before) assert.ok(isHigher(bid, before));
+      before = phase === 'playing' ? bid : null;
+    });
+    assert.equal(game.history.length, 6);
+  }
+});
+
+test('liar: the doubt pays who was right and the loser starts with one die less', () => {
+  const game = new LiarGame(contextOf(3, 2), 0);
+  const view = () => game.view(null, 0);
+  const first = view().turn!;
+  game.act(first, { type: 'choose', round: view().step, option: 120 }, 0);
+  assert.equal(view().phase, 'playing');
+  // Quinze vezes o seis: impossível na prática com 15 dados.
+  game.act(first, { type: 'choose', round: view().step, option: 14 * 5 + 4 }, 0);
+  const doubter = view().turn!;
+  game.act(doubter, { type: 'choose', round: view().step, option: 120 }, 0);
+  const { result, seats } = view();
+  assert.equal(result!.winnerId, result!.count >= 15 ? first : doubter);
+  assert.equal(seats.flatMap(({ dice }) => dice!).length, 15);
+  game.advance(game.deadline);
+  assert.equal(view().turn, result!.loserId);
+  assert.equal(view().total, 14);
+});
+
+test('sticks: guesses never repeat, hands stay closed and the exact guess pays more', () => {
+  for (const count of [2, 5, 12]) {
+    const context = contextOf(count, 4);
+    const game = new SticksGame(context, 0);
+    playOut(game, context.players, () => {
+      const { phase, seats, total } = game.view(null, 0) as SticksView;
+      const guesses = seats.flatMap(({ guess }) => (guess === null ? [] : [guess]));
+      assert.equal(new Set(guesses).size, guesses.length);
+      if (phase !== 'reveal') return assert.ok(seats.every(({ sticks }) => sticks === null));
+      const best = Math.min(...guesses.map((guess) => Math.abs(guess - total!)));
+      for (const { guess, points } of seats)
+        assert.equal(points, Math.abs(guess! - total!) !== best ? 0 : best ? 50 : 100);
+    });
+    assert.equal(game.history.length, 4);
+  }
 });

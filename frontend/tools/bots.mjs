@@ -98,6 +98,7 @@ export function createBots({ port, language, problems, bots }) {
         game.canPass,
         game.yourTries?.length,
         game.step,
+        game.yours?.step,
         game.cards?.map((card) => card.face),
         game.boards?.find((board) => board.players?.includes(this.room.you))?.moves,
         game.boards?.find((board) => board.playerId === this.room.you)?.lives,
@@ -119,7 +120,18 @@ export function createBots({ port, language, problems, bots }) {
         ? game.lockedMs + 300
         : ['taboo', 'mimic', 'whoami'].includes(game.id)
           ? 1_500
-          : ['ultimate', 'chess', 'checkers', 'reversi', 'truco', 'poker'].includes(game.id)
+          : [
+                'ultimate',
+                'chess',
+                'checkers',
+                'reversi',
+                'truco',
+                'poker',
+                'president',
+                'yacht',
+                'liar',
+                'sticks',
+              ].includes(game.id)
             ? 150
             : 0;
       setTimeout(() => this.send({ type: 'game.action', action }), delay);
@@ -301,6 +313,31 @@ export function createBots({ port, language, problems, bots }) {
           if (table.waiting === team) return choose(this.index % 3 ? 4 : 5);
           if (table.turn !== you) return null;
           return choose(game.canRaise && table.step % 7 === 0 ? 3 : 0);
+        }
+        case 'president-playing':
+          if (this.waits || !game.options.length) return null;
+          return { type: 'choose', round: game.step, option: game.options[0] };
+        case 'yacht-playing': {
+          const seat = game.seats.find(({ playerId }) => playerId === you);
+          if (!seat || seat.line !== null) return null;
+          const { step, lines } = game.yours;
+          const option = seat.rolls < 2 ? 1 + (this.index % 7) : 32 + lines.indexOf(null);
+          return { type: 'choose', round: step, option };
+        }
+        case 'liar-playing': {
+          if (this.waits || game.turn !== you) return null;
+          const { bid, total, step } = game;
+          if (bid && bid.count > total / 3) return { type: 'choose', round: step, option: 120 };
+          return { type: 'choose', round: step, option: bid ? bid.count * 5 : 0 };
+        }
+        case 'sticks-hiding':
+          return { type: 'choose', round: game.step, option: this.index % 4 };
+        case 'sticks-guessing': {
+          if (this.waits || game.turn !== you) return null;
+          const taken = game.seats.map(({ guess }) => guess);
+          let option = 3;
+          while (taken.includes(option)) option++;
+          return { type: 'choose', round: game.step, option };
         }
         case 'poker-playing':
           if (this.waits || !game.options) return null;

@@ -1,0 +1,60 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.sticks.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+<h1 class="headline" role="status">
+  @if (game().phase === 'hiding') {
+    {{ t.sticksHide }}
+  } @else if (isYourTurn()) {
+    {{ t.sticksGuess }}
+  } @else if (game().turn; as turn) {
+    <mv-player [playerId]="turn" /> {{ t.sticksTurn }}
+  } @else {
+    {{ t.sticksTotal(game().total ?? 0) }}
+  }
+</h1>
+@if (game().phase === 'hiding') {
+  <div class="hands">
+    @for (count of hands; track count) {
+      <button
+        type="button"
+        class="hand"
+        [attr.aria-pressed]="game().yourSticks === count"
+        [attr.aria-label]="t.sticksCount(count)"
+        (click)="choose(count)"
+      >
+        <mv-stick-hand [count]="count" />
+        <strong>{{ count }}</strong>
+      </button>
+    }
+  </div>
+  @if (game().yourSticks !== null) {
+    <p class="lead">{{ t.waitingOthers }}</p>
+  }
+} @else {
+  <p class="own">
+    <mv-stick-hand [count]="game().yourSticks" />
+    <span>
+      {{ t.sticksYours }}
+      @if (seat()?.guess !== null) {
+        <strong>{{ t.sticksSaid }} {{ seat()?.guess }}</strong>
+      }
+      @if (seat()?.points; as points) {
+        <strong>+{{ points }}</strong>
+      }
+    </span>
+  </p>
+  @if (isYourTurn()) {
+    <div class="guesses">
+      @for (item of guesses(); track item.guess) {
+        <button type="button" class="guess" [disabled]="item.isTaken" (click)="choose(item.guess)">
+          {{ item.guess }}
+        </button>
+      }
+    </div>
+  }
+}
+@if (!socket.hasScreen()) {
+  <mv-sticks-table [game]="game()" />
+}

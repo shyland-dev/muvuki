@@ -130,6 +130,10 @@ export const GAME_IDS = [
   'truco',
   'poker',
   'golf',
+  'president',
+  'yacht',
+  'liar',
+  'sticks',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -255,6 +259,12 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'golf', minPlayers: 1, rules: { seconds: [20, 8, 60, 2], rounds: [3, 1, 9, 1] } },
   /** `seconds`: tempo de cada decisão. `rounds`: quantas partidas até 12. */
   { id: 'truco', minPlayers: 2, rules: { seconds: [25, 10, 60, 5], rounds: [1, 1, 3, 1] } },
+  /** `rounds`: quantas vezes as cartas são dadas. */
+  { id: 'president', minPlayers: 3, rules: { seconds: [20, 8, 60, 2], rounds: [3, 1, 8, 1] } },
+  /** `seconds`: tempo de cada vez, com as três jogadas de dados. `rounds`: quantas vezes. */
+  { id: 'yacht', minPlayers: 1, rules: { seconds: [45, 20, 120, 5], rounds: [6, 3, 10, 1] } },
+  { id: 'liar', minPlayers: 2, rules: { seconds: [25, 10, 60, 5], rounds: [5, 2, 12, 1] } },
+  { id: 'sticks', minPlayers: 2, rules: { seconds: [15, 8, 45, 1], rounds: [5, 2, 12, 1] } },
   /** `rounds`: quantas mãos. */
   { id: 'poker', minPlayers: 2, rules: { seconds: [25, 10, 90, 5], rounds: [6, 2, 15, 1] } },
   /** `seconds`: tempo de cada lance. `rounds`: quantos adversários. */
@@ -429,6 +439,10 @@ export const TAGS_OF: Readonly<Record<GameId, readonly [GameTag, ...GameTag[]]>>
   golf: ['board', 'versus', 'casual'],
   truco: ['board', 'teams', 'versus'],
   poker: ['board', 'versus'],
+  president: ['board', 'versus'],
+  yacht: ['board', 'versus', 'casual'],
+  liar: ['party', 'versus', 'board'],
+  sticks: ['party', 'versus', 'casual'],
   chess: ['board', 'versus'],
   checkers: ['board', 'versus'],
   reversi: ['board', 'versus'],
@@ -981,6 +995,8 @@ export type PointReason =
   | 'known'
   | 'crowd'
   | 'money'
+  | 'place'
+  | 'dice'
   | 'bonus'
   | 'wrong';
 
@@ -1311,6 +1327,143 @@ export interface GolfView extends GameViewBase {
   readonly course: GolfCourse;
   readonly balls: readonly GolfBall[];
   readonly ready: readonly string[];
+}
+
+/** `option` da ação `choose` no Presidente. As outras são `(força - 3) * 8 + quantidade - 1`. */
+export const PRESIDENT_PASS = 120;
+/** De 3, a carta mais fraca, a 15, o dois. */
+export const powerOf = ({ rank }: SuitCard) => (rank === 2 ? 15 : rank);
+export const presidentOption = (power: number, count: number) => (power - 3) * 8 + count - 1;
+
+export interface PresidentSeat {
+  readonly playerId: string;
+  readonly cards: number;
+  /** Passou, e só volta quando a mesa limpar. */
+  readonly passed: boolean;
+  /** De 0, o primeiro a ficar sem cartas. */
+  readonly place: number | null;
+  /** A colocação na rodada anterior. */
+  readonly last: number | null;
+}
+
+/** Presidente: quem fica sem cartas primeiro manda, e o último entrega as melhores na rodada seguinte. */
+export interface PresidentView extends GameViewBase {
+  readonly id: 'president';
+  readonly phase: 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `choose`. */
+  readonly step: number;
+  readonly seats: readonly PresidentSeat[];
+  readonly turn: string | null;
+  /** As cartas a vencer. Nulo: mesa limpa. */
+  readonly top: { readonly playerId: string; readonly cards: readonly SuitCard[] } | null;
+  /** Só o próprio jogador recebe, da mais fraca para a mais forte. */
+  readonly yourHand: readonly SuitCard[];
+  /** O que dá para jogar agora. Vazia fora da vez. */
+  readonly options: readonly number[];
+  /** As cartas trocadas no começo da rodada. */
+  readonly yourSwap: {
+    readonly playerId: string;
+    readonly gave: readonly SuitCard[];
+    readonly got: readonly SuitCard[];
+  } | null;
+}
+
+/**
+ * `option` da ação `choose` no General: até 31, joga de novo os dados fora da máscara; a partir de `score`,
+ * marca a linha da cartela. As linhas são os números de 1 a 6, sequência, full, quadra e general.
+ */
+export const YACHT = { score: 32, rolls: 3, lines: 10 } as const;
+
+export interface YachtSeat {
+  readonly playerId: string;
+  readonly dice: readonly number[];
+  /** Máscara dos dados que não rolaram na última jogada. */
+  readonly held: number;
+  readonly rolls: number;
+  /** A linha marcada nesta vez. */
+  readonly line: number | null;
+  readonly gained: number;
+  readonly total: number;
+}
+
+/** General: todos jogam os próprios dados ao mesmo tempo. */
+export interface YachtView extends GameViewBase {
+  readonly id: 'yacht';
+  readonly phase: 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly seats: readonly YachtSeat[];
+  /** Só o próprio jogador recebe: cada linha marcada ou nula, e quanto os dados valem em cada uma. */
+  readonly yours: {
+    readonly step: number;
+    readonly lines: readonly (number | null)[];
+    readonly worth: readonly number[];
+  } | null;
+}
+
+/** `option` da ação `choose` no Mentiroso. As outras são `(quantidade - 1) * 5 + número - 2`. */
+export const LIAR = { doubt: 120, max: 24 } as const;
+
+export interface LiarBid {
+  readonly playerId: string;
+  readonly count: number;
+  /** De 2 a 6. O 1 vale por qualquer número. */
+  readonly face: number;
+}
+
+export interface LiarView extends GameViewBase {
+  readonly id: 'liar';
+  readonly phase: 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `choose`. */
+  readonly step: number;
+  readonly seats: readonly {
+    readonly playerId: string;
+    readonly count: number;
+    /** Nulos enquanto são segredo. */
+    readonly dice: readonly number[] | null;
+    readonly bid: LiarBid | null;
+  }[];
+  readonly turn: string | null;
+  readonly bid: LiarBid | null;
+  readonly total: number;
+  /** Quantos dados havia de verdade, e quem se deu bem na dúvida. */
+  readonly result: {
+    readonly count: number;
+    readonly doubterId: string;
+    readonly winnerId: string;
+    readonly loserId: string;
+  } | null;
+  /** Só o próprio jogador recebe. */
+  readonly yourDice: readonly number[];
+}
+
+/** Palitos que cabem em uma mão, na Porrinha. */
+export const STICKS_IN_HAND = 3;
+
+export interface SticksView extends GameViewBase {
+  readonly id: 'sticks';
+  readonly phase: 'hiding' | 'guessing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `choose`: quantos palitos esconder ou, depois, o palpite da soma. */
+  readonly step: number;
+  /** Na ordem dos palpites. */
+  readonly seats: readonly {
+    readonly playerId: string;
+    readonly ready: boolean;
+    readonly guess: number | null;
+    /** Nulo enquanto é segredo. */
+    readonly sticks: number | null;
+    readonly points: number;
+  }[];
+  readonly turn: string | null;
+  readonly total: number | null;
+  /** Só o próprio jogador recebe. */
+  readonly yourSticks: number | null;
 }
 
 export interface SequenceView extends GameViewBase {
@@ -2446,6 +2599,10 @@ export type GameView =
   | TrucoView
   | GolfView
   | PokerView
+  | PresidentView
+  | YachtView
+  | LiarView
+  | SticksView
   | ConquestView
   | DefuseView
   | TuneView
