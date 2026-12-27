@@ -389,9 +389,9 @@ try {
   // Reações: aparecem só na TV e somem sozinhas
   await phone.evaluate(`document.querySelector('app-reaction-bar button').click()`);
   for (const bot of bots) bot.send({ type: 'react', reaction: REACTIONS[bot.index % 6] });
-  await tv.waitFor(`document.querySelectorAll('app-reactions img').length === ${PLAYERS} * 2`);
+  await tv.waitFor(`document.querySelectorAll('mv-reactions img').length === ${PLAYERS} * 2`);
   await stage('lobby');
-  await tv.waitFor(`!document.querySelector('app-reactions div')`);
+  await tv.waitFor(`!document.querySelector('mv-reactions div')`);
 
   // Jogos votados ficam fixos na TV: primeiro dois, depois um para cada jogador
   const pinned = async (ids) => {
