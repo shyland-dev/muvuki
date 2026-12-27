@@ -377,6 +377,8 @@ try {
   assert(!(await device.evaluate(music)), 'the device must stay silent');
   await device.evaluate(`${option}.click()`);
   await panel.waitFor(`!${music}`);
+  // O clique manda o contrário do que o aparelho mostra: espera ele também saber da troca.
+  await device.waitFor(`${option}.getAttribute('aria-checked') === 'false'`);
   await device.evaluate(`${option}.click()`);
   await panel.waitFor(`${music} === 'lobby'`, 15_000);
 
