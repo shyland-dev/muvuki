@@ -18,6 +18,8 @@ const SOCKET_LABELS: Record<SocketState, string> = {
 };
 
 const SOCKET_TIMEOUT_MS = 10_000;
+/** Antes disso a página ainda carrega, e a medida sairia pior que a real. */
+const SETTLE_MS = 4_000;
 
 function canStore(): boolean {
   try {
@@ -52,6 +54,8 @@ export class CompatPage {
   );
   protected readonly fps = signal<number | null>(null);
   protected readonly effects = inject(EffectsMode);
+  /** Do endereço aberto até o app rodar. */
+  protected readonly boot = Math.round(performance.now() / 100) / 10;
   protected readonly storage = canStore() ? 'ok' : 'bloqueado';
   protected readonly hardware = `${navigator.hardwareConcurrency} núcleos, ${
     (navigator as { deviceMemory?: number }).deviceMemory ?? '?'
@@ -66,7 +70,7 @@ export class CompatPage {
         `WebSocket: ${this.socketLabel()}`,
         `Storage: ${this.storage === 'ok'}`,
         `CPU: ${navigator.hardwareConcurrency}, RAM: ${(navigator as { deviceMemory?: number }).deviceMemory ?? '?'}`,
-        `FPS: ${this.fps() ?? '?'}, light: ${this.effects.isLight()}`,
+        `FPS: ${this.fps() ?? '?'}, light: ${this.effects.isLight()}, boot: ${this.boot} s`,
         `Screen: ${this.viewport()}`,
         this.userAgent.slice(0, 250),
       ].join('\n'),
@@ -92,9 +96,18 @@ export class CompatPage {
     const giveUp = setTimeout(() => {
       if (this.socket() === 'connecting') this.socket.set('failed');
     }, SOCKET_TIMEOUT_MS);
-    void measureFps().then((fps) => this.fps.set(fps && Math.round(fps)));
+    let isOpen = true;
+    const measure = async () => {
+      while (isOpen) {
+        const fps = await measureFps();
+        if (fps !== null) this.fps.set(Math.round(fps));
+      }
+    };
+    const settle = setTimeout(() => void measure(), SETTLE_MS);
 
     inject(DestroyRef).onDestroy(() => {
+      isOpen = false;
+      clearTimeout(settle);
       clearInterval(timer);
       clearTimeout(giveUp);
       removeEventListener('resize', onResize);

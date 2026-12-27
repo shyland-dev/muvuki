@@ -144,6 +144,27 @@ const results = await Promise.allSettled([
       'the choice must be saved',
     );
   }),
+  // Com 1 GB os efeitos começam leves: continuam assim na TV lenta e viram completos na que dá conta.
+  ...[
+    ['small-memory-slow', 300, true],
+    ['small-memory-smooth', 5, false],
+  ].map(([name, frameMs, staysLight]) =>
+    withPage(
+      name,
+      tv,
+      PANEL,
+      `Object.defineProperty(navigator, 'deviceMemory', { value: 1 });
+      window.requestAnimationFrame = (run) => setTimeout(() => run(performance.now()), ${frameMs});`,
+      async (page) => {
+        const isLight = `document.documentElement.hasAttribute('data-light')`;
+        await page.goto(`${ORIGIN}/panel/`);
+        await page.waitFor(`!!${create}`);
+        assert(await page.evaluate(isLight), 'a small TV must start with the light effects');
+        await sleep(12_000);
+        assert((await page.evaluate(isLight)) === staysLight, `light must be ${staysLight}`);
+      },
+    ),
+  ),
   // Navegador que não consegue rodar o app: sem JavaScript, o aviso do HTML aparece.
   withPage('unsupported-browser', tv, PANEL, '', async (page) => {
     await page.send('Emulation.setScriptExecutionDisabled', { value: true });
