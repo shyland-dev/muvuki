@@ -244,6 +244,11 @@ try {
         constructor(...args) {
           super(...args);
           window.lastSocket = this;
+          this.addEventListener('message', (event) => {
+            if (!window.isHeld || JSON.parse(event.data).type !== 'state') return;
+            window.heldState = event;
+            event.stopImmediatePropagation();
+          });
         }
       };`,
     });
@@ -358,10 +363,12 @@ try {
     await stage('lobby');
   };
 
+  /** Com os robôs parados, o estado montado fica na tela mesmo se o tempo da vez acabar no servidor. */
+  let isHeld = false;
   /** Mostra um estado montado, até a sala mudar de verdade. */
   const show = (page, room) =>
     page.evaluate(
-      `window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(JSON.stringify({ type: 'state', room }))} }))`,
+      `window.isHeld = ${isHeld}; window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(JSON.stringify({ type: 'state', room }))} }))`,
     );
 
   const showOnDevice = (room) => show(device, room);
@@ -864,6 +871,14 @@ try {
   }
   const act = (bot, action) => bot.send({ type: 'game.action', action });
   const hold = (waits) => {
+    isHeld = waits;
+    if (!waits)
+      for (const page of [panel, device])
+        void page.evaluate(`{
+          window.isHeld = false;
+          if (window.heldState) window.lastSocket.onmessage(window.heldState);
+          window.heldState = null;
+        }`);
     for (const bot of bots) {
       bot.waits = waits;
       if (!waits) bot.play(bot.room.game);
@@ -1751,12 +1766,8 @@ try {
       { ...ruling, top: null, yourHand: [], yourSwap: null },
       { yourHand: ruling.yourHand, options: [0, 1, 8, 9] },
     );
-    // A mesa nova pode ainda não estar na tela: toca até a pergunta abrir.
-    await device.waitFor(`(() => {
-      const isOpen = document.querySelectorAll('.counts button').length === 2;
-      if (!isOpen) document.querySelector('.group').click();
-      return isOpen;
-    })()`);
+    await device.evaluate(`document.querySelector('.group').click()`);
+    await device.waitFor(`document.querySelectorAll('.counts button').length === 2`);
     await stage('president-playing', undefined, 'president-lead');
     await showBoth({ ...ruling, phase: 'reveal', turn: null, yourHand: [], yourSwap: null, seats: ruling.seats.map((seat, place) => ({ ...seat, cards: 0, passed: false, place })) }, {}); // prettier-ignore
     await stage('president-reveal');
