@@ -1,7 +1,16 @@
 // Jogadores simulados das checagens: respondem sozinhos a cada etapa de cada jogo.
 import { AVATARS } from '@muvuki/shared';
 import { WebSocket } from 'ws';
+import { solvePath } from './solve-path.mjs';
 import { solveQueens } from '../../backend/src/games/queens.ts';
+import { solveSuns } from '../../backend/src/games/suns.ts';
+
+/** A resposta de um quebra-cabeça, no formato de `cells`. */
+export function solutionOf(game) {
+  if (game.id === 'suns') return solveSuns(game.given, game.signs)[0];
+  if (game.id === 'path') return solvePath(game);
+  return solveQueens(game.size, game.regions)[0].map((column, row) => row * game.size + column);
+}
 
 /** Chega com a sala cheia. */
 export const GUEST = 'Helena';
@@ -87,6 +96,9 @@ export function createBots({ port, language, problems, bots }) {
         game.cards?.map((card) => card.face),
         game.boards?.find((board) => board.players?.includes(this.room.you))?.moves,
         game.boards?.find((board) => board.playerId === this.room.you)?.lives,
+        game.yourFound?.length,
+        game.task?.strokes.length,
+        game.album?.isComplete,
         this.hand(game)?.cards?.length,
       ];
       const step = [this.room.selectedGame, game.phase, game.round, game.turn, ...moves].join('-');
@@ -97,7 +109,7 @@ export function createBots({ port, language, problems, bots }) {
       // Na bomba, responde no ritmo de uma pessoa: o servidor derruba quem manda mensagens demais.
       const delay = ['bomb', 'boss', 'conquest', 'duel', 'tug'].includes(game.id)
         ? game.lockedMs + 300
-        : game.id === 'taboo'
+        : ['taboo', 'mimic', 'whoami'].includes(game.id)
           ? 1_500
           : 0;
       setTimeout(() => this.send({ type: 'game.action', action }), delay);
@@ -279,30 +291,58 @@ export function createBots({ port, language, problems, bots }) {
         case 'stop-reviewing':
           return this.waits ? null : { type: 'seen' };
         case 'groups-playing': {
-          // Gasta as chances com quatro palavras quaisquer.
+          // Gasta as chances com quatro palavras quaisquer. Se um grupo sair por sorte, segue com as que sobraram.
           const { lives } = game.boards.find((board) => board.playerId === you);
           if (this.waits || !lives) return null;
-          const first = this.index % 8;
-          return {
-            type: 'cells',
-            round: game.round,
-            values: [0, 1, 2, 3 + lives].map((n) => first + n),
-          };
+          const found = game.yourFound.flatMap(({ cells }) => cells);
+          const left = [...game.words.keys()].filter((index) => !found.includes(index));
+          const values = [0, 1, 2, 2 + lives].map((n) => left[(this.index + n) % left.length]);
+          return { type: 'cells', round: game.round, values };
         }
         case 'queens-playing':
-          if (this.waits) return null;
+        case 'suns-playing':
+        case 'path-playing':
+          return this.waits ? null : { type: 'cells', round: game.round, values: solutionOf(game) };
+        case 'telephone-working': {
+          const { kind, strokes } = game.task;
+          if (kind !== 'draw')
+            return {
+              type: 'lie',
+              text: `uma frase bem comprida para desenhar mesmo ${this.index}`,
+            };
+          if (strokes.length) return { type: 'seen' };
           return {
-            type: 'cells',
-            round: game.round,
-            values: solveQueens(game.size, game.regions)[0].map(
-              (column, row) => row * game.size + column,
-            ),
+            type: 'stroke',
+            round: game.step,
+            isNew: true,
+            stroke: {
+              color: this.index % 6,
+              wide: true,
+              points: [100, 100, 500, 600, 900, 100 + this.index * 40, 300, 400],
+            },
           };
+        }
+        case 'telephone-album': {
+          const { pages, index, isComplete } = game.album;
+          if (!isComplete || this.waits) return null;
+          const option = pages.findIndex(({ playerId }) => playerId !== you);
+          return { type: 'choose', round: index, option };
+        }
         case 'taboo-ready':
+        case 'mimic-ready':
+        case 'whoami-ready':
           return game.speakerId === you ? { type: 'seen' } : null;
         case 'taboo-playing':
-          if (game.speakerId !== you) return null;
+        case 'mimic-playing':
+        case 'whoami-playing': {
+          // No Quem Sou Eu?, quem confirma é o time.
+          const judge =
+            game.id === 'whoami'
+              ? game.sides[game.turn].find((id) => id !== game.speakerId)
+              : game.speakerId;
+          if (judge !== you) return null;
           return { type: 'choose', round: game.step, option: game.step % 3 ? 0 : 1 };
+        }
         case 'memory-playing': {
           if (game.turn !== you) return null;
           const hidden = game.cards.flatMap((card, index) => (card.face ? [] : [index]));

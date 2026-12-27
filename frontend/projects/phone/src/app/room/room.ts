@@ -41,7 +41,8 @@ import { ImpostorPad } from './games/impostor-pad';
 import { ReflexPad } from './games/reflex-pad';
 import { StopPad } from './games/stop-pad';
 import { GroupsPad } from './games/groups-pad';
-import { QueensPad } from './games/queens-pad';
+import { PuzzlePad } from './games/puzzle-pad';
+import { TelephonePad } from './games/telephone-pad';
 import { TabooPad } from './games/taboo-pad';
 import { BluffPad } from './games/bluff-pad';
 import { MemoryPad } from './games/memory-pad';
@@ -84,7 +85,8 @@ import { ReactionBar } from './reaction-bar';
     BluffPad,
     StopPad,
     GroupsPad,
-    QueensPad,
+    PuzzlePad,
+    TelephonePad,
     TabooPad,
     MemoryPad,
     TapsPad,

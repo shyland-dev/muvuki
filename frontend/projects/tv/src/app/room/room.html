@@ -57,9 +57,24 @@
           <app-groups-stage [game]="game" />
         }
         @case ('queens') {
-          <app-queens-stage [game]="game" />
+          <app-puzzle-stage [game]="game" />
+        }
+        @case ('suns') {
+          <app-puzzle-stage [game]="game" />
+        }
+        @case ('path') {
+          <app-puzzle-stage [game]="game" />
+        }
+        @case ('telephone') {
+          <app-telephone-stage [game]="game" />
         }
         @case ('taboo') {
+          <app-taboo-stage [game]="game" />
+        }
+        @case ('mimic') {
+          <app-taboo-stage [game]="game" />
+        }
+        @case ('whoami') {
           <app-taboo-stage [game]="game" />
         }
         @case ('memory') {

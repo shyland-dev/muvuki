@@ -1,0 +1,43 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>
+    {{ t.games.telephone.name }}
+    @if (game().phase === 'working') {
+      {{ game().step }}/{{ game().steps }}
+    }
+  </span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center" [class.dense]="game().album">
+  @if (game().album; as album) {
+    <h1 class="headline">{{ t.phoneAlbum(album.index, album.count) }}</h1>
+    <ol class="pages" [style.grid-template-columns]="'repeat(' + columns() + ', auto)'">
+      @for (page of album.pages; track $index) {
+        <li>
+          <span class="author">
+            <mv-player [playerId]="page.playerId" />
+            @if (page.likes.length) {
+              <strong>{{ t.liked(page.likes.length) }}</strong>
+            }
+          </span>
+          @if (page.strokes.length) {
+            <mv-drawing class="paper" [strokes]="page.strokes" />
+          } @else {
+            <p class="paper line">{{ page.text }}</p>
+          }
+        </li>
+      }
+    </ol>
+    @if (album.isComplete && game().phase === 'album') {
+      <p class="lead">{{ t.phoneLike }}</p>
+    }
+  } @else {
+    <h1 class="headline big">{{ game().step === 1 ? t.phoneWriteTv : t.phoneWorkTv }}</h1>
+    <p class="lead">{{ t.phoneSecret }}</p>
+    <ul class="people">
+      @for (id of game().players; track id) {
+        <li [class.pending]="!game().done.includes(id)"><mv-player [playerId]="id" /></li>
+      }
+    </ul>
+  }
+</section>

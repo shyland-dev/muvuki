@@ -12,11 +12,10 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { AVATARS, AWARD_KINDS, CHOICES, LANGUAGES, LIMITS, REACTIONS } from '@muvuki/shared';
 import { LIKELY_PROMPTS } from '../../backend/src/games/likely-prompts.ts';
-import { solveQueens } from '../../backend/src/games/queens.ts';
 import { en } from '../projects/client/src/i18n/en.ts';
 import { es } from '../projects/client/src/i18n/es.ts';
 import { pt } from '../projects/client/src/i18n/pt.ts';
-import { BOT_NAMES, GUEST, createBots } from './bots.mjs';
+import { BOT_NAMES, GUEST, createBots, solutionOf } from './bots.mjs';
 import { openBrowser, waitForOutput } from './browser.mjs';
 
 const MESSAGES = { pt, en, es };
@@ -1148,15 +1147,18 @@ try {
     // Quatro Grupos: escolher, errar e acabar as chances
     await play('groups');
     await stage('groups-playing');
-    const pickWords = (from) =>
-      phone.evaluate(`(() => {
+    // Um grupo pode sair por sorte: tenta até as chances acabarem.
+    for (let attempt = 0; attempt < 12; attempt++) {
+      if (!(await phone.evaluate(`!!document.querySelector('.words .option')`))) break;
+      await phone.evaluate(`(() => {
         for (const item of document.querySelectorAll('.words [aria-pressed="true"]')) item.click();
         const items = document.querySelectorAll('.words .option');
-        for (const index of [0, 5, 10, ${from}]) items[index]?.click();
+        for (const index of [0, 1, 2, 3 + ${attempt}]) items[index % items.length]?.click();
       })()`);
-    for (const from of [12, 13, 14, 15]) {
-      await pickWords(from);
-      await tap(t.groupsCheck);
+      await sleep(80);
+      await phone.evaluate(
+        `document.querySelector('app-groups-pad button[shybutton]:not(:disabled)')?.click()`,
+      );
       await sleep(150);
     }
     for (const bot of bots) {
@@ -1170,8 +1172,7 @@ try {
     for (const bot of bots) bot.waits = true;
     await play('queens');
     await stage('queens-playing');
-    const { size, regions } = bots[0].room.game;
-    const right = solveQueens(size, regions)[0].map((column, row) => row * size + column);
+    const right = solutionOf(bots[0].room.game);
     const tapCell = (cell) =>
       phone.evaluate(`document.querySelectorAll('mv-queens-board button')[${cell}].click()`);
     for (const cell of [0, 1]) for (const _ of [1, 2]) await tapCell(cell);
@@ -1201,6 +1202,129 @@ try {
       !(await tv.evaluate('document.documentElement.outerHTML')).includes(`>${card.word}<`),
       'the card leaked to the TV',
     );
+    await endGame();
+
+    // Quem Sou Eu?: a TV nunca mostra o nome, porque quem adivinha olha para ela
+    for (const id of ['mimic', 'whoami']) {
+      await play(id);
+      await phone.evaluate(
+        `window.speaking = setInterval(() => ${button(t.tabooStart)}?.click(), 200)`,
+      );
+      await stage(`${id}-playing`);
+      await phone.evaluate('clearInterval(window.speaking)');
+      const { word } = bots.map((bot) => bot.room.game.card).find(Boolean);
+      const speaker = bots.find((bot) => bot.room.you === bot.room.game.speakerId);
+      if (speaker && id === 'whoami') assert(!speaker.room.game.card, 'the guesser saw the name');
+      assert(
+        !(await tv.evaluate('document.documentElement.outerHTML')).includes(`>${word}<`),
+        `the card of ${id} leaked to the TV`,
+      );
+      await endGame();
+    }
+
+    // Sol e Lua: toques até a resposta, com as três seguidas marcadas em vermelho
+    for (const bot of bots) bot.waits = true;
+    const finishPuzzle = async (id) => {
+      await phone.waitFor(`!${button(t.clearAll)}`);
+      for (const bot of bots) {
+        bot.waits = false;
+        bot.play(bot.room.game);
+      }
+      await stage(`${id}-reveal`);
+      await endGame();
+      for (const bot of bots) bot.waits = true;
+    };
+    await play('suns');
+    await stage('suns-playing');
+    const sky = solutionOf(bots[0].room.game);
+    const cells = `[...document.querySelectorAll('mv-suns-board button')]`;
+    await phone.evaluate(`for (const cell of ${cells}) cell.click()`);
+    await phone.waitFor(`!!document.querySelector('mv-suns-board .wrong')`);
+    await stage('suns-playing');
+    await tap(t.clearAll);
+    await phone.evaluate(
+      `${JSON.stringify(sky)}.forEach((value, index) => {
+        for (let tap = 0; tap < value; tap++) ${cells}[index].click();
+      })`,
+    );
+    await finishPuzzle('suns');
+
+    // Um Traço Só: um arraste só, de verdade, pela tela
+    await play('path');
+    await stage('path-playing');
+    const { size } = bots[0].room.game;
+    const route = solutionOf(bots[0].room.game);
+    const box = await phone.evaluate(`(() => {
+      const board = document.querySelector('mv-puzzle-board');
+      board.scrollIntoView({ block: 'center' });
+      const { left, top, width } = board.getBoundingClientRect();
+      return { left, top, width };
+    })()`);
+    const pointOf = (cell) => ({
+      x: box.left + (((cell % size) + 0.5) * box.width) / size,
+      y: box.top + ((Math.floor(cell / size) + 0.5) * box.width) / size,
+    });
+    for (const [index, cell] of route.entries())
+      await phone.send('Input.dispatchTouchEvent', {
+        type: index ? 'touchMove' : 'touchStart',
+        touchPoints: [pointOf(cell)],
+      });
+    await phone.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await finishPuzzle('path');
+    for (const bot of bots) bot.waits = false;
+
+    // Telefone Desenhado: escrever, desenhar, descrever e escolher no álbum
+    await play('telephone');
+    await stage('telephone-working');
+    await type('line', 'um gato astronauta com medo de altura');
+    await tap(t.send);
+    await phone.waitFor(`!!document.querySelector('app-sketch-pad')`);
+    await stage('telephone-working');
+    const paper = await phone.evaluate(`(() => {
+      const paper = document.querySelector('.paper');
+      paper.scrollIntoView({ block: 'center' });
+      const { left, top } = paper.getBoundingClientRect();
+      return { left, top };
+    })()`);
+    for (const step of [1, 2, 3, 4])
+      await phone.send('Input.dispatchTouchEvent', {
+        type: step > 1 ? 'touchMove' : 'touchStart',
+        touchPoints: [{ x: paper.left + 30 * step, y: paper.top + 20 * step }],
+      });
+    await phone.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await tap(t.ready);
+    await phone.waitFor(`!!document.querySelector('mv-drawing.paper + form')`);
+    await stage('telephone-working');
+    assert(
+      !(await tv.evaluate(`!!document.querySelector('mv-drawing')`)),
+      'the drawings stay secret until the end',
+    );
+    // As etapas que faltam se repetem: só o álbum interessa.
+    const { steps } = bots[0].room.game;
+    await phone.evaluate(`window.albumWait = setInterval(() => {
+      const field = document.querySelector('input[name="line"]');
+      if (field) {
+        field.value = 'outra coisa';
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        setTimeout(() => document.querySelector('form button')?.click(), 50);
+      } else if (document.querySelector('app-sketch-pad'))
+        window.lastSocket.send(JSON.stringify({ type: 'game.action', action: { type: 'stroke',
+          round: ${bots[0].room.game.step}, isNew: true,
+          stroke: { color: 1, wide: true, points: [200, 200, 800, 500] } } })),
+        window.lastSocket.send('{"type":"game.action","action":{"type":"seen"}}');
+    }, 600)`);
+    await stage('telephone-album', 90_000);
+    await phone.evaluate('clearInterval(window.albumWait)');
+    for (const bot of bots) bot.waits = true;
+    await tv.waitFor(`document.querySelectorAll('.pages li').length === ${steps}`, 40_000);
+    await stage('telephone-album');
+    await phone.evaluate(`document.querySelector('.page:not(:disabled)').click()`);
+    await phone.waitFor(`!!document.querySelector('.page[aria-pressed="true"]')`);
+    for (const bot of bots) {
+      bot.waits = false;
+      bot.play(bot.room.game);
+    }
+    await stage('telephone-reveal');
     await endGame();
   }
   if (isPart(3)) {

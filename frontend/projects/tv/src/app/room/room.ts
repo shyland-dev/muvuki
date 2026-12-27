@@ -35,7 +35,8 @@ import { ImpostorStage } from './games/impostor-stage';
 import { ReflexStage } from './games/reflex-stage';
 import { StopStage } from './games/stop-stage';
 import { GroupsStage } from './games/groups-stage';
-import { QueensStage } from './games/queens-stage';
+import { PuzzleStage } from './games/puzzle-stage';
+import { TelephoneStage } from './games/telephone-stage';
 import { TabooStage } from './games/taboo-stage';
 import { BluffStage } from './games/bluff-stage';
 import { MemoryStage } from './games/memory-stage';
@@ -84,7 +85,8 @@ function enterFullscreen(): void {
     BluffStage,
     StopStage,
     GroupsStage,
-    QueensStage,
+    PuzzleStage,
+    TelephoneStage,
     TabooStage,
     MemoryStage,
     TapsStage,

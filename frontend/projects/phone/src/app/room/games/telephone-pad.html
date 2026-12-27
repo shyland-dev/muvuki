@@ -1,0 +1,71 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.telephone.name }} {{ game().step > game().steps ? game().steps : game().step }}/{{
+    game().steps
+  }}
+  · <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (game().album; as album) {
+  <h1 class="headline">{{ t.phoneAlbum(album.index, album.count) }}</h1>
+  <p class="lead">{{ album.isComplete ? t.phoneLike : t.phoneWatch }}</p>
+  <div class="stack">
+    @for (page of album.pages; track $index) {
+      <button
+        type="button"
+        class="option page"
+        [disabled]="!album.isComplete || game().phase === 'reveal' || page.playerId === you()"
+        [attr.aria-pressed]="game().yourLike === $index"
+        (click)="like($index)"
+      >
+        <mv-player mini [playerId]="page.playerId" />
+        @if (page.strokes.length) {
+          <mv-drawing class="paper" [strokes]="page.strokes" />
+        } @else {
+          <span>{{ page.text ?? t.phoneDrawing }}</span>
+        }
+        @if (page.likes.length) {
+          <b>{{ t.liked(page.likes.length) }}</b>
+        }
+      </button>
+    }
+  </div>
+} @else if (isDone()) {
+  <p class="secret">{{ t.phoneSent }}</p>
+  <p class="lead">{{ t.waitingOthers }}</p>
+} @else if (game().task; as task) {
+  @if (task.kind === 'draw') {
+    <p class="lead">{{ t.phoneDraw }}</p>
+    <h1 class="headline word">{{ task.text }}</h1>
+    <app-sketch-pad [round]="game().step" [saved]="task.strokes" />
+    <button
+      shyButton
+      type="button"
+      size="lg"
+      block
+      [disabled]="!sketch()?.strokes()?.length"
+      (click)="finish()"
+    >
+      {{ t.ready }}
+    </button>
+  } @else {
+    <h1 class="headline">{{ task.kind === 'write' ? t.phoneWrite : t.phoneDescribe }}</h1>
+    @if (task.kind === 'describe') {
+      <mv-drawing class="paper" [strokes]="task.strokes" />
+    }
+    <form class="stack" (ngSubmit)="send()">
+      <shy-form-field [label]="t.yourQuip" [hint]="task.kind === 'write' ? t.phoneIdea : ''">
+        <input
+          shyInput
+          name="line"
+          autocomplete="off"
+          [maxlength]="maxLength"
+          [ngModel]="line()"
+          (ngModelChange)="line.set($event)"
+        />
+      </shy-form-field>
+      <button shyButton type="submit" size="lg" block [disabled]="!line().trim()">
+        {{ t.send }}
+      </button>
+    </form>
+  }
+}

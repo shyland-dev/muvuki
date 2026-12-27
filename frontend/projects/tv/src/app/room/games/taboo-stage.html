@@ -1,6 +1,6 @@
 @let t = i18n.text();
 <header class="stage-header">
-  <span>{{ t.games.taboo.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <span>{{ t.games[game().id].name }} {{ game().round }}/{{ game().rounds }}</span>
   <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
 </header>
 <section class="stage-center">
@@ -8,7 +8,7 @@
     @if (game().phase === 'reveal') {
       {{ t.roundOver }}
     } @else {
-      <mv-player [playerId]="game().speakerId" /> {{ t.tabooSpeaks }}
+      <mv-player [playerId]="game().speakerId" /> {{ words().speaks }}
     }
   </h1>
   <div class="field">
@@ -31,9 +31,9 @@
   </div>
   <p class="lead">
     @if (game().phase === 'ready') {
-      {{ t.tabooReady(t.teams[game().turn]) }}
+      {{ words().ready(t.teams[game().turn]) }}
     } @else if (game().phase === 'playing') {
-      {{ t.tabooGuess }}
+      {{ words().guess }}
     }
   </p>
 </section>
