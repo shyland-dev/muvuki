@@ -3,6 +3,7 @@
 }
 mv-four-board,
 mv-table-board,
+mv-mill-board,
 mv-ultimate-board {
   max-width: calc(var(--shy-responsive-unit) * 240);
   margin-right: auto;
@@ -22,6 +23,7 @@ mv-ultimate-board {
     column-gap: calc(var(--shy-responsive-unit) * 10);
   }
   :host(.tall) mv-table-board,
+  :host(.tall) mv-mill-board,
   :host(.tall) mv-ultimate-board {
     grid-row-start: 1;
     grid-row-end: 6;

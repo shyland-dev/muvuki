@@ -3,6 +3,7 @@ import { MIMIC_CARDS, WHO_CARDS } from './act-cards.ts';
 import { BLUFF_QUESTIONS } from './bluff-questions.ts';
 import { DRAW_WORDS } from './draw-words.ts';
 import { QUESTIONS } from './guess-questions.ts';
+import { HANGMAN_WORDS } from './hangman-words.ts';
 import { WORD_SETS } from './impostor-words.ts';
 import { LIKELY_PROMPTS } from './likely-prompts.ts';
 import { QUIZ_QUESTIONS } from './quiz-questions.ts';
@@ -34,6 +35,7 @@ const BANKS = new Map<string, Bank>([
   ...LANGUAGES.flatMap((language): [string, Bank][] => [
     [`word-${language}`, SECRET_WORDS[language]],
     [`impostor-${language}`, WORD_SETS[language]],
+    [`hangman-${language}`, HANGMAN_WORDS[language]],
     ...WORD_SETS[language].map(({ words }, index): [string, Bank] => [
       `impostor-${language}-${index}`,
       words,

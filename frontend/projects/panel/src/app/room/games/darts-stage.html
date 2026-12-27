@@ -1,0 +1,21 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.darts.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <div class="room">
+    <mv-dartboard [darts]="darts()" />
+    <ol [class.many]="ranked().length > 6">
+      @for (seat of ranked(); track seat.playerId) {
+        <li>
+          <mv-player [playerId]="seat.playerId" />
+          @for (slot of slots; track slot) {
+            <span>{{ seat.darts[slot]?.score ?? '·' }}</span>
+          }
+          <strong>{{ seat.total }}</strong>
+        </li>
+      }
+    </ol>
+  </div>
+</section>

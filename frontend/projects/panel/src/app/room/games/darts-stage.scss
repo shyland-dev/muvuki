@@ -1,0 +1,63 @@
+:host {
+  display: contents;
+}
+
+.room {
+  display: grid;
+  grid-template-columns: calc(var(--shy-responsive-unit) * 238) calc(
+      var(--shy-responsive-unit) * 270
+    );
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 20);
+  justify-content: center;
+}
+
+ol {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 13);
+
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 9);
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  font-size: calc(var(--shy-responsive-unit) * 13);
+  list-style-type: none;
+}
+
+.many {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 10);
+
+  row-gap: calc(var(--shy-responsive-unit) * 2.5);
+  font-size: calc(var(--shy-responsive-unit) * 10.5);
+}
+
+li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, calc(var(--shy-responsive-unit) * 26)) calc(
+      var(--shy-responsive-unit) * 38
+    );
+  align-items: center;
+  justify-items: start;
+}
+
+li mv-player {
+  max-width: 100%;
+}
+
+li span,
+li strong {
+  justify-self: end;
+}
+
+li span {
+  color: var(--shy-color-text-muted);
+}
+
+li strong {
+  color: var(--muvuki-accent-400);
+}

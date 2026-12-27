@@ -4,11 +4,13 @@ import {
   FourBoardView,
   I18n,
   MancalaBoardView,
+  MillBoardView,
   PlayerChip,
   RoomSocket,
   TableBoardView,
   UltimateBoardView,
   isMancala,
+  isMill,
   isTable,
   isUltimate,
 } from '@muvuki/client';
@@ -21,6 +23,7 @@ import type { DuelBoardView, MancalaBoard, PairBoard, TableView } from '@muvuki/
     Countdown,
     FourBoardView,
     MancalaBoardView,
+    MillBoardView,
     PlayerChip,
     TableBoardView,
     UltimateBoardView,
@@ -36,6 +39,7 @@ export class PairsStage {
   protected readonly isUltimate = isUltimate;
   protected readonly isTable = isTable;
   protected readonly isMancala = isMancala;
+  protected readonly isMill = isMill;
   /** Só existe com um tabuleiro de Xadrez, Damas ou Reversi. */
   protected readonly table = computed(() => this.game().id as TableView['id']);
 

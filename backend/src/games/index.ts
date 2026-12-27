@@ -29,6 +29,11 @@ import { ReversiGame } from './reversi.ts';
 import { TrucoGame } from './truco.ts';
 import { GolfGame } from './golf.ts';
 import { PokerGame } from './poker.ts';
+import { DonkeyGame } from './donkey.ts';
+import { BingoGame } from './bingo.ts';
+import { HangmanGame } from './hangman.ts';
+import { MillGame } from './mill.ts';
+import { DartsGame } from './darts.ts';
 import { LudoGame } from './ludo.ts';
 import { MancalaGame } from './mancala.ts';
 import { PenaltyGame } from './penalty.ts';
@@ -119,6 +124,11 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   ludo: (context, now) => new LudoGame(context, now),
   mancala: (context, now) => new MancalaGame(context, now),
   penalty: (context, now) => new PenaltyGame(context, now),
+  donkey: (context, now) => new DonkeyGame(context, now),
+  bingo: (context, now) => new BingoGame(context, now),
+  hangman: (context, now) => new HangmanGame(context, now),
+  mill: (context, now) => new MillGame(context, now),
+  darts: (context, now) => new DartsGame(context, now),
   poker: (context, now) => new PokerGame(context, now),
   chess: (context, now) => new ChessGame(context, now),
   checkers: (context, now) => new CheckersGame(context, now),

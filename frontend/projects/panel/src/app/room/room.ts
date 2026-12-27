@@ -40,6 +40,10 @@ import { LiarStage } from './games/liar-stage';
 import { SticksStage } from './games/sticks-stage';
 import { LudoStage } from './games/ludo-stage';
 import { PenaltyStage } from './games/penalty-stage';
+import { DonkeyStage } from './games/donkey-stage';
+import { BingoStage } from './games/bingo-stage';
+import { HangmanStage } from './games/hangman-stage';
+import { DartsStage } from './games/darts-stage';
 import { BlackjackStage } from './games/blackjack-stage';
 import { ChoiceStage } from './games/choice-stage';
 import { LastCardStage } from './games/last-card-stage';
@@ -96,6 +100,10 @@ import { ShowRoom } from './show-room';
     Logo,
     ButtonComponent,
     BlackjackStage,
+    DonkeyStage,
+    BingoStage,
+    HangmanStage,
+    DartsStage,
     LudoStage,
     PenaltyStage,
     PresidentStage,

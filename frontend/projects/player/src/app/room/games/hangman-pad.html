@@ -1,0 +1,51 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.hangman.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+<h1 class="headline">{{ game().category }}</h1>
+@if (board(); as board) {
+  <mv-gallows [misses]="board.misses" [color]="socket.colorOf(you())" />
+  <p class="word" [style.grid-template-columns]="'repeat(' + game().length + ', minmax(0, 1fr))'">
+    @for (letter of game().yourWord; track $index) {
+      <span [class.missed]="!letter && !!game().word">{{
+        letter ?? game().word?.[$index] ?? ''
+      }}</span>
+    }
+  </p>
+  @if (board.points !== null) {
+    <p class="lead">
+      {{ board.found === game().length ? t.wordSolved(i18n.time(board.timeMs!)) : t.hangmanLost }}:
+      {{ t.points(board.points) }}
+    </p>
+  } @else if (isDone()) {
+    <p class="lead" role="status">{{ board.misses === maxMisses ? t.hangmanLost : t.wordRight }}</p>
+  } @else {
+    <div class="keys">
+      @for (letter of letters; track letter) {
+        <button
+          type="button"
+          [class.hit]="right().includes(letter)"
+          [disabled]="game().yourLetters.includes($index)"
+          (click)="choose($index)"
+        >
+          {{ letter }}
+        </button>
+      }
+    </div>
+  }
+} @else if (game().word; as word) {
+  <p class="secret">{{ word }}</p>
+}
+@if (!socket.hasScreen() || !board()) {
+  <ul class="rivals">
+    @for (item of game().boards; track item.playerId) {
+      @if (item.playerId !== you()) {
+        <li>
+          <mv-player [playerId]="item.playerId" />
+          <span>{{ item.found }}/{{ game().length }} · {{ t.hangmanMisses(item.misses) }}</span>
+        </li>
+      }
+    }
+  </ul>
+}

@@ -207,6 +207,17 @@ export const es: Messages = {
       name: 'Penaltis',
       description: 'Elige la esquina, lánzate en la portería y celebra.',
     },
+    donkey: {
+      name: 'Burro',
+      description: 'Junta cuatro iguales y golpea la mesa. ¡El último es el burro!',
+    },
+    bingo: { name: 'Bingo', description: 'Marca tu cartón y grita antes que nadie.' },
+    hangman: {
+      name: 'Ahorcado',
+      description: 'Adivina la palabra antes de que se complete el muñeco.',
+    },
+    mill: { name: 'Molino', description: 'Forma tríos, quita piezas y acorrala al rival.' },
+    darts: { name: 'Dardos', description: 'Fija la mira en el momento justo y da en el centro.' },
     rps: {
       name: 'Piedra, Papel o Tijera',
       description: 'Eliminatoria: quien pierde se vuelve fan.',
@@ -589,6 +600,43 @@ export const es: Messages = {
   pokerLoan: (count) => `${count} prestadas`,
   pokerWon: (count) => `¡Ganaste ${count}!`,
   pokerShow: 'Mostrando las cartas',
+  // Burro
+  donkeyWord: 'BURRO',
+  donkeySlam: '¡GOLPEAR!',
+  donkeyPass: 'Pasa una carta a',
+  donkeyPassing: 'Pasando las cartas…',
+  donkeyGoal: '¿Cuatro iguales? ¡Golpea la mesa!',
+  donkeyNow: '¡Golpea, golpea!',
+  donkeyLast: '¡Alguien golpeó! No seas el último',
+  donkeyLost: '¡es el burro!',
+  donkeyYouLost: '¡Eres el burro!',
+  donkeyNobody: 'Nadie juntó cuatro iguales',
+  donkeyPlace: (place) => `Golpeaste en el puesto ${place}`,
+  donkeyHint: 'Golpear en falso cuesta 20 puntos.',
+  // Bingo
+  bingoShout: '¡BINGO!',
+  bingoMissing: (count) => (count === 1 ? '¡Falta 1!' : `Faltan ${count}`),
+  bingoNobody: 'Se acabaron las bolas',
+  bingoWinners: 'Cartones premiados',
+  bingoPlace: (place) => `¡Bingo! Quedaste en el puesto ${place}`,
+  // Forca
+  hangmanLetters: (count) => `${count} letras`,
+  hangmanLost: 'Seis errores, y el muñeco está completo',
+  hangmanMisses: (count) => (count === 1 ? '1 error' : `${count} errores`),
+  // Trilha
+  millModes: {
+    place: 'Coloca una pieza',
+    move: 'Mueve una pieza',
+    remove: '¡Molino! Quita una pieza',
+  },
+  millHands: (count) => `Piezas por colocar: ${count}`,
+  millSpot: (spot) => `Punto ${spot}`,
+  // Dardos
+  dartsSide: 'Fija el lado',
+  dartsHeight: 'Ahora, la altura',
+  dartsLock: 'Fijar',
+  dartsThrow: 'Lanzar el dardo',
+  dartsRound: (points) => `${points} puntos en la ronda`,
   // Ludo
   ludoRoll: 'Tirar el dado',
   ludoPick: '¿Qué pieza avanza?',
@@ -1498,6 +1546,31 @@ export const es: Messages = {
       'Todos disparan y paran en la misma ronda.',
       'Bajo entra si el portero falla el lado. Alto lo supera, pero puede irse fuera.',
       'Cada gol y cada parada vale 50 puntos.',
+    ],
+    donkey: [
+      'Todos pasan una carta por turno, al mismo tiempo, en busca de cuatro iguales.',
+      'Quien lo logra golpea la mesa, y todos golpean enseguida.',
+      'El último en golpear se lleva una letra. Quien golpea antes gana más puntos.',
+    ],
+    bingo: [
+      'Sale una bola nueva cada pocos segundos. Toca tus números.',
+      'Completa una línea, columna o diagonal y grita bingo.',
+      'Los tres primeros ganan 100, 70 y 50 puntos.',
+    ],
+    hangman: [
+      'Todos tienen la misma palabra y la misma pista.',
+      'Cada letra equivocada dibuja una parte del muñeco. Son seis oportunidades.',
+      'Quien falla menos y termina antes gana más puntos.',
+    ],
+    mill: [
+      'Uno contra uno. Primero, cada uno coloca nueve piezas en el tablero. Después, las piezas se mueven.',
+      'Tres en línea quitan una pieza del otro.',
+      'Gana quien deje al rival con dos piezas o sin salida.',
+    ],
+    darts: [
+      'Toca para fijar el lado y toca de nuevo para fijar la altura.',
+      'El anillo interior triplica, el del borde duplica, y el centro vale 50.',
+      'Son tres dardos por ronda. Gana quien sume más puntos.',
     ],
     rps: [
       'Todos juegan a la vez, cada uno con un rival.',

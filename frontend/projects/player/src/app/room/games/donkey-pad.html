@@ -1,0 +1,55 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.donkey.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+<h1 class="headline" role="status">
+  @if (game().phase === 'reveal') {
+    @if (game().loserId; as loser) {
+      @if (loser === you()) {
+        {{ t.donkeyYouLost }}
+      } @else {
+        <mv-player [playerId]="loser" /> {{ t.donkeyLost }}
+      }
+    } @else {
+      {{ t.donkeyNobody }}
+    }
+  } @else if (place()) {
+    {{ t.donkeyPlace(place()) }}
+  } @else if (game().phase === 'slamming') {
+    {{ t.donkeyNow }}
+  } @else {
+    {{ t.donkeyPass }} <mv-player [playerId]="nextId()" />
+  }
+</h1>
+@if (game().yourHand.length) {
+  <div class="hand">
+    @for (card of game().yourHand; track $index) {
+      <button
+        type="button"
+        [class.picked]="game().yourPick === $index"
+        [class.fresh]="game().yourNew === $index"
+        [disabled]="game().phase !== 'passing'"
+        (click)="choose($index)"
+      >
+        <mv-suit-card [card]="card" />
+      </button>
+    }
+  </div>
+  <button
+    type="button"
+    class="slam"
+    [class.urgent]="game().phase === 'slamming' && !place()"
+    [disabled]="!!place() || game().phase === 'reveal'"
+    (click)="choose(slam)"
+  >
+    {{ t.donkeySlam }}
+  </button>
+  <p class="hint">{{ t.donkeyHint }}</p>
+  @if (letters()) {
+    <p class="letters">{{ t.donkeyWord.slice(0, letters()).split('').join(' ') }}</p>
+  }
+}
+@if (!socket.hasScreen() || !game().yourHand.length) {
+  <mv-donkey-table [game]="game()" />
+}

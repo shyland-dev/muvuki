@@ -188,6 +188,17 @@ export const en: Messages = {
     ludo: { name: 'Ludo', description: 'Roll the die, capture and bring your pieces home.' },
     mancala: { name: 'Mancala', description: 'Sow, capture and fill your store.' },
     penalty: { name: 'Penalty Kicks', description: 'Pick a corner, dive in goal and celebrate.' },
+    donkey: {
+      name: 'Donkey',
+      description: 'Collect four of a kind and slam the table. Last one is the donkey!',
+    },
+    bingo: { name: 'Bingo', description: 'Mark your card and shout before everyone else.' },
+    hangman: { name: 'Hangman', description: 'Guess the word before the figure is complete.' },
+    mill: {
+      name: "Nine Men's Morris",
+      description: 'Line up three, remove pieces and corner your rival.',
+    },
+    darts: { name: 'Darts', description: 'Lock the aim at the right moment and hit the center.' },
     rps: {
       name: 'Rock, Paper, Scissors',
       description: 'Knockout: losers become fans of the winner.',
@@ -570,6 +581,39 @@ export const en: Messages = {
   pokerLoan: (count) => `${count} borrowed`,
   pokerWon: (count) => `You won ${count}!`,
   pokerShow: 'Showing the cards',
+  // Burro
+  donkeyWord: 'DONKEY',
+  donkeySlam: 'SLAM!',
+  donkeyPass: 'Pass a card to',
+  donkeyPassing: 'Passing the cards…',
+  donkeyGoal: 'Four of a kind? Slam the table!',
+  donkeyNow: 'Slam, slam, slam!',
+  donkeyLast: 'Someone slammed! Do not be the last',
+  donkeyLost: 'is the donkey!',
+  donkeyYouLost: 'You are the donkey!',
+  donkeyNobody: 'Nobody got four of a kind',
+  donkeyPlace: (place) => `You slammed in place ${place}`,
+  donkeyHint: 'Slamming for nothing costs 20 points.',
+  // Bingo
+  bingoShout: 'BINGO!',
+  bingoMissing: (count) => (count === 1 ? '1 to go!' : `${count} to go`),
+  bingoNobody: 'No more balls',
+  bingoWinners: 'Winning cards',
+  bingoPlace: (place) => `Bingo! You are number ${place}`,
+  // Forca
+  hangmanLetters: (count) => `${count} letters`,
+  hangmanLost: 'Six misses, and the figure is complete',
+  hangmanMisses: (count) => (count === 1 ? '1 miss' : `${count} misses`),
+  // Trilha
+  millModes: { place: 'Place a piece', move: 'Move a piece', remove: 'Mill! Remove a piece' },
+  millHands: (count) => `Pieces to place: ${count}`,
+  millSpot: (spot) => `Point ${spot}`,
+  // Dardos
+  dartsSide: 'Lock the side',
+  dartsHeight: 'Now, the height',
+  dartsLock: 'Lock',
+  dartsThrow: 'Throw the dart',
+  dartsRound: (points) => `${points} points this round`,
   // Ludo
   ludoRoll: 'Roll the die',
   ludoPick: 'Which piece moves?',
@@ -1466,6 +1510,31 @@ export const en: Messages = {
       'Everyone shoots and keeps goal in the same round.',
       'Low goes in if the keeper guesses wrong. High beats the keeper but may fly over.',
       'Each goal and each save is worth 50 points.',
+    ],
+    donkey: [
+      'Everyone passes one card at a time, all at once, hunting for four of a kind.',
+      'Whoever gets it slams the table, and everyone slams right after.',
+      'The last one to slam gets a letter. The sooner you slam, the more points you get.',
+    ],
+    bingo: [
+      'A new ball comes out every few seconds. Tap your numbers.',
+      'Complete a row, column or diagonal and shout bingo.',
+      'The first three get 100, 70 and 50 points.',
+    ],
+    hangman: [
+      'Everyone gets the same word and the same hint.',
+      'Each wrong letter draws a piece of the figure. You have six chances.',
+      'Fewer misses and a faster finish earn more points.',
+    ],
+    mill: [
+      'One on one. First, each player places nine pieces on the board. Then the pieces move.',
+      'Three in a line remove a rival piece.',
+      'Leave your rival with two pieces, or with no way out, to win.',
+    ],
+    darts: [
+      'Tap to lock the side and tap again to lock the height.',
+      'The inner ring triples, the outer one doubles, and the center is worth 50.',
+      'Three darts per round. The highest total wins.',
     ],
     rps: [
       'Everyone plays at the same time, each against one rival.',
