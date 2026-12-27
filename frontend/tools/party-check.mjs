@@ -1100,6 +1100,8 @@ try {
     await show(panel, { ...bots[0].room, you: null, game: ended });
     await show(device, { ...bots[0].room, you: caller, game: { ...ended, yourHand: [] } });
     await stage('truco-reveal');
+    // De volta ao dono: se a vez for dele, a sala não manda um estado novo tão cedo.
+    await showOnDevice({ ...bots[0].room, you: 'p1' });
     hold(false);
     await endGame();
 
@@ -1152,6 +1154,8 @@ try {
     await show(panel, { ...bots[0].room, you: null, game: { ...shown, yourHand: [] } });
     await show(device, { ...bots[0].room, you: first.playerId, game: shown });
     await stage('poker-reveal');
+    // De volta ao dono: se a vez for dele, a sala não manda um estado novo tão cedo.
+    await showOnDevice({ ...bots[0].room, you: 'p1' });
     hold(false);
     await endGame();
 
