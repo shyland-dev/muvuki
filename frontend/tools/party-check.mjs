@@ -1217,8 +1217,12 @@ try {
     await device.waitFor(`!!document.querySelector('mv-territory .target')`, 60_000);
     await device.evaluate('clearInterval(window.autoplay)');
     await stage('conquest-playing', undefined, 'conquest-map');
-    await device.evaluate(`document.querySelector('mv-territory .target').click()`);
+    // Um robô pode tomar a casa no mesmo instante: insiste até o mapa fechar.
+    await device.evaluate(
+      `window.autoplay = setInterval(() => document.querySelector('mv-territory .target')?.click(), 300)`,
+    );
     await device.waitFor(`!document.querySelector('mv-territory')`);
+    await device.evaluate('clearInterval(window.autoplay)');
     // Ninguém mais joga: a última jogada a caminho não pode trocar o estado montado.
     for (const bot of bots) bot.waits = true;
     await sleep(500 + Math.max(...bots.map((bot) => bot.room.game.lockedMs)));
