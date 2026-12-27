@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { existsSync } from 'node:fs';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -100,5 +100,59 @@ test('rooms survive a server update', async () => {
     await next.app.close();
   } finally {
     await rm(folder, { recursive: true });
+  }
+});
+
+test('serves the site, the TV app and the phone app', async () => {
+  const clientDir = await mkdtemp(join(tmpdir(), 'muvuki-client-'));
+  const files = {
+    'tv/index.html': 'tv app',
+    'tv/main.js': 'tv code',
+    'phone/index.html': 'phone app',
+    'site/index.html': 'home',
+    'site/404.html': 'not found',
+    'site/site.css': 'css',
+    'site/en/index.html': 'english home',
+    'site/jogos/domino.html': 'dominoes',
+  };
+  for (const [name, content] of Object.entries(files)) {
+    await mkdir(join(clientDir, name, '..'), { recursive: true });
+    await writeFile(join(clientDir, name), content);
+  }
+  const server = await createServer({ trustProxy: false, clientDir });
+  try {
+    const get = async (url: string, headers: Record<string, string> = {}) => {
+      const answer = await server.app.inject({
+        url,
+        headers: { host: 'muvuki.party', ...headers },
+      });
+      const { location, 'x-robots-tag': robots } = answer.headers;
+      return [answer.statusCode, location ?? answer.body, robots];
+    };
+    const lg = 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 Chrome/68.0.3440.106';
+
+    assert.deepEqual(await get('/'), [200, 'home', undefined]);
+    assert.deepEqual(await get('/', { 'user-agent': lg }), [302, '/tv/', undefined]);
+    assert.deepEqual(await get('/jogos/domino', { 'user-agent': lg }), [
+      200,
+      'dominoes',
+      undefined,
+    ]);
+    assert.deepEqual(await get('/en/'), [200, 'english home', undefined]);
+    assert.deepEqual(await get('/en'), [301, '/en/', undefined]);
+    assert.deepEqual(await get('/site.css'), [200, 'css', undefined]);
+    assert.deepEqual(await get('/nada'), [404, 'not found', undefined]);
+    assert.deepEqual(await get('/404'), [404, 'not found', undefined]);
+    assert.equal((await get('/nada.js'))[0], 404);
+
+    // Salas ficam fora das buscas, e o endereço de teste também.
+    assert.deepEqual(await get('/tv'), [302, '/tv/', undefined]);
+    assert.deepEqual(await get('/tv/'), [200, 'tv app', 'noindex']);
+    assert.deepEqual(await get('/tv/main.js'), [200, 'tv code', 'noindex']);
+    assert.deepEqual(await get('/play/ABCDE'), [200, 'phone app', 'noindex']);
+    assert.deepEqual(await get('/', { host: 'staging.muvuki.party' }), [200, 'home', 'noindex']);
+  } finally {
+    await server.app.close();
+    await rm(clientDir, { recursive: true });
   }
 });

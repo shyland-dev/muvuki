@@ -244,7 +244,7 @@ try {
   }
 
   // Diagnóstico
-  await tv.goto(`${ORIGIN}/compat`);
+  await tv.goto(`${ORIGIN}/tv/compat`);
   const text = (id) =>
     `document.querySelector('[data-testid="${id}"]')?.textContent`.replace('?.', '.');
   await tv.waitFor(
@@ -255,7 +255,7 @@ try {
   // Entrada: a tela lembra o último idioma. O celular começa em outro, e vale o da sala.
   const other = LANGUAGES.find((item) => item !== language);
   await tv.evaluate(`localStorage.setItem('muvuki.language', '${language}')`);
-  await tv.goto(`${ORIGIN}/`);
+  await tv.goto(`${ORIGIN}/tv/`);
   await stage('home');
   await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(t.slogan)})`);
   // O fundo já toca na tela inicial, para a TV não apagar antes de alguém criar a sala.

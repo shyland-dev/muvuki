@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFile, rm, writeFile } from 'node:fs/promises';
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import type { IncomingMessage } from 'node:http';
 import { join } from 'node:path';
 import type { Duplex } from 'node:stream';
@@ -15,9 +15,14 @@ const HEARTBEAT_MS = 15_000;
 const MAX_BUFFERED_BYTES = 1_000_000;
 /** Rajada permitida além da média por segundo. */
 const BURST = 20;
+/** Só este endereço entra nas buscas: o de teste mostra o mesmo site. */
+const PUBLIC_HOST = 'muvuki.party';
+/** Quem digita o endereço na TV quer o painel, e não o site. */
+const TV_AGENT =
+  /Web0S|SmartTV|SMART-TV|Tizen|NetCast|BRAVIA|Android TV|GoogleTV|Google TV|CrKey|\bAFT|VIDAA|HbbTV|Roku/;
 
 export interface ServerOptions {
-  /** Pasta com os builds `tv` e `phone`. Sem ela, só a API e o WebSocket sobem (desenvolvimento). */
+  /** Pasta com os builds `tv`, `phone` e `site`. Sem ela, só a API e o WebSocket sobem (desenvolvimento). */
   readonly clientDir?: string | undefined;
   /** Confia no `X-Forwarded-For`. Só ligar atrás do Caddy. */
   readonly trustProxy: boolean;
@@ -54,6 +59,18 @@ async function loadPages(clientDir: string, release: string) {
   return { version, tv: mark(tv!), phone: mark(phone!) };
 }
 
+/** Endereço e HTML de cada página do site: `jogos/domino.html` responde em `/jogos/domino`. */
+async function loadSite(folder: string): Promise<ReadonlyMap<string, string>> {
+  const files = (await readdir(folder, { recursive: true })).filter((name) =>
+    name.endsWith('.html'),
+  );
+  const entries = files.map(async (name): Promise<[string, string]> => {
+    const path = name.replaceAll('\\', '/').replace(/(^|\/)index\.html$/, '$1');
+    return [path.replace(/\.html$/, ''), await readFile(join(folder, name), 'utf8')];
+  });
+  return new Map(await Promise.all(entries));
+}
+
 export async function createServer({
   clientDir,
   trustProxy,
@@ -88,21 +105,34 @@ export async function createServer({
   }));
 
   if (clientDir && pages) {
+    const site = await loadSite(join(clientDir, 'site'));
     // `no-cache` ainda guarda o arquivo, mas confere o ETag: um deploy nunca deixa a TV com versão antiga.
     await app.register(fastifyStatic, { root: clientDir, serve: false, cacheControl: false });
-    const send = { headers: { 'Cache-Control': 'no-cache' } };
-    app.get('/play', (_request, reply) => reply.redirect('/play/'));
-    app.get<{ Params: { '*': string } }>('/play/*', (request, reply) => {
-      const path = request.params['*'];
-      reply.headers(send.headers);
-      if (!path.includes('.')) return reply.type('text/html').send(pages.phone);
-      return reply.sendFile(path, join(clientDir, 'phone'));
-    });
+    for (const name of ['tv', 'phone'] as const) {
+      const base = name === 'tv' ? '/tv' : '/play';
+      app.get(base, (_request, reply) => reply.redirect(`${base}/`));
+      app.get<{ Params: { '*': string } }>(`${base}/*`, (request, reply) => {
+        const path = request.params['*'];
+        // Salas e telas de jogo não são páginas para achar em uma busca.
+        reply.headers({ 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' });
+        if (!path.includes('.')) return reply.type('text/html').send(pages[name]);
+        return reply.sendFile(path, join(clientDir, name));
+      });
+    }
     app.get<{ Params: { '*': string } }>('/*', (request, reply) => {
       const path = request.params['*'];
-      reply.headers(send.headers);
-      if (!path.includes('.')) return reply.type('text/html').send(pages.tv);
-      return reply.sendFile(path, join(clientDir, 'tv'));
+      reply.header('Cache-Control', 'no-cache');
+      if (request.host !== PUBLIC_HOST) reply.header('X-Robots-Tag', 'noindex');
+      if (!path) {
+        reply.header('Vary', 'User-Agent');
+        if (TV_AGENT.test(request.headers['user-agent'] ?? '')) return reply.redirect('/tv/');
+      }
+      if (path.includes('.') && !path.endsWith('.html'))
+        return reply.sendFile(path, join(clientDir, 'site'));
+      const page = site.get(path);
+      if (page && path !== '404') return reply.type('text/html').send(page);
+      if (site.has(`${path}/`)) return reply.redirect(`/${path}/`, 301);
+      return reply.code(404).type('text/html').send(site.get('404'));
     });
   }
 
