@@ -1034,6 +1034,131 @@ try {
     await stage('ship-reveal', undefined, 'ship-lost');
     await endGame();
 
+    // Minigolfe: arrasta para mirar e taca. Os outros esperam para a mira ficar na tela.
+    for (const bot of bots) bot.waits = true;
+    await play('golf');
+    await device.waitFor(`document.querySelector('.field.live')`);
+    await device.evaluate(`{
+      const field = document.querySelector('.field');
+      const send = (type, x, y) => field.dispatchEvent(new PointerEvent(type, { pointerId: 1, clientX: x, clientY: y, bubbles: true }));
+      field.setPointerCapture = () => {};
+      send('pointerdown', 200, 200);
+      send('pointermove', 120, 230);
+      send('pointerup', 120, 230);
+    }`);
+    await stage('golf-aiming');
+    await device.evaluate(`document.querySelector('.putt').click()`);
+    await device.waitFor(`!document.querySelector('.field.live')`);
+    for (const bot of bots) {
+      bot.waits = false;
+      bot.play(bot.room.game);
+    }
+    await stage('golf-rolling');
+    await device.evaluate(
+      `window.autoplay = setInterval(() => document.querySelector('.putt')?.click(), 200)`,
+    );
+    await stage('golf-reveal');
+    await device.evaluate('clearInterval(window.autoplay)');
+    await endGame();
+
+    // Truco: o pedido no painel e a resposta no aparelho
+    hold(true);
+    await play('truco');
+    await stage('truco-playing');
+    const truco = bots[0].room.game;
+    const face = (rank, suit) => ({ rank, suit });
+    const hot = truco.tables.map((table, index) => ({
+      ...table,
+      phase: index ? 'hand' : 'raised',
+      turn: null,
+      waiting: index ? null : 0,
+      vira: face(6, 0),
+      manilha: 7,
+      plays: table.seats.map((playerId, seat) => ({ playerId, card: face(12 - seat, seat) })),
+      tricks: [0, null],
+      score: [11, 9],
+      stake: 9,
+      raise: index ? null : 12,
+      result: index ? { team: 1, points: 12, ran: true } : null,
+    }));
+    const [caller] = hot[0].seats;
+    const own = { yourHand: [face(7, 2), face(3, 1), face(10, 3)], partnerHand: [], canRaise: 12 };
+    await show(panel, { ...bots[0].room, you: null, game: { ...truco, tables: hot } });
+    await show(device, { ...bots[0].room, you: caller, game: { ...truco, tables: hot, ...own } });
+    await device.waitFor(`document.querySelectorAll('.answers button').length === 2`);
+    await stage('truco-playing', undefined, 'truco-raised');
+    const eleven = hot.map((table) => ({ ...table, phase: 'eleven', waiting: 0, raise: null }));
+    await show(panel, { ...bots[0].room, you: null, game: { ...truco, tables: eleven } });
+    await show(device, {
+      ...bots[0].room,
+      you: caller,
+      game: { ...truco, tables: eleven, ...own, canRaise: null, partnerHand: own.yourHand },
+    });
+    await stage('truco-playing', undefined, 'truco-eleven');
+    const over = hot.map((table) => ({ ...table, phase: 'over', waiting: null, score: [12, 9] }));
+    const ended = { ...truco, phase: 'reveal', tables: over, remainingMs: 8_000 };
+    await show(panel, { ...bots[0].room, you: null, game: ended });
+    await show(device, { ...bots[0].room, you: caller, game: { ...ended, yourHand: [] } });
+    await stage('truco-reveal');
+    // De volta ao dono: se a vez for dele, a sala não manda um estado novo tão cedo.
+    await showOnDevice({ ...bots[0].room, you: 'p1' });
+    hold(false);
+    await endGame();
+
+    // Pôquer: a mesa cheia no painel, a mão e as apostas no aparelho
+    hold(true);
+    await play('poker');
+    await stage('poker-playing');
+    const poker = bots[0].room.game;
+    const river = [face(10, 1), face(10, 2), face(14, 0), face(2, 3), face(13, 1)];
+    const moves = ['call', 'raise', 'fold', 'allin', 'check', 'blind'];
+    const seats = poker.seats.map((seat, index) => ({
+      ...seat,
+      chips: 1_230 + index,
+      loan: index ? 0 : 1_500,
+      bet: 880,
+      isOut: index % 6 === 2,
+      move: moves[index % 6],
+    }));
+    const [first] = seats;
+    const full = {
+      ...poker,
+      community: river,
+      pot: 10_560,
+      seats,
+      turn: first.playerId,
+      yourHand: [face(10, 0), face(10, 3)],
+      yourRank: 7,
+      options: { call: 880, raises: [1_760, 9_990, 12_000], max: 12_000 },
+    };
+    await show(panel, {
+      ...bots[0].room,
+      you: null,
+      game: { ...full, yourHand: [], options: null },
+    });
+    await show(device, { ...bots[0].room, you: first.playerId, game: full });
+    await device.waitFor(`document.querySelectorAll('.moves button').length === 5`);
+    await stage('poker-playing', undefined, 'poker-full');
+    const shown = {
+      ...full,
+      phase: 'reveal',
+      turn: null,
+      options: null,
+      seats: seats.map((seat, index) => ({
+        ...seat,
+        cards: seat.isOut ? null : [face(10, index % 4), face(9, 3)],
+        rank: seat.isOut ? null : index % 9,
+        won: index % 5 ? 0 : 10_560,
+      })),
+    };
+    await show(panel, { ...bots[0].room, you: null, game: { ...shown, yourHand: [] } });
+    await show(device, { ...bots[0].room, you: first.playerId, game: shown });
+    await stage('poker-reveal');
+    // De volta ao dono: se a vez for dele, a sala não manda um estado novo tão cedo.
+    await showOnDevice({ ...bots[0].room, you: 'p1' });
+    hold(false);
+    await endGame();
+
     // Dominó: a mesa no painel e a mão no aparelho
     hold(true);
     await play('domino');

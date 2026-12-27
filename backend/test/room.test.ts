@@ -36,6 +36,8 @@ import type {
   TycoonView,
   UltimateBoard,
   TableView,
+  PokerView,
+  TrucoView,
   UltimateView,
   UniqueView,
   Vote,
@@ -74,6 +76,10 @@ import {
 import { CHECKERS_START, checkersMoves, moveChecker } from '../src/games/checkers.ts';
 import { REVERSI_START, describe as describeReversi, flips } from '../src/games/reversi.ts';
 import { encode } from '../src/games/table.ts';
+import { GolfGame, roll } from '../src/games/golf.ts';
+import { COURSES, flipped } from '../src/games/golf-courses.ts';
+import { TrucoGame, handWinner, manilhaOf, strengthOf } from '../src/games/truco.ts';
+import { PokerGame, categoryOf, handScore, sharePot } from '../src/games/poker.ts';
 import { UltimateGame, place } from '../src/games/ultimate.ts';
 import { buildMaze } from '../src/games/maze.ts';
 import { raceMoves } from '../src/games/race.ts';
@@ -3228,3 +3234,208 @@ for (const id of ['chess', 'checkers', 'reversi'] as const)
     assert.equal(view().phase, 'reveal');
     assert.notEqual(view().boards[0]!.result, null);
   });
+
+const contextOf = (count: number, rounds: number): GameContext => ({
+  players: Array.from({ length: count }, (_, index) => `p${index}`),
+  language: 'pt',
+  isActive: () => true,
+  rules: { seconds: 20, discussion: 0, rounds },
+  speedBonus: true,
+  draw: (bank, amount) => bank.slice(0, amount),
+  house: [],
+  teamOf: () => null,
+  random: Math.random,
+  hasScreen: () => true,
+  toViewers: () => {},
+});
+
+/** Robôs jogam até o fim. `check` olha o painel depois de cada passo. */
+function playOut(
+  game: TrucoGame | PokerGame | GolfGame,
+  players: readonly string[],
+  check: () => void,
+) {
+  let now = 0;
+  for (let step = 0; step < 20_000 && !game.finished; step++) {
+    const moves = players.flatMap((id) => {
+      const move = game.robotMove(id, 0.7);
+      return move ? [{ id, move }] : [];
+    });
+    if (moves.length) for (const { id, move } of moves) game.act(id, move.action(), now);
+    else game.advance((now = game.deadline));
+    check();
+  }
+  assert.equal(game.finished, true);
+}
+
+test('truco: manilhas, suits and tied tricks', () => {
+  const card = (rank: number, suit = 0) => ({ rank, suit });
+  assert.equal(manilhaOf(card(6)), 7);
+  assert.equal(manilhaOf(card(7)), 12);
+  assert.equal(manilhaOf(card(3)), 4);
+  const order = [
+    card(4),
+    card(12),
+    card(11),
+    card(14),
+    card(3),
+    card(7, 3),
+    card(7, 0),
+    card(7, 1),
+  ];
+  const strengths = [...order, card(7, 2)].map((item) => strengthOf(item, 7));
+  assert.deepEqual(
+    strengths,
+    [...strengths].sort((a, b) => a - b),
+  );
+  assert.equal(handWinner([0]), null);
+  assert.equal(handWinner([0, 1]), null);
+  assert.equal(handWinner([0, 1, 1]), 1);
+  assert.equal(handWinner([1, null]), 1);
+  assert.equal(handWinner([0, 1, null]), 0);
+  assert.equal(handWinner([null, 1]), 1);
+  assert.equal(handWinner([null, null]), null);
+  assert.equal(handWinner([null, null, null]), 'none');
+});
+
+test('truco: raises alternate, running pays the old stake and hands stay secret', () => {
+  const context = contextOf(4, 1);
+  const game = new TrucoGame(context, 0);
+  const view = (viewer: string | null = null) => game.view(viewer, 0) as TrucoView;
+  const table = () => view().tables[0]!;
+  const choose = (id: string, option: number) =>
+    game.act(id, { type: 'choose', round: table().step, option }, 0);
+  assert.equal(view().yourHand.length, 0);
+  const { seats, turn } = table();
+  const caller = turn!;
+  assert.equal(view(caller).yourHand.length, 3);
+  const at = seats.indexOf(caller);
+  const [rival, partner] = [seats[(at + 1) % 4]!, seats[(at + 2) % 4]!];
+  choose(rival, 3);
+  assert.equal(table().phase, 'playing');
+  choose(caller, 3);
+  assert.equal(table().raise, 3);
+  choose(partner, 4);
+  assert.equal(table().phase, 'raised');
+  choose(rival, 3);
+  assert.deepEqual([table().stake, table().raise], [3, 6]);
+  choose(rival, 4);
+  assert.equal(table().phase, 'raised');
+  choose(partner, 5);
+  assert.deepEqual(table().result, { team: at % 2 ? 0 : 1, points: 3, ran: true });
+  assert.deepEqual([...table().score].sort(), [0, 3]);
+});
+
+test('truco: robots finish tables of every size, never past 12', () => {
+  for (const count of [2, 3, 6, 12]) {
+    const context = contextOf(count, 2);
+    const game = new TrucoGame(context, 0);
+    playOut(game, context.players, () => {
+      const { tables } = game.view(null, 0);
+      assert.ok(tables.every(({ score }) => Math.max(...score) <= 12));
+    });
+    assert.equal(game.history.length, 2);
+  }
+});
+
+test('poker: hand ranking and side pots', () => {
+  const hand = (text: string) =>
+    text.split(' ').map((item) => ({
+      rank: '..23456789TJQKA'.indexOf(item[0]!),
+      suit: 'shcd'.indexOf(item[1]!),
+    }));
+  const ranked = [
+    'As Kh 9c 7d 5s 3h 2c',
+    'As Ah 9c 7d 5s 3h 2c',
+    'As Ah 9c 9d 5s 3h 2c',
+    'As Ah Ac 9d 5s 3h 2c',
+    'As 2h 3c 4d 5s 9h 9c',
+    '6s 2h 3c 4d 5s 9h 9c',
+    'As Js 9s 7s 5s 3h 2c',
+    'As Ah Ac 9d 9s 3h 2c',
+    'As Ah Ac Ad 9s 3h 2c',
+    '5h 6h 7h 8h 9h Ac Ad',
+  ].map((text) => handScore(hand(text)));
+  assert.deepEqual(
+    ranked,
+    [...ranked].sort((a, b) => a - b),
+  );
+  assert.deepEqual(ranked.map(categoryOf), [0, 1, 2, 3, 4, 4, 5, 6, 7, 8]);
+  // Quem tem a melhor mão pôs só 100: leva 350, e o resto fica com a segunda melhor.
+  const share = sharePot([
+    { total: 100, score: 9 },
+    { total: 300, score: 5 },
+    { total: 300, score: 3 },
+    { total: 50, score: null },
+  ]);
+  assert.deepEqual(share, [350, 400, 0, 0]);
+  assert.deepEqual(sharePot([{ total: 75, score: 4 }, { total: 75, score: 4 }, { total: 1, score: null }]), [76, 75, 0]); // prettier-ignore
+});
+
+test('poker: chips are never created or lost, and cards stay secret', () => {
+  for (const count of [2, 3, 12]) {
+    const context = contextOf(count, 8);
+    const game = new PokerGame(context, 0);
+    playOut(game, context.players, () => {
+      const view = game.view(null, 0) as PokerView;
+      const { seats, pot, phase } = view;
+      const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+      const chips = sum(seats.map((seat) => seat.chips)) + (phase === 'reveal' ? 0 : pot);
+      assert.equal(chips, count * 1_000 + sum(seats.map(({ loan }) => loan)));
+      assert.ok(seats.every((seat) => seat.chips >= 0));
+      assert.equal(view.yourHand.length, 0);
+      if (phase === 'playing') assert.ok(seats.every(({ cards }) => cards === null));
+    });
+    assert.equal(game.history.length, 1);
+  }
+});
+
+test('golf: the ball rolls, bounces, sinks and falls in the water', () => {
+  const field = {
+    start: [20, 45],
+    hole: [140, 45],
+    walls: [],
+    sand: [],
+    water: [],
+    bumpers: [],
+  } as const;
+  const soft = roll(field, [20, 45], 0, 0.3);
+  assert.ok(soft.end[0] > 25 && soft.end[0] < 100 && soft.end[1] === 45);
+  assert.equal(roll(field, [120, 45], 0, 0.4).isIn, true);
+  // Forte demais, passa por cima.
+  assert.equal(roll(field, [135, 45], 0, 1).path.length > 10, true);
+  const walled = { ...field, walls: [[60, 0, 6, 90]] as const };
+  assert.ok(roll(walled, [20, 45], 0, 0.9).end[0] < 60);
+  assert.ok(
+    roll({ ...field, sand: [[30, 0, 60, 90]] }, [20, 45], 0, 0.6).end[0] <
+      roll(field, [20, 45], 0, 0.6).end[0],
+  );
+  assert.equal(roll({ ...field, water: [[40, 0, 20, 90]] }, [20, 45], 0, 0.8).isWet, true);
+});
+
+test('golf: every course, flipped or not, can be finished', () => {
+  for (const course of COURSES.flatMap((item) => [item, flipped(item)])) {
+    let solved = false;
+    for (let attempt = 0; attempt < 12 && !solved; attempt++) {
+      const context = { ...contextOf(1, 1), draw: <T>() => [course] as T[], random: Math.random };
+      const game = new GolfGame(context, 0);
+      let now = 0;
+      while (game.view(null, 0).phase !== 'reveal') {
+        const move = game.robotMove('p0', 1);
+        if (move) game.act('p0', move.action(), now);
+        else game.advance((now = game.deadline));
+      }
+      solved = game.view(null, 0).balls[0]!.isIn;
+    }
+    assert.ok(solved, JSON.stringify(course));
+  }
+});
+
+test('golf: whole matches end, with at most six strokes a hole', () => {
+  const context = contextOf(12, 9);
+  const game = new GolfGame(context, 0);
+  playOut(game, context.players, () =>
+    assert.ok(game.view(null, 0).balls.every(({ strokes }) => strokes <= 6)),
+  );
+  assert.equal(game.history.length, 9);
+});

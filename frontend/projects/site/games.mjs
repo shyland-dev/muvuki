@@ -228,6 +228,21 @@ export const GAME_PAGES = {
     'Four in a row, with every pair playing at the same time and switching rivals each round. Nobody sits on the couch waiting for a turn.',
     'Cuatro en línea, con todas las parejas jugando a la vez y cambiando de rival en cada ronda. Nadie se queda en el sofá esperando su turno.',
   ],
+  golf: [
+    'Todo mundo taca ao mesmo tempo no mesmo campo: arraste no aparelho para mirar, solte a força e veja as bolas correndo no painel. Tem lago, areia, tabela nas paredes e pinos que devolvem a bola, em campos que mudam a cada partida.',
+    'Everyone putts at once on the same course: drag on your device to aim, set the power and watch the balls roll on the panel. Lakes, sand, bank shots and bumpers, on courses that change every match.',
+    'Todos golpean a la vez en el mismo campo: arrastra en tu dispositivo para apuntar, da la fuerza y mira las bolas rodar en el panel. Hay lagos, arena, rebotes en las paredes y topes, en campos que cambian en cada partida.',
+  ],
+  truco: [
+    'O truco paulista de bar e de família, com vira, manilha, mão de onze e muito blefe. Joga em duplas ou um contra um, em várias mesas ao mesmo tempo, e o pedido aparece grande no painel para todo mundo ouvir a pressão.',
+    'Brazil’s loudest card game: turned card, manilhas, the hand of eleven and plenty of bluffing. Play in pairs or one on one, at several tables at once, with every raise shown big on the panel so everyone feels the pressure.',
+    'El truco brasileño de bar y de familia, con carta volteada, manilhas, mano de once y mucho farol. Se juega en parejas o uno contra uno, en varias mesas a la vez, y cada pedido aparece grande en el panel.',
+  ],
+  poker: [
+    'Texas Hold’em com fichas de mentira, para até doze pessoas na mesma mesa. As cartas ficam no seu aparelho, a mesa no painel, e o jogo diz qual é a sua mão, então dá para jogar mesmo sem decorar as combinações.',
+    'Texas Hold’em with pretend chips, for up to twelve people at one table. Your cards stay on your device, the table on the panel, and the game names your hand, so you can play without memorizing the rankings.',
+    'Texas Hold’em con fichas de mentira, para hasta doce personas en la misma mesa. Tus cartas están en tu dispositivo, la mesa en el panel, y el juego te dice qué mano tienes, así que puedes jugar sin memorizar las combinaciones.',
+  ],
   chess: [
     'Xadrez com a casa cheia: todas as duplas jogam ao mesmo tempo, com relógio curto em cada lance e um rival novo a cada rodada. Serve para quem está aprendendo, porque o aparelho mostra aonde cada peça pode ir.',
     'Chess with a full house: every pair plays at once, with a short clock on each move and a new rival every round. Good for beginners too, because your device shows where each piece can go.',

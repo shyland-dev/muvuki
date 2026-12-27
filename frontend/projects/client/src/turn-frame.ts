@@ -20,7 +20,13 @@ export function turnOf(game: GameView, viewer: string | null): Turn | null {
     case 'memory':
     case 'lastcard':
     case 'domino':
+    case 'poker':
       return one(game.turn);
+    case 'truco': {
+      const table = game.tables.find(({ seats }) => viewer !== null && seats.includes(viewer));
+      if (!table || table.waiting === null) return one(table?.turn ?? null);
+      return { players: table.seats.filter((_, seat) => seat % 2 === table.waiting), team: null };
+    }
     case 'bomb':
       return one(game.holder);
     case 'draw':
