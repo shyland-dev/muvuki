@@ -9,6 +9,9 @@
   } @else {
     <p class="lead">{{ t.audienceHint }}</p>
   }
+  @if (room().game) {
+    <app-watch [code]="room().code" />
+  }
   <app-reaction-bar />
   @if (room().selectedGame; as gameId) {
     <h2 class="headline"><mv-game-icon [game]="gameId" /> {{ t.games[gameId].name }}</h2>

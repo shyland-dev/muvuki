@@ -11,7 +11,7 @@ export const LIMITS = {
   /** Na rede do celular, muita gente sai pelo mesmo endereço. */
   roomsPerIp: 6,
   connections: 300,
-  connectionsPerIp: 40,
+  connectionsPerIp: 60,
   messagesPerSecond: 10,
   messageBytes: 4096,
   nameLength: 14,
@@ -22,6 +22,11 @@ export const LIMITS = {
   answerLength: 26,
   stopLength: 20,
   strokeNumbers: 160,
+  chatLength: 120,
+  /** Mensagens que a sala guarda para quem chega depois. */
+  chatHistory: 40,
+  /** Quem só assiste à partida pelo aparelho. */
+  watchersPerRoom: 32,
 } as const;
 
 /** Vaga guardada para quem caiu ou bloqueou o aparelho. */
@@ -336,6 +341,79 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'rather', minPlayers: 3, rules: { seconds: [20, 8, 60, 2], rounds: [6, 3, 15, 1] } },
 ];
 
+/** Categorias, na ordem do filtro. `pve`: contra o jogo ou os robôs. `versus`: cada um por si, valendo vitória. */
+export const GAME_TAGS = [
+  'party',
+  'casual',
+  'coop',
+  'pve',
+  'versus',
+  'teams',
+  'board',
+  'quiz',
+  'speed',
+] as const;
+export type GameTag = (typeof GAME_TAGS)[number];
+
+/** A primeira é a principal, que organiza o site. */
+export const TAGS_OF: Readonly<Record<GameId, readonly [GameTag, ...GameTag[]]>> = {
+  stop: ['party', 'casual'],
+  shirts: ['party', 'casual'],
+  tales: ['party', 'casual'],
+  quips: ['party', 'casual'],
+  groups: ['quiz'],
+  queens: ['quiz', 'versus'],
+  mimic: ['teams', 'casual'],
+  whoami: ['teams', 'casual'],
+  suns: ['quiz', 'versus'],
+  path: ['quiz', 'versus'],
+  telephone: ['party', 'casual'],
+  taboo: ['teams'],
+  boss: ['coop', 'pve'],
+  guess: ['quiz', 'casual'],
+  quiz: ['quiz', 'versus'],
+  truth: ['quiz', 'casual'],
+  taps: ['speed', 'versus', 'casual'],
+  memory: ['board', 'versus', 'casual'],
+  lastcard: ['board', 'versus'],
+  blackjack: ['board', 'pve'],
+  word: ['quiz', 'casual'],
+  odd: ['quiz', 'casual', 'speed'],
+  reflex: ['speed', 'versus'],
+  sequence: ['speed'],
+  math: ['quiz', 'versus', 'speed'],
+  colors: ['speed', 'casual'],
+  bomb: ['quiz', 'speed'],
+  house: ['quiz'],
+  escape: ['coop', 'pve'],
+  maze: ['coop'],
+  silent: ['coop', 'pve'],
+  ship: ['coop', 'pve'],
+  tycoon: ['board', 'versus'],
+  auction: ['board', 'versus'],
+  detective: ['board', 'versus'],
+  treasure: ['coop', 'pve', 'board'],
+  race: ['board', 'versus'],
+  sumo: ['board', 'versus'],
+  domino: ['board', 'versus'],
+  fleet: ['teams', 'versus', 'board'],
+  rps: ['speed', 'versus', 'casual'],
+  four: ['board', 'versus'],
+  ultimate: ['board', 'versus'],
+  conquest: ['teams', 'versus', 'board'],
+  tug: ['teams', 'versus', 'speed'],
+  duel: ['speed', 'versus'],
+  spies: ['teams', 'versus', 'board'],
+  draw: ['party', 'casual'],
+  defuse: ['coop', 'pve'],
+  tune: ['party', 'casual'],
+  friends: ['party', 'casual'],
+  bluff: ['party', 'casual'],
+  impostor: ['party'],
+  likely: ['party', 'casual'],
+  rather: ['party', 'casual'],
+};
+
 /** Escolhas especiais da votação: `random` sorteia um jogo; `tournament`, uma sequência deles. */
 export const SPECIAL_VOTES = ['random', 'tournament'] as const;
 export type SpecialVote = (typeof SPECIAL_VOTES)[number];
@@ -366,8 +444,10 @@ export const TOURNAMENT = {
 } as const;
 
 /** Reações que passam pelo painel. Cada uma é um SVG em `frontend/projects/client/reactions`. */
-export const REACTIONS = ['laugh', 'love', 'wow', 'cry', 'fire', 'like'] as const;
+export const REACTIONS = ['laugh', 'love', 'wow', 'cry', 'fire', 'like', 'dislike'] as const;
 export type Reaction = (typeof REACTIONS)[number];
+/** Intervalo mínimo entre as mensagens de uma pessoa. */
+export const CHAT_GAP_MS = 500;
 /** Intervalo mínimo entre as reações de um jogador. */
 export const REACTION_GAP_MS = 400;
 
@@ -379,7 +459,7 @@ export type Team = (typeof TEAMS)[number];
 export const ROBOT_LEVELS = [0, 1, 2] as const;
 export type RobotLevel = (typeof ROBOT_LEVELS)[number];
 
-/** Ajustes da sala. `teams`: dois times, com a média dos pontos. `guide`: explica cada jogo antes de começar. `music` e `sounds`: música e efeitos no painel. `resetScores`: placar novo quando alguém entra ou sai. */
+/** Ajustes da sala. `teams`: dois times, com a média dos pontos. `guide`: explica cada jogo antes de começar. `music` e `sounds`: música e efeitos no painel. `resetScores`: placar novo quando alguém entra ou sai. `chat`: conversa por texto. */
 export const OPTION_KEYS = [
   'teams',
   'guide',
@@ -387,6 +467,7 @@ export const OPTION_KEYS = [
   'sounds',
   'speedBonus',
   'resetScores',
+  'chat',
 ] as const;
 export type OptionKey = (typeof OPTION_KEYS)[number];
 
@@ -546,6 +627,8 @@ export type ClientMessage =
       readonly seen?: SeenQuestions | undefined;
       readonly house?: readonly HouseQuestion[] | undefined;
     }
+  /** Vê a partida como o painel vê, sem contar como painel. */
+  | { readonly type: 'screen.watch'; readonly code: string }
   | { readonly type: 'screen.join'; readonly code: string; readonly token?: string | undefined }
   | {
       readonly type: 'player.join';
@@ -556,7 +639,9 @@ export type ClientMessage =
   | { readonly type: 'player.resume'; readonly code: string; readonly token: string }
   | { readonly type: 'player.leave' }
   | { readonly type: 'vote'; readonly choice: Vote }
-  | { readonly type: 'ready'; readonly ready: boolean }
+  /** `again`: no placar, o voto para jogar o mesmo jogo de novo. Sem ele, vale o anterior. */
+  | { readonly type: 'ready'; readonly ready: boolean; readonly again?: boolean | undefined }
+  | { readonly type: 'chat'; readonly text: string }
   | { readonly type: 'react'; readonly reaction: Reaction }
   /** Troca o próprio time, no salão. */
   | { readonly type: 'team'; readonly team: Team }
@@ -607,6 +692,14 @@ export type ErrorCode =
 
 export type CloseReason = 'kicked' | 'left' | 'room_expired' | 'replaced' | 'server_restart';
 
+/** Guarda o nome porque quem escreveu pode já ter saído. */
+export interface ChatMessage {
+  readonly id: number;
+  readonly playerId: string;
+  readonly name: string;
+  readonly text: string;
+}
+
 export type ServerMessage =
   | {
       readonly type: 'welcome';
@@ -625,6 +718,9 @@ export type ServerMessage =
     }
   /** Só para as telas, ou para os aparelhos de uma sala sem elas. Não muda o estado da sala. */
   | { readonly type: 'reaction'; readonly playerId: string; readonly reaction: Reaction }
+  /** As últimas mensagens, ao entrar ou voltar. */
+  | { readonly type: 'chats'; readonly messages: readonly ChatMessage[] }
+  | { readonly type: 'chat'; readonly message: ChatMessage }
   /** Só para as telas, ou para o dono sem elas, e fora da partida: entregaria o que ela sorteou. */
   | { readonly type: 'seen'; readonly seen: SeenQuestions }
   /** Só para as telas, ou para o dono sem elas, que guardam as perguntas da casa. */
@@ -642,6 +738,8 @@ export interface PlayerView {
   /** Tempo até perder a vaga. Nulo com o jogador conectado. */
   readonly leavesInMs: number | null;
   readonly ready: boolean;
+  /** No placar: está pronto e quer o mesmo jogo de novo. */
+  readonly again: boolean;
   readonly host: boolean;
   readonly score: number;
   readonly vote: Vote | null;

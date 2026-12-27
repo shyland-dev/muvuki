@@ -80,6 +80,8 @@ import { Audience } from './audience';
 import { Lobby } from './lobby';
 import { Progress } from './progress';
 import { ReactionBar } from './reaction-bar';
+import { TopBar } from './top-bar';
+import { Watch } from './watch';
 
 @Component({
   selector: 'app-room',
@@ -143,7 +145,9 @@ import { ReactionBar } from './reaction-bar';
     ReflexPad,
     StartingBar,
     TeamScores,
+    TopBar,
     UpdateNotice,
+    Watch,
   ],
   templateUrl: './room.html',
   styleUrl: './room.scss',
@@ -160,6 +164,12 @@ export class RoomPage {
     return code && this.i18n.text().errors[code];
   });
   protected readonly formatDuration = formatDuration;
+  /** Reflexo e toques usam a tela inteira como botão. */
+  protected readonly hasBar = computed(() => {
+    const game = this.socket.room()?.game;
+    const isPad = game?.id === 'reflex' || game?.id === 'taps';
+    return !isPad || !game.participating || game.phase === 'reveal';
+  });
   protected readonly standings = computed(() => standings(this.socket.room()));
   protected readonly yourAward = computed(() => {
     const room = this.socket.room();
@@ -207,8 +217,9 @@ export class RoomPage {
     });
   }
 
-  protected toggleReady(ready: boolean): void {
-    this.socket.send({ type: 'ready', ready });
+  /** `again`: no placar, o voto para repetir o jogo. */
+  protected toggleReady(ready: boolean, again?: boolean): void {
+    this.socket.send({ type: 'ready', ready, again });
   }
 
   protected startNow(): void {
@@ -225,10 +236,6 @@ export class RoomPage {
 
   protected drawLineup(size: number): void {
     this.socket.send({ type: 'host.lineup', size });
-  }
-
-  protected replay(): void {
-    this.socket.send({ type: 'host.replay' });
   }
 
   protected toggle(key: OptionKey): void {

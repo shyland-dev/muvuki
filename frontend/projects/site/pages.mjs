@@ -1,5 +1,5 @@
 // Monta as páginas do site público. Sem JavaScript: quem busca, humano ou robô, recebe o texto inteiro no HTML.
-import { GAMES, LIMITS } from '@muvuki/shared';
+import { GAMES, LIMITS, TAGS_OF } from '@muvuki/shared';
 import { GAME_PAGES, KINDS } from './games.mjs';
 import { SITE } from './texts.mjs';
 
@@ -81,7 +81,7 @@ function layout({ key, title, description, pathOf, data, body, isMissing = false
         ${['how', 'games', 'questions'].map((id, index) => `<a href="${homePath(key)}#${id}">${escape(site.nav[index])}</a>`).join('\n        ')}
       </nav>
       <nav class="languages" aria-label="${escape(site.languages)}">
-        ${LANGUAGES.map((item) => `<a href="${pathOf(item)}" hreflang="${SITE[item].language}" lang="${SITE[item].language}"${item === key ? ' aria-current="true"' : ''}>${SITE[item].label}</a>`).join('\n        ')}
+        ${LANGUAGES.map((item) => `<a href="${pathOf(item)}" hreflang="${SITE[item].language}" lang="${SITE[item].language}"${item === key ? ' aria-current="true"' : ''} aria-label="${SITE[item].label}" title="${SITE[item].label}"><img src="/flags/${item}.svg" alt="" width="32" height="32" /></a>`).join('\n        ')}
       </nav>
     </header>
     <main>
@@ -209,7 +209,7 @@ function home(key) {
           (kind) => `<h3>${escape(site.kinds[kind][0])}</h3>
         <p>${escape(site.kinds[kind][1])}</p>
         <ul class="cards">
-          ${GAMES.filter(({ id }) => GAME_PAGES[id][0] === kind)
+          ${GAMES.filter(({ id }) => TAGS_OF[id][0] === kind)
             .map(({ id }) => card(key, id))
             .join('\n          ')}
         </ul>`,
@@ -235,7 +235,8 @@ function gamePage(key, game) {
   const site = SITE[key];
   const { id, minPlayers, humansOnly, rules } = game;
   const { name, description } = site.app.games[id];
-  const [kind, ...about] = GAME_PAGES[id];
+  const [kind] = TAGS_OF[id];
+  const about = GAME_PAGES[id];
   const text = about[LANGUAGES.indexOf(key)];
   const facts = [
     [site.players, site.playersValue(minPlayers)],
@@ -246,7 +247,7 @@ function gamePage(key, game) {
     [site.where, site.whereValue],
     [site.price, site.free],
   ].filter(Boolean);
-  const same = GAMES.filter((item) => GAME_PAGES[item.id][0] === kind);
+  const same = GAMES.filter((item) => TAGS_OF[item.id][0] === kind);
   const start = same.indexOf(game);
   // Os seguintes da mesma categoria, dando a volta: todas as páginas recebem links.
   const related = [...same.slice(start + 1), ...same.slice(0, start)].slice(0, RELATED);
@@ -381,7 +382,7 @@ ${site.how.map(([title, steps]) => `${title}:\n${steps.map((step, index) => `${i
 
 ## Games
 
-${GAMES.map(({ id, minPlayers }) => `- [${site.app.games[id].name}](${ORIGIN}${gamePath('en', id)}): ${site.app.games[id].description} ${site.kinds[GAME_PAGES[id][0]][0]}, ${site.playersValue(minPlayers)} players.`).join('\n')}
+${GAMES.map(({ id, minPlayers }) => `- [${site.app.games[id].name}](${ORIGIN}${gamePath('en', id)}): ${site.app.games[id].description} ${site.kinds[TAGS_OF[id][0]][0]}, ${site.playersValue(minPlayers)} players.`).join('\n')}
 
 ## Questions
 

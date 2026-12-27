@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { GAME_IDS } from '@muvuki/shared';
 import { GAME_PAGES } from '../projects/site/games.mjs';
+import { SITE } from '../projects/site/texts.mjs';
 import { ORIGIN, renderSite } from '../projects/site/pages.mjs';
 
 const site = renderSite();
@@ -13,6 +14,17 @@ const urlOf = (path) =>
 test('every game has its page in every language', () => {
   assert.deepEqual(Object.keys(GAME_PAGES).sort(), [...GAME_IDS].sort());
   assert.equal(pages.length, 3 * (GAME_IDS.length + 1));
+});
+
+// Regra do projeto: o README e o site mostram sempre todos os jogos. O site sai de `GAMES`; o README, do comando abaixo.
+test('the README lists every game: run npm run build:showcase -w frontend', () => {
+  const readme = readFileSync(new URL('../../README.md', import.meta.url), 'utf8');
+  assert.ok(readme.includes(`**${GAME_IDS.length} jogos**`));
+  const rows = [...readme.matchAll(/games\/(\w+)\.svg".*?\*\*(.+?)\*\*/g)];
+  assert.deepEqual(
+    rows.map(([, id, name]) => `${id}: ${name}`).sort(),
+    GAME_IDS.map((id) => `${id}: ${SITE.pt.app.games[id].name}`).sort(),
+  );
 });
 
 test('every page has its own title and description, and is in the sitemap', () => {
@@ -43,7 +55,7 @@ test('every internal link leads somewhere', () => {
     if (/^(panel|play)\//.test(path)) return true;
     if (path.includes('.')) {
       const name = path.replace('game-icons/', '');
-      const folders = ['site/', 'brand/', 'brand/icons/', 'client/games/'];
+      const folders = ['site/', 'brand/', 'brand/icons/', 'client/games/', 'client/'];
       return folders.some((folder) =>
         existsSync(new URL(`../projects/${folder}${name}`, import.meta.url)),
       );

@@ -93,7 +93,7 @@ export function turnOf(game: GameView, viewer: string | null): Turn | null {
     .tab {
       box-sizing: border-box;
       max-width: calc(var(--shy-responsive-unit) * 130);
-      margin-top: var(--shy-safe-area-top);
+      margin-top: var(--muvuki-turn-top, var(--shy-safe-area-top));
       padding-right: calc(var(--shy-responsive-unit) * 6);
       padding-bottom: calc(var(--shy-responsive-unit) * 0.5);
       padding-left: calc(var(--shy-responsive-unit) * 6);

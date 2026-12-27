@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import {
   Logo,
   Confetti,
@@ -72,11 +73,13 @@ import { TuneStage } from './games/tune-stage';
 import { DrawStage } from './games/draw-stage';
 import { FriendsStage } from './games/friends-stage';
 import { Lobby } from './lobby';
+import { ChatFeed } from './chat-feed';
 import { ShowRoom } from './show-room';
 
 @Component({
   selector: 'app-room',
   imports: [
+    ChatFeed,
     GameIcon,
     Logo,
     ButtonComponent,
@@ -170,6 +173,10 @@ export class RoomPage {
   protected readonly bets = computed(
     () => this.socket.room()?.audience.filter((person) => person.hasPicked).length ?? 0,
   );
+  /** Quem votou para jogar de novo. */
+  protected readonly again = computed(
+    () => this.socket.room()?.players.filter((player) => player.again) ?? [],
+  );
   protected readonly firstPlace = computed(() => this.i18n.number(TOURNAMENT.firstPlace));
   protected readonly nextTournamentGame = nextTournamentGame;
   /** Quem está em primeiro no torneio. */
@@ -177,7 +184,14 @@ export class RoomPage {
     this.standings().filter((player) => player.position === 1 && player.score > 0),
   );
 
+  /** Sala assistida de dentro de um aparelho: sem som, tela cheia nem sessão próprios. */
+  protected readonly watched = inject(ActivatedRoute).snapshot.paramMap.get('code');
+
   constructor() {
+    if (this.watched) {
+      this.socket.watch(this.watched);
+      return;
+    }
     inject(KeepAwake);
     const fullscreen = inject(Fullscreen);
     // O primeiro toque ou tecla põe a página em tela cheia: some a barra do navegador e o vídeo do `KeepAwake` cobre a tela.

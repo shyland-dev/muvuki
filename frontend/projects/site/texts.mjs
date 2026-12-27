@@ -68,7 +68,7 @@ export const SITE = {
       ],
       [
         'Ninguém fica de fora',
-        'Até 12 jogam, e mais 20 assistem e apostam da plateia. Quem cai da internet volta para o mesmo lugar.',
+        'Até 12 jogam, e mais 20 torcem e apostam da plateia. Quem chega no meio assiste pelo próprio aparelho, todos conversam no chat, e quem cai da internet volta para o mesmo lugar.',
       ],
       [
         'Três idiomas',
@@ -211,7 +211,7 @@ export const SITE = {
       ],
       [
         'Nobody is left out',
-        'Up to 12 play, and 20 more watch and bet from the audience. If your connection drops, your seat is kept.',
+        'Up to 12 play, and 20 more cheer and bet from the audience. Latecomers watch the match on their own device, everyone can chat, and if your connection drops, your seat is kept.',
       ],
       [
         'Three languages',
@@ -348,7 +348,7 @@ export const SITE = {
       ],
       [
         'Nadie se queda fuera',
-        'Juegan hasta 12, y 20 más miran y apuestan desde el público. Si se cae tu conexión, tu lugar se guarda.',
+        'Juegan hasta 12, y 20 más animan y apuestan desde el público. Quien llega a mitad mira la partida en su propio dispositivo, todos hablan por el chat, y si se cae tu conexión, tu lugar se guarda.',
       ],
       [
         'Tres idiomas',

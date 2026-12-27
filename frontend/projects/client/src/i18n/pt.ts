@@ -9,6 +9,7 @@ import type {
   Reaction,
   RuleKey,
   Vote,
+  GameTag,
 } from '@muvuki/shared';
 import type { ClientError } from '../room-socket';
 
@@ -110,7 +111,6 @@ export const pt = {
   hintVote: 'Votem no próximo jogo pelo aparelho.',
   hintReady: 'Quando todos estiverem prontos, começa.',
   room: (code: string) => `Sala ${code}`,
-  youAreHost: 'você é o dono',
   voteTitle: 'Vote no próximo jogo',
   ready: 'Pronto',
   readyCancel: 'Pronto! Toque para cancelar',
@@ -227,6 +227,7 @@ export const pt = {
     cry: 'choro',
     fire: 'fogo',
     like: 'curtir',
+    dislike: 'não curtir',
   } as Record<Reaction, string>,
   startsIn: 'Quase todos prontos! Começa em',
   lineupTitle: 'Estes são os jogos do torneio',
@@ -243,7 +244,6 @@ export const pt = {
   upNext: (game: string) => `A seguir: ${game}`,
   endTournament: 'Encerrar torneio',
   // Partida
-  gameRunning: 'Jogo em andamento',
   watchPanel: 'Você entra na próxima partida.',
   // Destaques do placar: `text` é o número já formatado
   highlights: {
@@ -497,6 +497,31 @@ export const pt = {
   lieHint: 'Curta e convincente. Todos vão ver.',
   fooled: (count: number) => `enganou ${count}`,
   liked: (count: number) => plural(count, 'voto', 'votos'),
+  // Barra, chat e filtros
+  searchGames: 'Buscar um jogo',
+  chat: 'Chat',
+  chatEmpty: 'Ninguém escreveu ainda. Comece a conversa!',
+  chatField: 'Sua mensagem',
+  close: 'Fechar',
+  people: 'Quem está na sala',
+  votesCount: 'Votos',
+  filterTag: 'Categoria',
+  filterPlayers: 'Jogadores',
+  all: 'Todos',
+  fitsNow: 'Dá para jogar agora',
+  noGames: 'Nenhum jogo com esses filtros.',
+  watching: 'Você está assistindo',
+  tags: {
+    party: 'Festa',
+    casual: 'Casuais',
+    coop: 'Cooperativos',
+    pve: 'Contra o jogo',
+    versus: 'Competitivos',
+    teams: 'Times',
+    board: 'Tabuleiro e cartas',
+    quiz: 'Perguntas e lógica',
+    speed: 'Rapidez',
+  } as Record<GameTag, string>,
   // Camiseta Campeã
   shirtsDraw: 'Desenhe o que quiser para uma camiseta',
   shirtsDrawPanel: 'Desenhem no aparelho a estampa de uma camiseta',
@@ -992,6 +1017,7 @@ export const pt = {
     sounds: 'Efeitos sonoros',
     speedBonus: 'Bônus para quem responde antes',
     resetScores: 'Placar novo quando alguém entra ou sai',
+    chat: 'Chat de texto',
   } as Record<OptionKey, string>,
   less: 'Diminuir',
   more: 'Aumentar',

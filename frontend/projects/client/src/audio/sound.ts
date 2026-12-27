@@ -58,8 +58,9 @@ export class Sound {
   private readonly choice = signal(readChoice());
   readonly isOn = computed(
     () =>
-      this.role === 'screen' ||
-      (!this.socket.hasScreen() && (this.choice() ?? this.socket.you()?.host ?? false)),
+      !this.socket.watched &&
+      (this.role === 'screen' ||
+        (!this.socket.hasScreen() && (this.choice() ?? this.socket.you()?.host ?? false))),
   );
   private readonly tunes = new Map<number, Promise<RenderedTune>>();
   /** Próxima música de cada cenário. */

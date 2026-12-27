@@ -101,10 +101,11 @@ export async function createServer({
   const pages = clientDir ? await loadPages(clientDir, release) : null;
   const connectionsPerIp = new Map<string, number>();
 
-  app.addHook('onSend', async (_request, reply) => {
+  app.addHook('onSend', async (request, reply) => {
+    // Quem assiste à partida vê o painel dentro da página do próprio aparelho.
+    const ancestors = request.url.startsWith('/panel/watch/') ? "'self'" : "'none'";
     reply.headers({
-      'Content-Security-Policy':
-        "default-src 'self'; connect-src 'self' ws: wss:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+      'Content-Security-Policy': `default-src 'self'; connect-src 'self' ws: wss:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'; frame-ancestors ${ancestors}`,
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
     });

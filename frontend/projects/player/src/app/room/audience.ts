@@ -3,11 +3,12 @@ import { Countdown, GameIcon, I18n, Logo, PlayerChip, RoomSocket } from '@muvuki
 import { LIMITS, type AudienceView, type RoomView } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { ReactionBar } from './reaction-bar';
+import { Watch } from './watch';
 
 /** Aparelho de quem chegou com a sala cheia: reage, aposta e espera uma vaga. */
 @Component({
   selector: 'app-audience',
-  imports: [ButtonComponent, Countdown, GameIcon, Logo, PlayerChip, ReactionBar],
+  imports: [ButtonComponent, Countdown, GameIcon, Logo, PlayerChip, ReactionBar, Watch],
   templateUrl: './audience.html',
   styleUrl: './audience.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

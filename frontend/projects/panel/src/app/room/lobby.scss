@@ -95,6 +95,11 @@
   color: var(--muvuki-accent-400);
 }
 
+/* Cabe em uma linha ao lado do nome mais comprido. */
+.leaving {
+  font-size: calc(var(--shy-responsive-unit) * 8);
+}
+
 .games {
   display: grid;
   /* Colunas iguais: um nome comprido quebra a linha em vez de apertar os vizinhos. */
@@ -302,6 +307,10 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: calc(var(--shy-responsive-unit) * 5);
   font-size: calc(var(--shy-responsive-unit) * 8.5);
+}
+
+:host-context(.crowd) .leaving {
+  font-size: calc(var(--shy-responsive-unit) * 6.5);
 }
 
 :host-context(.crowd) .status,
