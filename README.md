@@ -210,6 +210,22 @@ Com uma sala aberta, o painel e os aparelhos não apagam a tela, e o painel tamb
 - **Som:** toca no painel ou, sem ele, no aparelho do dono (cada um liga ou desliga o do próprio), com música para cada cenário (salão, guia, jogo e fim do torneio) e efeitos para o que acontece na sala. Nos últimos segundos a música acelera e ganha uma camada de tensão. Tudo é gerado no navegador (`client/src/audio`), sem arquivos: `cues.ts` decide o som de cada mudança e `effects.ts`, como ele soa. O dono desliga música e efeitos nos ajustes ou durante o jogo.
 - **Rodadas:** todo jogo chama `endRound()` ao dar pontos. É o que alimenta o placar da partida e o histórico.
 
+## Quem entra na sala
+
+- **Por código:** o padrão. Só entra quem recebe o código, o QR Code ou o convite.
+- **Pública:** aparece em `/play/rooms`, e qualquer pessoa entra.
+- **Com senha:** aparece na lista com um cadeado. O painel e quem assiste também precisam da senha, menos quem já esteve na sala. O servidor guarda só o resumo dela e para de conferir depois de 10 erros do mesmo endereço.
+
+O dono escolhe ao criar a sala e muda nos ajustes. Até 30 das 50 salas podem ir para a lista (`listedRooms`), para as de amigos sempre terem onde abrir.
+
+Nas salas da lista, quem o dono remove não volta. Nas públicas, o servidor também cobre ofensas e links no chat (`backend/src/moderation.ts`). Em qualquer sala, cada um pode silenciar outra pessoa no próprio aparelho.
+
+## Perfis
+
+Sem cadastro, senha ou e-mail. O aparelho cria uma chave secreta (`muvuki.key`, no `localStorage`), e o servidor dá ao apelido uma etiqueta que não se repete: `Ana #K7F2`. Outra pessoa pode usar o mesmo apelido, mas nunca com a mesma etiqueta.
+
+O banco é um arquivo SQLite (`DATA_FILE`, por padrão `muvuki.db` ao lado do `STATE_FILE`) com o resumo da chave, o apelido, a etiqueta, o avatar e a data do último uso. Um perfil parado há um ano é apagado. Sem o arquivo, os perfis duram até o servidor reiniciar.
+
 ## Atualizações
 
 Publicar uma versão não derruba a festa quando o servidor tem `STATE_FILE`, em um volume:
@@ -234,6 +250,7 @@ Português, inglês e espanhol. O idioma é da sala: o dono troca no salão, pel
 - `/`: site público. Uma TV que abre a raiz vai direto para `/panel/`.
 - `/panel/`: painel. O endereço antigo, `/tv/`, redireciona para ele.
 - `/play/` e `/play/<código>`: aparelho de quem joga.
+- `/play/rooms`: salas abertas, que a página busca em `/api/rooms`.
 - Só `muvuki.party` pode aparecer nas buscas: qualquer outro endereço, o painel e as salas respondem com `X-Robots-Tag: noindex`.
 
 ## Desenvolvimento
@@ -260,10 +277,12 @@ Testes:
 npm run typecheck && npm test
 ./frontend/tools/legacy-chromium.sh   # baixa o Chromium 68, uma vez (Linux x64)
 npm run build && npm run check:party
-node backend/tools/load.ts         # carga no limite de salas; servidor com TRUST_PROXY=1
+node backend/tools/load.ts         # carga no limite de conexões; servidor com TRUST_PROXY=1
 ```
 
 O `check:no-panel` joga em salas sem painel, com um aparelho em um Chromium atual, todos os jogos (cerca de 1 minuto).
+
+O `check:rooms` cria salas públicas e com senha, e confere a lista, a senha, o painel, as etiquetas e o silenciar.
 
 **Regra:** o site e o README mostram sempre todos os jogos. O site sai da lista `GAMES`, e um teste falha se faltar algum no README ou se o nome mudar: rode o `build:showcase` a cada jogo novo.
 
@@ -276,7 +295,7 @@ O `check:party` joga uma festa inteira com 8 jogadores, ou 12 com `CHECK_PLAYERS
 ## Estrutura
 
 - `shared`: contrato entre servidor e clientes.
-- `backend`: servidor das salas e as regras dos jogos. Tudo fica em memória.
+- `backend`: servidor das salas e as regras dos jogos. Tudo fica em memória, menos os perfis.
 - `frontend/projects/panel`: a tela que todos olham. Compatível a partir do Chromium 68 (LG webOS 5.x, 2020).
 - `frontend/projects/player`: o que cada pessoa vê no próprio aparelho.
 - `frontend/projects/site`: site público em HTML estático, sem JavaScript, nos três idiomas e com uma página por jogo. O `build:site` gera tudo a partir de `texts.mjs`, `games.mjs` e dos textos do app, com `sitemap.xml`, `robots.txt`, `llms.txt` e dados estruturados. Todo jogo novo precisa de uma entrada em `games.mjs`.

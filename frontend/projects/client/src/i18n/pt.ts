@@ -14,6 +14,7 @@ import type {
   MillBoard,
   PenaltyResult,
   PokerMove,
+  RoomAccess,
 } from '@muvuki/shared';
 import type { ClientError } from '../room-socket';
 
@@ -45,6 +46,12 @@ export const pt = {
     lie_is_truth: 'A resposta verdadeira é essa! Invente outra.',
     answers_repeat: 'As três respostas precisam ser diferentes.',
     unknown_word: 'Essa palavra não existe. A tentativa não foi gasta.',
+    list_full: 'Já tem salas demais na lista. Crie uma só com o código ou tente mais tarde.',
+    password_needed: 'Esta sala pede uma senha.',
+    wrong_password: 'Senha errada. Confira com quem criou a sala.',
+    too_many_tries: 'Tentativas demais. Espere dez minutos.',
+    banned: 'Você não pode voltar para esta sala.',
+    rude_name: 'Esse apelido não pode ser usado em salas públicas.',
   } as Record<ClientError, string>,
   closed: {
     kicked: 'O dono tirou você da sala.',
@@ -569,6 +576,31 @@ export const pt = {
     quiz: 'Perguntas e lógica',
     speed: 'Rapidez',
   } as Record<GameTag, string>,
+  // Salas abertas e perfis
+  whoJoins: 'Quem pode entrar',
+  access: {
+    code: { name: 'Por código', hint: 'Só entra quem receber o código ou o convite.' },
+    public: { name: 'Pública', hint: 'Aparece na lista. Qualquer pessoa pode entrar.' },
+    password: {
+      name: 'Com senha',
+      hint: 'Aparece na lista com um cadeado. Só entra quem souber a senha.',
+    },
+  } as Record<RoomAccess, { name: string; hint: string }>,
+  save: 'Salvar',
+  roomPassword: 'Senha da sala',
+  roomPasswordHint: (min: number) => `De ${min} a 20 letras ou números. Não use uma senha sua.`,
+  nicknameHint: 'Ao lado dele vai uma etiqueta só sua, para ninguém se passar por você.',
+  openRooms: 'Salas abertas',
+  roomOf: (name: string) => `Sala de ${name}`,
+  playingNow: (game: string) => `Jogando ${game}`,
+  inLobby: 'No salão',
+  fullRoom: 'cheia, dá para assistir',
+  noRooms: 'Nenhuma sala aberta agora. Crie a primeira!',
+  strangersHint:
+    'Nas salas públicas você pode encontrar desconhecidos. Não passe dados pessoais no chat.',
+  mute: 'Silenciar',
+  unmute: 'Ouvir de novo',
+  invitePassword: 'Quem entrar precisa também da senha.',
   // Minigolfe
   golfHole: (round: number, rounds: number) => `Buraco ${round}/${rounds}`,
   golfStrokes: (count: number, of: number) => `Tacadas ${count}/${of}`,

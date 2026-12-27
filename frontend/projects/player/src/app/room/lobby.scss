@@ -20,9 +20,16 @@
   grid-column-end: 2;
 }
 
-.header mv-player {
+.header .you {
+  display: grid;
   grid-row-start: 1;
   grid-column-start: 2;
+  justify-items: center;
+}
+
+.tag {
+  color: var(--shy-color-text-muted);
+  font-size: calc(var(--shy-responsive-unit) * 7);
 }
 
 .game {

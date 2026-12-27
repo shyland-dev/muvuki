@@ -1,0 +1,55 @@
+@let t = i18n.text();
+<main class="sheet wide">
+  <h1 class="logo"><mv-logo /></h1>
+  <h2 class="headline">{{ t.openRooms }}</h2>
+  @if (isOffline()) {
+    <p class="notice" role="alert">{{ t.errors.unreachable }}</p>
+  }
+  @if (rooms(); as rooms) {
+    <ul class="rooms">
+      @for (room of rooms; track room.code) {
+        <li>
+          <a
+            class="room"
+            [routerLink]="['/', room.code]"
+            [state]="{ locked: room.access === 'password' }"
+          >
+            <img class="avatar" alt="" [src]="'avatars/' + room.host.avatar + '.svg'" />
+            <strong>
+              {{ t.roomOf(room.host.name) }}
+              @if (room.host.tag; as tag) {
+                <span class="tag">#{{ tag }}</span>
+              }
+            </strong>
+            <span class="lead">
+              <img class="flag" [alt]="room.language" [src]="'flags/' + room.language + '.svg'" />
+              {{ room.game ? t.playingNow(t.games[room.game].name) : t.inLobby }}
+              @if (room.players >= room.max) {
+                · {{ t.fullRoom }}
+              }
+            </span>
+            <span class="count">{{ room.players }}/{{ room.max }}</span>
+            @if (room.access === 'password') {
+              <svg
+                class="lock"
+                viewBox="0 0 24 24"
+                role="img"
+                [attr.aria-label]="t.access.password.name"
+              >
+                <path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" />
+              </svg>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+    @if (!rooms.length) {
+      <p class="lead">{{ t.noRooms }}</p>
+    }
+  }
+  <a shyButton size="lg" block routerLink="/new">{{ t.createNew }}</a>
+  <p class="or">
+    <a routerLink="/">{{ t.enterRoom }}</a>
+  </p>
+  <p class="or">{{ t.strangersHint }}</p>
+</main>

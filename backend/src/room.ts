@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import {
   CHAT_GAP_MS,
   CHOICES,
@@ -22,6 +22,8 @@ import {
   type Language,
   type MatchRecord,
   type RobotLevel,
+  type RoomAccess,
+  type RoomListing,
   type RoomSettings,
   type RuleKey,
   type ScoreRecord,
@@ -33,6 +35,8 @@ import {
   type Vote,
 } from '@muvuki/shared';
 import { loadSeen, saveSeen } from './games/banks.ts';
+import { isRude, maskText } from './moderation.ts';
+import type { Profile } from './profiles.ts';
 import { giveAwards } from './awards.ts';
 import { plain, ActionError, shuffle, type Game, type RobotMove } from './games/game.ts';
 import { Tally, type SavedTally } from './games/tally.ts';
@@ -83,9 +87,24 @@ const ROBOT_NAMES = [
 const HISTORY = 12;
 const BOARDS = 8;
 
+/** De onde alguém chegou: serve para reconhecer quem volta e barrar quem foi expulso. */
+export interface Origin {
+  readonly profile: Profile | null;
+  readonly ip: string;
+}
+const NOWHERE: Origin = { profile: null, ip: '' };
+
+/** Leve de propósito: o servidor é um Raspberry Pi, e o `Hub` limita as tentativas. */
+const hashPassword = (password: string, salt: Buffer) =>
+  scryptSync(password.normalize('NFC'), salt, 32, { N: 4_096 });
+
+/** Telas de confiança guardadas por sala. */
+const KNOWN_SCREENS = 20;
+
 /** Alguém da plateia. */
 interface Watcher {
   readonly id: string;
+  readonly origin: Origin;
   readonly token: string;
   readonly name: string;
   readonly avatar: Avatar;
@@ -106,6 +125,7 @@ export interface Peer {
 
 interface Player {
   readonly id: string;
+  readonly origin: Origin;
   readonly token: string;
   readonly name: string;
   readonly avatar: Face;
@@ -144,8 +164,25 @@ export interface RoomSnapshot {
   /** `team` e `robot` faltam nas salas guardadas antes deles. */
   readonly players: readonly (Omit<
     Player,
-    'peer' | 'offlineSince' | 'ready' | 'again' | 'team' | 'reactedAt' | 'chattedAt' | 'robot'
-  > & { readonly team?: Team; readonly robot?: RobotLevel | null })[];
+    | 'peer'
+    | 'offlineSince'
+    | 'ready'
+    | 'again'
+    | 'team'
+    | 'reactedAt'
+    | 'chattedAt'
+    | 'robot'
+    | 'origin'
+  > & {
+    readonly team?: Team;
+    readonly robot?: RobotLevel | null;
+    readonly profile?: Profile | null;
+  })[];
+  /** Ausentes nas salas guardadas antes da lista de salas. */
+  readonly access?: RoomAccess;
+  readonly password?: { readonly salt: string; readonly hash: string } | null;
+  readonly knownScreens?: readonly string[];
+  readonly banned?: readonly number[];
   readonly hostId: string | null;
   readonly nextId: number;
   readonly phase: RoomView['phase'];
@@ -164,10 +201,10 @@ export interface RoomSnapshot {
   readonly boards: readonly (readonly [string, readonly (readonly [string, ScoreRecord])[]])[];
   readonly gameBoardKey: string;
   /** Ausentes nas salas guardadas antes da plateia e dos prêmios. */
-  readonly audience?: readonly Omit<
+  readonly audience?: readonly (Omit<
     Watcher,
-    'peer' | 'offlineSince' | 'pick' | 'reactedAt' | 'chattedAt'
-  >[];
+    'peer' | 'offlineSince' | 'pick' | 'reactedAt' | 'chattedAt' | 'origin'
+  > & { readonly profile?: Profile | null })[];
   /** Ausente nas salas guardadas antes do chat. */
   readonly chat?: readonly ChatMessage[];
   readonly partyTally?: SavedTally;
@@ -207,6 +244,12 @@ const newToken = () => randomBytes(32).toString('base64url');
 
 export class Room {
   readonly code: string;
+  access: RoomAccess = 'code';
+  private password: { readonly salt: Buffer; readonly hash: Buffer } | null = null;
+  /** Telas que já mostraram a sala: voltam sem a senha. */
+  private readonly knownScreens = new Set<string>();
+  /** Expulsos, por perfil e por endereço: quem apaga o perfil não volta com outro. */
+  private readonly banned = new Set<number | string>();
   private language: Language;
   private readonly onEmpty: () => void;
   private readonly random: () => number;
@@ -273,6 +316,9 @@ export class Room {
     else if (!known && this.screens.size >= LIMITS.screensPerRoom) return 'screens_full';
     const key = known ? token : newToken();
     this.screens.set(key, peer);
+    this.knownScreens.add(key);
+    if (this.knownScreens.size > KNOWN_SCREENS)
+      this.knownScreens.delete(this.knownScreens.values().next().value!);
     this.greet(peer, key);
     this.update();
     return null;
@@ -292,7 +338,19 @@ export class Room {
     if (this.chat.length) peer.send({ type: 'chats', messages: this.chat });
   }
 
-  addPlayer(peer: Peer, name: string, avatar: Avatar): ErrorCode | null {
+  addPlayer(peer: Peer, name: string, avatar: Avatar, origin = NOWHERE): ErrorCode | null {
+    const { profile, ip } = origin;
+    if (this.access !== 'code' && (this.banned.has(ip) || (profile && this.banned.has(profile.id))))
+      return 'banned';
+    if (this.access === 'public' && isRude(name)) return 'rude_name';
+    // O mesmo aparelho, sem a sessão da sala: volta para o próprio lugar.
+    const own =
+      profile &&
+      [...this.players, ...this.audience].find(
+        (person) =>
+          person.origin.profile?.id === profile.id && nameKey(person.name) === nameKey(name),
+      );
+    if (own) return this.resumePlayer(peer, own.token);
     if (
       [...this.players, ...this.audience].some((person) => nameKey(person.name) === nameKey(name))
     )
@@ -300,10 +358,10 @@ export class Room {
     if (this.players.length >= LIMITS.playersPerRoom) {
       // Gente tem preferência: o último robô dá o lugar.
       const robot = this.players.findLast((player) => player.robot !== null);
-      if (!robot) return this.addWatcher(peer, name, avatar);
+      if (!robot) return this.addWatcher(peer, name, avatar, origin);
       this.remove(robot, 'left');
     }
-    const player = this.seat(peer, name, avatar, null);
+    const player = this.seat(peer, name, avatar, null, origin);
     this.hostId ??= player.id;
     this.greet(peer, player.token);
     this.update();
@@ -311,10 +369,11 @@ export class Room {
   }
 
   /** Com a sala cheia, quem chega assiste, reage e aposta. */
-  private addWatcher(peer: Peer, name: string, avatar: Avatar): ErrorCode | null {
+  private addWatcher(peer: Peer, name: string, avatar: Avatar, origin: Origin): ErrorCode | null {
     if (this.audience.length >= LIMITS.audiencePerRoom) return 'room_full';
     const watcher: Watcher = {
       id: `a${this.nextId++}`,
+      origin,
       token: newToken(),
       name,
       avatar,
@@ -336,6 +395,7 @@ export class Room {
     name: string,
     avatar: Face,
     robot: RobotLevel | null,
+    origin = NOWHERE,
     token = newToken(),
   ): Player {
     const used = new Set(this.players.map((player) => player.color));
@@ -343,6 +403,7 @@ export class Room {
     while (used.has(color)) color++;
     const player: Player = {
       id: `p${this.nextId++}`,
+      origin,
       token,
       name,
       avatar,
@@ -400,6 +461,51 @@ export class Room {
     this.update();
   }
 
+  // ---------- Quem encontra a sala ----------
+
+  setAccess(access: RoomAccess, password?: string): void {
+    this.access = access;
+    const salt = randomBytes(16);
+    this.password =
+      access === 'password' && password ? { salt, hash: hashPassword(password, salt) } : null;
+  }
+
+  checkPassword(password: string): boolean {
+    const { password: saved } = this;
+    return !!saved && timingSafeEqual(hashPassword(password, saved.salt), saved.hash);
+  }
+
+  /** Quem já está na sala, ou a tela que já a mostrou, não digita a senha de novo. */
+  trusts(token: string): boolean {
+    return (
+      this.knownScreens.has(token) ||
+      [...this.players, ...this.audience].some((person) => person.token === token)
+    );
+  }
+
+  /** O que a lista mostra. Nulo fora dela ou sem ninguém conectado. */
+  get listing(): RoomListing | null {
+    const host = this.players.find((player) => player.id === this.hostId);
+    if (this.access === 'code' || this.closed || !host?.peer || host.avatar === 'bot') return null;
+    return {
+      code: this.code,
+      access: this.access,
+      language: this.language,
+      host: { name: host.name, tag: host.origin.profile?.tag ?? null, avatar: host.avatar },
+      // Um robô dá o lugar a quem chega.
+      players: this.players.filter((player) => player.robot === null).length,
+      max: LIMITS.playersPerRoom,
+      game: this.phase === 'playing' ? this.gameId : null,
+    };
+  }
+
+  /** Entre amigos, quem saiu por engano pode voltar. Nas salas da lista, não. */
+  private ban({ origin }: Player | Watcher): void {
+    if (this.access === 'code') return;
+    if (origin.profile) this.banned.add(origin.profile.id);
+    if (origin.ip) this.banned.add(origin.ip);
+  }
+
   close(reason: CloseReason): void {
     if (this.closed) return;
     this.closed = true;
@@ -438,16 +544,19 @@ export class Room {
     return {
       code: this.code,
       language: this.language,
-      players: this.players.map(({ id, token, name, avatar, color, vote, team, robot }) => ({
-        id,
-        token,
-        name,
-        avatar,
-        color,
-        vote,
-        team,
-        robot,
-      })),
+      players: this.players.map(
+        ({ id, token, name, avatar, color, vote, team, robot, origin }) => ({
+          id,
+          profile: origin.profile,
+          token,
+          name,
+          avatar,
+          color,
+          vote,
+          team,
+          robot,
+        }),
+      ),
       hostId: this.hostId,
       nextId: this.nextId,
       phase: this.phase,
@@ -466,8 +575,9 @@ export class Room {
       boards: [...this.boards].map(([key, board]) => [key, [...board]]),
       gameBoardKey: this.gameBoardKey,
       seen: saveSeen(this.seen),
-      audience: this.audience.map(({ id, token, name, avatar, score }) => ({
+      audience: this.audience.map(({ id, token, name, avatar, score, origin }) => ({
         id,
+        profile: origin.profile,
         token,
         name,
         avatar,
@@ -476,6 +586,14 @@ export class Room {
       partyTally: this.partyTally.save(),
       house: this.house,
       chat: this.chat,
+      access: this.access,
+      password: this.password && {
+        salt: this.password.salt.toString('base64'),
+        hash: this.password.hash.toString('base64'),
+      },
+      knownScreens: [...this.knownScreens],
+      // Sem os endereços: eles não vão para o arquivo.
+      banned: [...this.banned].filter((item) => typeof item === 'number'),
     };
   }
 
@@ -483,8 +601,18 @@ export class Room {
   restore(saved: RoomSnapshot): void {
     const now = Date.now();
     const defaults = defaultSettings();
-    this.players = saved.players.map((player, index) => ({
+    this.access = saved.access ?? 'code';
+    this.password = saved.password
+      ? {
+          salt: Buffer.from(saved.password.salt, 'base64'),
+          hash: Buffer.from(saved.password.hash, 'base64'),
+        }
+      : null;
+    for (const key of saved.knownScreens ?? []) this.knownScreens.add(key);
+    for (const id of saved.banned ?? []) this.banned.add(id);
+    this.players = saved.players.map(({ profile, ...player }, index) => ({
       ...player,
+      origin: { profile: profile ?? null, ip: '' },
       team: player.team ?? (index % 2 ? 1 : 0),
       robot: player.robot ?? null,
       // Os robôs de salas guardadas antes usavam o avatar dos jogadores.
@@ -497,8 +625,9 @@ export class Room {
       offlineSince: now,
       ready: false,
     }));
-    this.audience = (saved.audience ?? []).map((watcher) => ({
+    this.audience = (saved.audience ?? []).map(({ profile, ...watcher }) => ({
       ...watcher,
+      origin: { profile: profile ?? null, ip: '' },
       peer: null,
       offlineSince: now,
       reactedAt: 0,
@@ -617,6 +746,11 @@ export class Room {
       case 'host.robot':
         if (isHost && this.phase === 'lobby') this.addRobot(message.level);
         break;
+      case 'host.access':
+        if (!isHost) break;
+        if (message.access === 'public' && isRude(player.name)) return 'rude_name';
+        this.setAccess(message.access, message.password);
+        break;
       case 'host.language':
         // As perguntas da partida já foram sorteadas no idioma anterior.
         if (isHost && this.phase !== 'playing') this.language = message.language;
@@ -648,9 +782,15 @@ export class Room {
         break;
       case 'host.kick': {
         const target = this.players.find((item) => item.id === message.playerId);
-        if (isHost && target && target !== player) this.remove(target, 'kicked');
+        if (isHost && target && target !== player) {
+          this.ban(target);
+          this.remove(target, 'kicked');
+        }
         const guest = this.audience.find((item) => item.id === message.playerId);
-        if (isHost && guest) this.dismiss(guest, 'kicked');
+        if (isHost && guest) {
+          this.ban(guest);
+          this.dismiss(guest, 'kicked');
+        }
         break;
       }
       case 'game.action':
@@ -732,7 +872,12 @@ export class Room {
     if (!this.settings.options.chat || now - person.chattedAt < CHAT_GAP_MS) return;
     person.chattedAt = now;
     const { id: playerId, name } = person;
-    const message = { id: (this.chat.at(-1)?.id ?? 0) + 1, playerId, name, text };
+    const message = {
+      id: (this.chat.at(-1)?.id ?? 0) + 1,
+      playerId,
+      name,
+      text: this.access === 'public' ? maskText(text) : text,
+    };
     this.chat = [...this.chat, message].slice(-LIMITS.chatHistory);
     for (const peer of [...this.screens.values(), ...this.people])
       peer.send({ type: 'chat', message });
@@ -747,7 +892,14 @@ export class Room {
   private promote(watcher: Watcher): void {
     if (this.phase !== 'lobby' || this.players.length >= LIMITS.playersPerRoom) return;
     this.audience = this.audience.filter((item) => item !== watcher);
-    const player = this.seat(watcher.peer, watcher.name, watcher.avatar, null, watcher.token);
+    const player = this.seat(
+      watcher.peer,
+      watcher.name,
+      watcher.avatar,
+      null,
+      watcher.origin,
+      watcher.token,
+    );
     this.hostId ??= player.id;
   }
 
@@ -1278,6 +1430,7 @@ export class Room {
     const playing = this.phase === 'playing';
     return {
       code: this.code,
+      access: this.access,
       language: this.language,
       hasScreen: this.hasScreen,
       updating: this.updating,
@@ -1290,6 +1443,7 @@ export class Room {
       players: this.players.map((player) => ({
         id: player.id,
         name: player.name,
+        tag: player.origin.profile?.tag ?? null,
         avatar: player.avatar,
         color: player.color,
         connected: player.peer !== null || player.robot !== null,
@@ -1305,9 +1459,10 @@ export class Room {
         team: this.settings.options.teams ? player.team : null,
         robot: player.robot,
       })),
-      audience: this.audience.map(({ id, name, avatar, peer, score, pick }) => ({
+      audience: this.audience.map(({ id, name, avatar, peer, score, pick, origin }) => ({
         id,
         name,
+        tag: origin.profile?.tag ?? null,
         avatar,
         connected: peer !== null,
         score,

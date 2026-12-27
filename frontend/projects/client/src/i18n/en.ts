@@ -25,6 +25,12 @@ export const en: Messages = {
     lie_is_truth: 'That is the real answer! Make up another one.',
     answers_repeat: 'The three answers must be different.',
     unknown_word: 'That is not a word. You still have this try.',
+    list_full: 'The list has too many rooms. Create one with a code only, or try later.',
+    password_needed: 'This room asks for a password.',
+    wrong_password: 'Wrong password. Check with whoever created the room.',
+    too_many_tries: 'Too many tries. Wait ten minutes.',
+    banned: 'You cannot come back to this room.',
+    rude_name: 'That nickname cannot be used in public rooms.',
   },
   closed: {
     kicked: 'The host removed you from the room.',
@@ -536,6 +542,32 @@ export const en: Messages = {
     quiz: 'Trivia and logic',
     speed: 'Speed',
   },
+  // Salas abertas e perfis
+  whoJoins: 'Who can join',
+  access: {
+    code: { name: 'With the code', hint: 'Only people who get the code or the invite.' },
+    public: { name: 'Public', hint: 'Shown on the list. Anyone can join.' },
+    password: {
+      name: 'Password',
+      hint: 'Shown on the list with a padlock. Only people who know the password.',
+    },
+  },
+  save: 'Save',
+  roomPassword: 'Room password',
+  roomPasswordHint: (min) =>
+    `${min} to 20 letters or numbers. Do not use one of your own passwords.`,
+  nicknameHint: 'It comes with a tag that is only yours, so nobody can pretend to be you.',
+  openRooms: 'Open rooms',
+  roomOf: (name) => `${name}’s room`,
+  playingNow: (game) => `Playing ${game}`,
+  inLobby: 'In the lobby',
+  fullRoom: 'full, you can watch',
+  noRooms: 'No open rooms right now. Create the first one!',
+  strangersHint:
+    'You may meet strangers in public rooms. Do not share personal details in the chat.',
+  mute: 'Mute',
+  unmute: 'Unmute',
+  invitePassword: 'People who join also need the password.',
   // Minigolfe
   golfHole: (round, rounds) => `Hole ${round}/${rounds}`,
   golfStrokes: (count, of) => `Strokes ${count}/${of}`,

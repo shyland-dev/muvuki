@@ -73,7 +73,12 @@
           <ul>
             @for (player of room().players; track player.id) {
               <li>
-                <mv-player [playerId]="player.id" />
+                <span>
+                  <mv-player [playerId]="player.id" />
+                  @if (player.tag; as tag) {
+                    <span class="tag"> #{{ tag }}</span>
+                  }
+                </span>
                 <span class="lead">
                   {{
                     player.robot !== null
@@ -84,12 +89,37 @@
                   }}
                 </span>
                 <strong>{{ player.score || '' }}</strong>
+                @if (player.id !== room().you && player.robot === null) {
+                  <button
+                    type="button"
+                    class="mute"
+                    [attr.aria-pressed]="socket.muted().has(player.id)"
+                    (click)="socket.toggleMute(player.id)"
+                  >
+                    {{ socket.muted().has(player.id) ? t.unmute : t.mute }}
+                  </button>
+                }
               </li>
             }
             @for (guest of room().audience; track guest.id) {
               <li>
-                <mv-player [playerId]="guest.id" />
+                <span>
+                  <mv-player [playerId]="guest.id" />
+                  @if (guest.tag; as tag) {
+                    <span class="tag"> #{{ tag }}</span>
+                  }
+                </span>
                 <span class="lead">{{ t.audience }}</span>
+                @if (guest.id !== room().you) {
+                  <button
+                    type="button"
+                    class="mute"
+                    [attr.aria-pressed]="socket.muted().has(guest.id)"
+                    (click)="socket.toggleMute(guest.id)"
+                  >
+                    {{ socket.muted().has(guest.id) ? t.unmute : t.mute }}
+                  </button>
+                }
               </li>
             }
           </ul>
@@ -113,9 +143,14 @@
         }
         @case ('chat') {
           <ul #list class="messages" aria-live="polite">
-            @for (message of socket.chat(); track message.id) {
+            @for (message of messages(); track message.id) {
               <li [class.own]="message.playerId === room().you">
-                <b>{{ message.name }}</b>
+                <b>
+                  {{ message.name }}
+                  @if (message.tag; as tag) {
+                    <span class="tag">#{{ tag }}</span>
+                  }
+                </b>
                 <span>{{ message.text }}</span>
               </li>
             } @empty {

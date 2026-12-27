@@ -52,11 +52,20 @@ export class TopBar {
   protected readonly votes = computed(
     () => this.room().players.filter((player) => player.connected && player.vote).length,
   );
+  /** Com a etiqueta de quem ainda está na sala, e sem quem este aparelho silenciou. */
+  protected readonly messages = computed(() => {
+    const { players, audience } = this.room();
+    const tags = new Map([...players, ...audience].map(({ id, tag }) => [id, tag]));
+    return this.socket
+      .chat()
+      .filter(({ playerId }) => !this.socket.muted().has(playerId))
+      .map((message) => ({ ...message, tag: tags.get(message.playerId) }));
+  });
   protected readonly unread = computed(
     () =>
-      this.socket
-        .chat()
-        .filter(({ id, playerId }) => id > this.readId() && playerId !== this.room().you).length,
+      this.messages().filter(
+        ({ id, playerId }) => id > this.readId() && playerId !== this.room().you,
+      ).length,
   );
   /** O idioma não muda no meio da partida: as perguntas já foram sorteadas. */
   protected readonly canTranslate = computed(

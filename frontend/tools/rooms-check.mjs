@@ -1,0 +1,209 @@
+// Salas abertas: cria uma pública e uma com senha, acha as duas na lista, erra e acerta a senha, e confere o painel.
+// CHECK_LANGUAGE=pt|en|es escolhe o idioma. SCREENSHOTS=<pasta> grava as telas. LANDSCAPE=1 deita o aparelho.
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { en } from '../projects/client/src/i18n/en.ts';
+import { es } from '../projects/client/src/i18n/es.ts';
+import { pt } from '../projects/client/src/i18n/pt.ts';
+import { currentChromium, openBrowser, waitForOutput } from './browser.mjs';
+
+const language = process.env.CHECK_LANGUAGE ?? 'pt';
+const t = { pt, en, es }[language];
+const PORT = 4500 + ['pt', 'en', 'es'].indexOf(language);
+const ORIGIN = `http://localhost:${PORT}`;
+const [width, height] = process.env.LANDSCAPE ? [740, 360] : [360, 740];
+const DEVICE = { width, height, deviceScaleFactor: 2, mobile: true };
+const SIZES = [
+  [320, 568],
+  [740, 360],
+  [820, 1180],
+  [1366, 768],
+  [width, height],
+];
+const PASSWORD = 'bolo de milho';
+const shots = process.env.SCREENSHOTS;
+if (shots) await mkdir(shots, { recursive: true });
+const { binary, env } = currentChromium();
+const problems = [];
+
+async function openDevice(name, isScreen = false) {
+  const page = await openBrowser({ name, binary, env });
+  await page.send('Page.enable');
+  if (!isScreen) await page.send('Emulation.setDeviceMetricsOverride', DEVICE);
+  await page.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `localStorage.setItem('muvuki.language', '${language}');
+    window.WebSocket = class extends WebSocket {
+      constructor(...args) {
+        super(...args);
+        this.addEventListener('message', ({ data }) => {
+          const message = JSON.parse(data);
+          if (message.type === 'state') window.lastRoom = message.room;
+        });
+      }
+    };`,
+  });
+  const type = (field, value) =>
+    page.waitFor(`(() => {
+      const input = document.querySelector('input[name="${field}"]');
+      if (!input) return false;
+      input.value = ${JSON.stringify(value)};
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    })()`);
+  const click = (selector) =>
+    page.waitFor(`(() => {
+      const target = document.querySelector(${JSON.stringify(selector)});
+      if (!target || target.disabled) return false;
+      target.click();
+      return true;
+    })()`);
+  const shows = (text) =>
+    page.waitFor(`document.body?.innerText.includes(${JSON.stringify(text)})`);
+  const check = async (label) => {
+    await page.waitFor('[...document.images].every((image) => image.complete)');
+    if (shots) {
+      await sleep(400);
+      await page.screenshot(join(shots, `rooms-${label}.png`));
+    }
+    if (isScreen) return;
+    for (const [wide, tall] of SIZES) {
+      const size = { ...DEVICE, width: wide, height: tall };
+      await page.send('Emulation.setDeviceMetricsOverride', size);
+      await page.waitFor(`screen.width === ${wide}`);
+      await sleep(60);
+      const extra = await page.evaluate(`document.documentElement.scrollWidth - ${wide}`);
+      if (extra > 1) problems.push(`${wide}x${tall} overflows on ${label}: ${extra}px`);
+    }
+  };
+  const create = async (person, access, password) => {
+    await page.goto(`${ORIGIN}/play/new`);
+    await type('name', person);
+    await click(`[data-testid="access-${access}"]`);
+    if (password) await type('password', password);
+    await check(`create-${access}`);
+    await click('[data-testid="create"]');
+    return page.waitFor('window.lastRoom?.code');
+  };
+  return { page, type, click, shows, check, create };
+}
+
+async function run() {
+  const pages = await Promise.all([
+    openDevice('host'),
+    openDevice('locked'),
+    openDevice('guest'),
+    openDevice('panel', true),
+  ]);
+  const [host, locked, guest, panel] = pages;
+  try {
+    const list = `document.querySelectorAll('.room').length`;
+    await guest.page.goto(`${ORIGIN}/play/rooms`);
+    await guest.shows(t.noRooms);
+    await guest.check('empty');
+
+    const [open, secret] = await Promise.all([
+      host.create('Ana', 'public'),
+      locked.create('Fernandinha', 'password', PASSWORD),
+    ]);
+    // A lista se atualiza sozinha.
+    await guest.page.waitFor(`${list} === 2`);
+    await guest.check('list');
+
+    // Com senha: a lista já avisa, e a errada não entra.
+    await guest.click(`.room[href$="${secret}"]`);
+    await guest.type('name', 'Ana');
+    await guest.type('password', 'errada');
+    await guest.click('form button[type="submit"]');
+    await guest.shows(t.errors.wrong_password);
+    await guest.check('wrong-password');
+    await guest.type('password', PASSWORD);
+    await guest.click('form button[type="submit"]');
+    await guest.page.waitFor(`window.lastRoom?.code === '${secret}'`);
+    const tagOf = `window.lastRoom.players.find(({ id }) => id === window.lastRoom.you).tag`;
+    const tag = await guest.page.waitFor(tagOf);
+
+    // O painel só vê o campo da senha depois de o servidor pedir.
+    await panel.page.goto(`${ORIGIN}/panel/`);
+    await panel.page.waitFor(`!!document.querySelector('app-show-room input')`);
+    const show = (password) =>
+      panel.page.evaluate(`(() => {
+        const [code, field] = document.querySelectorAll('app-show-room input');
+        code.value = '${secret}';
+        field.value = ${JSON.stringify(password)};
+        document.querySelector('app-show-room button').click();
+      })()`);
+    await show('');
+    await panel.shows(t.errors.password_needed);
+    await panel.check('panel-password');
+    await show(PASSWORD);
+    await panel.page.waitFor(`window.lastRoom?.code === '${secret}'`);
+    // Quem já mostrou a sala volta sem digitar de novo.
+    await panel.page.evaluate('window.lastRoom = null');
+    await panel.page.send('Page.reload');
+    await panel.page.waitFor(`window.lastRoom?.code === '${secret}'`);
+
+    // Mesmo apelido em outra sala: a etiqueta é a do aparelho, e é diferente da outra pessoa.
+    await guest.page.evaluate(`localStorage.removeItem('muvuki.player')`);
+    await guest.page.goto(`${ORIGIN}/play/${open}`);
+    await guest.type('name', 'Bia');
+    await guest.click('form button[type="submit"]');
+    await guest.page.waitFor(`window.lastRoom?.code === '${open}'`);
+    if (tag === (await host.page.evaluate(tagOf))) problems.push('two people share a tag');
+
+    // Conversa, etiqueta e silenciar.
+    await guest.click('[data-testid="chat"]');
+    await guest.type('message', 'entra em golpe.com');
+    await guest.click('.drawer form button');
+    await guest.shows('•••');
+    await host.click('[data-testid="chat"]');
+    await host.shows('entra em •••');
+    await host.check('chat');
+    await host.click('[data-testid="close"]');
+    await host.click('[data-testid="people"]');
+    await host.click('.mute');
+    await host.shows(t.unmute);
+    await host.check('people');
+    await host.click('[data-testid="close"]');
+    await host.click('[data-testid="chat"]');
+    await host.shows(t.chatEmpty);
+    await host.click('[data-testid="close"]');
+
+    // O dono fecha a sala: ela sai da lista.
+    await host.page.evaluate(
+      `document.querySelectorAll('details').forEach((item) => (item.open = true))`,
+    );
+    await host.click('[data-testid="access-code"]');
+    await host.check('settings');
+    await host.click('[data-testid="save-access"]');
+    await host.page.waitFor(`window.lastRoom.access === 'code'`);
+    const { rooms } = await (await fetch(`${ORIGIN}/api/rooms`)).json();
+    if (rooms.length !== 1 || rooms[0].code !== secret)
+      problems.push(`the list should only have ${secret}: ${JSON.stringify(rooms)}`);
+    for (const { page } of pages) problems.push(...page.errors);
+  } finally {
+    await Promise.all(pages.map(({ page }) => page.close()));
+  }
+}
+
+const started = Date.now();
+const server = spawn(process.execPath, ['../backend/src/main.ts'], {
+  env: { ...process.env, PORT: String(PORT), CLIENT_DIR: '../dist', RELEASE: 'v0.0' },
+});
+server.stderr.pipe(process.stderr);
+try {
+  await waitForOutput(server, server.stdout, /listening/);
+  await run();
+} catch (error) {
+  problems.push(error.message);
+} finally {
+  server.kill();
+  if (server.exitCode === null) await once(server, 'exit');
+}
+if (problems.length) {
+  console.error([...new Set(problems)].join('\n'));
+  process.exit(1);
+}
+console.log(`Open rooms ok in ${language}: ${Math.round((Date.now() - started) / 1000)} s`);
