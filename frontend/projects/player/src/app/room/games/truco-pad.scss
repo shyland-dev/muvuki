@@ -1,0 +1,53 @@
+:host {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 19);
+
+  display: contents;
+}
+
+.hand {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 46);
+
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: calc(var(--shy-responsive-unit) * 7);
+  justify-content: center;
+}
+
+.small {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 28);
+}
+
+.card {
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  border-top-style: none;
+  border-right-style: none;
+  border-bottom-style: none;
+  border-left-style: none;
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 6);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
+  background-color: transparent;
+  line-height: 0;
+}
+
+.ready {
+  cursor: pointer;
+}
+
+.card:disabled {
+  opacity: 0.75;
+}
+
+.strong {
+  box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 2.5) var(--muvuki-accent-400);
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+}

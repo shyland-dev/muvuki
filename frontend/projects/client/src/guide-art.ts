@@ -354,6 +354,21 @@ export const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { cards: [card('skip', 2), card('reverse', 3), card('draw2', 0), card('wild4', null)] },
     { bubbles: ['3', '0', '5'], best: 1 },
   ],
+  golf: [
+    { arrows: [3, 0, 1] },
+    { bubbles: ['1', '2', '3'], best: 0 },
+    { bubbles: ['+150', '+120', '+90'], best: 0 },
+  ],
+  truco: [
+    { suits: [suit(3, 1), suit(2, 0), suit(14, 3)] },
+    { suits: [suit(7, 2), suit(7, 1), suit(7, 0)] },
+    { bubbles: ['1', '3', '6', '9', '12'], best: 4 },
+  ],
+  poker: [
+    { suits: [suit(14, 0), suit(14, 1)] },
+    { suits: [suit(14, 2), suit(9, 3), suit(9, 0), suit(4, 1), null] },
+    { bubbles: ['1200', '800', '1000'], best: 0 },
+  ],
   blackjack: [
     { suits: [suit(14, 1), suit(13, 0)] },
     { suits: [suit(9, 2), suit(5, 3), suit(6, 0)] },
@@ -577,7 +592,7 @@ const ROOM = 128;
         @for (bubble of art.bubbles; track $index) {
           <span class="person" [class.best]="art.best === $index">
             <span class="bubble" [class.quiet]="!bubble">{{ bubble || '–' }}</span>
-            <img alt="" [src]="'avatars/' + avatars[$index] + '.svg'" />
+            <img alt="" [src]="'avatars/' + avatars[$index % avatars.length] + '.svg'" />
           </span>
         }
       } @else if ('options' in art) {

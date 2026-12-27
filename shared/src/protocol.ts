@@ -127,6 +127,9 @@ export const GAME_IDS = [
   'chess',
   'checkers',
   'reversi',
+  'truco',
+  'poker',
+  'golf',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -248,6 +251,12 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'rps', minPlayers: 2, rules: { seconds: [8, 5, 20, 1], rounds: [2, 1, 5, 1] } },
   /** `seconds`: tempo de cada jogada. */
   { id: 'four', minPlayers: 2, rules: { seconds: [20, 8, 60, 2], rounds: [2, 1, 6, 1] } },
+  /** `seconds`: tempo de cada tacada. `rounds`: quantos buracos. */
+  { id: 'golf', minPlayers: 1, rules: { seconds: [20, 8, 60, 2], rounds: [3, 1, 9, 1] } },
+  /** `seconds`: tempo de cada decisão. `rounds`: quantas partidas até 12. */
+  { id: 'truco', minPlayers: 2, rules: { seconds: [25, 10, 60, 5], rounds: [1, 1, 3, 1] } },
+  /** `rounds`: quantas mãos. */
+  { id: 'poker', minPlayers: 2, rules: { seconds: [25, 10, 90, 5], rounds: [6, 2, 15, 1] } },
   /** `seconds`: tempo de cada lance. `rounds`: quantos adversários. */
   { id: 'chess', minPlayers: 2, rules: { seconds: [30, 10, 120, 5], rounds: [1, 1, 4, 1] } },
   { id: 'checkers', minPlayers: 2, rules: { seconds: [20, 8, 90, 2], rounds: [1, 1, 4, 1] } },
@@ -417,6 +426,9 @@ export const TAGS_OF: Readonly<Record<GameId, readonly [GameTag, ...GameTag[]]>>
   cave: ['party', 'versus', 'casual'],
   bridge: ['party', 'versus'],
   unique: ['party', 'versus', 'casual'],
+  golf: ['board', 'versus', 'casual'],
+  truco: ['board', 'teams', 'versus'],
+  poker: ['board', 'versus'],
   chess: ['board', 'versus'],
   checkers: ['board', 'versus'],
   reversi: ['board', 'versus'],
@@ -609,6 +621,13 @@ export type GameAction =
       readonly round: number;
       readonly values: readonly string[];
       readonly stop: boolean;
+    }
+  /** Tacada do Minigolfe. `angle` em graus, com 0 para a direita e 90 para baixo. `power` de 0 a 1. */
+  | {
+      readonly type: 'putt';
+      readonly round: number;
+      readonly angle: number;
+      readonly power: number;
     }
   /** Casas dos quebra-cabeças ou palavras do Quatro Grupos. */
   | { readonly type: 'cells'; readonly round: number; readonly values: readonly number[] }
@@ -1148,6 +1167,150 @@ export interface BlackjackView extends GameViewBase {
   readonly dealer: readonly SuitCard[];
   readonly dealerTotal: number;
   readonly hands: readonly BlackjackHand[];
+}
+
+/** Pontos que vencem uma partida de Truco. */
+export const TRUCO_GOAL = 12;
+/** `option` da ação `choose` no Truco. De 0 a 2, é a carta da mão. */
+export const TRUCO = { raise: 3, accept: 4, run: 5 } as const;
+
+/** Uma mesa de duas ou quatro pessoas. Os lugares pares são da dupla 0 e os ímpares, da 1. */
+export interface TrucoTable {
+  readonly seats: readonly string[];
+  /** Número a mandar de volta em `choose`. */
+  readonly step: number;
+  /** `raised`: a dupla em `waiting` responde ao pedido. `eleven`: ela decide se joga a mão de onze. */
+  readonly phase: 'playing' | 'raised' | 'eleven' | 'trick' | 'hand' | 'over';
+  readonly turn: string | null;
+  readonly waiting: Team | null;
+  readonly vira: SuitCard;
+  /** O valor das quatro cartas mais fortes. */
+  readonly manilha: number;
+  readonly plays: readonly { readonly playerId: string; readonly card: SuitCard }[];
+  /** Quem levou cada vaza da mão. Nulo: empate. */
+  readonly tricks: readonly (Team | null)[];
+  readonly score: readonly [number, number];
+  /** Quanto a mão vale agora e, com um pedido em aberto, quanto passaria a valer. */
+  readonly stake: number;
+  readonly raise: number | null;
+  /** Como a última mão acabou. `ran`: a outra dupla correu. */
+  readonly result: {
+    readonly team: Team | null;
+    readonly points: number;
+    readonly ran: boolean;
+  } | null;
+  /** As duas duplas com onze: ninguém vê as próprias cartas. */
+  readonly blind: boolean;
+  readonly remainingMs: number;
+}
+
+export interface TrucoView extends GameViewBase {
+  readonly id: 'truco';
+  readonly phase: 'playing' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  readonly tables: readonly TrucoTable[];
+  readonly resting: string | null;
+  /** Só o próprio jogador recebe. Nula: carta que nem ele vê. */
+  readonly yourHand: readonly (SuitCard | null)[];
+  /** As cartas da dupla, só na mão de onze. */
+  readonly partnerHand: readonly SuitCard[];
+  /** Quanto a mão passaria a valer se este jogador pedisse agora. */
+  readonly canRaise: number | null;
+}
+
+/** `option` da ação `choose` no Pôquer. De `raise` em diante, os aumentos de `options.raises`. */
+export const POKER = { fold: 0, call: 1, raise: 2, chips: 1_000, loan: 500 } as const;
+
+export type PokerMove = 'blind' | 'fold' | 'check' | 'call' | 'raise' | 'allin';
+
+export interface PokerSeat {
+  readonly playerId: string;
+  readonly chips: number;
+  /** Fichas emprestadas a quem ficou sem nenhuma. Descontam no fim. */
+  readonly loan: number;
+  /** O que apostou nesta etapa. */
+  readonly bet: number;
+  readonly isOut: boolean;
+  readonly move: PokerMove | null;
+  /** Nula enquanto as cartas são segredo. */
+  readonly cards: readonly SuitCard[] | null;
+  /** De 0, carta alta, a 8, sequência de naipe. */
+  readonly rank: number | null;
+  readonly won: number;
+}
+
+/** Texas Hold'em com fichas de mentira. */
+export interface PokerView extends GameViewBase {
+  readonly id: 'poker';
+  /** `runout`: ninguém mais pode apostar, e as cartas que faltam saem sozinhas. */
+  readonly phase: 'playing' | 'runout' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `choose`. */
+  readonly step: number;
+  readonly community: readonly SuitCard[];
+  readonly pot: number;
+  readonly blind: number;
+  readonly seats: readonly PokerSeat[];
+  readonly dealer: string;
+  readonly turn: string | null;
+  /** Só o próprio jogador recebe. */
+  readonly yourHand: readonly SuitCard[];
+  readonly yourRank: number | null;
+  /** Só na vez. `raises`: para quanto a aposta sobe em cada aumento, do menor para o maior. */
+  readonly options: {
+    readonly call: number;
+    readonly raises: readonly number[];
+    /** O último aumento é com tudo o que a pessoa tem. */
+    readonly max: number;
+  } | null;
+}
+
+/** Medidas do campo, na unidade em que as posições chegam. `sampleMs`: tempo entre dois pontos do caminho. */
+export const GOLF = {
+  width: 160,
+  height: 90,
+  ball: 2.2,
+  hole: 3.6,
+  strokes: 6,
+  sampleMs: 80,
+} as const;
+
+/** Canto de cima à esquerda, largura e altura. */
+export type GolfRect = readonly [number, number, number, number];
+
+export interface GolfCourse {
+  readonly start: readonly [number, number];
+  readonly hole: readonly [number, number];
+  readonly walls: readonly GolfRect[];
+  readonly sand: readonly GolfRect[];
+  readonly water: readonly GolfRect[];
+  /** Centro e raio. A bola volta com mais força. */
+  readonly bumpers: readonly (readonly [number, number, number])[];
+}
+
+export interface GolfBall {
+  readonly playerId: string;
+  readonly x: number;
+  readonly y: number;
+  readonly strokes: number;
+  readonly isIn: boolean;
+  /** O caminho da última tacada: x e y alternados, um par a cada `GOLF.sampleMs`. */
+  readonly path: readonly number[];
+}
+
+/** Minigolfe: todos tacam ao mesmo tempo, e uma bola não atrapalha a outra. */
+export interface GolfView extends GameViewBase {
+  readonly id: 'golf';
+  readonly phase: 'aiming' | 'rolling' | 'reveal';
+  readonly round: number;
+  readonly rounds: number;
+  /** Número a mandar de volta em `putt`. */
+  readonly step: number;
+  readonly course: GolfCourse;
+  readonly balls: readonly GolfBall[];
+  readonly ready: readonly string[];
 }
 
 export interface SequenceView extends GameViewBase {
@@ -2280,6 +2443,9 @@ export type GameView =
   | FourView
   | UltimateView
   | TableView
+  | TrucoView
+  | GolfView
+  | PokerView
   | ConquestView
   | DefuseView
   | TuneView

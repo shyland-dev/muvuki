@@ -62,3 +62,6 @@ export * from './boards/tycoon-city';
 export * from './cave-path';
 export * from './glass-bridge';
 export * from './table-board';
+export * from './poker-table';
+export * from './truco-table';
+export * from './golf-course';

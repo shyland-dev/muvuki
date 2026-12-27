@@ -1,0 +1,25 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.truco.name }} {{ game().round }}/{{ game().rounds }}</span>
+</header>
+<section class="stage-center">
+  <ul
+    class="tables"
+    [class.alone]="game().tables.length === 1"
+    [class.many]="game().tables.length > 2"
+  >
+    @for (table of game().tables; track table.seats[0]) {
+      <li>
+        <mv-truco-table [table]="table" />
+        <span class="clock">
+          @if (table.turn || table.waiting !== null) {
+            <mv-countdown [remainingMs]="table.remainingMs" />
+          }
+        </span>
+      </li>
+    }
+  </ul>
+  @if (game().resting; as resting) {
+    <p class="lead"><mv-player [playerId]="resting" /> {{ t.fourResting }}</p>
+  }
+</section>

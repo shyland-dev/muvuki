@@ -41,6 +41,12 @@
           <app-guess-pad [game]="game" />
         } @else if (game.id === 'impostor') {
           <app-impostor-pad [game]="game" />
+        } @else if (game.id === 'golf') {
+          <app-golf-pad [game]="game" />
+        } @else if (game.id === 'truco') {
+          <app-truco-pad [game]="game" />
+        } @else if (game.id === 'poker') {
+          <app-poker-pad [game]="game" />
         } @else if (game.id === 'blackjack') {
           <app-blackjack-pad [game]="game" />
         } @else if (game.id === 'choice') {
