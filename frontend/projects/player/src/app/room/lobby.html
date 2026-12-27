@@ -114,28 +114,58 @@
       [ngModel]="search()"
       (ngModelChange)="search.set($event)"
     />
-    <div class="filters" role="group" [attr.aria-label]="t.filterTag">
-      @for (item of tags; track item) {
-        <button type="button" [attr.aria-pressed]="tag() === item" (click)="tag.set(item)">
-          {{ item ? t.tags[item] : t.all }}
-        </button>
-      }
-    </div>
-    <div class="filters" role="group" [attr.aria-label]="t.filterPlayers">
-      @for (item of sizes; track item) {
-        <button type="button" [attr.aria-pressed]="size() === item" (click)="size.set(item)">
-          {{
-            item === 'all'
-              ? t.all
-              : item === 'now'
-                ? t.fitsNow
-                : item === 1
-                  ? t.solo
-                  : t.minPlayers(item)
-          }}
-        </button>
-      }
-    </div>
+    <details
+      class="filters"
+      [open]="filters.isOpen()"
+      (toggle)="filters.setOpen($any($event.target).open)"
+    >
+      <summary>
+        {{ t.filters }}
+        @if (filters.count(); as count) {
+          <span class="badge">{{ count }}</span>
+        }
+      </summary>
+      <strong id="filter-tag">{{ t.filterTag }}</strong>
+      <div class="chips" role="group" aria-labelledby="filter-tag">
+        @for (item of tags(); track item.tag) {
+          <button
+            type="button"
+            [attr.aria-pressed]="filters.tags().includes(item.tag)"
+            (click)="filters.toggleTag(item.tag)"
+          >
+            {{ t.tags[item.tag] }} <span class="amount">{{ item.count }}</span>
+          </button>
+        }
+      </div>
+      <strong id="filter-size">{{ t.filterPlayers }}</strong>
+      <div class="chips" role="group" aria-labelledby="filter-size">
+        @for (item of sizes(); track item.size) {
+          <button
+            type="button"
+            [attr.aria-pressed]="filters.size() === item.size"
+            (click)="filters.setSize(item.size)"
+          >
+            {{ sizeName(item.size) }} <span class="amount">{{ item.count }}</span>
+          </button>
+        }
+      </div>
+    </details>
+    @if (filters.count()) {
+      <!-- O filtro volta sozinho de outra visita: precisa estar à vista, e sair com um toque. -->
+      <div class="chips" role="group" [attr.aria-label]="t.filters">
+        @for (tag of filters.tags(); track tag) {
+          <button type="button" class="active" (click)="filters.toggleTag(tag)">
+            {{ t.tags[tag] }} <span aria-hidden="true">✕</span>
+          </button>
+        }
+        @if (filters.size() !== 'all') {
+          <button type="button" class="active" (click)="filters.setSize('all')">
+            {{ sizeName(filters.size()) }} <span aria-hidden="true">✕</span>
+          </button>
+        }
+        <button type="button" (click)="filters.clear()">{{ t.clearFilters }}</button>
+      </div>
+    }
     <div class="specials">
       @for (choice of specials(); track choice.id) {
         <button
@@ -180,7 +210,12 @@
           </span>
         </button>
       } @empty {
-        <p class="lead">{{ t.noGames }}</p>
+        <div class="none">
+          <p class="lead">{{ t.noGames }}</p>
+          <button shyButton type="button" variant="outline" (click)="clearAll()">
+            {{ t.clearFilters }}
+          </button>
+        </div>
       }
     </div>
 

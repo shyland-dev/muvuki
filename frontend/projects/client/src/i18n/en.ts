@@ -517,6 +517,8 @@ export const en: Messages = {
   close: 'Close',
   people: 'Who is in the room',
   votesCount: 'Votes',
+  filters: 'Filters',
+  clearFilters: 'Clear filters',
   filterTag: 'Category',
   filterPlayers: 'Players',
   all: 'All',

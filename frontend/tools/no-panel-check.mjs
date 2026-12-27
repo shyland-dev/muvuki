@@ -6,7 +6,7 @@ import { once } from 'node:events';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { GAMES } from '@muvuki/shared';
+import { GAMES, TAGS_OF } from '@muvuki/shared';
 import { en } from '../projects/client/src/i18n/en.ts';
 import { es } from '../projects/client/src/i18n/es.ts';
 import { pt } from '../projects/client/src/i18n/pt.ts';
@@ -143,7 +143,7 @@ async function playRoom(index) {
       if (shots) await sleep(500);
       await page.waitFor('[...document.images].every((image) => image.complete)');
       const broken = await page.evaluate(
-        '[...document.images].filter((image) => !image.naturalWidth).map((image) => image.src)',
+        '[...document.images].filter((image) => image.complete && !image.naturalWidth).map((image) => image.src)',
       );
       problems.push(...broken.map((src) => `image not loaded on ${name}: ${src}`));
       if (shots) await page.screenshot(join(shots, `${name}.png`));
@@ -175,6 +175,30 @@ async function playRoom(index) {
     const shown = await page.evaluate(`document.querySelectorAll('.catalog .game').length`);
     if (shown !== GAMES.length)
       problems.push(`lobby shows ${shown} games instead of ${GAMES.length}`);
+    if (index === 0) {
+      // O filtro continua depois de recarregar a página, e sai com um toque.
+      const matches = GAMES.filter(
+        ({ id, minPlayers }) => minPlayers === 1 && TAGS_OF[id].includes('coop'),
+      ).length;
+      const press = (text) =>
+        page.evaluate(
+          `[...document.querySelectorAll('.chips button')].find((item) => item.innerText.trim().startsWith(${JSON.stringify(text)})).click()`,
+        );
+      const games = (count) =>
+        page.waitFor(`document.querySelectorAll('.catalog .game').length === ${count}`);
+      await page.evaluate(`document.querySelector('details.filters summary').click()`);
+      await press(t.tags.coop);
+      await press(t.solo);
+      await games(matches);
+      await check('lobby-filtered');
+      await page.evaluate('window.lastRoom = null');
+      await page.send('Page.reload');
+      await page.waitFor('!!window.lastRoom');
+      await games(matches);
+      await page.evaluate(`document.querySelector('details.filters summary').click()`);
+      await press(t.clearFilters);
+      await games(GAMES.length);
+    }
     // O som sai do aparelho do dono depois de um toque de verdade, e ele pode desligar.
     const music = 'document.documentElement.dataset.music';
     const tapSound = async (isOn) => {
