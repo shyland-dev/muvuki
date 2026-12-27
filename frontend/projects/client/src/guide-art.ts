@@ -776,7 +776,7 @@ function widthOf(art: Art | string): number {
   return 60;
 }
 /** O que cabe na largura de um passo do guia. */
-const ROOM = 128;
+const ROOM = 108;
 
 @Component({
   selector: 'mv-guide-art',
@@ -1453,12 +1453,12 @@ export class GuideArt {
     return points.map(([x, y], index) => ({ x, y, color: this.inks[index]! }));
   }
   protected readonly isSingle = isSingle;
-  /** Um desenho sozinho já foi feito para caber, menos o de seis opções, que tem três linhas. */
+  /** Encolhe o que não cabe na largura e o desenho de seis opções, que tem três linhas. */
   protected readonly scale = computed(() => {
     const pieces = this.pieces();
     const first = pieces[0]!;
-    if (pieces.length === 1)
-      return typeof first !== 'string' && 'options' in first && first.options.length > 4 ? 0.75 : 1;
+    if (pieces.length === 1 && typeof first !== 'string' && 'options' in first)
+      return first.options.length > 4 ? 0.75 : 1;
     const gaps = 4 * (pieces.length - 1);
     return Math.min(1, ROOM / pieces.reduce<number>((sum, art) => sum + widthOf(art), gaps));
   });
