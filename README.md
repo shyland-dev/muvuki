@@ -59,6 +59,12 @@ Português, inglês e espanhol. O idioma é da sala: o dono troca no salão, pel
 - Telas: `frontend/projects/client/src/i18n`. O `pt.ts` é o molde: faltando um texto em outro idioma, não compila.
 - Perguntas e palavras: arquivos de conteúdo em `backend/src/games`, com o tipo `Localized`.
 
+## Endereços
+
+- `/`: site público. Uma TV que abre a raiz vai direto para `/tv/`.
+- `/tv/`: painel da TV. `/play/` e `/play/<código>`: celular.
+- Só `muvuki.party` pode aparecer nas buscas: qualquer outro endereço, o painel e as salas respondem com `X-Robots-Tag: noindex`.
+
 ## Desenvolvimento
 
 Requer Node 26. Na raiz do repositório:
@@ -66,7 +72,7 @@ Requer Node 26. Na raiz do repositório:
 ```bash
 npm ci
 npm start                          # servidor em http://localhost:3000
-npm run start:tv -w frontend       # TV em http://localhost:4200
+npm run start:tv -w frontend       # TV em http://localhost:4200/tv/
 npm run start:phone -w frontend    # celular em http://localhost:4201/play/
 ```
 
@@ -74,7 +80,7 @@ Para rodar como em produção, com um processo só:
 
 ```bash
 npm run build
-CLIENT_DIR=dist npm run serve      # TV em http://localhost:3000 e celular em /play
+CLIENT_DIR=dist npm run serve      # site em http://localhost:3000, TV em /tv/ e celular em /play/
 ```
 
 Testes:
@@ -88,6 +94,8 @@ node backend/tools/load.ts         # carga no limite de salas; servidor com TRUS
 
 O `check:phones` joga em salas sem TV, com um celular em um Chromium atual, todos os jogos (cerca de 1 minuto).
 
+O `check:site` abre o site público do celular à TV e confere todos os endereços do `sitemap.xml`.
+
 O `check:party` joga uma festa inteira com 8 jogadores, ou 12 com `CHECK_PLAYERS=12`, no idioma de `CHECK_LANGUAGE` (`pt`, `en` ou `es`), com a TV no Chromium 68 e um celular em um Chromium atual. `CHECK_PART=1`, `2` ou `3` joga só uma das três partes, que podem rodar ao mesmo tempo.
 
 ## Estrutura
@@ -96,6 +104,7 @@ O `check:party` joga uma festa inteira com 8 jogadores, ou 12 com `CHECK_PLAYERS
 - `backend`: servidor das salas e as regras dos jogos. Tudo fica em memória.
 - `frontend/projects/tv`: tela da TV. Compatível a partir do Chromium 68 (LG webOS 5.x, 2020).
 - `frontend/projects/phone`: controle no celular.
+- `frontend/projects/site`: site público em HTML estático, sem JavaScript, nos três idiomas e com uma página por jogo. O `build:site` gera tudo a partir de `texts.mjs`, `games.mjs` e dos textos do app, com `sitemap.xml`, `robots.txt`, `llms.txt` e dados estruturados. Todo jogo novo precisa de uma entrada em `games.mjs`.
 - `frontend/projects/client`: conexão com a sala e componentes usados pelos dois.
 - `frontend/projects/client/games`: a miniatura de cada jogo, em SVG e com o nome do `GameId`. Todo jogo novo precisa da sua.
 - `frontend/projects/client/avatars`: avatares em SVG, do [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) da Microsoft (licença MIT em `LICENSE.txt`). O `bot.svg`, só dos robôs, é nosso.

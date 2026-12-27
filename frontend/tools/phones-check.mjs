@@ -63,7 +63,7 @@ async function showOnTv(code, page) {
     await tv.send('Page.addScriptToEvaluateOnNewDocument', {
       source: `localStorage.setItem('muvuki.language', '${language}')`,
     });
-    await tv.goto(ORIGIN);
+    await tv.goto(`${ORIGIN}/tv/`);
     await tv.waitFor(`!!document.querySelector('app-show-room input')`);
     if (shots) await tv.screenshot(join(shots, 'tv-home.png'));
     await tv.evaluate(`(() => {

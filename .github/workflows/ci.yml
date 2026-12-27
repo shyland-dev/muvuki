@@ -88,6 +88,8 @@ jobs:
       - run: npm run check:phones
         env:
           CHECK_LANGUAGE: ${{ matrix.language }}
+      - run: npm run check:site
+        if: matrix.language == 'pt'
 
   # Nome exigido pela proteção das branches: resume as festas e as salas de celular.
   party:

@@ -80,7 +80,8 @@
             "outputPath": {
               "base": "../dist/tv",
               "browser": ""
-            }
+            },
+            "baseHref": "/tv/"
           },
           "configurations": {
             "production": {
