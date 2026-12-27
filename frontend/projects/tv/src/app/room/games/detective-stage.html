@@ -1,0 +1,56 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.detective.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  @if (game().solution; as solution) {
+    <h1 class="headline">
+      {{ game().winners.length ? t.detectiveSolved : t.detectiveUnsolved }}
+    </h1>
+    <div class="solution">
+      @for (card of solution; track card) {
+        <span class="card">
+          <small>{{ t.detectiveKinds[$index] }}</small>
+          <strong>{{ t.detectiveCards[card] }}</strong>
+        </span>
+      }
+    </div>
+    <ul class="people">
+      @for (id of game().winners; track id) {
+        <li><mv-player [playerId]="id" /></li>
+      }
+    </ul>
+  } @else {
+    <h1 class="headline">
+      {{
+        game().phase === 'moving' ? t.detectiveSearching : t.detectiveVisit(game().visit, visits)
+      }}
+    </h1>
+    <div class="house">
+      @for (room of rooms; track room) {
+        <div [class]="'room room-' + room">
+          <strong>{{ t.detectiveCards[12 + room] }}</strong>
+          <span class="visitors">
+            @for (id of visitors(room); track id) {
+              <mv-player mini [playerId]="id" />
+            }
+          </span>
+        </div>
+      }
+    </div>
+    <p class="lead">
+      @if (game().phase === 'choosing') {
+        @for (id of game().players; track id) {
+          <mv-player mini [class.pending]="!game().chosen.includes(id)" [playerId]="id" />
+        }
+      }
+      @if (game().wrong.length) {
+        {{ t.detectiveWrong }}
+        @for (id of game().wrong; track id) {
+          <mv-player mini [playerId]="id" />
+        }
+      }
+    </p>
+  }
+</section>

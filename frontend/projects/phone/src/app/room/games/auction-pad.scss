@@ -1,0 +1,25 @@
+:host {
+  display: contents;
+}
+.bid {
+  margin-top: 0;
+  margin-bottom: 0;
+  color: var(--muvuki-accent-400);
+  font-size: calc(var(--shy-responsive-unit) * 38);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+.changes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+}
+.option {
+  padding-top: calc(var(--shy-responsive-unit) * 8);
+  padding-right: calc(var(--shy-responsive-unit) * 2);
+  padding-bottom: calc(var(--shy-responsive-unit) * 8);
+  padding-left: calc(var(--shy-responsive-unit) * 2);
+  font-size: calc(var(--shy-responsive-unit) * 12);
+  font-weight: 700;
+}

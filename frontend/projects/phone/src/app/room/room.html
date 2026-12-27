@@ -76,6 +76,14 @@
           <app-sumo-pad [game]="game" />
         } @else if (game.id === 'fleet') {
           <app-fleet-pad [game]="game" />
+        } @else if (game.id === 'tycoon') {
+          <app-tycoon-pad [game]="game" />
+        } @else if (game.id === 'auction') {
+          <app-auction-pad [game]="game" />
+        } @else if (game.id === 'detective') {
+          <app-detective-pad [game]="game" />
+        } @else if (game.id === 'treasure') {
+          <app-treasure-pad [game]="game" />
         } @else if (game.id === 'tug') {
           <app-tug-pad [game]="game" />
         } @else if (game.id === 'boss') {

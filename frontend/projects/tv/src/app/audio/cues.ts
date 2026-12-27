@@ -53,6 +53,8 @@ const TIMED = new Set([
   'choosing',
   'planning',
   'aiming',
+  'buying',
+  'bidding',
   'go',
 ]);
 
@@ -187,6 +189,18 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
       if (before.id !== 'ship' || after.round !== before.round) return [];
       if (after.hull < before.hull) return ['wrong'];
       return after.completed > before.completed ? ['right'] : [];
+    case 'tycoon':
+      if (after.phase !== before.phase) return [after.phase === 'moving' ? 'go' : 'turn'];
+      return grew((game) => (game.id === 'tycoon' ? game.ready.length : 0)) ? ['answer'] : [];
+    case 'auction':
+      return grew((game) => (game.id === 'auction' ? game.ready.length : 0)) ? ['answer'] : [];
+    case 'detective':
+      if (grew((game) => (game.id === 'detective' ? game.wrong.length : 0))) return ['wrong'];
+      if (after.phase !== before.phase) return [after.phase === 'moving' ? 'go' : 'turn'];
+      return grew((game) => (game.id === 'detective' ? game.chosen.length : 0)) ? ['answer'] : [];
+    case 'treasure':
+      if (grew((game) => (game.id === 'treasure' ? game.dug.length : 0))) return ['wrong'];
+      return grew((game) => (game.id === 'treasure' ? game.votes.length : 0)) ? ['vote'] : [];
     case 'domino':
       if (before.id !== 'domino' || after.step === before.step) return [];
       return [after.events.some(({ passed }) => passed) ? 'foul' : 'flip'];
@@ -297,6 +311,7 @@ function outcome(game: GameView): Cue {
       return game.won ? 'right' : 'boom';
     case 'maze':
     case 'silent':
+    case 'treasure':
     case 'ship':
       return game.won ? 'right' : 'boom';
     case 'conquest':
@@ -307,6 +322,10 @@ function outcome(game: GameView): Cue {
       return game.winner === null ? 'wrong' : 'right';
     case 'boss':
       return game.won ? 'right' : 'boom';
+    case 'auction':
+      return game.result?.winner ? 'right' : 'wrong';
+    case 'detective':
+      return game.winners.length ? 'right' : 'wrong';
     case 'sequence':
       return game.alive.length ? 'right' : 'wrong';
     case 'draw':

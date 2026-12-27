@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, mock, test } from 'node:test';
 import type {
+  AuctionView,
   ChoiceView,
   ClientMessage,
   CloseReason,
   ConquestView,
+  DetectiveView,
   DominoView,
   DuelView,
   ErrorCode,
@@ -25,7 +27,9 @@ import type {
   SilentView,
   SpiesView,
   SumoView,
+  TreasureView,
   TugView,
+  TycoonView,
   Vote,
 } from '@muvuki/shared';
 import {
@@ -40,9 +44,11 @@ import { giveAwards } from '../src/awards.ts';
 import { handTotal } from '../src/games/blackjack.ts';
 import { BLUFF_QUESTIONS } from '../src/games/bluff-questions.ts';
 import { placeShips } from '../src/games/fleet.ts';
+import { auctionWinner, clueFor } from '../src/games/auction.ts';
 import { landing, lineAt } from '../src/games/four.ts';
 import { buildMaze } from '../src/games/maze.ts';
 import { raceMoves } from '../src/games/race.ts';
+import { buildIsland, candidates } from '../src/games/treasure.ts';
 import { beats } from '../src/games/rps.ts';
 import { DRAW_WORDS } from '../src/games/draw-words.ts';
 import { QUESTIONS } from '../src/games/guess-questions.ts';
@@ -2068,4 +2074,143 @@ test('sea battle: each team only sees its own ships, and sinking them all wins',
   }
   assert.equal(view().phase, 'reveal');
   assert.equal(view().winner, 0);
+});
+
+const say = (peer: FakePeer, round: number, option: number) =>
+  peer.say({ type: 'game.action', action: { type: 'choose', round, option } });
+
+test('tycoon: lots are bought and pay rent, and money stays secret until the end', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('tycoon', players);
+  const view = (peer = screen) => peer.room.game as TycoonView;
+  assert.equal(view().yourMoney, null);
+  assert.deepEqual(view().yourSteps, []);
+  for (let turn = 0; turn < 400 && view().phase !== 'reveal'; turn++) {
+    for (const peer of players)
+      if (['choosing', 'buying'].includes(view().phase)) say(peer, view().step, 1);
+    if (view().phase !== 'reveal') assert.deepEqual(view().fortunes, []);
+    assert.ok(players.every((peer) => view(peer).yourMoney! >= 0));
+    mock.timers.tick(1_000);
+  }
+  assert.equal(view().phase, 'reveal');
+  assert.ok(view().cells.some((cell) => cell.owner));
+  assert.equal(view().fortunes.length, 3);
+  const [best] = view().fortunes;
+  assert.ok(view().fortunes.every(({ worth }) => worth <= best!.worth));
+});
+
+test('auction: equal bids cancel each other, and every clue is true', () => {
+  assert.equal(
+    auctionWinner(
+      new Map([
+        ['a', 50],
+        ['b', 50],
+        ['c', 20],
+        ['d', 5],
+      ]),
+    ),
+    'c',
+  );
+  assert.equal(
+    auctionWinner(
+      new Map([
+        ['a', 50],
+        ['b', 50],
+        ['c', 0],
+      ]),
+    ),
+    null,
+  );
+  for (let count = 0; count < 2_000; count++) {
+    const value = 5 * Math.floor(Math.random() * 21);
+    const clue = clueFor(value, Math.random);
+    if (clue.kind === 'between') assert.ok(clue.low <= value && value <= clue.high);
+    else if (clue.kind === 'over') assert.ok(value > clue.value);
+    else assert.ok(value < clue.value);
+  }
+});
+
+test('auction: bids are secret, limited by the money, and the winner pays', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('auction', players);
+  const view = (peer = screen) => peer.room.game as AuctionView;
+  assert.equal(view().yourClue, null);
+  say(players[0]!, 1, 105);
+  say(players[0]!, 1, 33);
+  assert.deepEqual(view().ready, []);
+  say(players[0]!, 1, 40);
+  assert.deepEqual(view().ready, ['p1']);
+  assert.equal(view().result, null);
+  assert.equal(view(players[1]).yourBid, null);
+  say(players[1]!, 1, 40);
+  say(players[2]!, 1, 10);
+  assert.equal(view().result!.winner, 'p3');
+  assert.deepEqual(
+    view().purses.map(({ money }) => money),
+    [110, 110, 90],
+  );
+});
+
+test('detective: visits only reveal innocent cards, and a right accusation closes the case', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('detective', players);
+  const view = (peer = screen) => peer.room.game as DetectiveView;
+  assert.deepEqual(view().yourKnown, []);
+  const known = new Set<number>();
+  const accuse = (peer: FakePeer, values: number[]) =>
+    peer.say({ type: 'game.action', action: { type: 'combo', round: view().step, values } });
+  // Uma acusação com carta já descartada está errada: quem erra não acusa de novo.
+  const innocent = view(players[2]).yourKnown[0]!;
+  accuse(
+    players[2]!,
+    [0, 1, 2].map((kind) => (Math.floor(innocent / 6) === kind ? innocent % 6 : 0)),
+  );
+  for (let turn = 0; turn < 400 && view().phase !== 'reveal'; turn++) {
+    if (view().phase === 'choosing') {
+      for (const peer of players) for (const card of view(peer).yourKnown) known.add(card);
+      const { visit, step } = view();
+      const left = Array.from({ length: 18 }, (_, card) => card).filter((card) => !known.has(card));
+      if (left.length === 3)
+        accuse(
+          players[0]!,
+          left.map((card) => card % 6),
+        );
+      players.forEach((peer, index) => say(peer, step, (visit + index * 2) % 6));
+      assert.equal(view().solution, null);
+    }
+    mock.timers.tick(1_000);
+  }
+  assert.equal(view().phase, 'reveal');
+  assert.deepEqual(view().wrong, ['p3']);
+  assert.ok(view().solution!.every((card) => !known.has(card)));
+  if (known.size === 15) assert.deepEqual(view().winners, ['p1']);
+});
+
+test('treasure: the clues only fit one place, whatever the number of players', () => {
+  for (const count of [2, 3, 5, 8, 12])
+    for (let turn = 0; turn < 40; turn++) {
+      const island = buildIsland(count, Math.random);
+      assert.deepEqual(candidates(island.facts, island), [island.treasure]);
+      assert.ok(island.facts.length >= count);
+    }
+});
+
+test('treasure: the clues are split between the phones, and the group digs together', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('treasure', players);
+  const view = (peer = screen) => peer.room.game as TreasureView;
+  assert.deepEqual(view().yourFacts, []);
+  assert.equal(view().treasure, null);
+  const facts = players.flatMap((peer) => view(peer).yourFacts);
+  const { terrain, landmarks } = view();
+  const [treasure] = candidates(facts, { terrain, landmarks });
+  const miss = terrain.findIndex((kind, cell) => kind !== 3 && cell !== treasure);
+  for (const peer of players) say(peer, view().step, miss);
+  assert.deepEqual(view().dug, [miss]);
+  assert.equal(view().shovels, 2);
+  const { step } = view();
+  for (const peer of players) say(peer, step, treasure!);
+  assert.equal(view().phase, 'reveal');
+  assert.equal(view().won, true);
+  assert.equal(view().treasure, treasure);
 });
