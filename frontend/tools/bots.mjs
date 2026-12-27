@@ -287,5 +287,5 @@ export function createBots({ port, language, problems, bots }) {
   /** Se nenhum simulado é o impostor, é o celular, que entrou primeiro. */
   const impostorId = () => secrets().find((secret) => secret.impostor)?.id ?? 'p1';
 
-  return { Bot, Guest, secrets, secretWord, impostorId };
+  return { Bot, Guest, secrets, secretWord, impostorId, words: WORDS };
 }

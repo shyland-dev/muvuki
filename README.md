@@ -88,7 +88,7 @@ node backend/tools/load.ts         # carga no limite de salas; servidor com TRUS
 
 O `check:phones` joga em salas sem TV, com um celular em um Chromium atual, todos os jogos que cabem nelas (cerca de 1 minuto).
 
-O `check:party` joga uma festa inteira com 8 jogadores, ou 12 com `CHECK_PLAYERS=12`, no idioma de `CHECK_LANGUAGE` (`pt`, `en` ou `es`), com a TV no Chromium 68 e um celular em um Chromium atual.
+O `check:party` joga uma festa inteira com 8 jogadores, ou 12 com `CHECK_PLAYERS=12`, no idioma de `CHECK_LANGUAGE` (`pt`, `en` ou `es`), com a TV no Chromium 68 e um celular em um Chromium atual. `CHECK_PART=1`, `2` ou `3` joga só uma das três partes, que podem rodar ao mesmo tempo.
 
 ## Estrutura
 
