@@ -30,6 +30,12 @@ export function turnOf(game: GameView, viewer: string | null): Turn | null {
       if (!table || table.waiting === null) return one(table?.turn ?? null);
       return { players: table.seats.filter((_, seat) => seat % 2 === table.waiting), team: null };
     }
+    case 'ludo': {
+      const table = game.tables.find(({ seats }) =>
+        seats.some(({ playerId }) => playerId === viewer),
+      );
+      return !table || table.phase === 'over' ? null : one(table.seats[table.turn]!.playerId);
+    }
     case 'bomb':
       return one(game.holder);
     case 'draw':
@@ -51,7 +57,8 @@ export function turnOf(game: GameView, viewer: string | null): Turn | null {
     case 'ultimate':
     case 'chess':
     case 'checkers':
-    case 'reversi': {
+    case 'reversi':
+    case 'mancala': {
       for (const { players, result, turn } of game.boards)
         if (result === null && viewer !== null && players.includes(viewer))
           return one(players[turn]);

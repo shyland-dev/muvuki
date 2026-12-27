@@ -1170,6 +1170,67 @@ try {
       return mine({ seats: others });
     };
 
+    // Ludo: o dado no aparelho, a escolha da peça e o fim, com todas as mesas
+    hold(true);
+    await play('ludo');
+    await stage('ludo-playing');
+    const ludo = bots[0].room.game;
+    const ludoTables = ludo.tables.map((table) => ({
+      ...table,
+      seats: table.seats.map((seat, index) => ({
+        ...seat,
+        tokens: [index ? 12 : 41, index ? 12 : 9],
+      })),
+    }));
+    // A mesa do dono, com a vez dele.
+    const ludoTable = ludoTables.findIndex(({ seats }) =>
+      seats.some(({ playerId }) => playerId === 'p1'),
+    );
+    const seatOf = (id) => ludoTables[ludoTable].seats.findIndex(({ playerId }) => playerId === id);
+    const withOwn = (change) => ludoTables.map((table, index) => (index === ludoTable ? { ...table, ...change } : { ...table, turn: 0, phase: 'moved', die: 4, move: null, options: [] })); // prettier-ignore
+    await showBoth({ ...ludo, tables: withOwn({ turn: seatOf('p1'), phase: 'moving', die: 6, options: [0, 1], move: null }) }, {}); // prettier-ignore
+    await device.waitFor(`document.querySelectorAll('.playable').length === 2`);
+    await stage('ludo-playing', undefined, 'ludo-pick');
+    await showBoth({ ...ludo, phase: 'reveal', remainingMs: 8_000, tables: ludoTables.map((table) => ({ ...table, phase: 'over', places: table.seats.map((_, seat) => seat) })) }, {}); // prettier-ignore
+    await stage('ludo-reveal');
+    hold(false);
+    await endGame();
+
+    // Mancala: uma jogada de verdade no aparelho e o fim com muitas sementes
+    hold(true);
+    await play('mancala');
+    await stage('mancala-playing');
+    const mancala = bots[0].room.game;
+    const pits = mancala.boards.map((board, index) => ({
+      ...board,
+      cells: [12, 0, 1, 3, 15, 2, 10 + index, 0, 1, 2, 3, 4, 5, 13],
+      last: 6,
+      again: index % 2 === 0,
+      captured: index % 2 ? 9 : 0,
+      turn: board.players.includes('p1') ? board.players.indexOf('p1') : 0,
+    }));
+    await showBoth({ ...mancala, boards: pits }, {});
+    await device.waitFor(`document.querySelectorAll('.pits button').length === 6`);
+    await stage('mancala-playing', undefined, 'mancala-busy');
+    await showBoth({ ...mancala, phase: 'reveal', remainingMs: 8_000, boards: pits.map((board, index) => ({ ...board, result: index % 3 ? 1 : 'draw', cells: [0, 0, 0, 0, 0, 0, 24, 0, 0, 0, 0, 0, 0, 24] })) }, {}); // prettier-ignore
+    await stage('mancala-reveal');
+    hold(false);
+    await endGame();
+
+    // Pênaltis: o chute e o pulo no aparelho, e todas as cobranças no painel
+    await play('penalty');
+    await stage('penalty-choosing');
+    await device.waitFor(`document.querySelectorAll('.zones button').length === 9`);
+    await device.evaluate(`document.querySelectorAll('.zones button')[4].click()`);
+    await device.evaluate(`document.querySelectorAll('.zones button')[8].click()`);
+    await stage('penalty-reveal');
+    const penalty = bots[0].room.game;
+    const kinds = ['goal', 'saved', 'missed'];
+    await showBoth({ ...penalty, shots: penalty.shots.map((shot, index) => ({ ...shot, kick: [3, 4, 2][index % 3], dive: [2, 1, 0][index % 3], result: kinds[index % 3] })) }, {}); // prettier-ignore
+    await sleep(shots ? 1_200 : 0);
+    await stage('penalty-reveal', undefined, 'penalty-results');
+    await endGame();
+
     // Presidente: a mesa cheia, a mão com muitos grupos e o fim da rodada
     hold(true);
     await play('president');

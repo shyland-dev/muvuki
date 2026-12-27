@@ -1,5 +1,5 @@
 import type { ColorCard, GameId, Localized, Sea, SuitCard } from '@muvuki/shared';
-import { FISH, superBoard, tableArt, type Art } from './guide-art';
+import { FISH, mancalaArt, superBoard, tableArt, type Art } from './guide-art';
 
 /** Uma situação do jogo: as peças, da esquerda para a direita, e o que acontece. */
 export interface Scene {
@@ -424,6 +424,90 @@ export const SCENES: Record<GameId, readonly Scene[]> = {
       'Com 11 pontos, vocês veem as cartas um do outro e escolhem jogar valendo 3 ou correr. Sem truco!',
       'At 11 points you see each other’s cards and choose to play for 3 or run. No truco!',
       'Con 11 puntos ven las cartas de su pareja y eligen jugar por 3 o huir. ¡Sin truco!',
+    ),
+  ],
+  ludo: [
+    say(
+      [dice([6]), '>', grid('0...')],
+      'Cada pessoa tem duas peças: uma já na rua e outra na base. Só o 6 tira a peça da base.',
+      'Everyone has two pieces: one on the road and one at base. Only a 6 brings it out.',
+      'Cada persona tiene dos piezas: una en la calle y otra en la base. Solo el 6 la saca.',
+    ),
+    yes(
+      [grid('0..1'), dice([3]), '>', grid('...0')],
+      'Caiu na casa de um rival? A peça dele volta para a base, e você joga de novo.',
+      'Landed on a rival? Their piece goes back to base, and you roll again.',
+      '¿Caíste sobre un rival? Su pieza vuelve a la base, y tiras otra vez.',
+    ),
+    no(
+      [grid('1..*'), dice([3]), '=', '?'],
+      'Nas casas com estrela ninguém é capturado: dá para dividir.',
+      'Nobody gets captured on star spaces: you share them.',
+      'En las casillas con estrella nadie es capturado: se comparten.',
+    ),
+    say(
+      [dice([6]), '=', dice([0])],
+      'Tirou 6? Joga de novo. Até três jogadas seguidas.',
+      'Rolled a 6? Roll again. Up to three in a row.',
+      '¿Sacaste 6? Tiras otra vez. Hasta tres seguidas.',
+    ),
+    yes(
+      [people(['1º', '2º'], 0)],
+      'Dê a volta, entre no caminho da sua cor e chegue ao centro. Quem levar as duas peças vence.',
+      'Go around, enter the lane of your color and reach the center. First to bring both pieces wins.',
+      'Da la vuelta, entra en el camino de tu color y llega al centro. Gana quien lleve las dos piezas.',
+    ),
+  ],
+  mancala: [
+    say(
+      [mancalaArt([4, 4, 0, 5, 5, 5, 1, 4, 4, 4, 4, 4, 4, 0], 6)],
+      'Toque em uma casa sua: as sementes caem uma a uma, para a direita. O seu depósito é o da direita.',
+      'Tap one of your pits: the seeds drop one by one to the right. Your store is on the right.',
+      'Toca una casilla tuya: las semillas caen una a una hacia la derecha. Tu depósito es el de la derecha.',
+    ),
+    yes(
+      [mancalaArt([4, 4, 0, 5, 5, 5, 1, 4, 4, 4, 4, 4, 4, 0], 6)],
+      'A última semente caiu no seu depósito? Jogue de novo!',
+      'Did the last seed land in your store? Play again!',
+      '¿La última semilla cayó en tu depósito? ¡Juega otra vez!',
+    ),
+    yes(
+      [mancalaArt([0, 1, 0, 3, 2, 0, 9, 2, 1, 4, 0, 5, 1, 8], 1)],
+      'A última caiu em uma casa sua que estava vazia? Você leva ela e as sementes da casa em frente.',
+      'Did it land in an empty pit of yours? You take it plus the seeds across from it.',
+      '¿Cayó en una casilla tuya que estaba vacía? Te llevas esa y las semillas de enfrente.',
+    ),
+    say(
+      [people(['26', '22'], 0)],
+      'Quando um lado esvazia, cada um guarda o que sobrou no seu. Quem tem mais sementes vence.',
+      'When one side is empty, each player keeps what is left on theirs. Most seeds wins.',
+      'Cuando un lado se vacía, cada uno guarda lo que quedó en el suyo. Gana quien tenga más semillas.',
+    ),
+  ],
+  penalty: [
+    yes(
+      [{ goal: { kick: 3, dive: 2, result: 'goal' } }],
+      'Chute baixo: entra se o goleiro pular para outro lado.',
+      'Low shot: it goes in if the keeper dives the other way.',
+      'Tiro bajo: entra si el portero se lanza a otro lado.',
+    ),
+    no(
+      [{ goal: { kick: 5, dive: 2, result: 'saved' } }],
+      'O goleiro acertou o lado de um chute baixo? Defendeu.',
+      'Did the keeper guess the side of a low shot? Saved.',
+      '¿El portero acertó el lado de un tiro bajo? Parada.',
+    ),
+    no(
+      [{ goal: { kick: 0, dive: 1, result: 'missed' } }],
+      'Chute alto: o goleiro não alcança, mas um em cada três vai por cima do gol.',
+      'High shot: the keeper cannot reach it, but one in three flies over the bar.',
+      'Tiro alto: el portero no llega, pero uno de cada tres se va por encima.',
+    ),
+    say(
+      [people(['+50', '+50'])],
+      'Na mesma rodada, você chuta contra uma pessoa e defende o chute de outra. Gol e defesa valem 50.',
+      'In the same round, you shoot against one person and keep goal against another. Goals and saves are worth 50.',
+      'En la misma ronda, disparas contra una persona y paras el tiro de otra. Gol y parada valen 50.',
     ),
   ],
   president: [

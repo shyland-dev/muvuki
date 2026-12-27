@@ -54,6 +54,12 @@
         @case ('sticks') {
           <app-sticks-stage [game]="game" />
         }
+        @case ('ludo') {
+          <app-ludo-stage [game]="game" />
+        }
+        @case ('penalty') {
+          <app-penalty-stage [game]="game" />
+        }
         @case ('blackjack') {
           <app-blackjack-stage [game]="game" />
         }
@@ -134,6 +140,9 @@
         }
         @case ('silent') {
           <app-silent-stage [game]="game" />
+        }
+        @case ('mancala') {
+          <app-pairs-stage [game]="game" />
         }
         @case ('four') {
           <app-pairs-stage [game]="game" />

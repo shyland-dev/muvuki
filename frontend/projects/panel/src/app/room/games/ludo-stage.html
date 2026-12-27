@@ -1,0 +1,35 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.ludo.name }}</span>
+</header>
+<section class="stage-center">
+  <div class="tables" [class.alone]="game().tables.length === 1">
+    @for (table of game().tables; track table.seats[0]!.playerId) {
+      <div class="match">
+        <mv-ludo-board [table]="table" />
+        <p class="news">
+          @if (table.places; as places) {
+            <mv-player [playerId]="table.seats[places[0]!]!.playerId" /> {{ t.yachtWon }}
+          } @else {
+            <mv-player [playerId]="table.seats[table.turn]!.playerId" />
+            @if (table.die; as die) {
+              <mv-die class="die" [value]="die" />
+            }
+            @if (table.phase !== 'moved') {
+              <mv-countdown [remainingMs]="table.remainingMs" />
+            } @else if (table.move?.hits?.length) {
+              {{ t.ludoHit }}
+            } @else if (!table.move) {
+              {{ t.ludoStuck }}
+            }
+          }
+        </p>
+        <p class="crew">
+          @for (seat of table.seats; track seat.playerId) {
+            <mv-player [playerId]="seat.playerId" [class.quiet]="$index !== table.turn" />
+          }
+        </p>
+      </div>
+    }
+  </div>
+</section>

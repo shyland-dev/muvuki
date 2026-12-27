@@ -33,6 +33,11 @@
       [playable]="isYourTurn()"
       (pick)="play($event)"
     />
+  } @else if (isMancala(board)) {
+    <p class="lead" role="status">
+      {{ news(board) || (isYourTurn() ? t.mancalaPick : t.mancalaScore) }}
+    </p>
+    <mv-mancala-board [board]="board" [playable]="isYourTurn()" (pick)="play($event)" />
   } @else {
     <mv-four-board [board]="board" [playable]="isYourTurn()" (pick)="play($event)" />
   }
@@ -46,6 +51,8 @@
       <mv-ultimate-board [board]="board" />
     } @else if (isTable(board)) {
       <mv-table-board [game]="table()" [board]="board" />
+    } @else if (isMancala(board)) {
+      <mv-mancala-board [board]="board" />
     } @else {
       <mv-four-board [board]="board" />
     }

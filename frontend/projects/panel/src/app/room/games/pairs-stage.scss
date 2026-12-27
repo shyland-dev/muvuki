@@ -39,6 +39,22 @@
   column-gap: calc(var(--shy-responsive-unit) * 14);
 }
 
+/* Mancala é baixo e comprido. */
+.boards.wide {
+  grid-auto-columns: calc(var(--shy-responsive-unit) * 250);
+}
+.boards.wide.one {
+  grid-auto-columns: calc(var(--shy-responsive-unit) * 420);
+}
+.boards.wide.many {
+  grid-template-columns: repeat(3, calc(var(--shy-responsive-unit) * 172));
+  row-gap: calc(var(--shy-responsive-unit) * 14);
+  column-gap: calc(var(--shy-responsive-unit) * 14);
+}
+.boards.wide.square {
+  grid-template-columns: repeat(2, calc(var(--shy-responsive-unit) * 220));
+}
+
 .match {
   display: grid;
   row-gap: calc(var(--shy-responsive-unit) * 5);

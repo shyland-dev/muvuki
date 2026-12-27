@@ -1,0 +1,87 @@
+:host {
+  display: contents;
+}
+
+.goals {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 9);
+
+  display: grid;
+  grid-template-columns: repeat(4, calc(var(--shy-responsive-unit) * 104));
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+  column-gap: calc(var(--shy-responsive-unit) * 22);
+  justify-content: center;
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  font-size: calc(var(--shy-responsive-unit) * 7.5);
+  list-style-type: none;
+}
+
+.some {
+  grid-template-columns: repeat(4, calc(var(--shy-responsive-unit) * 130));
+  row-gap: calc(var(--shy-responsive-unit) * 14);
+  column-gap: calc(var(--shy-responsive-unit) * 12);
+}
+
+.few {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 13);
+
+  grid-template-columns: repeat(2, calc(var(--shy-responsive-unit) * 172));
+  row-gap: calc(var(--shy-responsive-unit) * 8);
+  font-size: calc(var(--shy-responsive-unit) * 11);
+}
+
+li {
+  display: grid;
+  position: relative;
+  row-gap: calc(var(--shy-responsive-unit) * 2);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 3);
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+}
+
+/* O veredito espera a bola chegar. */
+.result {
+  position: absolute;
+  bottom: 3%;
+  left: 50%;
+  padding-right: calc(var(--shy-responsive-unit) * 6);
+  padding-left: calc(var(--shy-responsive-unit) * 6);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
+  background-color: #ffffff;
+  color: #1c1220;
+  font-size: calc(var(--shy-responsive-unit) * 12);
+  line-height: 1.3;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation-name: penalty-result;
+  animation-duration: 300ms;
+  animation-delay: 1000ms;
+  animation-fill-mode: backwards;
+}
+
+.goal {
+  background-color: #ffd23f;
+}
+
+@keyframes penalty-result {
+  from {
+    opacity: 0;
+  }
+}

@@ -3,19 +3,28 @@ import {
   Countdown,
   FourBoardView,
   I18n,
+  MancalaBoardView,
   PlayerChip,
   RoomSocket,
   TableBoardView,
   UltimateBoardView,
+  isMancala,
   isTable,
   isUltimate,
 } from '@muvuki/client';
-import type { DuelBoardView, PairBoard, TableView } from '@muvuki/shared';
+import type { DuelBoardView, MancalaBoard, PairBoard, TableView } from '@muvuki/shared';
 
 /** Jogos em duplas: todos os tabuleiros ao mesmo tempo, cada um com a moldura de quem está na vez. */
 @Component({
   selector: 'app-pairs-stage',
-  imports: [Countdown, FourBoardView, PlayerChip, TableBoardView, UltimateBoardView],
+  imports: [
+    Countdown,
+    FourBoardView,
+    MancalaBoardView,
+    PlayerChip,
+    TableBoardView,
+    UltimateBoardView,
+  ],
   templateUrl: './pairs-stage.html',
   styleUrl: './pairs-stage.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,11 +35,19 @@ export class PairsStage {
   private readonly socket = inject(RoomSocket);
   protected readonly isUltimate = isUltimate;
   protected readonly isTable = isTable;
+  protected readonly isMancala = isMancala;
   /** Só existe com um tabuleiro de Xadrez, Damas ou Reversi. */
   protected readonly table = computed(() => this.game().id as TableView['id']);
 
   /** Da vez ou, no fim, de quem venceu. */
   protected colorOf({ players, turn, result }: PairBoard): string {
     return result === 'draw' ? 'transparent' : this.socket.colorOf(players[result ?? turn]);
+  }
+
+  /** O que a última jogada de Mancala rendeu. */
+  protected news({ again, captured }: MancalaBoard): string {
+    const text = this.i18n.text();
+    if (again) return text.mancalaAgain;
+    return captured ? text.mancalaTook(captured) : '';
   }
 }
