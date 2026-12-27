@@ -1159,6 +1159,120 @@ try {
     hold(false);
     await endGame();
 
+    const mine = (game) =>
+      game.seats.map((seat, index) => (index ? seat : { ...seat, playerId: 'p1' }));
+    /** Troca os lugares para o dono ser o primeiro, sem repetir ninguém. */
+    const hostFirst = (game) => {
+      const [first] = game.seats;
+      const others = game.seats.map((seat) =>
+        seat.playerId === 'p1' ? { ...seat, playerId: first.playerId } : seat,
+      );
+      return mine({ seats: others });
+    };
+
+    // Presidente: a mesa cheia, a mão com muitos grupos e o fim da rodada
+    hold(true);
+    await play('president');
+    await stage('president-playing');
+    const president = bots[0].room.game;
+    const lines = hostFirst(president);
+    const last = lines.length - 1;
+    const ruling = {
+      ...president,
+      seats: lines.map((seat, index) => ({
+        ...seat,
+        cards: 18,
+        passed: index % 3 === 1,
+        last: index,
+      })),
+      turn: 'p1',
+      top: {
+        playerId: lines[last].playerId,
+        cards: Array.from({ length: 8 }, (_, i) => face(9, i % 4)),
+      },
+      yourHand: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 2].flatMap((rank) => [
+        face(rank, 0),
+        face(rank, 1),
+      ]),
+      yourSwap: {
+        playerId: lines[last].playerId,
+        gave: [face(3, 0), face(4, 1)],
+        got: [face(2, 0), face(14, 1)],
+      },
+      options: [],
+    };
+    await showBoth(
+      { ...ruling, yourHand: [], yourSwap: null },
+      { yourHand: ruling.yourHand, yourSwap: ruling.yourSwap, options: [120] },
+    );
+    await stage('president-playing', undefined, 'president-full');
+    // Com a mesa limpa, o aparelho pergunta quantas cartas.
+    await showBoth(
+      { ...ruling, top: null, yourHand: [], yourSwap: null },
+      { yourHand: ruling.yourHand, options: [0, 1, 8, 9] },
+    );
+    await device.evaluate(`document.querySelector('.group').click()`);
+    await device.waitFor(`document.querySelectorAll('.counts button').length === 2`);
+    await stage('president-playing', undefined, 'president-lead');
+    await showBoth({ ...ruling, phase: 'reveal', turn: null, yourHand: [], yourSwap: null, seats: ruling.seats.map((seat, place) => ({ ...seat, cards: 0, passed: false, place })) }, {}); // prettier-ignore
+    await stage('president-reveal');
+    hold(false);
+    await endGame();
+
+    // General: o aparelho guarda um dado, joga os outros e marca uma linha
+    await play('yacht');
+    await stage('yacht-playing');
+    await device.evaluate(`document.querySelector('.die').click()`);
+    await device.waitFor(`document.querySelector('.die').getAttribute('aria-pressed') === 'true'`);
+    await tap(t.yachtRoll(2));
+    await device.waitFor(`[...document.querySelectorAll('button')].some((item) => item.innerText.includes(${JSON.stringify(t.yachtRoll(1))}))`); // prettier-ignore
+    await device.evaluate(`document.querySelector('.line.good').click()`);
+    await stage('yacht-reveal', 60_000);
+    const yacht = bots[0].room.game;
+    await showBoth({ ...yacht, round: yacht.rounds, seats: yacht.seats.map((seat, index) => ({ ...seat, line: 6 + (index % 4), gained: 50, total: 240 - index })) }, {}); // prettier-ignore
+    await stage('yacht-reveal', undefined, 'yacht-end');
+    await endGame();
+
+    // Mentiroso: a aposta no aparelho e os dados abertos no painel
+    hold(true);
+    await play('liar');
+    await stage('liar-playing');
+    const liar = bots[0].room.game;
+    const table = hostFirst(liar).map((seat, index) => ({
+      ...seat,
+      count: 5,
+      bid: index ? { playerId: seat.playerId, count: 10 + index, face: 2 + (index % 5) } : null,
+    }));
+    const bid = table.at(-1).bid;
+    const betting = { ...liar, seats: table, total: table.length * 5, turn: 'p1', bid };
+    await showBoth({ ...betting, yourDice: [] }, { yourDice: [1, 3, 4, 6, 6] });
+    await device.waitFor(`document.querySelectorAll('.face').length === 5`);
+    await stage('liar-playing', undefined, 'liar-bet');
+    const result = { count: 9, doubterId: 'p1', winnerId: 'p1', loserId: bid.playerId };
+    await showBoth({ ...betting, phase: 'reveal', turn: null, result, seats: table.map((seat, index) => ({ ...seat, dice: [1, 2, 3 + (index % 4), 6, 6] })), yourDice: [] }, { yourDice: [1, 2, 3, 6, 6] }); // prettier-ignore
+    await stage('liar-reveal');
+    hold(false);
+    await endGame();
+
+    // Porrinha: esconder, dar o palpite entre todos os números e abrir as mãos
+    hold(true);
+    await play('sticks');
+    await stage('sticks-hiding');
+    const sticks = bots[0].room.game;
+    const circle = hostFirst(sticks).map((seat, index) => ({
+      ...seat,
+      ready: true,
+      guess: index ? index + 9 : null,
+      sticks: null,
+    }));
+    await showBoth({ ...sticks, phase: 'guessing', seats: circle, turn: 'p1', yourSticks: null }, { yourSticks: 2 }); // prettier-ignore
+    await device.waitFor(`document.querySelectorAll('.guess').length === ${PLAYERS * 3 + 1}`);
+    await stage('sticks-guessing');
+    await showBoth({ ...sticks, phase: 'reveal', turn: null, total: 17, seats: circle.map((seat, index) => ({ ...seat, guess: seat.guess ?? 17, sticks: index % 4, points: index ? 0 : 100 })), yourSticks: null }, { yourSticks: 0 }); // prettier-ignore
+    await stage('sticks-reveal');
+    hold(false);
+    await endGame();
+
     // Dominó: a mesa no painel e a mão no aparelho
     hold(true);
     await play('domino');

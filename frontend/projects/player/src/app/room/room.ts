@@ -37,6 +37,10 @@ import { GuessPad } from './games/guess-pad';
 import { GolfPad } from './games/golf-pad';
 import { TrucoPad } from './games/truco-pad';
 import { PokerPad } from './games/poker-pad';
+import { PresidentPad } from './games/president-pad';
+import { YachtPad } from './games/yacht-pad';
+import { LiarPad } from './games/liar-pad';
+import { SticksPad } from './games/sticks-pad';
 import { BlackjackPad } from './games/blackjack-pad';
 import { ChoicePad } from './games/choice-pad';
 import { LastCardPad } from './games/last-card-pad';
@@ -95,6 +99,10 @@ import { Watch } from './watch';
     GameIcon,
     ButtonComponent,
     BlackjackPad,
+    PresidentPad,
+    YachtPad,
+    LiarPad,
+    SticksPad,
     TrucoPad,
     GolfPad,
     PokerPad,

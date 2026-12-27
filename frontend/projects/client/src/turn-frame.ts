@@ -21,6 +21,9 @@ export function turnOf(game: GameView, viewer: string | null): Turn | null {
     case 'lastcard':
     case 'domino':
     case 'poker':
+    case 'president':
+    case 'liar':
+    case 'sticks':
       return one(game.turn);
     case 'truco': {
       const table = game.tables.find(({ seats }) => viewer !== null && seats.includes(viewer));

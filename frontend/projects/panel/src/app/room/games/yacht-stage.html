@@ -1,0 +1,17 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.yacht.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    @if (game().phase === 'playing') {
+      {{ t.yachtRolling }}
+    } @else if (game().round === game().rounds) {
+      <mv-player [playerId]="leader()" /> {{ t.yachtWon }}
+    } @else {
+      {{ t.roundOver }}
+    }
+  </h1>
+  <mv-yacht-table [game]="game()" />
+</section>

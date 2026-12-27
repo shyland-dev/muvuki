@@ -1,0 +1,17 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.sticks.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    @if (game().phase === 'hiding') {
+      {{ t.sticksHide }}
+    } @else if (game().turn; as turn) {
+      <mv-player [playerId]="turn" /> {{ t.sticksTurn }}
+    } @else {
+      {{ t.sticksTotal(game().total ?? 0) }}
+    }
+  </h1>
+  <mv-sticks-table [game]="game()" />
+</section>

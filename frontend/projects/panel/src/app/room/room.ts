@@ -34,6 +34,10 @@ import { GuessStage } from './games/guess-stage';
 import { GolfStage } from './games/golf-stage';
 import { TrucoStage } from './games/truco-stage';
 import { PokerStage } from './games/poker-stage';
+import { PresidentStage } from './games/president-stage';
+import { YachtStage } from './games/yacht-stage';
+import { LiarStage } from './games/liar-stage';
+import { SticksStage } from './games/sticks-stage';
 import { BlackjackStage } from './games/blackjack-stage';
 import { ChoiceStage } from './games/choice-stage';
 import { LastCardStage } from './games/last-card-stage';
@@ -90,6 +94,10 @@ import { ShowRoom } from './show-room';
     Logo,
     ButtonComponent,
     BlackjackStage,
+    PresidentStage,
+    YachtStage,
+    LiarStage,
+    SticksStage,
     TrucoStage,
     GolfStage,
     PokerStage,

@@ -1,0 +1,16 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.liar.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    @if (game().result; as result) {
+      {{ result.winnerId === result.doubterId ? t.liarLie : t.liarTruth }}
+      <mv-player [playerId]="result.winnerId" /> +100
+    } @else if (game().turn; as turn) {
+      <mv-player [playerId]="turn" /> {{ t.dominoTurn }}
+    }
+  </h1>
+  <mv-liar-table [game]="game()" />
+</section>
