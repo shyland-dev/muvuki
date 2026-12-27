@@ -69,9 +69,11 @@ export class BombGame extends Game {
   override advance(now: number): void {
     if (this.phase === 'playing') {
       for (const id of this.context.players) {
-        const points = id === this.holder ? 0 : this.roundPoints.get(id)! + SURVIVED;
+        const points =
+          id === this.holder
+            ? 0
+            : this.awardParts(id, { right: this.roundPoints.get(id)!, survived: SURVIVED });
         this.roundPoints.set(id, points);
-        this.award(id, points);
         this.tally.add(id, 'survived', id === this.holder ? 0 : 1, 1);
       }
       this.endRound();

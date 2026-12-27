@@ -157,18 +157,14 @@ export class StopGame extends Game {
     const valid = this.entries.filter((entry) => this.isValid(entry));
     for (const id of this.context.players) {
       const own = valid.filter((entry) => entry.authors.includes(id));
-      let points = 0;
+      let right = 0;
       for (const { topic, authors } of own) {
         const isAlone = valid.filter((entry) => entry.topic === topic).length === 1;
-        points += authors.length > 1 ? REPEATED : isAlone ? ONLY_ONE : UNIQUE;
+        right += authors.length > 1 ? REPEATED : isAlone ? ONLY_ONE : UNIQUE;
       }
       const isFirst = id === this.stopperId && own.length === TOPICS && this.context.speedBonus;
-      if (isFirst) {
-        points += 50;
-        this.tally.add(id, 'firsts', 1);
-      }
-      this.earned.set(id, points);
-      this.award(id, points);
+      if (isFirst) this.tally.add(id, 'firsts', 1);
+      this.earned.set(id, this.awardParts(id, { right, speed: isFirst ? 50 : 0 }));
       this.tally.add(id, 'right', own.length, TOPICS);
     }
   }

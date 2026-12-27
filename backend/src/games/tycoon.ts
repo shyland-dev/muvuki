@@ -226,7 +226,7 @@ export class TycoonGame extends Game {
     }
     const best = Math.max(1, ...this.context.players.map((id) => this.worth(id)));
     for (const id of this.context.players)
-      this.award(id, Math.round((BEST * this.worth(id)) / best));
+      this.award(id, Math.round((BEST * this.worth(id)) / best), 'money');
     this.endRound();
     this.frames = [this.frame()];
     this.phase = 'reveal';

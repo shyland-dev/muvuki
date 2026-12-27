@@ -125,6 +125,7 @@ export class MemoryGame extends Game {
     this.award(
       this.turn,
       solo ? Math.max(SOLO_MIN, SOLO_PAIR - this.misses * SOLO_MISS) : PER_PAIR,
+      'pairs',
     );
     if (this.owners.includes(null)) this.deadline = now + this.answerMs;
     else this.finish(now);

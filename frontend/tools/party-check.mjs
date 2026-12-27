@@ -1305,6 +1305,27 @@ try {
     await finishPuzzle('path');
     for (const bot of bots) bot.waits = false;
 
+    // Super Jogo da Velha: a moldura mostra de quem é a vez, no painel e no aparelho
+    for (const bot of bots) bot.waits = true;
+    await play('ultimate');
+    await stage('ultimate-playing');
+    assert(
+      await panel.evaluate(`!!document.querySelector('app-pairs-stage .table')`),
+      'each board must show whose turn it is',
+    );
+    for (const bot of bots) {
+      bot.waits = false;
+      bot.play(bot.room.game);
+    }
+    await device.evaluate(
+      `window.autoplay = setInterval(() => document.querySelector('mv-ultimate-board button')?.click(), 300)`,
+    );
+    await device.waitFor(`document.querySelectorAll('mv-ultimate-board .owner').length >= 2`);
+    await stage('ultimate-playing', undefined, 'ultimate-middle');
+    await stage('ultimate-reveal', 90_000);
+    await device.evaluate('clearInterval(window.autoplay)');
+    await endGame();
+
     // Telefone Desenhado: escrever, desenhar, descrever e escolher no álbum
     await play('telephone');
     await stage('telephone-working');
@@ -1777,6 +1798,9 @@ try {
     // Um torneio inteiro demora demais: o placar dele é este mesmo, com um torneio posto no estado.
     const games = ['quiz', 'rather', 'bluff', 'word', 'bomb', 'math', 'impostor'];
     for (const [index, name, hasTeams] of [
+      // Sem torneio, com a conta dos pontos de cada um.
+      [-1, 'results', false],
+      [-1, 'results', true],
       [1, 'results', false],
       [6, 'champion', false],
       [1, 'results', true],
@@ -1806,9 +1830,20 @@ try {
           ...player,
           team: hasTeams ? place % 2 : null,
         })),
-        results: { ...room.results, highlights },
+        results: {
+          ...room.results,
+          highlights,
+          points: room.players.map(({ id }) => ({
+            playerId: id,
+            parts: [
+              { reason: 'majority', points: 1_200 },
+              { reason: 'speed', points: 345 },
+              { reason: 'fooled', points: 150 },
+            ],
+          })),
+        },
         audienceResult: { right: 13, total: 20 },
-        tournament: { games, index, scores, rounds, highlights },
+        tournament: index < 0 ? null : { games, index, scores, rounds, highlights },
       };
       for (const [page, you] of [
         [panel, null],
@@ -1817,7 +1852,9 @@ try {
         await page.evaluate(
           `window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(JSON.stringify({ type: 'state', room: { ...state, you } }))} }))`,
         );
-      const title = JSON.stringify(index === 6 ? t.tournamentOver : t.tournamentScores);
+      const title = JSON.stringify(
+        index < 0 ? t.scoreboard : index === 6 ? t.tournamentOver : t.tournamentScores,
+      );
       for (const page of pages) await page.waitFor(`document.body.innerText.includes(${title})`);
       for (const page of pages)
         assert(

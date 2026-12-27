@@ -45,7 +45,7 @@ No aparelho de cada pessoa:
 
 <!-- jogos -->
 
-**52 jogos**, com nome e regras em três idiomas:
+**53 jogos**, com nome e regras em três idiomas:
 
 <details>
 <summary><b>Conversa e risada</b> (10)</summary>
@@ -96,20 +96,21 @@ No aparelho de cada pessoa:
 </details>
 
 <details>
-<summary><b>Tabuleiro e cartas</b> (10)</summary>
+<summary><b>Tabuleiro e cartas</b> (11)</summary>
 
-|                                                                              | Jogo                | Como é                                                        | Jogadores |
-| ---------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------- | --------- |
-| <img src="frontend/projects/client/games/memory.svg" alt="" width="40" />    | **Memória**         | Ache os pares virados para baixo.                             | 1 ou mais |
-| <img src="frontend/projects/client/games/lastcard.svg" alt="" width="40" />  | **Última Carta**    | Combine cor ou valor e fique sem cartas primeiro.             | 1 ou mais |
-| <img src="frontend/projects/client/games/blackjack.svg" alt="" width="40" /> | **Vinte e Um**      | Chegue perto de 21 e vença a banca.                           | 1 ou mais |
-| <img src="frontend/projects/client/games/tycoon.svg" alt="" width="40" />    | **Magnata**         | Compre a cidade e cobre aluguel de todos.                     | 2 ou mais |
-| <img src="frontend/projects/client/games/auction.svg" alt="" width="40" />   | **Leilão**          | Lances secretos por um baú misterioso.                        | 2 ou mais |
-| <img src="frontend/projects/client/games/detective.svg" alt="" width="40" /> | **Detetive**        | Quem levou o bolo, com quê e onde está?                       | 2 ou mais |
-| <img src="frontend/projects/client/games/race.svg" alt="" width="40" />      | **Corrida Maluca**  | Escolha quanto andar, sem repetir ninguém.                    | 2 ou mais |
-| <img src="frontend/projects/client/games/sumo.svg" alt="" width="40" />      | **Sumô**            | Programe seus passos e derrube os outros.                     | 2 ou mais |
-| <img src="frontend/projects/client/games/domino.svg" alt="" width="40" />    | **Dominó**          | Encaixe as peças nas pontas e acabe com a mão antes de todos. | 2 ou mais |
-| <img src="frontend/projects/client/games/four.svg" alt="" width="40" />      | **Quatro em Linha** | Um contra um, todas as duplas ao mesmo tempo.                 | 2 ou mais |
+|                                                                              | Jogo                    | Como é                                                        | Jogadores |
+| ---------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------- | --------- |
+| <img src="frontend/projects/client/games/memory.svg" alt="" width="40" />    | **Memória**             | Ache os pares virados para baixo.                             | 1 ou mais |
+| <img src="frontend/projects/client/games/lastcard.svg" alt="" width="40" />  | **Última Carta**        | Combine cor ou valor e fique sem cartas primeiro.             | 1 ou mais |
+| <img src="frontend/projects/client/games/blackjack.svg" alt="" width="40" /> | **Vinte e Um**          | Chegue perto de 21 e vença a banca.                           | 1 ou mais |
+| <img src="frontend/projects/client/games/tycoon.svg" alt="" width="40" />    | **Magnata**             | Compre a cidade e cobre aluguel de todos.                     | 2 ou mais |
+| <img src="frontend/projects/client/games/auction.svg" alt="" width="40" />   | **Leilão**              | Lances secretos por um baú misterioso.                        | 2 ou mais |
+| <img src="frontend/projects/client/games/detective.svg" alt="" width="40" /> | **Detetive**            | Quem levou o bolo, com quê e onde está?                       | 2 ou mais |
+| <img src="frontend/projects/client/games/race.svg" alt="" width="40" />      | **Corrida Maluca**      | Escolha quanto andar, sem repetir ninguém.                    | 2 ou mais |
+| <img src="frontend/projects/client/games/sumo.svg" alt="" width="40" />      | **Sumô**                | Programe seus passos e derrube os outros.                     | 2 ou mais |
+| <img src="frontend/projects/client/games/domino.svg" alt="" width="40" />    | **Dominó**              | Encaixe as peças nas pontas e acabe com a mão antes de todos. | 2 ou mais |
+| <img src="frontend/projects/client/games/four.svg" alt="" width="40" />      | **Quatro em Linha**     | Um contra um, todas as duplas ao mesmo tempo.                 | 2 ou mais |
+| <img src="frontend/projects/client/games/ultimate.svg" alt="" width="40" />  | **Super Jogo da Velha** | Nove jogos da velha dentro de um.                             | 2 ou mais |
 
 </details>
 

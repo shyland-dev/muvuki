@@ -162,7 +162,8 @@ export class DetectiveGame extends Game {
   private close(now: number): void {
     for (const [id, cards] of this.known) {
       const isRight = this.winners.includes(id);
-      this.award(id, isRight ? PER_CASE : cards.size * PER_CARD);
+      if (isRight) this.award(id, PER_CASE, 'win');
+      else this.award(id, cards.size * PER_CARD, 'clues');
       this.tally.add(id, 'right', isRight ? 1 : 0, 1);
     }
     this.endRound();

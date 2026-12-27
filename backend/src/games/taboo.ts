@@ -49,7 +49,7 @@ export class TabooGame extends Game {
     this.tally.add(this.speakerId, 'right', result === 'right' ? 1 : 0, 1);
     if (result === 'right') {
       this.hits[this.turn]++;
-      for (const id of this.sides[this.turn]) this.award(id, PER_WORD);
+      for (const id of this.sides[this.turn]) this.award(id, PER_WORD, 'right');
     }
     this.nextCard();
   }

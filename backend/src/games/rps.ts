@@ -130,7 +130,7 @@ export class RpsGame extends Game {
       pair.score[pair.winner]++;
       if (!this.isOver(pair)) continue;
       const [winner, loser] = pair.winner ? [...pair.players].reverse() : pair.players;
-      this.award(winner!, PER_PAIR);
+      this.award(winner!, PER_PAIR, 'win');
       this.tally.add(winner!, 'duels', 1, 1);
       this.tally.add(loser!, 'duels', 0, 1);
       this.crews.get(winner!)!.push(loser!, ...this.crews.get(loser!)!);
@@ -144,8 +144,8 @@ export class RpsGame extends Game {
     const [champion] = this.crews.keys();
     if (this.crews.size === 1) {
       this.champion = champion!;
-      this.award(champion!, PER_TITLE);
-      for (const fan of this.crews.get(champion!)!) this.award(fan, PER_FAN);
+      this.award(champion!, PER_TITLE, 'win');
+      for (const fan of this.crews.get(champion!)!) this.award(fan, PER_FAN, 'crowd');
       this.endRound();
       this.phase = 'reveal';
       this.deadline = now + REVEAL_MS;

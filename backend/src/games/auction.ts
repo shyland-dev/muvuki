@@ -127,7 +127,7 @@ export class AuctionGame extends Game {
           : Math.min(AUCTION.maxMoney, money + CHANGE),
       );
     if (this.winner) {
-      this.award(this.winner, this.value);
+      this.award(this.winner, this.value, 'money');
       this.tally.add(this.winner, 'bought', 1);
     }
     this.endRound();

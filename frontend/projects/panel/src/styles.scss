@@ -137,7 +137,7 @@ body {
   display: grid;
   grid-template-rows: repeat(4, auto);
   grid-auto-flow: column;
-  row-gap: calc(var(--shy-responsive-unit) * 6);
+  row-gap: calc(var(--shy-responsive-unit) * 4);
   column-gap: calc(var(--shy-responsive-unit) * 28);
   margin-top: 0;
   margin-bottom: 0;
@@ -159,13 +159,14 @@ body {
   }
 
   /* Linha própria, abaixo do nome e dos pontos. */
+  mv-point-parts,
   mv-highlights {
     --muvuki-highlight-size: calc(var(--shy-responsive-unit) * 8.5);
 
     grid-column-start: 1;
     grid-column-end: -1;
     max-width: calc(var(--shy-responsive-unit) * 270);
-    margin-top: calc(var(--shy-responsive-unit) * 2);
+    margin-top: calc(var(--shy-responsive-unit) * 1);
   }
 }
 
@@ -261,11 +262,17 @@ body {
       column-gap: calc(var(--shy-responsive-unit) * 5);
     }
 
+    mv-point-parts,
     mv-highlights {
       --muvuki-highlight-size: calc(var(--shy-responsive-unit) * 6.8);
 
       max-width: calc(var(--shy-responsive-unit) * 185);
       margin-top: calc(var(--shy-responsive-unit) * 1);
+    }
+
+    /* Só cabe uma linha por pessoa: fica a conta dos pontos. */
+    mv-point-parts + mv-highlights {
+      display: none;
     }
   }
 

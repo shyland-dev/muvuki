@@ -176,7 +176,7 @@ export class TreasureGame extends Game {
   private close(won: boolean, now: number): void {
     this.won = won;
     for (const id of this.context.players) {
-      if (won) this.award(id, PER_ISLAND + this.shovels * PER_SHOVEL);
+      if (won) this.award(id, PER_ISLAND + this.shovels * PER_SHOVEL, 'win');
       this.tally.add(id, 'right', won ? 1 : 0, 1);
     }
     this.endRound();

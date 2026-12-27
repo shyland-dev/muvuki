@@ -142,9 +142,8 @@ export class GroupsGame extends Game {
       const foundAll = (id: string) => this.progress.get(id)!.found.length === GROUPS;
       const bonuses = this.speedBonus(foundAll);
       for (const [id, { found }] of this.progress) {
-        const points = found.length * PER_GROUP + (bonuses.get(id) ?? 0);
-        this.earned.set(id, points);
-        this.award(id, points);
+        const right = found.length * PER_GROUP;
+        this.earned.set(id, this.awardParts(id, { right, speed: bonuses.get(id) ?? 0 }));
         this.tally.add(id, 'right', found.length, GROUPS);
       }
       this.noteFirst(foundAll);

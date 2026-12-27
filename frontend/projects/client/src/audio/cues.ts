@@ -1,5 +1,8 @@
-import type { FleetView, GameView, RoomView } from '@muvuki/shared';
+import type { FleetView, GameView, RoomView, FourView, UltimateView } from '@muvuki/shared';
 import type { Scene } from './tunes';
+
+const isPairs = (game: GameView): game is FourView | UltimateView =>
+  game.id === 'four' || game.id === 'ultimate';
 
 export type Cue =
   | 'join'
@@ -264,14 +267,11 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
       if (after.lives < before.lives) return ['wrong'];
       return after.pile.length && after.pile[0]!.value !== before.pile[0]?.value ? ['flip'] : [];
     case 'four':
-      if (
-        grew((game) =>
-          game.id === 'four' ? game.boards.filter((b) => b.result !== null).length : 0,
-        )
-      )
+    case 'ultimate':
+      if (grew((game) => (isPairs(game) ? game.boards.filter((b) => b.result !== null).length : 0)))
         return ['right'];
       return grew((game) =>
-        game.id === 'four' ? game.boards.reduce((total, { moves }) => total + moves, 0) : 0,
+        isPairs(game) ? game.boards.reduce((total, { moves }) => total + moves, 0) : 0,
       )
         ? ['flip']
         : [];

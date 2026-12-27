@@ -243,6 +243,12 @@ export const GAME_PAGES = {
     'Four in a row, with every pair playing at the same time and switching rivals each round. Nobody sits on the couch waiting for a turn.',
     'Cuatro en línea, con todas las parejas jugando a la vez y cambiando de rival en cada ronda. Nadie se queda en el sofá esperando su turno.',
   ],
+  ultimate: [
+    'board',
+    'Nove jogos da velha dentro de um maior: cada jogada decide em qual tabuleiro o rival joga depois. Parece brincadeira de papel, até você mandar o outro para o lugar errado.',
+    'Nine tic-tac-toes inside a bigger one: each move decides which board your rival plays next. It feels like a paper doodle until you send them to the wrong place.',
+    'Nueve tres en línea dentro de uno mayor: cada jugada decide en qué tablero juega después el rival. Parece un juego de papel, hasta que lo mandas al lugar equivocado.',
+  ],
   conquest: [
     'teams',
     'Um quiz com mapa: cada resposta certa vale território, e dá para roubar o do outro time. O conhecimento abre caminho, mas quem escolhe bem as casas é que vence.',

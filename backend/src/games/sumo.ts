@@ -149,7 +149,7 @@ export class SumoGame extends Game {
     if (target === null) {
       this.cells.delete(id);
       if (!pusher) return;
-      this.award(pusher, PER_PUSH);
+      this.award(pusher, PER_PUSH, 'hits');
       this.tally.add(pusher, 'pushed', 1);
       return;
     }
@@ -193,7 +193,8 @@ export class SumoGame extends Game {
     if (out.length && !this.cells.size) this.winners = out;
     else {
       const total = this.context.players.length;
-      for (const id of out) this.award(id, Math.round((PER_WIN * (total - before)) / total));
+      for (const id of out)
+        this.award(id, Math.round((PER_WIN * (total - before)) / total), 'survived');
     }
   }
 
@@ -207,7 +208,7 @@ export class SumoGame extends Game {
 
   private close(now: number): void {
     if (this.cells.size) this.winners = [...this.cells.keys()];
-    for (const id of this.winners) this.award(id, PER_WIN);
+    for (const id of this.winners) this.award(id, PER_WIN, 'win');
     this.endRound();
     this.frames = [this.frame()];
     this.phase = 'reveal';

@@ -52,7 +52,7 @@ export class TugGame extends Game {
     }
     const team = this.teamOf(playerId);
     this.rope += ((team ? 1 : -1) * PULL) / this.sides[team].length;
-    this.award(playerId, PER_PULL);
+    this.award(playerId, PER_PULL, 'right');
     this.tally.add(playerId, 'pulls', 1);
     if (Math.abs(this.rope) >= END - 0.01) this.advance(now);
   }
@@ -80,7 +80,7 @@ export class TugGame extends Game {
       this.winner = this.rope === 0 ? null : this.rope > 0 ? 1 : 0;
       if (this.winner !== null) {
         this.wins[this.winner]++;
-        for (const id of this.sides[this.winner]) this.award(id, PER_ROUND);
+        for (const id of this.sides[this.winner]) this.award(id, PER_ROUND, 'win');
       }
       this.endRound();
       this.phase = 'reveal';

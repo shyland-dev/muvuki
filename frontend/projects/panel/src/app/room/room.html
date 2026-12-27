@@ -13,6 +13,7 @@
     <mv-offline-players />
   }
   <mv-reactions />
+  <mv-turn-frame />
   @if (room.game; as game) {
     <main
       class="stage playing"
@@ -105,7 +106,10 @@
           <app-silent-stage [game]="game" />
         }
         @case ('four') {
-          <app-four-stage [game]="game" />
+          <app-pairs-stage [game]="game" />
+        }
+        @case ('ultimate') {
+          <app-pairs-stage [game]="game" />
         }
         @case ('conquest') {
           <app-conquest-stage [game]="game" />
@@ -276,6 +280,9 @@
               <span>{{ t.place(player.position) }} <mv-player [playerId]="player.id" /></span>
               <span>{{ i18n.signed(points(player.id)) }}</span>
               <span class="points">{{ player.score }}</span>
+              @if (!room.tournament) {
+                <mv-point-parts [playerId]="player.id" [from]="results.points" />
+              }
               <mv-highlights
                 [playerId]="player.id"
                 [from]="isOver ? room.tournament!.highlights : results.highlights"

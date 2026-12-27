@@ -141,8 +141,8 @@ export class DuelGame extends Game {
   private close(winner: Seat | null, now: number): void {
     this.winner = winner;
     if (winner !== null) {
-      this.award(this.duelists[winner], PER_WIN);
-      for (const [id, on] of this.bets) if (on === winner) this.award(id, PER_BET);
+      this.award(this.duelists[winner], PER_WIN, 'win');
+      for (const [id, on] of this.bets) if (on === winner) this.award(id, PER_BET, 'crowd');
     }
     this.duelists.forEach((id, seat) => this.tally.add(id, 'duels', seat === winner ? 1 : 0, 1));
     this.streak = winner === 0 ? this.streak + 1 : winner === 1 ? 1 : 0;

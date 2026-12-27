@@ -247,7 +247,8 @@ export class LastCardGame extends Game {
     this.winnerId = winnerId;
     for (const id of this.context.players) {
       const cards = this.hands.get(id)!.length;
-      this.award(id, id === winnerId ? WINNER : Math.max(0, 100 - PER_CARD * cards));
+      if (id === winnerId) this.award(id, WINNER, 'win');
+      else this.award(id, Math.max(0, 100 - PER_CARD * cards), 'hand');
       if (!cards) this.tally.add(id, 'emptyHand', 1);
       else this.tally.add(id, 'cardsLeft', cards);
     }

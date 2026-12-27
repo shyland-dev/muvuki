@@ -130,13 +130,12 @@ export class FriendsGame extends Game {
       if (isRight(id)) this.tally.add(id, 'averageTime', this.timeOf(id)!);
     }
     const entries = this.context.players.map((playerId) => {
-      const points =
+      const points = this.awardParts(
+        playerId,
         playerId === authorId
-          ? Math.round((KNOWN * known) / others.length)
-          : isRight(playerId)
-            ? CORRECT + (bonuses.get(playerId) ?? 0)
-            : 0;
-      this.award(playerId, points);
+          ? { known: Math.round((KNOWN * known) / others.length) }
+          : { right: isRight(playerId) ? CORRECT : 0, speed: bonuses.get(playerId) ?? 0 },
+      );
       const choice = this.choices.get(playerId) ?? null;
       return { playerId, choice, bet: null, timeMs: this.timeOf(playerId), points };
     });

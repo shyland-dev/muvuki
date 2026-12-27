@@ -126,9 +126,8 @@ export class WordGame extends Game {
     this.noteAnswers((id) => this.isSolved(id));
     for (const id of this.context.players) {
       const base = FIRST_TRY - PER_TRY * (this.tries.get(id)!.length - 1);
-      const points = this.isSolved(id) ? base + (bonuses.get(id) ?? 0) : 0;
-      this.roundPoints.set(id, points);
-      this.award(id, points);
+      const right = this.isSolved(id) ? base : 0;
+      this.roundPoints.set(id, this.awardParts(id, { right, speed: bonuses.get(id) ?? 0 }));
       if (this.isSolved(id)) this.tally.add(id, 'tries', this.tries.get(id)!.length);
     }
   }

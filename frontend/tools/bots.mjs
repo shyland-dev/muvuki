@@ -3,6 +3,7 @@ import { AVATARS } from '@muvuki/shared';
 import { WebSocket } from 'ws';
 import { solvePath } from './solve-path.mjs';
 import { solveQueens } from '../../backend/src/games/queens.ts';
+import { openCells } from '../../shared/src/protocol.ts';
 import { solveSuns } from '../../backend/src/games/suns.ts';
 
 /** A resposta de um quebra-cabeça, no formato de `cells`. */
@@ -65,6 +66,10 @@ export function createBots({ port, language, problems, bots }) {
       this.socket = new WebSocket(`ws://localhost:${PORT}/ws`, { origin: ORIGIN });
       this.socket.on('open', () => this.send(opening));
       this.socket.on('error', (error) => problems.push(`${BOTS[this.index]}: ${error.message}`));
+      // Sem isto, o simulado some da partida e o problema só aparece etapas depois.
+      this.socket.on('close', (code) => {
+        if (code === 1008) problems.push(`${BOTS[this.index]}: dropped for sending too much`);
+      });
       this.socket.on('message', (data) => {
         const message = JSON.parse(data);
         if (message.type === 'error') throw new Error(`${BOTS[this.index]}: ${message.code}`);
@@ -106,12 +111,14 @@ export function createBots({ port, language, problems, bots }) {
       const action = this.actionFor(game);
       if (!action) return;
       this.answered = step;
-      // Na bomba, responde no ritmo de uma pessoa: o servidor derruba quem manda mensagens demais.
+      // Nestes, responde no ritmo de uma pessoa: o servidor derruba quem manda mensagens demais.
       const delay = ['bomb', 'boss', 'conquest', 'duel', 'tug'].includes(game.id)
         ? game.lockedMs + 300
         : ['taboo', 'mimic', 'whoami'].includes(game.id)
           ? 1_500
-          : 0;
+          : game.id === 'ultimate'
+            ? 150
+            : 0;
       setTimeout(() => this.send({ type: 'game.action', action }), delay);
     }
 
@@ -216,6 +223,13 @@ export function createBots({ port, language, problems, bots }) {
             round: board.moves,
             option: open.includes(this.index % 7) ? this.index % 7 : open[0],
           };
+        }
+        case 'ultimate-playing': {
+          const board = game.boards.find((item) => item.players.includes(you));
+          if (this.waits || !board || board.result !== null) return null;
+          if (board.players[board.turn] !== you) return null;
+          const open = openCells(board);
+          return { type: 'choose', round: board.moves, option: open[this.index % open.length] };
         }
         case 'reflex-go':
           return { type: 'tap', round: game.round, reactionMs: 200 + this.index * 40 };
