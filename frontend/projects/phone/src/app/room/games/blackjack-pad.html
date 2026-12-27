@@ -30,3 +30,19 @@
     {{ hand().status === 'bust' ? t.overLimit : t.youStood }}
   </p>
 }
+@if (!socket.hasScreen() && game().hands.length > 1) {
+  <ol class="stack">
+    @for (item of game().hands; track item.playerId) {
+      @if (item.playerId !== you()) {
+        <li class="play">
+          <mv-player [playerId]="item.playerId" />
+          <span>
+            {{ item.status === 'bust' ? t.bust : item.total }}
+            {{ item.status === 'stand' && item.points === null ? t.stood : '' }}
+          </span>
+          <strong>{{ item.points === null ? '' : '+' + item.points }}</strong>
+        </li>
+      }
+    }
+  </ol>
+}

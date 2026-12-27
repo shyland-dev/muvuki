@@ -64,14 +64,37 @@ jobs:
           CHECK_LANGUAGE: ${{ matrix.language }}
           CHECK_PLAYERS: ${{ matrix.players }}
 
-  # Nome exigido pela proteção das branches: resume as três festas.
+  # Salas sem TV: cada jogo que cabe no celular, em um Chromium atual.
+  phones:
+    name: Phones in ${{ matrix.language }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        language: [pt, en, es]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check:phones
+        env:
+          CHECK_LANGUAGE: ${{ matrix.language }}
+
+  # Nome exigido pela proteção das branches: resume as festas e as salas de celular.
   party:
     name: Party (Chromium 68)
     if: always()
-    needs: party-language
+    needs: [party-language, phones]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - run: test "$RESULT" = success
+      - run: test "$PARTY $PHONES" = "success success"
         env:
-          RESULT: ${{ needs.party-language.result }}
+          PARTY: ${{ needs.party-language.result }}
+          PHONES: ${{ needs.phones.result }}

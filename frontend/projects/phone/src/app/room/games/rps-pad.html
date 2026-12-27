@@ -44,3 +44,22 @@
 } @else {
   <p class="secret">{{ t.rpsYouRest }}</p>
 }
+@if (!socket.hasScreen()) {
+  <ul class="stack">
+    @for (item of game().pairs; track item.players[0]) {
+      @if (item !== pair()) {
+        <li class="versus">
+          <mv-player [playerId]="item.players[0]" />
+          @if (item.hands[0] !== null) {
+            <mv-hand [hand]="item.hands[0]" />
+          }
+          <strong>{{ item.score[0] }} × {{ item.score[1] }}</strong>
+          @if (item.hands[1] !== null) {
+            <mv-hand [hand]="item.hands[1]" />
+          }
+          <mv-player [playerId]="item.players[1]" />
+        </li>
+      }
+    }
+  </ul>
+}

@@ -39,3 +39,36 @@ mv-color-pads {
   border-bottom-style: solid;
   border-bottom-color: var(--shy-color-border);
 }
+
+.bomb {
+  --muvuki-bomb-size: calc(var(--shy-responsive-unit) * 34);
+
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  justify-content: space-evenly;
+  padding-top: calc(var(--shy-responsive-unit) * 5);
+  padding-right: calc(var(--shy-responsive-unit) * 6);
+  padding-bottom: calc(var(--shy-responsive-unit) * 5);
+  padding-left: calc(var(--shy-responsive-unit) * 6);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 6);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
+  background-color: var(--shy-color-surface);
+}
+
+.bomb mv-glyph {
+  --muvuki-glyph-size: calc(var(--shy-responsive-unit) * 42);
+}
+
+.wire {
+  display: grid;
+  justify-items: center;
+  font-weight: 700;
+}
+
+.cord {
+  width: calc(var(--shy-responsive-unit) * 8);
+  height: calc(var(--shy-responsive-unit) * 36);
+}

@@ -12,6 +12,24 @@
     }
   </p>
   <p class="lead">{{ t.auctionMoney(money()) }}</p>
+  @if (!socket.hasScreen()) {
+    <p class="lead">
+      @if (result.value) {
+        {{ t.auctionWorth }} <strong>{{ result.value }}</strong>
+      } @else {
+        {{ t.auctionFake }}
+      }
+    </p>
+    <ol class="stack">
+      @for (item of result.bids; track item.playerId) {
+        <li class="play">
+          <mv-player [playerId]="item.playerId" />
+          <span>{{ item.playerId === result.winner ? t.auctionTook : '' }}</span>
+          <strong>{{ item.bid }}</strong>
+        </li>
+      }
+    </ol>
+  }
 } @else {
   <p class="lead">{{ t.auctionClue }}</p>
   @if (game().yourClue; as clue) {

@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, mock, test } from 'node:test';
 import type {
   AuctionView,
+  BossView,
   ChoiceView,
   ClientMessage,
   CloseReason,
   ConquestView,
   DetectiveView,
   DominoView,
+  DrawView,
   DuelView,
   ErrorCode,
   EscapeClue,
@@ -37,6 +39,7 @@ import {
   LANGUAGES,
   LIMITS,
   MEMORY_PAIRS,
+  REACTIONS,
   TOURNAMENT,
   type SeenQuestions,
 } from '@muvuki/shared';
@@ -2213,4 +2216,58 @@ test('treasure: the clues are split between the phones, and the group digs toget
   assert.equal(view().phase, 'reveal');
   assert.equal(view().won, true);
   assert.equal(view().treasure, treasure);
+});
+
+test('sala só de celulares: o dono cria, joga e os celulares recebem o que ficaria na TV', () => {
+  const host = new FakePeer(hub);
+  assert.equal(host.say({ type: 'room.create', name: 'Ana', avatar: 'fox', language: 'en' }), null);
+  const guests = ['Bia', 'Caio'].map((name) => {
+    const peer = new FakePeer(hub);
+    assert.equal(peer.say({ type: 'player.join', code: host.code, name, avatar: 'fox' }), null);
+    return peer;
+  });
+  const all = [host, ...guests];
+  assert.equal(host.room.hasScreen, false);
+  assert.equal(host.room.language, 'en');
+  assert.equal(host.room.players[0]!.host, true);
+
+  // Os jogos de tabuleiro precisam da TV.
+  for (const peer of all) peer.say({ type: 'vote', choice: 'race' });
+  assert.equal(host.room.leadingVote, null);
+
+  for (const peer of all) peer.say({ type: 'vote', choice: 'draw' });
+  for (const step of ['guide', 'playing']) {
+    for (const peer of all) peer.say({ type: 'ready', ready: true });
+    assert.equal(host.room.phase, step);
+  }
+  const game = host.room.game!;
+  assert.equal(game.id, 'draw');
+  const artist = all.find((peer) => peer.room.you === (game as DrawView).artistId)!;
+  const others = all.filter((peer) => peer !== artist);
+  const stroke = { color: 0, wide: false, points: [1, 1, 9, 9] };
+  artist.say({ type: 'game.action', action: { type: 'stroke', round: 1, isNew: true, stroke } });
+  assert.notEqual(artist.log.at(-1)!.type, 'stroke');
+  for (const peer of others) {
+    assert.equal(peer.log.at(-1)!.type, 'stroke');
+    assert.equal((peer.room.game as DrawView).word, null);
+  }
+  others[0]!.say({ type: 'react', reaction: REACTIONS[0]! });
+  assert.equal(artist.log.at(-1)!.type, 'reaction');
+
+  // Uma TV que entra devolve os celulares ao papel de controle.
+  const tv = new FakePeer(hub);
+  assert.equal(tv.say({ type: 'screen.join', code: host.code }), null);
+  assert.equal(host.room.hasScreen, true);
+  assert.deepEqual((others[0]!.room.game as DrawView).strokes, []);
+  assert.deepEqual((tv.room.game as DrawView).strokes, [stroke]);
+});
+
+test('chefão: sem TV, a cor do ataque aparece nos celulares', () => {
+  const host = new FakePeer(hub);
+  host.say({ type: 'room.create', name: 'Ana', avatar: 'fox' });
+  host.say({ type: 'vote', choice: 'boss' });
+  host.say({ type: 'ready', ready: true });
+  host.say({ type: 'ready', ready: true });
+  while (host.room.game!.phase !== 'defending') mock.timers.tick(1_000);
+  assert.notEqual((host.room.game as BossView).attackColor, null);
 });

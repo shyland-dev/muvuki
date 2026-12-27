@@ -6,11 +6,12 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { I18n, RoomSocket } from '@muvuki/client';
+import { I18n, PlayerChip, RoomSocket } from '@muvuki/client';
 import type { ReflexView } from '@muvuki/shared';
 
 @Component({
   selector: 'app-reflex-pad',
+  imports: [PlayerChip],
   templateUrl: './reflex-pad.html',
   styleUrl: './reflex-pad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,7 +19,7 @@ import type { ReflexView } from '@muvuki/shared';
 export class ReflexPad {
   readonly game = input.required<ReflexView>();
   protected readonly i18n = inject(I18n);
-  private readonly socket = inject(RoomSocket);
+  protected readonly socket = inject(RoomSocket);
   private readonly you = computed(() => this.socket.room()?.you ?? '');
   protected readonly phase = computed(() => this.game().phase);
   protected readonly tapped = computed(() => this.game().tapped.includes(this.you()));

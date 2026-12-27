@@ -71,3 +71,7 @@
     text-align: center;
   }
 }
+
+.misses span {
+  margin-right: calc(var(--shy-responsive-unit) * 6);
+}

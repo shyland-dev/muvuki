@@ -28,6 +28,7 @@ import {
 import { ButtonComponent } from '@shyland-dev/ui';
 import { HistoryPanel } from './history-panel';
 import { HousePanel } from './house-panel';
+import { InvitePanel } from './invite-panel';
 import { ReactionBar } from './reaction-bar';
 import { SettingsPanel } from './settings-panel';
 
@@ -40,6 +41,7 @@ import { SettingsPanel } from './settings-panel';
     Elapsed,
     HistoryPanel,
     HousePanel,
+    InvitePanel,
     PlayerChip,
     ReactionBar,
     SettingsPanel,
@@ -58,7 +60,10 @@ export class Lobby {
   protected readonly robotLevels = ROBOT_LEVELS;
   protected readonly maxPlayers = LIMITS.playersPerRoom;
   protected readonly languageNames = LANGUAGE_NAMES;
-  protected readonly games = computed(() => this.tally(GAMES));
+  /** Sem TV, só os jogos que cabem no celular. */
+  protected readonly games = computed(() =>
+    this.tally(GAMES.filter((game) => this.room().hasScreen || !game.screenOnly)),
+  );
   /** Aleatório e Torneio, separados dos jogos. */
   protected readonly specials = computed(() =>
     this.tally(SPECIAL_VOTES.map((id) => ({ ...CHOICES.find((choice) => choice.id === id)!, id }))),

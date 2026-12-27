@@ -9,6 +9,23 @@
 @if (game().won !== null) {
   <p class="secret">{{ game().won ? t.defuseWon : t.boom }}</p>
 } @else {
+  @if (!socket.hasScreen()) {
+    <div class="bomb">
+      <mv-bomb />
+      @if (game().current; as current) {
+        @if (current.kind === 'wires') {
+          @for (wire of current.wires; track $index) {
+            <span class="wire">
+              <span class="cord" [style.background-color]="'var(--muvuki-ink-' + wire + ')'"></span>
+              {{ $index + 1 }}
+            </span>
+          }
+        } @else {
+          <mv-glyph [symbol]="current.symbol" />
+        }
+      }
+    </div>
+  }
   @if (isOperator()) {
     <h1 class="secret">{{ t.defuseYou }}</h1>
     <p class="lead">{{ t.defuseTasks[game().current.kind] }}</p>

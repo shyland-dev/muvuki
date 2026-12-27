@@ -6,6 +6,9 @@
 @if (entry(); as entry) {
   <p class="lead">{{ t.wordWas }}</p>
   <h1 class="headline word">{{ game().word }}</h1>
+  @if (!socket.hasScreen()) {
+    <mv-drawing class="paper" [strokes]="game().strokes" />
+  }
   <p class="secret">{{ t.points(entry.points) }}</p>
 } @else if (isArtist()) {
   <h1 class="headline word">{{ game().word }}</h1>
@@ -42,6 +45,16 @@
 } @else {
   <p class="lead">{{ t.drawingNow }} <mv-player [playerId]="game().artistId" /></p>
   <h1 class="headline word blanks">{{ game().blanks }}</h1>
+  @if (!socket.hasScreen()) {
+    <mv-drawing class="paper" [strokes]="game().strokes" />
+    @if (game().misses.length) {
+      <p class="lead misses">
+        @for (miss of game().misses.slice(0, 3); track $index) {
+          <span><mv-player mini [playerId]="miss.playerId" /> {{ miss.text }}</span>
+        }
+      </p>
+    }
+  }
   @if (isSolved()) {
     <p class="secret">{{ t.gotItRight }}</p>
     <p class="lead">{{ t.waitingOthers }}</p>

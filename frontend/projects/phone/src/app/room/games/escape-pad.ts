@@ -1,10 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { ComboValue, Countdown, Glyph, I18n, Ink, RoomSocket, resetOn } from '@muvuki/client';
+import {
+  ComboValue,
+  Countdown,
+  Glyph,
+  I18n,
+  Ink,
+  PlayerChip,
+  RoomSocket,
+  resetOn,
+} from '@muvuki/client';
 import { ESCAPE_SIZES, type EscapeView } from '@muvuki/shared';
 
 @Component({
   selector: 'app-escape-pad',
-  imports: [ComboValue, Countdown, Glyph, Ink],
+  imports: [ComboValue, Countdown, Glyph, Ink, PlayerChip],
   templateUrl: './escape-pad.html',
   styleUrl: './escape-pad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -12,7 +21,7 @@ import { ESCAPE_SIZES, type EscapeView } from '@muvuki/shared';
 export class EscapePad {
   readonly game = input.required<EscapeView>();
   protected readonly i18n = inject(I18n);
-  private readonly socket = inject(RoomSocket);
+  protected readonly socket = inject(RoomSocket);
   private readonly size = computed(() => ESCAPE_SIZES[this.game().lock.kind]);
   /** O que já foi montado. Recomeça a cada cadeado. */
   protected readonly values = resetOn<readonly number[]>(

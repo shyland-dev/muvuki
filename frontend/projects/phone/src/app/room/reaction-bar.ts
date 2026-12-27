@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { I18n, RoomSocket } from '@muvuki/client';
 import { REACTIONS, REACTION_GAP_MS, type Reaction } from '@muvuki/shared';
 
-/** Reações que aparecem na TV. */
+/** Reações que aparecem na TV ou, sem ela, em todos os celulares. */
 @Component({
   selector: 'app-reaction-bar',
   template: `

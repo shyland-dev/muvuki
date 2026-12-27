@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { PlayerChip, REACTION_MS, RoomSocket } from '@muvuki/client';
+import { PlayerChip } from './player-chip';
+import { REACTION_MS, RoomSocket } from './room-socket';
 
-/** Reações dos celulares, que sobem pela TV. Só `transform` e `opacity`, leves para as TVs antigas. */
+/** Reações que sobem pela tela: na TV ou, sem ela, em cada celular. Só `transform` e `opacity`, leves para as TVs antigas. */
 @Component({
-  selector: 'app-reactions',
+  selector: 'mv-reactions',
   imports: [PlayerChip],
   template: `
     @for (item of socket.reactions(); track item.id) {

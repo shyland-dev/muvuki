@@ -12,7 +12,7 @@ export const en: Messages = {
   errors: {
     unreachable: 'Could not connect. Check your internet and try again.',
     invalid_message: 'Something went wrong. Try again.',
-    room_not_found: 'Room not found. Check the code on the TV.',
+    room_not_found: 'Room not found. Check the code.',
     room_full: 'The room is full.',
     screens_full: 'This room already has the maximum number of screens.',
     name_taken: 'Someone in the room already has that nickname.',
@@ -36,10 +36,16 @@ export const en: Messages = {
   onPhone: 'On your phone?',
   enterRoom: 'Join a room',
   roomCode: 'Room code',
-  roomCodeHint: 'It is on the TV, below the QR code',
+  roomCodeHint: 'It is on the TV or in the invite you received',
   nickname: 'Your nickname',
   avatar: 'Your avatar',
   join: 'Join',
+  createHere: 'Create a phones-only room',
+  createHereHint: 'No TV: everyone plays on their own device, together or far apart.',
+  or: 'or',
+  invite: 'Invite friends',
+  inviteHint: 'Send the link or show the QR code. Everyone plays on their own device.',
+  inviteCopied: 'Link copied!',
   avatars: {
     octopus: 'octopus',
     fox: 'fox',
@@ -156,7 +162,7 @@ export const en: Messages = {
   teams: ['Pink Team', 'Lime Team'],
   teamAverage: 'Average points per team',
   yourTeam: 'Pick your team',
-  react: 'React on the TV',
+  react: 'React',
   reactions: {
     laugh: 'laugh',
     love: 'heart',
@@ -180,7 +186,7 @@ export const en: Messages = {
   upNext: (game: string) => `Up next: ${game}`,
   endTournament: 'End tournament',
   gameRunning: 'Game in progress',
-  watchTv: 'Follow along on the TV. You will join the next game.',
+  watchTv: 'You will join the next game.',
   highlights: {
     place: (_, count) => `#${count} in this game`,
     gamesWon: (_, count) => `won ${plural(count, 'game', 'games')}`,
@@ -410,7 +416,8 @@ export const en: Messages = {
   tugLostYou: 'The other team won the round.',
   // Perguntas da casa
   houseTitle: (count) => `House questions (${count})`,
-  houseHint: 'They are stored only on this TV. With three or more, the game can be voted.',
+  houseHint:
+    'They are stored only on the device that created the room. With three or more, the game can be voted.',
   housePresenter: 'You wrote the questions: now just present!',
   houseAdd: 'Add question',
   houseWrong: 'Wrong answer',
@@ -456,7 +463,7 @@ export const en: Messages = {
   duelStreak: (count) => `has won ${count} in a row!`,
   duelYou: 'You are in the duel!',
   duelAgainst: 'Against',
-  duelWatch: 'Watch the duel on the TV!',
+  duelWatch: 'Watch the duel!',
   duelCheer: 'Cheer for',
   duelBetRight: 'You bet right!',
   duelBetWrong: 'Not this time.',
@@ -537,7 +544,7 @@ export const en: Messages = {
   fleetDraw: 'Both seas are empty!',
   fleetTarget: 'Enemy sea',
   fleetOwn: 'Your sea',
-  fleetSent: 'Shots ready! Watch the TV.',
+  fleetSent: 'Shots ready!',
   fleetLeft: (count) => plural(count, 'ship', 'ships'),
   fleetYours: (count) => `Aim at the enemy sea: ${plural(count, 'shot', 'shots')}`,
   // Magnata
@@ -576,7 +583,7 @@ export const en: Messages = {
   auctionBetween: (low, high) => `Worth ${low} to ${high}`,
   auctionOver: (value) => `Worth more than ${value}`,
   auctionUnder: (value) => `Worth less than ${value}`,
-  auctionSent: (value) => `Bid of ${value} sent! Watch the TV.`,
+  auctionSent: (value) => `Bid of ${value} sent!`,
   auctionBid: (value) => `Bid ${value}`,
   // Detetive
   detectiveKinds: ['Who?', 'With what?', 'Where?'],
@@ -699,7 +706,7 @@ export const en: Messages = {
   bossEnergy: 'Team energy',
   bossHint: 'Answer on your phones: every right answer hurts it!',
   bossDefend: 'Block it! Tap the color',
-  bossLook: 'Look at the TV and tap the color of the attack!',
+  bossLook: 'Tap the color of the attack!',
   bossBlocked: 'Choice made. Waiting for the others.',
   bossWon: 'Boss defeated!',
   bossNext: 'A stronger one is coming.',
@@ -774,7 +781,7 @@ export const en: Messages = {
   roundCount: (count) => plural(count, 'round', 'rounds'),
   guides: {
     guess: [
-      'The TV shows a question whose answer is a number.',
+      'You get a question whose answer is a number.',
       'Send your guess on your phone. Nobody sees it.',
       'The closer, the more points. On a tie, the first one sent wins.',
     ],
@@ -824,12 +831,12 @@ export const en: Messages = {
       'Talk and vote. Once found, the impostor can still guess the word.',
     ],
     likely: [
-      'The TV shows a sentence.',
+      'You get a sentence.',
       'Vote for whoever fits it best. You can vote for yourself.',
       'Whoever voted with the majority scores.',
     ],
     truth: [
-      'The TV shows a statement.',
+      'You get a statement.',
       'Pick how sure you are, then tap True or False.',
       'Being surer pays more, but mistakes cost points.',
     ],
@@ -860,16 +867,16 @@ export const en: Messages = {
     ],
     draw: [
       'One player at a time gets a word and draws it on the phone with a finger.',
-      'The TV shows the drawing. The others type as many guesses as they want.',
+      'Everyone sees the drawing. The others type as many guesses as they want.',
       'The sooner you get it, the more you earn. The artist earns for every right guess.',
     ],
     friends: [
       'On your phone, write a question about yourself, the right answer and two wrong ones.',
-      'One question at a time shows on the TV, and the others answer.',
+      'One question shows at a time, and the others answer.',
       'Right answers score, and so does being well known.',
     ],
     defuse: [
-      'The TV shows the bomb. Each phone has only a piece of the manual.',
+      'Everyone sees the bomb. Each phone has only a piece of the manual.',
       'Whoever presses the buttons has no answer: the others look it up and shout.',
       'Each mistake costs 10 seconds. Solve everything before time runs out.',
     ],
@@ -884,7 +891,7 @@ export const en: Messages = {
       'Right answers score, and faster ones score more.',
     ],
     escape: [
-      'You are locked in! The TV shows one lock at a time.',
+      'You are locked in! Open one lock at a time.',
       'Each clue is on a single phone. Read them aloud and put them together.',
       'Anyone can open it. Each mistake takes 15 seconds off the clock.',
     ],
@@ -964,7 +971,7 @@ export const en: Messages = {
       'Are you sure? Accuse! A wrong accusation is your last.',
     ],
     treasure: [
-      'The island is on the TV. Each phone has different clues.',
+      'Everyone sees the same island, but each phone has different clues.',
       'Read them out loud: together, they only fit one place.',
       'Vote where to dig. You have three shovels, and spares are points.',
     ],
@@ -976,7 +983,7 @@ export const en: Messages = {
     boss: [
       'You all play on the same team, against a giant robot.',
       'Right answers on the phone hurt it. Wrong ones cost the team energy.',
-      'When it attacks, the TV shows a color. Everyone taps it to block.',
+      'When it attacks, a color shows up. Everyone taps it to block.',
     ],
     bomb: [
       'Someone starts with the bomb. Nobody knows when it goes off.',

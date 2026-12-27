@@ -21,7 +21,7 @@ import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-de
 export class WordPad {
   readonly game = input.required<WordView>();
   protected readonly i18n = inject(I18n);
-  private readonly socket = inject(RoomSocket);
+  protected readonly socket = inject(RoomSocket);
   protected readonly you = computed(() => this.socket.room()?.you ?? '');
   protected readonly length = WORD_LENGTH;
   protected readonly maxTries = WORD_TRIES;

@@ -113,8 +113,11 @@ export class BossGame extends Game {
       life: this.life,
       maxLife: this.maxLife,
       energy: Math.ceil(this.energy),
-      // Quem está no celular precisa olhar para a TV.
-      attackColor: viewer === null && this.phase === 'defending' ? this.attackColor : null,
+      // Com uma TV na sala, quem está no celular precisa olhar para ela.
+      attackColor:
+        this.phase === 'defending' && (viewer === null || !this.context.hasScreen())
+          ? this.attackColor
+          : null,
       defended: [...this.defenses.keys()],
       step: fighter ? this.stepOf(viewer!) : 0,
       challenge: fighter && isFighting ? challengeOf(fighter.question) : null,
