@@ -6,7 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { buildQr } from '@muvuki/client';
+import { EffectsMode, buildQr, measureFps } from '@muvuki/client';
 import { BadgeComponent, ButtonComponent, CardComponent, ProgressComponent } from '@shyland-dev/ui';
 
 type SocketState = 'connecting' | 'ok' | 'failed';
@@ -16,6 +16,18 @@ const SOCKET_LABELS: Record<SocketState, string> = {
   ok: 'ok',
   failed: 'falhou',
 };
+
+const SOCKET_TIMEOUT_MS = 10_000;
+
+function canStore(): boolean {
+  try {
+    localStorage.setItem('muvuki.compat', '1');
+    localStorage.removeItem('muvuki.compat');
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /** Página de diagnóstico: mostra na própria tela o que funciona no navegador dela. */
 @Component({
@@ -33,10 +45,33 @@ export class CompatPage {
   protected readonly seconds = signal(0);
   protected readonly clicks = signal(0);
   protected readonly socket = signal<SocketState>('connecting');
-  protected readonly socketLabel = computed(() => SOCKET_LABELS[this.socket()]);
+  /** Código de fechamento da conexão que não abriu. */
+  protected readonly closeCode = signal<number | null>(null);
+  protected readonly socketLabel = computed(
+    () => SOCKET_LABELS[this.socket()] + (this.closeCode() ? ` (${this.closeCode()})` : ''),
+  );
+  protected readonly fps = signal<number | null>(null);
+  protected readonly effects = inject(EffectsMode);
+  protected readonly storage = canStore() ? 'ok' : 'bloqueado';
+  protected readonly hardware = `${navigator.hardwareConcurrency} núcleos, ${
+    (navigator as { deviceMemory?: number }).deviceMemory ?? '?'
+  } GB`;
   protected readonly progress = computed(() => (this.seconds() * 10) % 110);
   protected readonly players = [1, 2, 3, 4, 5, 6, 7, 8];
-  protected readonly qr = buildQr(location.href);
+  /** O resultado inteiro, para ler com o celular e mandar a quem vai investigar. */
+  protected readonly qr = computed(() =>
+    buildQr(
+      [
+        `Muvuki: ${document.querySelector<HTMLMetaElement>('meta[name="release"]')?.content ?? 'dev'}`,
+        `WebSocket: ${this.socketLabel()}`,
+        `Storage: ${this.storage === 'ok'}`,
+        `CPU: ${navigator.hardwareConcurrency}, RAM: ${(navigator as { deviceMemory?: number }).deviceMemory ?? '?'}`,
+        `FPS: ${this.fps() ?? '?'}, light: ${this.effects.isLight()}`,
+        `Screen: ${this.viewport()}`,
+        this.userAgent.slice(0, 250),
+      ].join('\n'),
+    ),
+  );
 
   constructor() {
     const timer = setInterval(() => this.seconds.update((value) => value + 1), 1000);
@@ -48,10 +83,20 @@ export class CompatPage {
     );
     socket.onopen = () => socket.send('ping');
     socket.onmessage = () => this.socket.set('ok');
-    socket.onerror = () => this.socket.set('failed');
+    socket.onclose = ({ code }) => {
+      if (this.socket() === 'ok') return;
+      this.socket.set('failed');
+      this.closeCode.set(code);
+    };
+    // Presa em `connecting`, a conexão não dá erro nenhum.
+    const giveUp = setTimeout(() => {
+      if (this.socket() === 'connecting') this.socket.set('failed');
+    }, SOCKET_TIMEOUT_MS);
+    void measureFps().then((fps) => this.fps.set(fps && Math.round(fps)));
 
     inject(DestroyRef).onDestroy(() => {
       clearInterval(timer);
+      clearTimeout(giveUp);
       removeEventListener('resize', onResize);
       socket.close();
     });

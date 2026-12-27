@@ -359,5 +359,5 @@
     <app-lobby [room]="room" />
   }
 } @else {
-  <app-join-form [code]="code()" />
+  <app-join-form [code]="code()" [isNew]="isNew() ?? false" />
 }

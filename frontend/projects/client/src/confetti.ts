@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { EffectsMode } from './effects-mode';
 
 /** Chuva de confete de uma vitória. Só `transform` e `opacity`, leves para as TVs antigas. */
 @Component({
   selector: 'mv-confetti',
   template: `
-    @for (piece of pieces; track $index) {
+    @for (piece of effects.isLight() ? [] : pieces; track $index) {
       <span
         [style.left.%]="piece.left"
         [style.animation-delay.ms]="piece.delay"
@@ -54,6 +55,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Confetti {
+  protected readonly effects = inject(EffectsMode);
   protected readonly pieces = Array.from({ length: 36 }, (_, index) => ({
     left: Math.random() * 98,
     delay: Math.random() * 1_200,

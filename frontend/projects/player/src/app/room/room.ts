@@ -148,6 +148,7 @@ import { ReactionBar } from './reaction-bar';
 export class RoomPage {
   /** Código do QR Code, na URL. */
   readonly code = input<string>();
+  readonly isNew = input<boolean>();
   protected readonly i18n = inject(I18n);
   protected readonly socket = inject(RoomSocket);
   protected readonly error = computed(() => {

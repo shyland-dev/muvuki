@@ -98,7 +98,7 @@ import { I18n } from './i18n/i18n';
     }
     @keyframes four-drop {
       from {
-        transform: translateY(-60px);
+        transform: translateY(-100%);
       }
     }
     @keyframes four-blink {

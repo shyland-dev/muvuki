@@ -66,6 +66,8 @@ jobs:
           CHECK_LANGUAGE: ${{ matrix.language }}
           CHECK_PLAYERS: ${{ matrix.players }}
           CHECK_PART: ${{ matrix.part }}
+      - run: npm run check:weak-tv
+        if: matrix.language == 'en' && matrix.part == 1
 
   # Salas sem painel: cada jogo que cabe em um celular, em um Chromium atual.
   no-panel:

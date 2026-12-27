@@ -15,8 +15,8 @@ import type {
 /** Papel deste app: decide a mensagem de retomada e onde a sessão fica guardada. */
 export const CLIENT_ROLE = new InjectionToken<'screen' | 'player'>('CLIENT_ROLE');
 
-/** Além dos erros do servidor, o de nem conseguir falar com ele. */
-export type ClientError = ErrorCode | 'unreachable';
+/** Além dos erros do servidor: sem falar com ele, ou com a página abrindo e só a conexão da sala bloqueada. */
+export type ClientError = ErrorCode | 'unreachable' | 'socket_blocked';
 
 interface Session {
   readonly code: string;
@@ -29,6 +29,10 @@ const HOUSE_KEY = 'muvuki.house';
 export const REACTION_MS = 3_500;
 const REACTIONS_SHOWN = 16;
 const RETRY_MS = [500, 1_000, 2_000, 4_000, 8_000];
+/** Tentativas da primeira conexão antes de avisar que ela não abre. */
+const FIRST_RETRIES = 3;
+/** Sem resposta nesse tempo, a conexão ficou presa e começa de novo. */
+const CONNECT_TIMEOUT_MS = 8_000;
 /** Durante a troca de versão o servidor volta em segundos. */
 const UPDATE_RETRY_MS = 1_500;
 /** Sem resposta nesse tempo, a rede caiu em silêncio e a conexão é refeita. */
@@ -43,6 +47,9 @@ export class RoomSocket {
   private opening: ClientMessage | null = null;
   private retries = 0;
   private retryTimer: ReturnType<typeof setTimeout> | undefined;
+  private connectTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Cópia da sessão para navegadores que bloqueiam o armazenamento. */
+  private memory: Session | null = null;
 
   readonly room = signal<RoomView | null>(null);
   /** `performance.now()` do último estado: base das contagens regressivas. */
@@ -94,12 +101,13 @@ export class RoomSocket {
 
   /** Sessão guardada, se for da sala pedida (ou de qualquer uma, sem código). */
   session(code?: string): Session | null {
+    let session = this.memory;
     try {
-      const session = JSON.parse(localStorage.getItem(this.storageKey) ?? 'null') as Session | null;
-      return session && (!code || session.code === code) ? session : null;
+      session = JSON.parse(localStorage.getItem(this.storageKey) ?? 'null') ?? session;
     } catch {
-      return null;
+      // Armazenamento bloqueado: vale a cópia em memória.
     }
+    return session && (!code || session.code === code) ? session : null;
   }
 
   /** Perguntas que já saíram nas festas desta tela. */
@@ -154,6 +162,10 @@ export class RoomSocket {
     socket.onopen = () => socket.send(JSON.stringify(message));
     socket.onmessage = (event) => this.receive(JSON.parse(event.data as string) as ServerMessage);
     socket.onclose = () => this.retry();
+    this.connectTimer = setTimeout(() => {
+      this.detach();
+      this.retry();
+    }, CONNECT_TIMEOUT_MS);
   }
 
   private resumeMessage({ code, token }: Session): ClientMessage {
@@ -161,6 +173,7 @@ export class RoomSocket {
   }
 
   private receive(message: ServerMessage): void {
+    clearTimeout(this.connectTimer);
     switch (message.type) {
       case 'welcome':
         this.opening = null;
@@ -226,15 +239,23 @@ export class RoomSocket {
 
   private retry(): void {
     this.socket = null;
-    if (!this.room() && this.retries >= RETRY_MS.length) {
-      this.error.set('unreachable');
-      return this.end(true);
-    }
+    clearTimeout(this.connectTimer);
+    if (!this.room() && this.retries >= FIRST_RETRIES) return void this.giveUp();
     if (this.status() !== 'reconnecting') this.droppedAt.set(performance.now());
     this.status.set('reconnecting');
     const next = RETRY_MS[Math.min(this.retries++, RETRY_MS.length - 1)]!;
     const delay = this.room()?.updating ? Math.min(next, UPDATE_RETRY_MS) : next;
     this.retryTimer = setTimeout(() => this.open(), delay);
+  }
+
+  /** Diz se faltou internet ou se só a conexão da sala não abre, como em alguns navegadores de TV. */
+  private async giveUp(): Promise<void> {
+    this.end(true);
+    const canReach = await fetch('/api/health', { cache: 'no-store' }).then(
+      (answer) => answer.ok,
+      () => false,
+    );
+    if (this.status() === 'idle') this.error.set(canReach ? 'socket_blocked' : 'unreachable');
   }
 
   /** A sessão já está guardada: a página nova volta para a mesma sala. Tenta uma vez por versão. */
@@ -273,6 +294,7 @@ export class RoomSocket {
   }
 
   private detach(): void {
+    clearTimeout(this.connectTimer);
     if (!this.socket) return;
     this.socket.onopen = this.socket.onmessage = this.socket.onclose = null;
     this.socket.close();
@@ -280,6 +302,7 @@ export class RoomSocket {
   }
 
   private store(session: Session | null): void {
+    this.memory = session;
     try {
       if (session) localStorage.setItem(this.storageKey, JSON.stringify(session));
       else localStorage.removeItem(this.storageKey);

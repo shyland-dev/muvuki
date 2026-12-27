@@ -4,19 +4,21 @@
   @if (notice(); as notice) {
     <p class="notice" role="alert">{{ notice }}</p>
   }
-  <form class="stack" (ngSubmit)="join()">
-    <shy-form-field [label]="t.roomCode" [hint]="t.roomCodeHint">
-      <input
-        shyInput
-        name="code"
-        autocomplete="off"
-        autocapitalize="characters"
-        spellcheck="false"
-        [maxlength]="codeLength"
-        [ngModel]="roomCode()"
-        (ngModelChange)="roomCode.set($event)"
-      />
-    </shy-form-field>
+  <form class="stack" (ngSubmit)="isNew() ? create() : join()">
+    @if (!isNew()) {
+      <shy-form-field [label]="t.roomCode" [hint]="t.roomCodeHint">
+        <input
+          shyInput
+          name="code"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          [maxlength]="codeLength"
+          [ngModel]="roomCode()"
+          (ngModelChange)="roomCode.set($event)"
+        />
+      </shy-form-field>
+    }
     <shy-form-field [label]="t.nickname">
       <input
         shyInput
@@ -41,33 +43,52 @@
         </button>
       }
     </fieldset>
-    <button
-      shyButton
-      data-enter
-      type="submit"
-      size="lg"
-      block
-      [disabled]="!valid()"
-      [loading]="socket.status() !== 'idle'"
-    >
-      {{ t.join }}
-    </button>
-    @if (!code() || notice()) {
-      <p class="or">{{ t.or }}</p>
+    @if (isNew()) {
       <button
         shyButton
         data-enter
-        type="button"
-        variant="soft"
+        type="submit"
         size="lg"
         block
         data-testid="create"
-        [disabled]="!name().trim() || socket.status() !== 'idle'"
-        (click)="create()"
+        [disabled]="!name().trim()"
+        [loading]="socket.status() !== 'idle'"
       >
-        {{ t.createHere }}
+        {{ t.createNew }}
       </button>
       <p class="or">{{ t.createHereHint }}</p>
+      <p class="or">
+        <a routerLink="/">{{ t.enterRoom }}</a>
+      </p>
+    } @else {
+      <button
+        shyButton
+        data-enter
+        type="submit"
+        size="lg"
+        block
+        [disabled]="!valid()"
+        [loading]="socket.status() !== 'idle'"
+      >
+        {{ t.join }}
+      </button>
+      @if (!code() || notice()) {
+        <p class="or">{{ t.or }}</p>
+        <button
+          shyButton
+          data-enter
+          type="button"
+          variant="soft"
+          size="lg"
+          block
+          data-testid="create"
+          [disabled]="!name().trim() || socket.status() !== 'idle'"
+          (click)="create()"
+        >
+          {{ t.createHere }}
+        </button>
+        <p class="or">{{ t.createHereHint }}</p>
+      }
     }
   </form>
 </main>
