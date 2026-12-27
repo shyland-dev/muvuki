@@ -12,6 +12,7 @@ import { TEAMS, type TabooView } from '@muvuki/shared';
 export class TabooStage {
   readonly game = input.required<TabooView>();
   protected readonly i18n = inject(I18n);
+  protected readonly words = computed(() => this.i18n.text().wordTeams[this.game().id]);
   protected readonly teams = TEAMS;
   /** As mais recentes: uma vez comprida não pode passar da tela. */
   protected readonly log = computed(() => this.game().log.slice(-15));

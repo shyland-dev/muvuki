@@ -1,5 +1,5 @@
 import type { ColorCard, GameId, Localized, Sea, SuitCard } from '@muvuki/shared';
-import type { Art } from './guide-art';
+import { FISH, type Art } from './guide-art';
 
 /** Uma situação do jogo: as peças, da esquerda para a direita, e o que acontece. */
 export interface Scene {
@@ -130,6 +130,96 @@ export const SCENES: Record<GameId, readonly Scene[]> = {
       'Las reinas no pueden tocarse, ni en diagonal.',
     ),
     FASTER,
+  ],
+  mimic: [
+    yes(
+      [people(['...', 'Zumbi?', '!'], 0)],
+      'Use o corpo inteiro. O seu time grita os palpites.',
+      'Use your whole body. Your team shouts the guesses.',
+      'Usa todo el cuerpo. Tu equipo grita las respuestas.',
+    ),
+    no(
+      [people(['Ei!', '!'], 1)],
+      'Falou ou fez som? O time rival toca no botão, e a carta se perde.',
+      'Spoke or made a sound? The other team hits the button and the card is lost.',
+      '¿Habló o hizo un sonido? El otro equipo toca el botón y se pierde la carta.',
+    ),
+    say(
+      [people(['+30', '+30'], 0)],
+      'Cada acerto vale 30 para todos do time. Pular não custa pontos, só tempo.',
+      'Each right guess is worth 30 for the whole team. Skipping only costs time.',
+      'Cada acierto vale 30 para todo el equipo. Pasar no cuesta puntos, solo tiempo.',
+    ),
+  ],
+  whoami: [
+    yes(
+      [people(['?', '!', '...'], 0)],
+      'Pergunte: sou de verdade? Uso capa? O seu time responde.',
+      'Ask away: am I real? Do I wear a cape? Your team answers.',
+      'Pregunta: ¿soy real? ¿Llevo capa? Tu equipo responde.',
+    ),
+    no(
+      [people(['?', 'Batman'], 1)],
+      'O time não pode dizer o nome, nem um pedaço dele.',
+      'Your team cannot say the name, not even part of it.',
+      'Tu equipo no puede decir el nombre, ni una parte.',
+    ),
+    say(
+      [people(['Batman!', '✓'], 0)],
+      'Acertou? Quem deu a dica confirma no celular, e vem outra pessoa.',
+      'Got it? Whoever gave the hint confirms on their phone and a new name comes up.',
+      '¿Acertaste? Quien dio la pista confirma en el celular y sale otro nombre.',
+    ),
+  ],
+  suns: [
+    yes(
+      [{ sky: [1, 1, 2, 2, 1, 2, 2, 1, 1] }],
+      'Dois iguais seguidos pode.',
+      'Two alike in a row is fine.',
+      'Dos iguales seguidos se puede.',
+    ),
+    no(
+      [{ sky: [1, 1, 1, 2, 0, 0, 0, 0, 0], wrong: [0, 1, 2] }],
+      'Três iguais seguidos não pode, nem em linha nem em coluna.',
+      'Three alike in a row is not, across or down.',
+      'Tres iguales seguidos no, ni en fila ni en columna.',
+    ),
+    FASTER,
+  ],
+  path: [
+    yes(
+      [{ side: 3, numbers: [0, 4, 6], route: [0, 1, 2, 5, 8, 7, 4, 3, 6] }],
+      'Todas as casas cheias, e os números em ordem.',
+      'Every square covered, and the numbers in order.',
+      'Todas las casillas llenas y los números en orden.',
+    ),
+    no(
+      [{ side: 3, numbers: [0, 4, 6], route: [0, 1, 4, 3, 6] }],
+      'Chegou ao fim, mas sobraram casas vazias.',
+      'Reached the end, but some squares are still empty.',
+      'Llegó al final, pero quedaron casillas vacías.',
+    ),
+    FASTER,
+  ],
+  telephone: [
+    say(
+      [{ drawing: FISH }, '>', people(['?'])],
+      'Desenhe só o que leu ou escreva só o que viu. Vale ser literal!',
+      'Draw only what you read, or write only what you see. Be literal!',
+      'Dibuja solo lo que leíste o escribe solo lo que ves. ¡Sé literal!',
+    ),
+    no(
+      [{ text: 'ABC' }],
+      'Não vale escrever no desenho.',
+      'No writing inside the drawing.',
+      'No vale escribir en el dibujo.',
+    ),
+    say(
+      [people(['+50', '+100', '0'], 1)],
+      'No fim de cada álbum, cada voto vale 50 para quem fez aquele passo.',
+      'After each album, every vote is worth 50 to whoever made that step.',
+      'Al final de cada álbum, cada voto vale 50 para quien hizo ese paso.',
+    ),
   ],
   taboo: [
     yes(

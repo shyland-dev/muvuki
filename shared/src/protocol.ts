@@ -108,6 +108,11 @@ export const GAME_IDS = [
   'groups',
   'queens',
   'taboo',
+  'mimic',
+  'whoami',
+  'suns',
+  'path',
+  'telephone',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -142,6 +147,8 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'groups', minPlayers: 1, rules: { seconds: [180, 60, 420, 30], rounds: [2, 1, 5, 1] } },
   /** `seconds`: tempo de cada tabuleiro. */
   { id: 'queens', minPlayers: 1, rules: { seconds: [150, 60, 420, 30], rounds: [3, 1, 6, 1] } },
+  { id: 'suns', minPlayers: 1, rules: { seconds: [180, 60, 420, 30], rounds: [3, 1, 6, 1] } },
+  { id: 'path', minPlayers: 1, rules: { seconds: [120, 60, 420, 30], rounds: [3, 1, 6, 1] } },
   { id: 'reflex', minPlayers: 1, rules: { rounds: [5, 3, 15, 1] } },
   { id: 'sequence', minPlayers: 1, rules: { rounds: [12, 5, 20, 1] } },
   { id: 'math', minPlayers: 1, rules: { seconds: [12, 4, 60, 2], rounds: [10, 3, 20, 1] } },
@@ -231,6 +238,27 @@ export const GAMES: readonly GameInfo[] = [
     minPlayers: 4,
     humansOnly: true,
     rules: { seconds: [60, 30, 120, 10], rounds: [4, 2, 12, 2] },
+  },
+  /** `rounds`: quantas vezes, somando os dois times, alguém explica. */
+  {
+    id: 'mimic',
+    minPlayers: 4,
+    humansOnly: true,
+    rules: { seconds: [60, 30, 120, 10], rounds: [4, 2, 12, 2] },
+  },
+  /** `rounds`: quantas vezes, somando os dois times, alguém explica. */
+  {
+    id: 'whoami',
+    minPlayers: 4,
+    humansOnly: true,
+    rules: { seconds: [60, 30, 120, 10], rounds: [4, 2, 12, 2] },
+  },
+  /** `seconds`: tempo de cada desenho ou descrição. `rounds`: por quantas mãos cada álbum passa. */
+  {
+    id: 'telephone',
+    minPlayers: 3,
+    humansOnly: true,
+    rules: { seconds: [75, 30, 180, 15], rounds: [5, 3, 8, 1] },
   },
   /** `seconds`: tempo da dica e de cada palpite. */
   {
@@ -452,7 +480,7 @@ export type GameAction =
       readonly values: readonly string[];
       readonly stop: boolean;
     }
-  /** Casas ou palavras escolhidas, em Rainhas e Quatro Grupos. */
+  /** Casas dos quebra-cabeças ou palavras do Quatro Grupos. */
   | { readonly type: 'cells'; readonly round: number; readonly values: readonly number[] }
   | { readonly type: 'flip'; readonly card: number }
   /** Um pedaço do desenho. `isNew`: começa um traço; sem ele, continua o último. */
@@ -1716,17 +1744,14 @@ export interface GroupsView extends GameViewBase {
   readonly solution: readonly WordGroup[] | null;
 }
 
-export interface QueensView extends GameViewBase {
-  readonly id: 'queens';
+/** O que os quebra-cabeças têm em comum. */
+export interface PuzzleBase extends GameViewBase {
   readonly phase: 'playing' | 'reveal';
   readonly round: number;
   readonly rounds: number;
-  readonly size: number;
-  /** A região de cada casa. */
-  readonly regions: readonly number[];
   readonly boards: readonly {
     readonly playerId: string;
-    /** Rainhas no tabuleiro, certas ou não. */
+    /** Quanto já preencheu, certo ou não. */
     readonly count: number;
     readonly timeMs: number | null;
     readonly points: number | null;
@@ -1735,8 +1760,79 @@ export interface QueensView extends GameViewBase {
   readonly solution: readonly number[] | null;
 }
 
+/** Em `cells`, as casas das rainhas. */
+export interface QueensView extends PuzzleBase {
+  readonly id: 'queens';
+  readonly size: number;
+  /** Quanto `count` precisa ter para o tabuleiro estar cheio. */
+  readonly total: number;
+  /** A região de cada casa. */
+  readonly regions: readonly number[];
+}
+
+/** Um sinal entre a casa e a da direita, ou a de baixo. */
+export interface SunSign {
+  readonly cell: number;
+  readonly isRight: boolean;
+  readonly isEqual: boolean;
+}
+
+/** Sol e Lua. Em `cells`, todas as casas: 0 vazia, 1 sol e 2 lua. */
+export interface SunsView extends PuzzleBase {
+  readonly id: 'suns';
+  readonly size: number;
+  readonly total: number;
+  readonly given: readonly number[];
+  readonly signs: readonly SunSign[];
+}
+
+/** Caminho. Em `cells`, as casas do traço, em ordem. */
+export interface PathView extends PuzzleBase {
+  readonly id: 'path';
+  readonly size: number;
+  readonly total: number;
+  /** A casa de cada número. */
+  readonly numbers: readonly number[];
+}
+
+export type PuzzleView = QueensView | SunsView | PathView;
+
+/** Telefone Desenhado: cada álbum passa de mão em mão, uma frase e um desenho por vez. */
+export interface TelephoneView extends GameViewBase {
+  readonly id: 'telephone';
+  readonly phase: 'working' | 'album' | 'reveal';
+  /** Número a mandar de volta em `stroke`. */
+  readonly step: number;
+  readonly steps: number;
+  /** Quem já entregou ou, no álbum, quem já escolheu. */
+  readonly done: readonly string[];
+  /** Só para o próprio jogador. `strokes`: o desenho a descrever ou, em `draw`, o que já fez. */
+  readonly task: {
+    readonly kind: 'write' | 'draw' | 'describe';
+    readonly text: string | null;
+    readonly strokes: readonly Stroke[];
+  } | null;
+  readonly album: {
+    /** Número a mandar de volta em `choose`, com o passo preferido em `option`. */
+    readonly index: number;
+    readonly count: number;
+    /** Quantos passos o álbum tem. `pages` traz os que já apareceram. */
+    readonly total: number;
+    readonly isComplete: boolean;
+    readonly pages: readonly {
+      readonly playerId: string;
+      readonly text: string | null;
+      readonly strokes: readonly Stroke[];
+      /** Só no fim. */
+      readonly likes: readonly string[];
+    }[];
+  } | null;
+  readonly yourLike: number | null;
+}
+
 export interface TabooView extends GameViewBase {
-  readonly id: 'taboo';
+  /** `mimic`: sem palavras proibidas. `whoami`: todos veem a carta, menos `speakerId`. */
+  readonly id: 'taboo' | 'mimic' | 'whoami';
   readonly phase: 'ready' | 'playing' | 'reveal';
   readonly round: number;
   readonly rounds: number;
@@ -1752,7 +1848,7 @@ export interface TabooView extends GameViewBase {
     readonly word: string;
     readonly result: 'right' | 'skipped' | 'broken';
   }[];
-  /** Só para quem explica e para o time rival. */
+  /** Só para quem pode ver. Nunca na TV. */
   readonly card: { readonly word: string; readonly forbidden: readonly string[] } | null;
 }
 
@@ -1760,6 +1856,9 @@ export type GameView =
   | StopView
   | GroupsView
   | QueensView
+  | SunsView
+  | PathView
+  | TelephoneView
   | TabooView
   | TycoonView
   | AuctionView

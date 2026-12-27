@@ -140,15 +140,24 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
       if (grew((game) => sum(game, 'found'))) return ['right'];
       return sum(after, 'lives') < sum(before, 'lives') ? ['wrong'] : [];
     }
-    case 'queens': {
+    case 'queens':
+    case 'suns':
+    case 'path': {
       const solved = (game: GameView) =>
-        game.id === 'queens' ? game.boards.filter(({ timeMs }) => timeMs !== null).length : 0;
+        'yourCells' in game ? game.boards.filter(({ timeMs }) => timeMs !== null).length : 0;
       const placed = (game: GameView) =>
         game.id === 'queens' ? game.boards.reduce((total, { count }) => total + count, 0) : 0;
       return grew(solved) ? ['right'] : grew(placed) ? ['flip'] : [];
     }
-    case 'taboo': {
-      if (before.id !== 'taboo') return [];
+    case 'telephone':
+      if (after.phase !== before.phase) return [expired ? 'timeUp' : 'turn'];
+      if (grew((game) => (game.id === 'telephone' ? (game.album?.pages.length ?? 0) : 0)))
+        return ['flip'];
+      return grew((game) => ('done' in game ? game.done.length : 0)) ? ['answer'] : [];
+    case 'taboo':
+    case 'mimic':
+    case 'whoami': {
+      if (!('log' in before)) return [];
       if (after.phase !== before.phase) return [after.phase === 'playing' ? 'go' : 'turn'];
       if (after.log.length <= before.log.length) return [];
       const { result } = after.log[after.log.length - 1]!;
@@ -360,8 +369,12 @@ function outcome(game: GameView): Cue {
       return game.scores?.some((entry) => entry.points > 0) ? 'right' : 'wrong';
     case 'groups':
     case 'queens':
+    case 'suns':
+    case 'path':
       return game.boards.some((board) => board.points) ? 'right' : 'wrong';
     case 'taboo':
+    case 'mimic':
+    case 'whoami':
       return game.log.some(({ result }) => result === 'right') ? 'right' : 'wrong';
     case 'draw':
       return game.solved.length ? 'right' : 'wrong';

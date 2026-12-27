@@ -1,6 +1,6 @@
 @let t = i18n.text();
 <p class="lead">
-  {{ t.games.taboo.name }} {{ game().round }}/{{ game().rounds }} ·
+  {{ t.games[game().id].name }} {{ game().round }}/{{ game().rounds }} ·
   <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
 </p>
 <p class="lead">
@@ -12,16 +12,16 @@
   @if (game().phase === 'reveal') {
     {{ t.roundOver }}
   } @else if (isSpeaker()) {
-    {{ t.tabooYours }}
+    {{ words().yours }}
   } @else {
-    <mv-player [playerId]="game().speakerId" /> {{ t.tabooSpeaks }}
+    <mv-player [playerId]="game().speakerId" /> {{ words().speaks }}
   }
 </h1>
 @if (game().phase === 'ready') {
   @if (isSpeaker()) {
     <button shyButton type="button" size="lg" block (click)="start()">{{ t.tabooStart }}</button>
   } @else {
-    <p class="lead">{{ t.tabooReady(t.teams[game().turn]) }}</p>
+    <p class="lead">{{ words().ready(t.teams[game().turn]) }}</p>
   }
 } @else if (game().phase === 'playing') {
   @if (game().card; as card) {
@@ -32,10 +32,12 @@
       }
     </div>
     @if (isRival()) {
-      <button shyButton type="button" size="lg" block variant="outline" (click)="answer(2)">
-        {{ t.tabooBroken }}
-      </button>
-      <p class="lead">{{ t.tabooRival }}</p>
+      @if (words().broken; as broken) {
+        <button shyButton type="button" size="lg" block variant="outline" (click)="answer(2)">
+          {{ broken }}
+        </button>
+      }
+      <p class="lead">{{ words().rival }}</p>
     } @else {
       <div class="buttons">
         <button shyButton type="button" size="lg" block (click)="answer(0)">
@@ -43,9 +45,12 @@
         </button>
         <button type="button" class="option" (click)="answer(1)">{{ t.tabooSkip }}</button>
       </div>
+      @if (!isSpeaker()) {
+        <p class="lead">{{ words().help }}</p>
+      }
     }
   } @else {
-    <p class="secret">{{ t.tabooGuess }}</p>
+    <p class="secret">{{ words().guess }}</p>
   }
 }
 @if (game().phase === 'reveal' || !socket.hasScreen()) {

@@ -50,9 +50,11 @@
           <app-stop-pad [game]="game" />
         } @else if (game.id === 'groups') {
           <app-groups-pad [game]="game" />
-        } @else if (game.id === 'queens') {
-          <app-queens-pad [game]="game" />
-        } @else if (game.id === 'taboo') {
+        } @else if (game.id === 'queens' || game.id === 'suns' || game.id === 'path') {
+          <app-puzzle-pad [game]="game" />
+        } @else if (game.id === 'telephone') {
+          <app-telephone-pad [game]="game" />
+        } @else if (game.id === 'taboo' || game.id === 'mimic' || game.id === 'whoami') {
           <app-taboo-pad [game]="game" />
         } @else if (game.id === 'memory') {
           <app-memory-pad [game]="game" />

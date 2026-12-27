@@ -1,5 +1,6 @@
 import type { GameAction, TabooView, Team } from '@muvuki/shared';
 import { Game, splitTeams, type GameContext, type Sides } from './game.ts';
+import { MIMIC_CARDS, WHO_CARDS } from './act-cards.ts';
 import { TABOO_CARDS, type TabooCard } from './taboo-cards.ts';
 
 /** Tempo para quem vai explicar ler as regras e tocar em começar. */
@@ -9,8 +10,14 @@ const PER_WORD = 30;
 /** O que cada botão manda em `choose`. */
 const RESULTS = ['right', 'skipped', 'broken'] as const;
 
-/** Dois times: uma pessoa explica a palavra sem dizer as proibidas, e o time rival fica de ouvido. */
+/**
+ * Dois times, uma pessoa em destaque por vez.
+ * `taboo`: ela explica a palavra sem dizer as proibidas, e o time rival fica de ouvido.
+ * `mimic`: ela faz a mímica, e o time rival confere se não falou.
+ * `whoami`: ao contrário, todos veem a carta menos ela, que adivinha pelas dicas do time.
+ */
 export class TabooGame extends Game {
+  private readonly id: TabooView['id'];
   private readonly sides: Sides;
   private round = 0;
   private step = 0;
@@ -20,8 +27,9 @@ export class TabooGame extends Game {
   private log: { word: string; result: (typeof RESULTS)[number] }[] = [];
   private readonly hits: [number, number] = [0, 0];
 
-  constructor(context: GameContext, now: number) {
+  constructor(context: GameContext, now: number, id: TabooView['id']) {
     super(context);
+    this.id = id;
     // Cada time precisa de alguém para explicar e de alguém para adivinhar.
     const chosen = splitTeams(context);
     this.sides = chosen.every((side) => side.length > 1)
@@ -35,7 +43,8 @@ export class TabooGame extends Game {
     if (action.type === 'seen' && this.phase === 'ready' && isSpeaker) this.advance(now);
     if (action.type !== 'choose' || this.phase !== 'playing' || action.round !== this.step) return;
     const result = RESULTS[action.option];
-    if (!result || (result === 'broken' ? !this.isRival(playerId) : !isSpeaker)) return;
+    if (!result || (result === 'broken' ? !this.isReferee(playerId) : !this.isJudge(playerId)))
+      return;
     this.log.push({ word: this.card.word, result });
     this.tally.add(this.speakerId, 'right', result === 'right' ? 1 : 0, 1);
     if (result === 'right') {
@@ -72,9 +81,12 @@ export class TabooGame extends Game {
   }
 
   override view(viewer: string | null, now: number): TabooView {
-    const sees = viewer !== null && (viewer === this.speakerId || this.isRival(viewer));
+    const isSpeaker = viewer === this.speakerId;
+    const sees =
+      this.isPlaying(viewer) &&
+      (this.id === 'whoami' ? !isSpeaker : isSpeaker || this.isRival(viewer));
     return {
-      id: 'taboo',
+      id: this.id,
       phase: this.phase,
       participating: this.isPlaying(viewer),
       players: this.context.players,
@@ -101,9 +113,25 @@ export class TabooGame extends Game {
     return this.sides[this.turn ? 0 : 1].includes(playerId);
   }
 
+  /** Quem diz se o time acertou: quem está em destaque ou, se é ela que adivinha, os colegas. */
+  private isJudge(playerId: string): boolean {
+    if (this.id !== 'whoami') return playerId === this.speakerId;
+    return playerId !== this.speakerId && this.sides[this.turn].includes(playerId);
+  }
+
+  /** Quem pode derrubar a carta. */
+  private isReferee(playerId: string): boolean {
+    return this.id !== 'whoami' && this.isRival(playerId);
+  }
+
   private nextCard(): void {
+    const { language, draw } = this.context;
     this.step++;
-    this.card = this.context.draw(TABOO_CARDS, 1)[0]![this.context.language];
+    if (this.id === 'taboo') this.card = draw(TABOO_CARDS, 1)[0]![language];
+    else {
+      const bank = this.id === 'mimic' ? MIMIC_CARDS : WHO_CARDS;
+      this.card = { word: draw(bank, 1)[0]![language], forbidden: [] };
+    }
   }
 
   private start(now: number): void {

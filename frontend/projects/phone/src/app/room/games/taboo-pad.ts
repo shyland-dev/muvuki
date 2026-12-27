@@ -14,6 +14,7 @@ export class TabooPad {
   readonly game = input.required<TabooView>();
   protected readonly i18n = inject(I18n);
   protected readonly socket = inject(RoomSocket);
+  protected readonly words = computed(() => this.i18n.text().wordTeams[this.game().id]);
   protected readonly you = computed(() => this.socket.room()?.you ?? '');
   protected readonly team = computed<Team>(() =>
     this.game().sides[1].includes(this.you()) ? 1 : 0,
