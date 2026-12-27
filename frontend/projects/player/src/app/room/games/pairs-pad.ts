@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import {
+  BriscolaTable,
   Countdown,
   FourBoardView,
   I18n,
@@ -7,8 +8,10 @@ import {
   MillBoardView,
   PlayerChip,
   RoomSocket,
+  SuitCardFace,
   TableBoardView,
   UltimateBoardView,
+  isBriscola,
   isMancala,
   isMill,
   isTable,
@@ -19,17 +22,22 @@ import type { DuelBoardView, MancalaBoard, PairBoard, TableView } from '@muvuki/
 @Component({
   selector: 'app-pairs-pad',
   imports: [
+    BriscolaTable,
     Countdown,
     FourBoardView,
     MancalaBoardView,
     MillBoardView,
     PlayerChip,
+    SuitCardFace,
     TableBoardView,
     UltimateBoardView,
   ],
   templateUrl: './pairs-pad.html',
   styleUrl: './pairs-pad.scss',
-  host: { '[class.tall]': "game().id !== 'four' && game().id !== 'mancala' && !!board()" },
+  host: {
+    '[class.tall]': "!['four', 'mancala', 'briscola'].includes(game().id) && !!board()",
+    '[class.cards]': "game().id === 'briscola' && !!board()",
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PairsPad {
@@ -41,6 +49,7 @@ export class PairsPad {
   protected readonly isTable = isTable;
   protected readonly isMancala = isMancala;
   protected readonly isMill = isMill;
+  protected readonly isBriscola = isBriscola;
   /** Só existe com um tabuleiro de Xadrez, Damas ou Reversi. */
   protected readonly table = computed(() => this.game().id as TableView['id']);
   protected readonly board = computed(() =>
@@ -54,6 +63,12 @@ export class PairsPad {
   protected readonly isYourTurn = computed(() => {
     const board = this.board();
     return !!board && board.result === null && board.players[board.turn] === this.you();
+  });
+
+  /** As cartas da Bisca. */
+  protected readonly hand = computed(() => {
+    const game = this.game();
+    return game.id === 'briscola' ? game.yourHand : [];
   });
 
   protected play(option: number): void {

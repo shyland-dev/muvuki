@@ -1,0 +1,60 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.pegs.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (seat(); as seat) {
+  <h1 class="headline" role="status">
+    @if (seat.points !== null) {
+      {{ t.points(seat.points) }}
+    } @else if (seat.cells.length === 1) {
+      {{ t.pegsWon }}
+    } @else if (seat.isDone) {
+      {{ t.pegsLeft(seat.cells.length) }}
+    } @else {
+      {{ game().yourSteps.length ? t.pegsGoal : t.pegsStuck }}
+    }
+  </h1>
+  <mv-pegs-board
+    [cells]="seat.cells"
+    [steps]="game().yourSteps"
+    [color]="socket.colorOf(you())"
+    (pick)="choose($event)"
+  />
+  @if (!seat.isDone && seat.points === null) {
+    <p class="lead">{{ t.pegsLeft(seat.cells.length) }}</p>
+    <div class="actions">
+      <button
+        shyButton
+        type="button"
+        variant="outline"
+        size="lg"
+        [disabled]="!game().canUndo"
+        (click)="choose(pegs.undo)"
+      >
+        {{ t.pegsUndo }}
+      </button>
+      <button
+        shyButton
+        type="button"
+        size="lg"
+        [variant]="game().yourSteps.length ? 'outline' : 'solid'"
+        (click)="choose(pegs.done)"
+      >
+        {{ t.pegsDone }}
+      </button>
+    </div>
+  }
+}
+@if (!socket.hasScreen() || !seat()) {
+  <ul class="rivals">
+    @for (item of game().seats; track item.playerId) {
+      @if (item.playerId !== you()) {
+        <li>
+          <mv-player [playerId]="item.playerId" />
+          <strong>{{ t.pegsLeft(item.cells.length) }}</strong>
+        </li>
+      }
+    }
+  </ul>
+}

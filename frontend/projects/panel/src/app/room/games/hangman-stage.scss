@@ -31,6 +31,13 @@
   list-style-type: none;
 }
 
+/* Com pouca gente, uma linha só, no meio. */
+.boards.few {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: calc(var(--shy-responsive-unit) * 116);
+}
+
 .boards li {
   display: grid;
   grid-template-columns: calc(var(--shy-responsive-unit) * 46) minmax(0, 1fr);

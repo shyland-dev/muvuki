@@ -258,6 +258,21 @@ export const GAME_PAGES = {
     "A classic more than two thousand years old, carved in stone since Roman times. Place your nine pieces, form mills to remove your rival's and never get stuck. Short, elegant and full of traps.",
     'Un clásico de más de dos mil años, tallado en piedra desde los romanos. Coloca tus nueve piezas, forma molinos para quitar las del otro y no te quedes sin salida. Corto, elegante y lleno de trampas.',
   ],
+  bowling: [
+    'Uma pista de boliche para cada pessoa. Trave o lado, trave a direção e veja a bola rolar no seu aparelho, enquanto o painel mostra os pinos de todo mundo. O pino do canto que balança e não cai continua irritando igual.',
+    'A bowling lane for each person. Lock the side, lock the direction and watch the ball roll on your device, while the panel shows everyone’s pins. The corner pin that refuses to fall is just as annoying as ever.',
+    'Una pista de bolos para cada persona. Fija el lado, fija la dirección y mira rodar la bola en tu dispositivo, mientras el panel muestra los bolos de todos. El bolo de la esquina que no cae sigue molestando igual.',
+  ],
+  pegs: [
+    'O quebra-cabeça de madeira da casa dos avós, agora com plateia. Todos começam com o mesmo tabuleiro, e o painel mostra quantos pinos sobram em cada um. Dá para desfazer, mas o relógio não volta.',
+    'The wooden puzzle from your grandparents’ house, now with an audience. Everyone starts with the same board, and the panel shows how many pegs each one has left. You can undo moves, but not the clock.',
+    'El rompecabezas de madera de la casa de los abuelos, ahora con público. Todos empiezan con el mismo tablero, y el panel muestra cuántas fichas le quedan a cada uno. Puedes deshacer, pero el reloj no vuelve.',
+  ],
+  briscola: [
+    'A Bisca das tardes em família, em duelos ao mesmo tempo. A sua mão fica só no seu aparelho, e o painel mostra as mesas, o trunfo e os pontos. Guardar o sete para a hora certa é meio jogo.',
+    'The Mediterranean card classic, in duels all at once. Your hand stays on your device, and the panel shows the tables, the trump and the points. Saving your seven for the right moment is half the game.',
+    'La Brisca de las tardes en familia, en duelos simultáneos. Tu mano queda solo en tu dispositivo, y el panel muestra las mesas, el triunfo y los puntos. Guardar el siete para el momento justo es medio juego.',
+  ],
   darts: [
     'O alvo do bar no seu painel. A mira balança no aparelho: um toque trava o lado, outro trava a altura, e o dardo crava na tela grande com a sua cor. O terceiro é sempre o mais difícil.',
     'The pub dartboard on your panel. The aim swings on your device: one tap locks the side, another locks the height, and the dart lands on the big screen in your color. The third one is always the hardest.',

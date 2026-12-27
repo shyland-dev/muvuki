@@ -1507,6 +1507,60 @@ try {
     await stage('darts-reveal');
     await endGame();
 
+    // Boliche: as duas miras no aparelho, a bola rolando e o placar cheio
+    hold(true);
+    await play('bowling');
+    await stage('bowling-throwing');
+    const roll = `document.querySelector('app-bowling-pad button').click()`;
+    await device.waitFor(`!!document.querySelector('app-bowling-pad button:not(:disabled)')`);
+    await device.evaluate(roll);
+    await sleep(120);
+    await stage('bowling-throwing', undefined, 'bowling-aim');
+    await device.evaluate(roll);
+    const bowling = bots[0].room.game;
+    const lastBall = () => bots[0].room.game.seats.find((seat) => seat.playerId === 'p1').balls;
+    while (!lastBall().length) await sleep(50);
+    const pinsUp = (count) => ({ from: 0, to: 3, fallen: Array.from({ length: count }, (_, pin) => pin) }); // prettier-ignore
+    await showBoth({ ...bowling, phase: 'reveal', remainingMs: 6_000, seats: bowling.seats.map((seat, index) => ({ ...seat, balls: [pinsUp(index % 3 ? 7 : 10)], frames: [[10], [7, 3], [8, 1], [0, 9], index % 3 ? [7, 2] : [10]], total: 150 - index * 9 })) }, {}); // prettier-ignore
+    await sleep(1_200);
+    await stage('bowling-reveal');
+    hold(false);
+    await endGame();
+
+    // Resta Um: um pulo de verdade, desfeito, o tabuleiro cheio e o fim
+    hold(true);
+    await play('pegs');
+    await stage('pegs-playing');
+    const spot = (index) => `document.querySelectorAll('mv-pegs-board button')[${index}].click()`;
+    await device.evaluate(spot(0));
+    await device.waitFor(`!!document.querySelector('mv-pegs-board .target')`);
+    await stage('pegs-playing', undefined, 'pegs-chosen');
+    const pegs = bots[0].room.game;
+    const full = [2, 3, 4, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 44, 45, 46]; // prettier-ignore
+    await showBoth({ ...pegs, seats: pegs.seats.map((seat, index) => ({ ...seat, cells: full.slice(index % 6) })) }, { yourSteps: [], canUndo: true, yourStep: 9 }); // prettier-ignore
+    await stage('pegs-playing', undefined, 'pegs-stuck');
+    await showBoth({ ...pegs, phase: 'reveal', remainingMs: 8_000, seats: pegs.seats.map((seat, index) => ({ ...seat, cells: full.slice(0, 1 + (index % 6)), isDone: true, points: 100 - index * 5 })) }, { yourSteps: [], canUndo: false }); // prettier-ignore
+    await stage('pegs-reveal');
+    hold(false);
+    await endGame();
+
+    // Bisca: a mão só no aparelho, a resposta à carta do rival e o fim
+    hold(true);
+    await play('briscola');
+    await stage('briscola-playing');
+    assert(!(await panel.evaluate(`!!document.querySelector('.hand')`)), 'a hand leaked to the panel'); // prettier-ignore
+    const briscola = bots[0].room.game;
+    const ownSide = (board) => Math.max(0, board.players.indexOf('p1'));
+    const tricks = briscola.boards.map((board) => ({ ...board, turn: ownSide(board), points: [47, 38], deck: 12, trick: { side: 1 - ownSide(board), card: face(14, 1) } })); // prettier-ignore
+    await showBoth({ ...briscola, boards: tricks }, { yourHand: [face(7, 1), face(2, 3), face(13, 0)] }); // prettier-ignore
+    await device.waitFor(`document.querySelectorAll('.hand button:not(:disabled)').length === 3`);
+    await stage('briscola-playing', undefined, 'briscola-reply');
+    await showBoth({ ...briscola, phase: 'reveal', remainingMs: 7_000, boards: tricks.map((board, index) => ({ ...board, deck: 0, trick: null, last: { cards: [face(14, 1), face(2, 3)], winner: 1 }, points: [46, 74], result: index % 3 ? 1 : 'draw' })) }, { yourHand: [] }); // prettier-ignore
+    await stage('briscola-reveal');
+    await showOnDevice({ ...bots[0].room, you: 'p1' });
+    hold(false);
+    await endGame();
+
     // Ludo: o dado no aparelho, a escolha da peça e o fim, com todas as mesas
     hold(true);
     await play('ludo');

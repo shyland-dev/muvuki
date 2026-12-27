@@ -48,6 +48,22 @@
       }
     </p>
     <mv-mill-board [board]="board" [playable]="isYourTurn()" (pick)="play($event)" />
+  } @else if (isBriscola(board)) {
+    <mv-briscola-table [board]="board" names />
+    <p class="lead" role="status">
+      @if (isYourTurn()) {
+        <strong>{{ board.trick ? t.briscolaReply : t.briscolaLead }}</strong>
+      } @else {
+        {{ t.briscolaHand }}
+      }
+    </p>
+    <div class="hand">
+      @for (card of hand(); track card.suit * 20 + card.rank) {
+        <button type="button" [disabled]="!isYourTurn()" (click)="play($index)">
+          <mv-suit-card [card]="card" />
+        </button>
+      }
+    </div>
   } @else {
     <mv-four-board [board]="board" [playable]="isYourTurn()" (pick)="play($event)" />
   }
@@ -65,6 +81,8 @@
       <mv-mancala-board [board]="board" />
     } @else if (isMill(board)) {
       <mv-mill-board [board]="board" />
+    } @else if (isBriscola(board)) {
+      <mv-briscola-table [board]="board" names />
     } @else {
       <mv-four-board [board]="board" />
     }

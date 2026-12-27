@@ -101,7 +101,7 @@ export class DartsGame extends Game {
 
   private close(now: number): void {
     for (const [id, { darts }] of this.seats)
-      this.award(id, darts.reduce((sum, { score }) => sum + score, 0), 'hits'); // prettier-ignore
+      this.award(id, darts.reduce((sum, { score }) => sum + score, 0), 'accuracy'); // prettier-ignore
     this.endRound();
     this.phase = 'reveal';
     this.deadline = now + REVEAL_MS;

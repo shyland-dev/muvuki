@@ -199,6 +199,15 @@ export const en: Messages = {
       description: 'Line up three, remove pieces and corner your rival.',
     },
     darts: { name: 'Darts', description: 'Lock the aim at the right moment and hit the center.' },
+    bowling: {
+      name: 'Bowling',
+      description: 'Lock the side and the direction, and knock down all ten pins.',
+    },
+    pegs: { name: 'Peg Solitaire', description: 'Jump and remove pegs until only one is left.' },
+    briscola: {
+      name: 'Briscola',
+      description: 'Save your trumps and take the cards worth the most.',
+    },
     rps: {
       name: 'Rock, Paper, Scissors',
       description: 'Knockout: losers become fans of the winner.',
@@ -608,6 +617,26 @@ export const en: Messages = {
   millModes: { place: 'Place a piece', move: 'Move a piece', remove: 'Mill! Remove a piece' },
   millHands: (count) => `Pieces to place: ${count}`,
   millSpot: (spot) => `Point ${spot}`,
+  // Boliche
+  bowlingSide: 'Pick the side',
+  bowlingWay: 'Now, the direction',
+  bowlingThrow: 'Roll the ball',
+  bowlingPins: (count) => plural(count, 'pin', 'pins'),
+  bowlingGutter: 'No pins…',
+  // Resta Um
+  pegsGoal: 'Leave a single peg',
+  pegsLeft: (count) => plural(count, 'peg', 'pegs'),
+  pegsStuck: 'No jumps: undo or finish',
+  pegsWon: 'Just one left!',
+  pegsUndo: 'Undo',
+  pegsDone: 'I’m done',
+  pegSpot: (spot) => `Hole ${spot}`,
+  // Bisca
+  briscolaTrump: 'Trump',
+  briscolaDeck: (count) => `Deck: ${count}`,
+  briscolaLead: 'Lead with a card',
+  briscolaReply: 'Answer with a card',
+  briscolaHand: 'Your hand',
   // Dardos
   dartsSide: 'Lock the side',
   dartsHeight: 'Now, the height',
@@ -1530,6 +1559,21 @@ export const en: Messages = {
       'One on one. First, each player places nine pieces on the board. Then the pieces move.',
       'Three in a line remove a rival piece.',
       'Leave your rival with two pieces, or with no way out, to win.',
+    ],
+    bowling: [
+      'Tap to lock the side, then tap again to lock the direction.',
+      'Two balls per round. All ten at once is a strike.',
+      'A strike is worth 30, a spare 10 plus the first ball, and the rest, the pins.',
+    ],
+    pegs: [
+      'Everyone has their own board. One peg jumps over another.',
+      'The peg it jumped over leaves the board.',
+      'The fewer pegs left, the more points. A single one is worth 100.',
+    ],
+    briscola: [
+      'One on one. Each plays a card, and the strongest of the suit takes both.',
+      'Trumps beat any other suit.',
+      'Aces are worth 11 and sevens 10. Go over 60 points to win.',
     ],
     darts: [
       'Tap to lock the side and tap again to lock the height.',

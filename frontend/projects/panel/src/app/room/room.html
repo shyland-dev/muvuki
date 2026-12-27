@@ -72,6 +72,12 @@
         @case ('darts') {
           <app-darts-stage [game]="game" />
         }
+        @case ('bowling') {
+          <app-bowling-stage [game]="game" />
+        }
+        @case ('pegs') {
+          <app-pegs-stage [game]="game" />
+        }
         @case ('blackjack') {
           <app-blackjack-stage [game]="game" />
         }
@@ -152,6 +158,9 @@
         }
         @case ('silent') {
           <app-silent-stage [game]="game" />
+        }
+        @case ('briscola') {
+          <app-pairs-stage [game]="game" />
         }
         @case ('mill') {
           <app-pairs-stage [game]="game" />

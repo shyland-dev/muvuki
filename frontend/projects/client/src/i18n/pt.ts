@@ -225,6 +225,9 @@ export const pt = {
     hangman: { name: 'Forca', description: 'Adivinhe a palavra antes de o boneco ficar completo.' },
     mill: { name: 'Trilha', description: 'Forme trincas, tire peças e encurrale o rival.' },
     darts: { name: 'Dardos', description: 'Trave a mira na hora certa e acerte o centro.' },
+    bowling: { name: 'Boliche', description: 'Trave o lado e a direção, e derrube os dez pinos.' },
+    pegs: { name: 'Resta Um', description: 'Pule e tire os pinos até sobrar um só.' },
+    briscola: { name: 'Bisca', description: 'Guarde o trunfo e leve as cartas que valem mais.' },
     rps: {
       name: 'Pedra, Papel e Tesoura',
       description: 'Mata-mata: quem perde vira torcida do vencedor.',
@@ -652,6 +655,26 @@ export const pt = {
   } as Record<MillBoard['mode'], string>,
   millHands: (count: number) => `Peças para pôr: ${count}`,
   millSpot: (spot: number) => `Ponto ${spot}`,
+  // Boliche
+  bowlingSide: 'Escolha o lado',
+  bowlingWay: 'Agora, a direção',
+  bowlingThrow: 'Jogar a bola',
+  bowlingPins: (count: number) => plural(count, 'pino', 'pinos'),
+  bowlingGutter: 'Nenhum pino…',
+  // Resta Um
+  pegsGoal: 'Deixe um pino só',
+  pegsLeft: (count: number) => plural(count, 'pino', 'pinos'),
+  pegsStuck: 'Sem pulos: desfaça ou termine',
+  pegsWon: 'Restou um!',
+  pegsUndo: 'Desfazer',
+  pegsDone: 'Terminei',
+  pegSpot: (spot: number) => `Casa ${spot}`,
+  // Bisca
+  briscolaTrump: 'Trunfo',
+  briscolaDeck: (count: number) => `Monte: ${count}`,
+  briscolaLead: 'Abra com uma carta',
+  briscolaReply: 'Responda com uma carta',
+  briscolaHand: 'A sua mão',
   // Dardos
   dartsSide: 'Trave o lado',
   dartsHeight: 'Agora, a altura',
@@ -1599,6 +1622,21 @@ export const pt = {
       'Um contra um. Primeiro, cada um põe nove peças no tabuleiro. Depois, as peças andam.',
       'Três em linha tiram uma peça do outro.',
       'Vence quem deixar o rival com duas peças ou sem saída.',
+    ],
+    bowling: [
+      'Toque para travar o lado e toque de novo para travar a direção.',
+      'São duas bolas por rodada. Os dez de uma vez são um strike.',
+      'Strike vale 30, spare vale 10 mais a primeira bola, e o resto, os pinos.',
+    ],
+    pegs: [
+      'Cada um tem o seu tabuleiro. Um pino pula por cima do outro.',
+      'O pino pulado sai do tabuleiro.',
+      'Quanto menos pinos sobrarem, mais pontos. Um só vale 100.',
+    ],
+    briscola: [
+      'Um contra um. Cada um joga uma carta, e a mais forte do naipe leva as duas.',
+      'O trunfo vence qualquer outro naipe.',
+      'Ás vale 11 e sete vale 10. Quem passar de 60 pontos vence.',
     ],
     darts: [
       'Toque para travar o lado e toque de novo para travar a altura.',

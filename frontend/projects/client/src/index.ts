@@ -80,3 +80,7 @@ export * from './dartboard';
 export * from './donkey-table';
 export * from './gallows';
 export * from './mill-board';
+export * from './bowling-lane';
+export * from './bowling-pins';
+export * from './briscola-table';
+export * from './pegs-board';
