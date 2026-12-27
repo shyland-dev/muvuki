@@ -105,7 +105,8 @@
           game.id === 'path' ||
           game.id === 'sudoku' ||
           game.id === 'slide' ||
-          game.id === 'pipes'
+          game.id === 'pipes' ||
+          game.id === 'flasks'
         ) {
           <app-puzzle-pad [game]="game" />
         } @else if (game.id === 'shirts') {
@@ -406,6 +407,7 @@
           </li>
         }
       </ol>
+      <mv-global-ranking />
       @if (room.tournament && !next) {
         <h2 class="headline">{{ t.gamePoints }}</h2>
         <mv-match-scores [rounds]="room.tournament.rounds" [limit]="room.tournament.games.length" />

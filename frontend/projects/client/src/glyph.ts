@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 /** Formas bem diferentes, fáceis de descrever em voz alta. */
-const SHAPES = [
+export const GLYPH_SHAPES = [
   'M32 6a26 26 0 1 0 .1 0z',
   'M8 8h48v48H8z',
   'M32 6l28 50H4z',
@@ -36,5 +36,5 @@ const SHAPES = [
 })
 export class Glyph {
   readonly symbol = input.required<number>();
-  protected readonly shape = computed(() => SHAPES[this.symbol()]);
+  protected readonly shape = computed(() => GLYPH_SHAPES[this.symbol()]);
 }

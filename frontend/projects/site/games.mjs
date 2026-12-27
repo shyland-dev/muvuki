@@ -63,6 +63,11 @@ export const GAME_PAGES = {
     'A scrambled set of pipes and one tap per turn. They light up blue as the water moves on, and the big screen shows who is closest to finishing.',
     'Una cañería mezclada y un toque por giro. Los caños se ponen azules a medida que avanza el agua, y en el panel se ve quién está más cerca de terminar.',
   ],
+  flasks: [
+    'Cores misturadas, dois frascos vazios e a regra mais simples do mundo: só cai sobre a mesma cor. Todos recebem os mesmos frascos, sempre com solução, e dá para desfazer à vontade.',
+    'Mixed colors, two empty flasks and the simplest rule there is: same color on top of same color. Everyone gets the same flasks, there is always a solution, and you can undo as much as you like.',
+    'Colores mezclados, dos frascos vacíos y la regla más simple del mundo: solo cae sobre el mismo color. Todos reciben los mismos frascos, siempre con solución, y se puede deshacer sin límite.',
+  ],
   code: [
     'O clássico de quebrar a senha por eliminação. Cada pessoa testa as próprias combinações, no próprio aparelho, e a sala só vê quantas tentativas cada uma já gastou.',
     'The classic of cracking a code by elimination. Everyone tests their own combinations on their own device, and the room only sees how many tries each one has used.',

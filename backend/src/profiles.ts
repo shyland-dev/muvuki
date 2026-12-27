@@ -139,6 +139,8 @@ export class Profiles {
       this.db.exec('ROLLBACK');
       throw error;
     }
+    // O fim da partida mostra o ranking: ele já precisa contar esta.
+    this.cache.clear();
   }
 
   ranking(period: RankingPeriod, now = Date.now()): readonly RankingEntry[] {

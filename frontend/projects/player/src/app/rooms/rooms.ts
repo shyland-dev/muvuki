@@ -1,15 +1,16 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { I18n, Logo } from '@muvuki/client';
+import { I18n } from '@muvuki/client';
 import type { RoomListing } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
+import { SiteHeader } from '../site-header';
 
 const REFRESH_MS = 5_000;
 
 /** As salas que qualquer um pode encontrar, com ou sem senha. */
 @Component({
   selector: 'app-rooms',
-  imports: [ButtonComponent, Logo, RouterLink],
+  imports: [ButtonComponent, RouterLink, SiteHeader],
   templateUrl: './rooms.html',
   styleUrl: './rooms.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -156,7 +156,7 @@ async function playRoom(index) {
       }
     };
 
-    await page.goto(`${ORIGIN}/play/`);
+    await page.goto(`${ORIGIN}/play/new`);
     await page.waitFor(`!!document.querySelector('[data-testid="create"]')`);
     await page.evaluate(`(() => {
       const input = document.querySelector('input[name="name"]');

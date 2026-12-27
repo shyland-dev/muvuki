@@ -2,6 +2,7 @@
 import { GAMES, LIMITS, TAGS_OF } from '@muvuki/shared';
 import { GAME_PAGES, KINDS } from './games.mjs';
 import { SITE } from './texts.mjs';
+import { SITE_PAGES } from '../client/src/site-pages.ts';
 
 export const ORIGIN = 'https://muvuki.party';
 const LANGUAGES = Object.keys(SITE);
@@ -84,6 +85,9 @@ function layout({ key, title, description, pathOf, data, body, isMissing = false
         ${LANGUAGES.map((item) => `<a href="${pathOf(item)}" hreflang="${SITE[item].language}" lang="${SITE[item].language}"${item === key ? ' aria-current="true"' : ''} aria-label="${SITE[item].label}" title="${SITE[item].label}"><img src="/flags/${item}.svg" alt="" width="32" height="32" /></a>`).join('\n        ')}
       </nav>
     </header>
+    <nav class="menu" aria-label="${escape(site.app.menu)}">
+      ${SITE_PAGES.map(({ id, link, icon }) => `<a href="/play${link}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}" /></svg>${escape(site.app.pages[id])}</a>`).join('\n      ')}
+    </nav>
     <main>
 ${body}
     </main>
@@ -180,7 +184,6 @@ function home(key) {
           <h1>${escape(site.h1)}</h1>
           <p class="lead">${escape(site.lead(count))}</p>
           ${buttons(site)}
-          <p><a href="/play/">${escape(site.haveCode)}</a> · <a href="/play/rooms">${escape(site.openRooms)}</a> · <a href="/play/ranking">${escape(site.ranking)}</a></p>
         </div>
         <div class="shots">
           ${shot('screen', 0, 1280, 720)}

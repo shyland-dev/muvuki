@@ -78,10 +78,14 @@ export const pt = {
   nickname: 'Seu apelido',
   avatar: 'Seu avatar',
   join: 'Entrar',
-  createHere: 'Criar sala sem painel',
   createNew: 'Criar sala',
+  goHome: 'Início do Muvuki',
+  menu: 'Menu',
+  pages: { join: 'Entrar', rooms: 'Salas', new: 'Criar', ranking: 'Ranking' },
+  goHomeSure: 'Voltar ao início tira você da sala.',
+  stayInRoom: 'Ficar na sala',
+  globalRanking: 'Ranking global',
   createHereHint: 'Cada um joga no próprio aparelho, junto ou à distância.',
-  or: 'ou',
   invite: 'Convidar amigos',
   inviteHint: 'Mande o link ou mostre o QR Code. Cada um joga no próprio aparelho.',
   inviteCopied: 'Link copiado!',
@@ -177,6 +181,7 @@ export const pt = {
     sudoku: { name: 'Sudoku', description: 'O clássico dos números, em versão rápida de 1 a 6.' },
     slide: { name: 'Deslize', description: 'Empurre as peças até os números ficarem em ordem.' },
     pipes: { name: 'Encanamento', description: 'Gire os canos até a água chegar a todos.' },
+    flasks: { name: 'Frascos', description: 'Despeje os líquidos até separar todas as cores.' },
     code: {
       name: 'Senha',
       description: 'Descubra os quatro símbolos com as pistas de cada tentativa.',
@@ -560,6 +565,8 @@ export const pt = {
   eraser: 'Borracha',
   wideStroke: 'Traço grosso',
   undo: 'Desfazer',
+  flaskLabel: (flask: number, liquids: readonly string[]) =>
+    `Frasco ${flask}: ${liquids.length ? `de baixo para cima, ${liquids.join(', ')}` : 'vazio'}`,
   clearAll: 'Apagar tudo',
   drawRule: 'Desenhe sem escrever letras nem números.',
   drawGuess: 'O que é o desenho?',
@@ -1151,6 +1158,11 @@ export const pt = {
       hint: 'A água sai do meio, e nenhuma ponta pode ficar solta.',
       how: 'Cada toque gira um cano.',
     },
+    flasks: {
+      title: 'Uma cor só em cada frasco',
+      hint: 'O líquido só cai em um frasco vazio ou sobre a mesma cor.',
+      how: 'Toque em um frasco para pegar e em outro para despejar.',
+    },
     code: {
       title: 'Descubra a senha de quatro símbolos',
       hint: 'Bolinha cheia: no lugar certo. Bolinha vazia: fora do lugar.',
@@ -1724,6 +1736,11 @@ export const pt = {
       'A água sai do meio, mas os canos estão virados.',
       'Cada toque gira um cano. Os que têm água ficam azuis.',
       'Leve água a todos, sem deixar nenhuma ponta solta. Quem termina antes ganha mais.',
+    ],
+    flasks: [
+      'As cores estão misturadas, e dois frascos estão vazios.',
+      'Toque em um frasco e depois em outro: a cor de cima vai para lá, se couber.',
+      'Deixe cada frasco com uma cor só. Errou? Dá para desfazer. Quem termina antes ganha mais.',
     ],
     code: [
       'A senha tem quatro símbolos, que podem se repetir.',

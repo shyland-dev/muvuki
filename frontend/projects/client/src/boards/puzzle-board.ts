@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, input, output } from '@angular/core';
 import type { PuzzleView } from '@muvuki/shared';
 import { CodeRow } from './code-row';
+import { FlasksBoard } from './flasks-board';
 import { PathBoard } from './path-board';
 import { PipesBoard } from './pipes-board';
 import { QueensBoard } from './queens-board';
@@ -11,7 +12,16 @@ import { SunsBoard } from './suns-board';
 /** O tabuleiro de qualquer quebra-cabeça, com o que `cells` trouxer nele. */
 @Component({
   selector: 'mv-puzzle-board',
-  imports: [CodeRow, PathBoard, PipesBoard, QueensBoard, SlideBoard, SudokuBoard, SunsBoard],
+  imports: [
+    CodeRow,
+    FlasksBoard,
+    PathBoard,
+    PipesBoard,
+    QueensBoard,
+    SlideBoard,
+    SudokuBoard,
+    SunsBoard,
+  ],
   template: `
     @let view = game();
     @switch (view.id) {
@@ -65,6 +75,14 @@ import { SunsBoard } from './suns-board';
           (pick)="pick.emit($event)"
         />
       }
+      @case ('flasks') {
+        <mv-flasks-board
+          [cells]="cells().length ? cells() : view.given"
+          [selected]="selected()"
+          [playable]="playable()"
+          (pick)="pick.emit($event)"
+        />
+      }
       @case ('code') {
         <mv-code-row [values]="cells()" [size]="view.size" />
       }
@@ -86,7 +104,7 @@ export class PuzzleBoard {
   readonly cells = input<readonly number[]>([]);
   readonly marks = input<readonly number[]>([]);
   readonly wrong = input<readonly number[]>([]);
-  /** A casa escolhida no Sudoku. */
+  /** A casa escolhida no Sudoku ou o frasco que vai despejar. */
   readonly selected = input<number | null>(null);
   readonly playable = input(false, { transform: booleanAttribute });
   readonly pick = output<number>();

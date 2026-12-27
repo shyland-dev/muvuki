@@ -285,6 +285,21 @@ export const SCENES: Record<GameId, readonly Scene[]> = {
     ),
     FASTER,
   ],
+  flasks: [
+    yes(
+      [{ flasks: [1, 2, 2, 0, 4, 2, 0, 0], from: 0 }, '>', { flasks: [1, 0, 0, 0, 4, 2, 2, 2] }],
+      'O azul cai sobre o azul, e os dois níveis vão juntos.',
+      'Blue goes on top of blue, and both layers pour together.',
+      'El azul cae sobre el azul, y los dos niveles van juntos.',
+    ),
+    no(
+      [{ flasks: [2, 1, 1, 0, 1, 4, 0, 0], from: 0 }],
+      'Vermelho não entra sobre amarelo. Procure a mesma cor ou um frasco vazio.',
+      'Red cannot go on yellow. Look for the same color or an empty flask.',
+      'El rojo no entra sobre el amarillo. Busca el mismo color o un frasco vacío.',
+    ),
+    FASTER,
+  ],
   code: [
     say(
       [{ code: [0, 1, 5, 2], exact: 1, near: 1 }],

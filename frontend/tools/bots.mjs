@@ -5,6 +5,7 @@ import { solvePath } from './solve-path.mjs';
 import { solveQueens } from '../../backend/src/games/queens.ts';
 import { openCells } from '../../shared/src/protocol.ts';
 import { solveSudoku } from '../../backend/src/games/sudoku.ts';
+import { solveFlasks } from '../../backend/src/games/flasks.ts';
 import { solvePipes } from '../../backend/src/games/pipes.ts';
 import { codesLeft } from '../../backend/src/games/code.ts';
 import { solveSuns } from '../../backend/src/games/suns.ts';
@@ -16,6 +17,7 @@ export function solutionOf(game) {
   if (game.id === 'sudoku') return solveSudoku(game.given, 1)[0];
   if (game.id === 'slide') return game.given.map((_, cell) => (cell + 1) % game.given.length);
   if (game.id === 'pipes') return solvePipes(game.size, game.pipes);
+  if (game.id === 'flasks') return solveFlasks(game.given);
   if (game.id === 'code') return codesLeft(game.yourTries)[0];
   return solveQueens(game.size, game.regions)[0].map((column, row) => row * game.size + column);
 }
@@ -631,6 +633,7 @@ export function createBots({ port, language, problems, bots }) {
         case 'sudoku-playing':
         case 'slide-playing':
         case 'pipes-playing':
+        case 'flasks-playing':
         case 'code-playing':
           return this.waits ? null : { type: 'cells', round: game.round, values: solutionOf(game) };
         case 'telephone-working': {

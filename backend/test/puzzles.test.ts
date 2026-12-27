@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { slideTile, wetPipes, type GameId, type GameView } from '@muvuki/shared';
+import { pourFlask, slideTile, wetPipes, type GameId, type GameView } from '@muvuki/shared';
 import { CodeGame, codesLeft, markCode } from '../src/games/code.ts';
+import { createFlasks, solveFlasks } from '../src/games/flasks.ts';
 import type { Game, GameContext } from '../src/games/game.ts';
 import { GAME_FACTORIES } from '../src/games/index.ts';
 import { createPipes, isPipesSolved, solvePipes } from '../src/games/pipes.ts';
@@ -100,7 +101,49 @@ test('code: eight tries, hidden from the others, and the round ends when all are
   assert.ok(viewOf(game, 'code', 'p1').yourTries.length <= 8);
 });
 
-for (const id of ['sudoku', 'slide', 'pipes', 'code'] as const)
+test('flasks: the whole top color pours, only onto the same color or an empty flask', () => {
+  const cells = [1, 2, 2, 2, 3, 2, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0];
+  assert.deepEqual(
+    pourFlask(cells, 0, 1),
+    [1, 2, 0, 0, 3, 2, 2, 2, 3, 0, 0, 0, 0, 0, 0, 0],
+    'what does not fit stays behind',
+  );
+  assert.deepEqual(pourFlask(cells, 0, 3).slice(12), [2, 2, 2, 0]);
+  assert.equal(pourFlask(cells, 0, 2), cells, 'another color');
+  assert.equal(pourFlask(cells, 1, 0), cells, 'full');
+  assert.equal(pourFlask(cells, 3, 0), cells, 'nothing to pour');
+  assert.equal(pourFlask([1, 1, 1, 1, 0, 0, 0, 0], 0, 1).join(''), '11110000', 'already sorted');
+});
+
+test('flasks: every board has a solution, never comes sorted and is quick to create', () => {
+  const started = performance.now();
+  for (const colors of [4, 5, 6])
+    for (let index = 0; index < 60; index++) {
+      const { given, solution } = createFlasks(colors, Math.random);
+      assert.equal(given.length, (colors + 2) * 4);
+      assert.deepEqual(solveFlasks(given), solution);
+      assert.deepEqual([...solution].sort(), [...given].sort());
+      assert.notDeepEqual(given, solution);
+    }
+  assert.ok((performance.now() - started) / 180 < 30, 'a board must not hold the server');
+  // Uma cor por cima da outra nos dois lados, sem frasco vazio: não há o que fazer.
+  assert.equal(solveFlasks([1, 2, 1, 2, 2, 1, 2, 1]), null);
+});
+
+test('flasks: floating or made-up liquids are refused', () => {
+  const game = GAME_FACTORIES.flasks(contextOf(1), 0);
+  const { given } = viewOf(game, 'flasks');
+  const solved = [...given].sort().reverse();
+  const send = (values: readonly number[]) =>
+    game.act('p1', { type: 'cells', round: 1, values }, 1_000);
+  send([0, ...given.slice(0, -1)]);
+  send(solved.map((color) => color && 1));
+  assert.deepEqual(viewOf(game, 'flasks', 'p1').yourCells, []);
+  send(solved);
+  assert.equal(viewOf(game, 'flasks').phase, 'reveal');
+});
+
+for (const id of ['sudoku', 'slide', 'pipes', 'flasks', 'code'] as const)
   test(`${id}: robots play it to the end`, () => {
     const game = GAME_FACTORIES[id](contextOf(4), 0);
     let now = 0;

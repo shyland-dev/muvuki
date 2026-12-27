@@ -64,3 +64,14 @@
 .people li {
   white-space: nowrap;
 }
+
+/* Quatro por linha mesmo com a sala cheia: o texto ao lado do nome ocupa espaço. */
+ul.people {
+  grid-template-columns: repeat(4, auto);
+}
+
+@media (max-aspect-ratio: 4/5) {
+  ul.people {
+    grid-template-columns: repeat(3, auto);
+  }
+}

@@ -27,3 +27,7 @@ mv-puzzle-board {
   font-weight: 700;
   text-align: center;
 }
+
+.option:disabled {
+  opacity: 0.4;
+}

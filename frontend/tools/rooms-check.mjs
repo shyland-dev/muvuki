@@ -6,11 +6,11 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { Profiles } from '../../backend/src/profiles.ts';
 import { en } from '../projects/client/src/i18n/en.ts';
 import { es } from '../projects/client/src/i18n/es.ts';
 import { pt } from '../projects/client/src/i18n/pt.ts';
 import { currentChromium, openBrowser, waitForOutput } from './browser.mjs';
+import { fillRanking } from './fill-ranking.mjs';
 
 const language = process.env.CHECK_LANGUAGE ?? 'pt';
 const t = { pt, en, es }[language];
@@ -105,6 +105,18 @@ async function run() {
     await guest.page.goto(`${ORIGIN}/play/rooms`);
     await guest.shows(t.noRooms);
     await guest.check('empty');
+    // O menu vai de uma página à outra, e o apelido digitado continua lá.
+    await guest.click('[data-testid="nav-join"]');
+    await guest.type('name', 'Fernandinha');
+    await guest.check('join');
+    await guest.click('[data-testid="nav-new"]');
+    await guest.page.waitFor(
+      `document.querySelector('input[name="name"]')?.value === 'Fernandinha'`,
+    );
+    if (await guest.page.evaluate(`document.querySelectorAll('nav [aria-current]').length !== 1`))
+      problems.push('the menu should mark one page');
+    await guest.click('[data-testid="nav-rooms"]');
+    await guest.shows(t.noRooms);
 
     const [open, secret] = await Promise.all([
       host.create('Ana', 'public'),
@@ -113,6 +125,13 @@ async function run() {
     // A lista se atualiza sozinha.
     await guest.page.waitFor(`${list} === 2`);
     await guest.check('list');
+
+    // O nome do projeto leva ao início, mas dentro da sala pergunta antes.
+    await host.click('[data-testid="home"]');
+    await host.shows(t.goHomeSure);
+    await host.check('leaving');
+    await host.click('.going button + button');
+    await host.page.waitFor(`!document.querySelector('.going')`);
 
     // Com senha: a lista já avisa, e a errada não entra.
     await guest.click(`.room[href$="${secret}"]`);
@@ -184,6 +203,9 @@ async function run() {
     const { rooms } = await (await fetch(`${ORIGIN}/api/rooms`)).json();
     if (rooms.length !== 1 || rooms[0].code !== secret)
       problems.push(`the list should only have ${secret}: ${JSON.stringify(rooms)}`);
+    await locked.click('[data-testid="home"]');
+    await locked.click('.going button');
+    await locked.page.waitFor(`location.pathname === '/' && !!document.querySelector('.menu')`);
     await checkRanking(guest, locked);
     for (const { page } of pages) problems.push(...page.errors);
   } finally {
@@ -216,19 +238,6 @@ async function checkRanking(guest, other) {
   await other.page.waitFor(`!document.querySelector('[data-testid="own"]')`);
   await other.page.goto(`${ORIGIN}/play/ranking#key=${key.slice(1)}`);
   await other.shows(t.profileBadLink);
-}
-
-/** Um ranking com gente deste mês e uma pessoa de um mês antigo. */
-function fillRanking(file) {
-  const profiles = new Profiles(file);
-  const names = ['Fernandinha Souza', 'Ana', 'Bia', 'Caio', 'Duda', 'Eva', 'Gil', 'Hugo'];
-  for (let index = 0; index < 13; index++) {
-    const name = names[index % names.length];
-    const { id } = profiles.identify(`${index}`.padEnd(43, 'x'), name, 'fox', 'check');
-    const at = Date.now() - (index === 12 ? 40 * 86_400_000 : 0);
-    profiles.addMatch([{ profileId: id, points: 190 - index * 13, won: index < 5 }], at);
-  }
-  profiles.close();
 }
 
 const started = Date.now();
