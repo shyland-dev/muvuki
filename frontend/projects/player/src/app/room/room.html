@@ -85,7 +85,13 @@
           <app-maze-pad [game]="game" />
         } @else if (game.id === 'silent') {
           <app-silent-pad [game]="game" />
-        } @else if (game.id === 'four' || game.id === 'ultimate') {
+        } @else if (
+          game.id === 'four' ||
+          game.id === 'ultimate' ||
+          game.id === 'chess' ||
+          game.id === 'checkers' ||
+          game.id === 'reversi'
+        ) {
           <app-pairs-pad [game]="game" />
         } @else if (game.id === 'conquest') {
           <app-conquest-pad [game]="game" />

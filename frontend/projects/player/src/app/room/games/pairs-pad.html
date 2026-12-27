@@ -17,6 +17,22 @@
       <p class="lead">{{ board.target === null ? t.ultimateFree : t.ultimateTarget }}</p>
     }
     <mv-ultimate-board [board]="board" [playable]="isYourTurn()" (pick)="play($event)" />
+  } @else if (isTable(board)) {
+    <p class="lead" role="status">
+      @if (board.result !== null) {
+        {{ t.tableTotals(board.totals[0], board.totals[1]) }}
+      } @else if (board.alert && isYourTurn()) {
+        <strong>{{ t.tableAlert[table()] }}</strong>
+      } @else {
+        {{ t.tableMove(board.moves + 1) }}
+      }
+    </p>
+    <mv-table-board
+      [game]="table()"
+      [board]="board"
+      [playable]="isYourTurn()"
+      (pick)="play($event)"
+    />
   } @else {
     <mv-four-board [board]="board" [playable]="isYourTurn()" (pick)="play($event)" />
   }
@@ -28,6 +44,8 @@
     </p>
     @if (isUltimate(board)) {
       <mv-ultimate-board [board]="board" />
+    } @else if (isTable(board)) {
+      <mv-table-board [game]="table()" [board]="board" />
     } @else {
       <mv-four-board [board]="board" />
     }

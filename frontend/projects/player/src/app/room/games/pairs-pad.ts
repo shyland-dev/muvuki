@@ -5,25 +5,30 @@ import {
   I18n,
   PlayerChip,
   RoomSocket,
+  TableBoardView,
   UltimateBoardView,
+  isTable,
   isUltimate,
 } from '@muvuki/client';
-import type { FourView, PairBoard, UltimateView } from '@muvuki/shared';
+import type { DuelBoardView, PairBoard, TableView } from '@muvuki/shared';
 
 @Component({
   selector: 'app-pairs-pad',
-  imports: [Countdown, FourBoardView, PlayerChip, UltimateBoardView],
+  imports: [Countdown, FourBoardView, PlayerChip, TableBoardView, UltimateBoardView],
   templateUrl: './pairs-pad.html',
   styleUrl: './pairs-pad.scss',
-  host: { '[class.tall]': "game().id === 'ultimate' && !!board()" },
+  host: { '[class.tall]': "game().id !== 'four' && !!board()" },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PairsPad {
-  readonly game = input.required<FourView | UltimateView>();
+  readonly game = input.required<DuelBoardView>();
   protected readonly i18n = inject(I18n);
   private readonly socket = inject(RoomSocket);
   protected readonly you = computed(() => this.socket.room()?.you ?? '');
   protected readonly isUltimate = isUltimate;
+  protected readonly isTable = isTable;
+  /** Só existe com um tabuleiro de Xadrez, Damas ou Reversi. */
+  protected readonly table = computed(() => this.game().id as TableView['id']);
   protected readonly board = computed(() =>
     (this.game().boards as readonly PairBoard[]).find((board) =>
       board.players.includes(this.you()),

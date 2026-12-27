@@ -45,7 +45,7 @@ No aparelho de cada pessoa:
 
 <!-- jogos -->
 
-**58 jogos**, com nome e regras em três idiomas:
+**61 jogos**, com nome e regras em três idiomas:
 
 <details>
 <summary><b>Conversa e risada</b> (15)</summary>
@@ -101,7 +101,7 @@ No aparelho de cada pessoa:
 </details>
 
 <details>
-<summary><b>Tabuleiro e cartas</b> (11)</summary>
+<summary><b>Tabuleiro e cartas</b> (14)</summary>
 
 |                                                                              | Jogo                    | Como é                                                        | Jogadores |
 | ---------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------- | --------- |
@@ -115,6 +115,9 @@ No aparelho de cada pessoa:
 | <img src="frontend/projects/client/games/sumo.svg" alt="" width="40" />      | **Sumô**                | Programe seus passos e derrube os outros.                     | 2 ou mais |
 | <img src="frontend/projects/client/games/domino.svg" alt="" width="40" />    | **Dominó**              | Encaixe as peças nas pontas e acabe com a mão antes de todos. | 2 ou mais |
 | <img src="frontend/projects/client/games/four.svg" alt="" width="40" />      | **Quatro em Linha**     | Um contra um, todas as duplas ao mesmo tempo.                 | 2 ou mais |
+| <img src="frontend/projects/client/games/chess.svg" alt="" width="40" />     | **Xadrez**              | O clássico, com todas as duplas ao mesmo tempo.               | 2 ou mais |
+| <img src="frontend/projects/client/games/checkers.svg" alt="" width="40" />  | **Damas**               | Pule, tome e vire dama. Regras brasileiras.                   | 2 ou mais |
+| <img src="frontend/projects/client/games/reversi.svg" alt="" width="40" />   | **Reversi**             | Cerque as peças do rival e vire todas.                        | 2 ou mais |
 | <img src="frontend/projects/client/games/ultimate.svg" alt="" width="40" />  | **Super Jogo da Velha** | Nove jogos da velha dentro de um.                             | 2 ou mais |
 
 </details>
@@ -242,7 +245,7 @@ O `check:no-panel` joga em salas sem painel, com um aparelho em um Chromium atua
 
 **Regra:** o site e o README mostram sempre todos os jogos. O site sai da lista `GAMES`, e um teste falha se faltar algum no README ou se o nome mudar: rode o `build:showcase` a cada jogo novo.
 
-O `build:showcase` refaz o banner de quem compartilha o link e, com `SCREENSHOTS` apontando para as capturas do `check:party`, a prévia e a lista de jogos deste README.
+O `build:showcase` refaz a lista de jogos deste README e, com `SCREENSHOTS` apontando para as capturas do `check:party`, a prévia. Os banners são fixos e só mudam com `BANNER=1`.
 
 O `check:site` abre o site público do celular à TV e confere todos os endereços do `sitemap.xml`.
 

@@ -175,6 +175,9 @@ export const en: Messages = {
     cave: { name: 'Cursed Cave', description: 'Go deeper for treasure or leave in time.' },
     bridge: { name: 'Glass Bridge', description: 'Only one pane holds. Remember which broke.' },
     unique: { name: 'Only Me!', description: 'Pick a number nobody else picked.' },
+    chess: { name: 'Chess', description: 'The classic, with every pair playing at once.' },
+    checkers: { name: 'Checkers', description: 'Jump, capture and get crowned. Flying kings.' },
+    reversi: { name: 'Reversi', description: 'Surround your rival and flip every disc.' },
     rps: {
       name: 'Rock, Paper, Scissors',
       description: 'Knockout: losers become fans of the winner.',
@@ -493,6 +496,10 @@ export const en: Messages = {
     quiz: 'Trivia and logic',
     speed: 'Speed',
   },
+  // Xadrez, Damas e Reversi
+  tableAlert: { chess: 'Check!', checkers: 'You must capture', reversi: 'Turn passed' },
+  tableTotals: (first, second) => `${first} × ${second}`,
+  tableMove: (move) => `Move ${move} of 100`,
   // Caverna Maldita, Ponte de Vidro e Só Eu
   caveAsk: 'Go deeper or leave?',
   caveStay: 'Go deeper',
@@ -1239,6 +1246,21 @@ export const en: Messages = {
       'Pick a number in secret.',
       'If anyone else picked it, it is worth nothing.',
       'Alone, it is worth 10 times the number. The highest gets 50 extra!',
+    ],
+    chess: [
+      'Everyone faces a rival. Tap a piece, then its target.',
+      'Checkmate: attack the king and leave it no way out.',
+      'A win is worth 100 and a draw 50. After 100 moves, pieces count.',
+    ],
+    checkers: [
+      'Pieces move diagonally, one square at a time, on dark squares.',
+      'Jump over your rival to capture. If you can capture, you must!',
+      'On the far side, a piece becomes a king and crosses the board.',
+    ],
+    reversi: [
+      "Place a disc to trap your rival's discs in a line.",
+      'Everything between two of yours turns to your color.',
+      'Most discs at the end wins. Corners are gold!',
     ],
     rps: [
       'Everyone plays at the same time, each against one rival.',

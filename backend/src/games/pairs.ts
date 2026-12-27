@@ -36,6 +36,16 @@ export abstract class PairsGame<Board extends PairBoard> extends Game {
   protected abstract play(board: Board, option: number): Board;
   protected abstract bestOption(board: Board, skill: number): number;
 
+  /** De quem é a vez depois da jogada. */
+  protected nextTurn(_board: Board, turn: 0 | 1): 0 | 1 {
+    return turn ? 0 : 1;
+  }
+
+  /** A jogada de quem não jogou a tempo: uma qualquer. */
+  protected lateOption(board: Board): number {
+    return this.shuffle(this.options(board))[0]!;
+  }
+
   override act(playerId: string, action: GameAction, now: number): void {
     const match = this.turnOf(playerId);
     if (action.type !== 'choose' || !match || action.round !== match.board.moves) return;
@@ -68,11 +78,10 @@ export abstract class PairsGame<Board extends PairBoard> extends Game {
 
   override advance(now: number): void {
     if (this.phase === 'playing') {
-      // Quem não joga a tempo faz uma jogada qualquer.
       for (const match of this.matches)
         if (match.board.result === null && match.deadline <= now) {
           match.misses[match.board.turn]++;
-          this.move(match, this.shuffle(this.options(match.board))[0]!, now);
+          this.move(match, this.lateOption(match.board), now);
         }
       this.settle(now);
     } else if (this.round + 1 === this.rounds) this.finished = true;
@@ -109,8 +118,9 @@ export abstract class PairsGame<Board extends PairBoard> extends Game {
 
   private move(match: Match<Board>, option: number, now: number): void {
     const { players, turn, moves } = match.board;
-    const next = turn ? 0 : 1;
-    match.board = { ...this.play(match.board, option), turn: next, moves: moves + 1 };
+    const played = this.play(match.board, option);
+    const next = this.nextTurn(played, turn);
+    match.board = { ...played, turn: next, moves: moves + 1 };
     match.deadline = now + (match.misses[next] < IDLE_MISSES ? this.answerMs : IDLE_MS);
     const { result } = match.board;
     if (result === null) return;
