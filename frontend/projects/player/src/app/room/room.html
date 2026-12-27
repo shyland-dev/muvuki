@@ -256,7 +256,7 @@
         {{ t.games.tournament.name }} · <mv-countdown [remainingMs]="room.guideMs ?? 0" /> s
       </p>
       <h1 class="headline">{{ t.lineupTitle }}</h1>
-      <ol class="stack">
+      <ol class="stack lineup">
         @for (id of lineup; track id) {
           <li>
             <mv-game-icon [game]="id" />

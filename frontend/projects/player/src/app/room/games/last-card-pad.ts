@@ -24,6 +24,7 @@ export class LastCardPad {
   protected readonly i18n = inject(I18n);
   private readonly socket = inject(RoomSocket);
   protected readonly you = computed(() => this.socket.room()?.you ?? '');
+  protected readonly isCrowded = computed(() => this.game().seats.length > 6);
   /** Curinga esperando a escolha da cor. Some quando a vez passa. */
   protected readonly wildId = resetOn<number | null>(
     () => this.game().turn,

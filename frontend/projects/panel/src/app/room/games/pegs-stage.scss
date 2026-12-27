@@ -58,7 +58,8 @@
 }
 
 .boards strong {
-  font-size: calc(var(--shy-responsive-unit) * 14);
+  font-size: calc(var(--shy-responsive-unit) * 10.5);
+  white-space: nowrap;
 }
 
 .boards .right {
