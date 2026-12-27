@@ -32,6 +32,7 @@ export * from './tune-scale';
 export * from './update-notice';
 export * from './reset-on';
 export * from './four-board';
+export * from './game-icon';
 export * from './territory';
 export * from './domino-tile';
 export * from './race-mark';

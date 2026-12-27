@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Countdown, I18n, Logo, PlayerChip, RoomSocket } from '@muvuki/client';
+import { Countdown, GameIcon, I18n, Logo, PlayerChip, RoomSocket } from '@muvuki/client';
 import { LIMITS, type AudienceView, type RoomView } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { ReactionBar } from './reaction-bar';
@@ -7,7 +7,7 @@ import { ReactionBar } from './reaction-bar';
 /** Celular de quem chegou com a sala cheia: reage, aposta e espera uma vaga. */
 @Component({
   selector: 'app-audience',
-  imports: [ButtonComponent, Countdown, Logo, PlayerChip, ReactionBar],
+  imports: [ButtonComponent, Countdown, GameIcon, Logo, PlayerChip, ReactionBar],
   templateUrl: './audience.html',
   styleUrl: './audience.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

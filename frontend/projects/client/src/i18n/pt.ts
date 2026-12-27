@@ -82,6 +82,7 @@ export const pt = {
   seatKept: 'A vaga fica guardada por',
   readyStatus: 'pronto',
   hostStatus: 'dono',
+  gamesTitle: 'Jogos',
   nextGame: 'Próximo jogo',
   votes: (count: number) => plural(count, 'voto', 'votos'),
   solo: 'Solo ou em grupo',
@@ -812,6 +813,7 @@ export const pt = {
   clearScores: 'Zerar o placar',
   // Guia
   howToPlay: 'Como jogar',
+  examples: 'Exemplos',
   gotIt: 'Entendi!',
   guideHint: 'Leu tudo? Toque em Entendi! no celular.',
   roundCount: (count: number) => plural(count, 'rodada', 'rodadas'),

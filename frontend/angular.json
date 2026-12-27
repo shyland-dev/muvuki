@@ -61,6 +61,11 @@
                 "output": "reactions"
               },
               {
+                "glob": "*.svg",
+                "input": "projects/client/games",
+                "output": "games"
+              },
+              {
                 "glob": "awake.*",
                 "input": "projects/client/media",
                 "output": "media"
@@ -87,7 +92,7 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "5kB",
+                  "maximumWarning": "6kB",
                   "maximumError": "8kB"
                 }
               ],
@@ -182,6 +187,11 @@
               },
               {
                 "glob": "*.svg",
+                "input": "projects/client/games",
+                "output": "games"
+              },
+              {
+                "glob": "*.svg",
                 "input": "projects/client/flags",
                 "output": "flags"
               },
@@ -212,7 +222,7 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "5kB",
+                  "maximumWarning": "6kB",
                   "maximumError": "8kB"
                 }
               ],

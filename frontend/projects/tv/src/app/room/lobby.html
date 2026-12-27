@@ -37,7 +37,13 @@
       }
     </ul>
 
-    <h2 class="title">{{ t.nextGame }}</h2>
+    <h2 class="title">
+      @if (room().leadingVote) {
+        {{ t.nextGame }}
+      } @else {
+        {{ t.gamesTitle }} <span class="count">{{ gameCount }}</span>
+      }
+    </h2>
     <div class="games" [class.compact]="compact()">
       @for (game of showcase(); track game.id) {
         <shy-card
@@ -46,22 +52,23 @@
           [class.unavailable]="!game.available"
           [class.special]="game.id === 'random' || game.id === 'tournament'"
         >
-          <h3 class="game-name">
-            @if (game.id === 'random' || game.id === 'tournament') {
-              <mv-special-icon [kind]="game.id" />
+          <mv-game-icon class="backdrop" [game]="game.id" />
+          <div class="info">
+            <h3 class="game-name">
+              <mv-game-icon [game]="game.id" />
+              <span>{{ t.games[game.id].name }}</span>
+            </h3>
+            @if (!compact()) {
+              <p class="game-text">{{ t.games[game.id].description }}</p>
             }
-            {{ t.games[game.id].name }}
-          </h3>
-          @if (!compact()) {
-            <p class="game-text">{{ t.games[game.id].description }}</p>
-          }
-          <p class="game-votes">
-            @for (voter of game.voters; track voter.id) {
-              <mv-player mini [playerId]="voter.id" />
-            } @empty {
-              {{ game.minPlayers === 1 ? t.solo : t.minPlayers(game.minPlayers) }}
-            }
-          </p>
+            <p class="game-votes">
+              @for (voter of game.voters; track voter.id) {
+                <mv-player mini [playerId]="voter.id" />
+              } @empty {
+                {{ game.minPlayers === 1 ? t.solo : t.minPlayers(game.minPlayers) }}
+              }
+            </p>
+          </div>
         </shy-card>
       }
     </div>

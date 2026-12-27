@@ -1,6 +1,6 @@
 @let t = i18n.text();
 @if (socket.you(); as you) {
-  <main class="sheet">
+  <main class="sheet wide">
     <header class="header">
       <mv-logo />
       @if (you.host) {
@@ -70,14 +70,33 @@
             }
           </div>
           <span class="lead">{{ t.robotHint }}</span>
-          @for (player of room().players; track player.id) {
-            @if (player.id !== you.id) {
+          <div class="people">
+            @for (player of room().players; track player.id) {
+              @if (player.id !== you.id) {
+                <div class="row">
+                  <span>
+                    <mv-player [playerId]="player.id" />
+                    @if (player.robot !== null) {
+                      <span class="lead"> {{ t.robotLevels[player.robot] }}</span>
+                    }
+                  </span>
+                  <button
+                    shyButton
+                    type="button"
+                    variant="ghost"
+                    intent="danger"
+                    size="sm"
+                    (click)="kick(player.id)"
+                  >
+                    {{ t.remove }}
+                  </button>
+                </div>
+              }
+            }
+            @for (guest of room().audience; track guest.id) {
               <div class="row">
                 <span>
-                  <mv-player [playerId]="player.id" />
-                  @if (player.robot !== null) {
-                    <span class="lead"> {{ t.robotLevels[player.robot] }}</span>
-                  }
+                  <mv-player [playerId]="guest.id" /> <span class="lead">{{ t.audience }}</span>
                 </span>
                 <button
                   shyButton
@@ -85,35 +104,20 @@
                   variant="ghost"
                   intent="danger"
                   size="sm"
-                  (click)="kick(player.id)"
+                  (click)="kick(guest.id)"
                 >
                   {{ t.remove }}
                 </button>
               </div>
             }
-          }
-          @for (guest of room().audience; track guest.id) {
-            <div class="row">
-              <span>
-                <mv-player [playerId]="guest.id" /> <span class="lead">{{ t.audience }}</span>
-              </span>
-              <button
-                shyButton
-                type="button"
-                variant="ghost"
-                intent="danger"
-                size="sm"
-                (click)="kick(guest.id)"
-              >
-                {{ t.remove }}
-              </button>
-            </div>
-          }
+          </div>
         </div>
       </details>
     }
 
-    <h1 class="headline">{{ t.voteTitle }}</h1>
+    <h1 class="headline">
+      {{ t.voteTitle }} <span class="votes">{{ t.gameCount(games().length) }}</span>
+    </h1>
     <div class="specials">
       @for (choice of specials(); track choice.id) {
         <button
@@ -132,17 +136,18 @@
         </button>
       }
     </div>
-    <div class="stack">
+    <div class="catalog">
       @for (game of games(); track game.id) {
         <button
           type="button"
-          class="game"
+          class="game playable"
           [disabled]="game.missing > 0 || game.questions > 0"
           [attr.aria-pressed]="you.vote === game.id"
           (click)="vote(game.id)"
         >
-          <strong>{{ t.games[game.id].name }}</strong>
-          <span class="votes">{{ game.votes }}</span>
+          <mv-game-icon [game]="game.id" />
+          <span class="votes">{{ game.votes || '' }}</span>
+          <strong class="text">{{ t.games[game.id].name }}</strong>
           <span class="lead text">
             {{
               game.missing
@@ -151,6 +156,9 @@
                   ? t.houseNeeds(game.questions)
                   : t.games[game.id].description
             }}
+          </span>
+          <span class="needs text">
+            {{ game.minPlayers === 1 ? t.solo : t.minPlayers(game.minPlayers) }}
           </span>
         </button>
       }

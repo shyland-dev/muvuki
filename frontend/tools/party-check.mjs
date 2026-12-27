@@ -453,6 +453,9 @@ try {
       const [, width] = await resize(phone, PHONE, size);
       if (width > 1)
         problems.push(`control ${size.join('x')} overflows on ${phoneName}: ${width}px`);
+      // No lobby, o que interessa é a grade de jogos, mais para baixo.
+      if (saves && name === 'lobby')
+        await phone.evaluate(`document.querySelector('.catalog')?.scrollIntoView()`);
       if (saves && size[0] !== PHONE.width)
         await phone.screenshot(join(shots, `device-${phoneName}-phone-${size.join('x')}.png`));
     }
@@ -578,7 +581,7 @@ try {
   for (const next of [...LANGUAGES.filter((item) => item !== language), language]) {
     await phone.evaluate(`document.querySelector('.language[lang="${next}"]').click()`);
     for (const [page, text] of [
-      [tv, MESSAGES[next].nextGame],
+      [tv, MESSAGES[next].gamesTitle],
       [phone, MESSAGES[next].voteTitle],
     ]) {
       await page.waitFor(`document.body.innerText.includes(${JSON.stringify(text)})`);
@@ -655,7 +658,7 @@ try {
     await tap(t.games[ids[0]].name);
     bots.forEach((bot, index) => bot.send({ type: 'vote', choice: ids[(index + 1) % ids.length] }));
     const names = JSON.stringify(ids.map((id) => t.games[id].name));
-    const shown = `${names}.every((name) => [...document.querySelectorAll('.game-name')].slice(0, ${ids.length}).some((item) => item.innerText === name))`;
+    const shown = `${names}.every((name) => [...document.querySelectorAll('.game-name')].slice(0, ${ids.length}).some((item) => item.innerText.trim() === name))`;
     await tv.waitFor(shown);
     await stage('lobby');
     // Passa uma troca de página do mostruário.
