@@ -91,6 +91,12 @@
           <app-conquest-pad [game]="game" />
         } @else if (game.id === 'duel') {
           <app-duel-pad [game]="game" />
+        } @else if (game.id === 'cave') {
+          <app-cave-pad [game]="game" />
+        } @else if (game.id === 'bridge') {
+          <app-bridge-pad [game]="game" />
+        } @else if (game.id === 'unique') {
+          <app-unique-pad [game]="game" />
         } @else if (game.id === 'rps') {
           <app-rps-pad [game]="game" />
         } @else if (game.id === 'spies') {

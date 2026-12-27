@@ -1,0 +1,45 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.cave.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (!isInside()) {
+  <p class="secret">{{ t.caveSafe }}</p>
+} @else if (game().cursed) {
+  <p class="secret">{{ t.caveCursed }}</p>
+  <h1 class="headline">{{ t.caveLost }}</h1>
+} @else {
+  <p class="secret">{{ t.caveBag(game().bag) }}</p>
+  @if (game().phase === 'choosing') {
+    <h1 class="headline">{{ game().yourChoice === null ? t.caveAsk : t.waitingOthers }}</h1>
+    <div class="doors">
+      @for (label of [t.caveStay, t.caveLeave]; track $index) {
+        <button
+          type="button"
+          class="option"
+          [attr.aria-pressed]="game().yourChoice === $index"
+          [disabled]="game().yourChoice !== null && game().yourChoice !== $index"
+          (click)="choose($index)"
+        >
+          {{ label }}
+        </button>
+      }
+    </div>
+    <p class="lead">{{ t.caveHint }}</p>
+  } @else {
+    <h1 class="headline">{{ t.caveDeeper }}</h1>
+  }
+}
+<p class="lead">{{ t.caveSaved(saved()) }}</p>
+@if (!socket.hasScreen()) {
+  <mv-cave-path [path]="game().path" />
+  <ul class="stack">
+    @for (bank of game().banks; track bank.playerId) {
+      <li class="play" [class.out]="!game().inside.includes(bank.playerId)">
+        <mv-player [playerId]="bank.playerId" />
+        <span></span>
+        <strong>{{ bank.gems }}</strong>
+      </li>
+    }
+  </ul>
+}

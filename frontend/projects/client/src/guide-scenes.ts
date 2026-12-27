@@ -1008,6 +1008,78 @@ export const SCENES: Record<GameId, readonly Scene[]> = {
       '¿Estás mirando? Apuesta: acertar al ganador vale 50.',
     ),
   ],
+  cave: [
+    say(
+      [{ chest: 'open' }, '>', people(['+4', '+4', '+4'])],
+      'O tesouro de cada passo é dividido entre quem está lá dentro.',
+      'The treasure of each step is split among those inside.',
+      'El tesoro de cada paso se reparte entre los que están dentro.',
+    ),
+    yes(
+      [people(['+9', '?', '?'], 0)],
+      'Saiu? O que você carrega está salvo, e as sobras do chão também são suas.',
+      'Out? What you carry is safe, and the leftovers on the floor are yours.',
+      '¿Saliste? Lo que llevas está a salvo, y las sobras del suelo son tuyas.',
+    ),
+    no(
+      [people(['+9', '×', '×'])],
+      'Apareceu uma armadilha repetida: quem ficou perde o que carregava.',
+      'The same trap twice: everyone still inside loses what they carry.',
+      'Salió una trampa repetida: quien se quedó pierde lo que llevaba.',
+    ),
+    say(
+      [people(['1', '=', '+5'])],
+      'Cada pedra salva vale 5 pontos.',
+      'Each gem you bring out is worth 5 points.',
+      'Cada gema que sacas vale 5 puntos.',
+    ),
+  ],
+  bridge: [
+    say(
+      [grid('f...', '....'), '>', grid('.f..', '....')],
+      'Em cada par, só um dos vidros aguenta. Escolha em cima ou embaixo.',
+      'Only one pane of each pair holds. Pick top or bottom.',
+      'En cada par, solo un cristal aguanta. Elige arriba o abajo.',
+    ),
+    no(
+      [grid('..X.', '.f..'), '>', grid('f...', '....')],
+      'O vidro quebrou? Você volta ao começo da ponte.',
+      'The pane broke? You go back to the start.',
+      '¿Se rompió el cristal? Vuelves al principio del puente.',
+    ),
+    yes(
+      [grid('.p..', 'f...'), '>', grid('.p..', '....')],
+      'O vidro quebrado volta inteiro: lembre onde os outros caíram.',
+      'Broken panes come back whole: remember where others fell.',
+      'El cristal roto vuelve entero: recuerda dónde cayeron los demás.',
+    ),
+    say(
+      [people(['...', '+10', ''], 1)],
+      'Você pode esperar 3 vezes por ponte. Quem descobre um vidro firme ganha 10.',
+      'You can wait 3 times per bridge. Finding a safe pane first is worth 10.',
+      'Puedes esperar 3 veces por puente. Descubrir un cristal firme vale 10.',
+    ),
+  ],
+  unique: [
+    yes(
+      [people(['8', '5', '5'], 0)],
+      'Só você escolheu o 8? Ele vale 80 pontos.',
+      'Only you picked 8? It is worth 80 points.',
+      '¿Solo tú elegiste el 8? Vale 80 puntos.',
+    ),
+    no(
+      [people(['8', '8', '5'], 2)],
+      'Número repetido não vale nada para ninguém.',
+      'A repeated number is worth nothing to anyone.',
+      'Un número repetido no vale nada para nadie.',
+    ),
+    say(
+      [people(['+80', '+100', '0'], 1)],
+      'O maior número sozinho ganha 50 a mais.',
+      'The highest number picked alone earns 50 extra.',
+      'El número más alto elegido por uno solo gana 50 más.',
+    ),
+  ],
   rps: [
     yes(
       [{ hands: [1] }, '>', { hands: [0] }],

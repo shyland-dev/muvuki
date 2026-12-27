@@ -1,0 +1,38 @@
+:host {
+  display: contents;
+}
+.picks {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 18);
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+  column-gap: calc(var(--shy-responsive-unit) * 24);
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  font-size: calc(var(--shy-responsive-unit) * 14);
+  list-style-type: none;
+}
+.picks.many {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 15);
+  grid-auto-flow: column;
+  grid-template-rows: repeat(6, auto);
+  font-size: calc(var(--shy-responsive-unit) * 12);
+}
+.picks li {
+  display: grid;
+  grid-template-columns:
+    calc(var(--shy-responsive-unit) * 32) minmax(calc(var(--shy-responsive-unit) * 120), auto)
+    calc(var(--shy-responsive-unit) * 40);
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 8);
+  text-align: left;
+}
+.number {
+  color: var(--muvuki-accent-400);
+  font-size: calc(var(--shy-responsive-unit) * 24);
+  line-height: 1;
+  text-align: center;
+}
+.points {
+  color: var(--muvuki-accent-400);
+}
