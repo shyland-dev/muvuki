@@ -91,14 +91,14 @@ body {
 }
 
 /* Tabuleiro e controles: um sobre o outro em pé, lado a lado com o celular deitado. */
-.field {
+.board-field {
   display: grid;
   align-items: center;
   row-gap: calc(var(--shy-responsive-unit) * 6);
 }
 
 @media (min-aspect-ratio: 18/10) {
-  .field:has(> :nth-child(2)) {
+  .board-field:has(> :nth-child(2)) {
     grid-template-columns: 1fr 1fr;
     column-gap: calc(var(--shy-responsive-unit) * 10);
   }

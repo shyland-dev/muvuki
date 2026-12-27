@@ -15,7 +15,7 @@
     <mv-player mini [playerId]="you()" />
     {{ game().phase === 'running' ? t.sumoRun : isSent() ? t.sumoSent : t.sumoYours }}
   </h1>
-  <div class="field">
+  <div class="board-field">
     @if (!socket.hasScreen() && game().phase === 'planning') {
       <mv-sumo-ring compact [game]="game()" />
     }
