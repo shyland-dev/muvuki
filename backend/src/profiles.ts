@@ -1,8 +1,18 @@
 import { createHash, randomInt } from 'node:crypto';
 import { chmodSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { CODE_ALPHABET, type Avatar } from '@muvuki/shared';
+import {
+  CODE_ALPHABET,
+  RANKING,
+  RANKING_PERIODS,
+  type Avatar,
+  type OwnProfile,
+  type RankingEntry,
+  type RankingPeriod,
+} from '@muvuki/shared';
 import { plain } from './games/game.ts';
+import { maskText } from './moderation.ts';
+import type { MatchGain } from './ranking.ts';
 
 const TAG_LENGTH = 4;
 /** Perfis novos por endereço em uma hora. Acima disso, a pessoa joga sem etiqueta. */
@@ -10,6 +20,25 @@ const NEW_PER_HOUR = 40;
 const HOUR_MS = 3_600_000;
 /** Perfil sem uso por esse tempo é apagado. */
 const KEEP_MS = 365 * 24 * HOUR_MS;
+/** Quantos aparecem no ranking. */
+const TOP = 100;
+/** O ranking é público e soma muitas linhas: a mesma resposta serve por um tempo. */
+const CACHE_MS = 15_000;
+
+/** O dia no horário de Brasília, como `2026-12-27`. */
+const dayOf = (now: number) => new Date(now - 3 * HOUR_MS).toISOString().slice(0, 10);
+
+const startOf = (period: RankingPeriod, now: number) =>
+  period === 'month' ? dayOf(now).slice(0, 8) : '';
+
+/** Empatados dividem a posição. `>=` com o começo do mês serve porque os dias são texto. */
+const TOTALS = `
+  SELECT profile_id, SUM(points) AS points, SUM(wins) AS wins, SUM(matches) AS matches,
+    RANK() OVER (ORDER BY SUM(points) DESC) AS position
+  FROM ranking WHERE day >= ? GROUP BY profile_id HAVING SUM(points) > 0
+`;
+
+const hashKey = (key: string) => createHash('sha256').update(key).digest('base64url');
 
 export interface Profile {
   readonly id: number;
@@ -22,6 +51,10 @@ export interface Profile {
  */
 export class Profiles {
   private readonly db: DatabaseSync;
+  private readonly cache = new Map<
+    RankingPeriod,
+    { readonly until: number; readonly entries: readonly RankingEntry[] }
+  >();
   private readonly created = new Map<string, { count: number; until: number }>();
 
   constructor(file = ':memory:') {
@@ -41,6 +74,14 @@ export class Profiles {
         seen_at INTEGER NOT NULL,
         UNIQUE (name_key, tag)
       ) STRICT;
+      CREATE TABLE IF NOT EXISTS ranking (
+        day TEXT NOT NULL,
+        profile_id INTEGER NOT NULL REFERENCES profiles (id) ON DELETE CASCADE,
+        points INTEGER NOT NULL,
+        wins INTEGER NOT NULL,
+        matches INTEGER NOT NULL,
+        PRIMARY KEY (profile_id, day)
+      ) STRICT, WITHOUT ROWID;
     `);
     this.db.prepare('DELETE FROM profiles WHERE seen_at < ?').run(Date.now() - KEEP_MS);
   }
@@ -53,7 +94,7 @@ export class Profiles {
     ip: string,
     now = Date.now(),
   ): Profile | null {
-    const keyHash = createHash('sha256').update(key).digest('base64url');
+    const keyHash = hashKey(key);
     // Um apelido só de símbolos não sobra nada em `plain`.
     const nameKey = plain(name) || name;
     const known = this.db
@@ -77,6 +118,75 @@ export class Profiles {
       )
       .run(keyHash, name, nameKey, tag, avatar, now);
     return { id: Number(lastInsertRowid), tag };
+  }
+
+  /** Soma uma partida ao dia de cada um, até o teto. */
+  addMatch(gains: readonly MatchGain[], now = Date.now()): void {
+    const add = this.db.prepare(`
+      INSERT INTO ranking (day, profile_id, points, wins, matches)
+      SELECT ?, id, ?, ?, 1 FROM profiles WHERE id = ?
+      ON CONFLICT (profile_id, day) DO UPDATE SET
+        points = MIN(points + excluded.points, ${RANKING.perDay}),
+        wins = wins + excluded.wins,
+        matches = matches + 1
+    `);
+    this.db.exec('BEGIN');
+    try {
+      for (const { profileId, points, won } of gains)
+        add.run(dayOf(now), Math.min(points, RANKING.perDay), Number(won), profileId);
+      this.db.exec('COMMIT');
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+
+  ranking(period: RankingPeriod, now = Date.now()): readonly RankingEntry[] {
+    const saved = this.cache.get(period);
+    if (saved && saved.until > now) return saved.entries;
+    const rows = this.db
+      .prepare(
+        `SELECT position, name, tag, avatar, points, wins, matches
+         FROM (${TOTALS}) JOIN profiles ON id = profile_id
+         ORDER BY position, seen_at DESC LIMIT ${TOP}`,
+      )
+      .all(startOf(period, now)) as unknown as RankingEntry[];
+    const entries = rows.map((row) => ({ ...row, name: maskText(row.name) }));
+    this.cache.set(period, { until: now + CACHE_MS, entries });
+    return entries;
+  }
+
+  /** O perfil desta chave, com as posições dele. Nulo se ela ainda não jogou. */
+  own(key: string, now = Date.now()): OwnProfile | null {
+    const profile = this.db
+      .prepare('SELECT id, name, tag, avatar FROM profiles WHERE key_hash = ?')
+      .get(hashKey(key)) as
+      | {
+          readonly id: number;
+          readonly name: string;
+          readonly tag: string;
+          readonly avatar: Avatar;
+        }
+      | undefined;
+    if (!profile) return null;
+    const { id, name, tag, avatar } = profile;
+    const entryOf = (period: RankingPeriod): RankingEntry | null => {
+      const row = this.db
+        .prepare(`SELECT position, points, wins, matches FROM (${TOTALS}) WHERE profile_id = ?`)
+        .get(startOf(period, now), id) as
+        Pick<RankingEntry, 'position' | 'points' | 'wins' | 'matches'> | undefined;
+      return row ? { ...row, name, tag, avatar } : null;
+    };
+    const ranking = Object.fromEntries(
+      RANKING_PERIODS.map((period) => [period, entryOf(period)]),
+    ) as OwnProfile['ranking'];
+    return { name, tag, avatar, ranking };
+  }
+
+  /** Apaga o perfil e os pontos dele. */
+  remove(key: string): boolean {
+    this.cache.clear();
+    return this.db.prepare('DELETE FROM profiles WHERE key_hash = ?').run(hashKey(key)).changes > 0;
   }
 
   close(): void {

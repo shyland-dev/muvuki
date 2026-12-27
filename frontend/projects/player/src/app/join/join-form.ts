@@ -14,8 +14,7 @@ import { AVATARS, CODE_LENGTH, LIMITS, type Avatar, type RoomAccess } from '@muv
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 
 import { AccessPicker, isAccessReady } from './access-picker';
-
-const PROFILE_KEY = 'muvuki.profile';
+import { loadPerson, savePerson } from './person';
 
 @Component({
   selector: 'app-join-form',
@@ -71,17 +70,10 @@ export class JoinForm {
       const error = this.socket.error();
       if (error === 'password_needed' || error === 'wrong_password') this.isLocked.set(true);
     });
-    try {
-      const profile = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? 'null') as {
-        name: string;
-        avatar: Avatar;
-      } | null;
-      if (profile) {
-        this.name.set(profile.name);
-        if (AVATARS.includes(profile.avatar)) this.avatar.set(profile.avatar);
-      }
-    } catch {
-      // Sem perfil guardado: começa em branco.
+    const person = loadPerson();
+    if (person) {
+      this.name.set(person.name);
+      this.avatar.set(person.avatar);
     }
   }
 
@@ -109,11 +101,7 @@ export class JoinForm {
   private saveProfile(): { name: string; avatar: Avatar; key: string } {
     const name = this.name().trim();
     const avatar = this.avatar();
-    try {
-      localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, avatar }));
-    } catch {
-      // Armazenamento bloqueado: só não lembra do apelido na próxima vez.
-    }
+    savePerson({ name, avatar });
     return { name, avatar, key: deviceKey() };
   }
 }

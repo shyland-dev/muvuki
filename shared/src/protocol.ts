@@ -50,6 +50,42 @@ export interface RoomListing {
   readonly game: GameId | null;
 }
 
+/** Ranking do mês ou de todos os tempos. */
+export const RANKING_PERIODS = ['month', 'all'] as const;
+export type RankingPeriod = (typeof RANKING_PERIODS)[number];
+
+/** Os pontos do ranking não são os do jogo: valem quantas pessoas ficaram para trás. */
+export const RANKING = {
+  /** Por terminar uma partida com pontos. */
+  played: 2,
+  /** Por pessoa que ficou atrás. */
+  beaten: 3,
+  /** Por vencer, ou por conseguir juntos em um jogo cooperativo. */
+  won: 5,
+  /** Teto por dia: ninguém sobe jogando sozinho com dois aparelhos. */
+  perDay: 200,
+  /** Partida mais curta que isso não conta. */
+  minMs: 20_000,
+} as const;
+
+export interface RankingEntry {
+  readonly position: number;
+  readonly name: string;
+  readonly tag: string;
+  readonly avatar: Avatar;
+  readonly points: number;
+  readonly wins: number;
+  readonly matches: number;
+}
+
+/** O perfil do aparelho. Uma posição nula: ainda sem pontos no período. */
+export interface OwnProfile {
+  readonly name: string;
+  readonly tag: string;
+  readonly avatar: Avatar;
+  readonly ranking: Readonly<Record<RankingPeriod, RankingEntry | null>>;
+}
+
 /** Vaga guardada para quem caiu ou bloqueou o aparelho. */
 export const SEAT_MS = 120_000;
 

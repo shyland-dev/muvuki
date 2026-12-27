@@ -1436,18 +1436,20 @@ test('robots play every game that does not depend on conversation', () => {
       question: { question: `${index}?`, right: 'Sim', wrong: ['Não', 'Talvez', 'Nunca'] },
     });
   for (const { id } of GAMES.filter((game) => !game.humansOnly)) {
-    play(id, [ana]);
-    for (let step = 0; step < 6_000 && screen.room.phase === 'playing'; step++)
-      mock.timers.tick(250);
-    assert.equal(screen.room.phase, 'results', `${id} must end`);
-    const { scores } = screen.room.results!;
-    // Nas perguntas da casa, o dono só apresenta.
-    assert.equal(scores.length, id === 'house' ? 3 : 4, id);
-    assert.ok(
-      scores.some(({ playerId, points }) => playerId !== ana.room.you && points > 0),
-      `the robots must score in ${id}`,
-    );
-    ana.say({ type: 'host.lobby' });
+    // Em jogos de sorte, uma partida pode acabar em zero sem ninguém ter errado.
+    let hasScored = false;
+    for (let match = 0; match < 4 && !hasScored; match++) {
+      play(id, [ana]);
+      for (let step = 0; step < 6_000 && screen.room.phase === 'playing'; step++)
+        mock.timers.tick(250);
+      assert.equal(screen.room.phase, 'results', `${id} must end`);
+      const { scores } = screen.room.results!;
+      // Nas perguntas da casa, o dono só apresenta.
+      assert.equal(scores.length, id === 'house' ? 3 : 4, id);
+      hasScored = scores.some(({ playerId, points }) => playerId !== ana.room.you && points > 0);
+      ana.say({ type: 'host.lobby' });
+    }
+    assert.ok(hasScored, `the robots must score in ${id}`);
   }
 });
 

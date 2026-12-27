@@ -568,6 +568,29 @@ export const en: Messages = {
   mute: 'Mute',
   unmute: 'Unmute',
   invitePassword: 'People who join also need the password.',
+  // Ranking e perfil
+  ranking: 'Leaderboard',
+  rankingPeriods: { month: 'This month', all: 'All time' },
+  rankingEmpty: 'Nobody has scored yet. Play a match with at least two people!',
+  rankingMatches: (matches, wins) =>
+    `${matches} ${matches === 1 ? 'match' : 'matches'}, ${wins} ${wins === 1 ? 'win' : 'wins'}`,
+  rankingHow: (beaten, won, perDay) =>
+    `Each match between people gives ${beaten} points for everyone you beat, plus ${won} for winning, up to ${perDay} a day. Robots do not count.`,
+  rankingPlace: (position, points) => `#${position}, with ${points} points`,
+  rankingNone: 'No points in this period yet',
+  profileTitle: 'Your profile',
+  profileHint:
+    'There is no password: the profile lives in this browser. Keep its link to use it on another device, or to get it back if you clear your data.',
+  profileMove: 'Show the profile link',
+  profileSecret: 'Anyone with this link plays as you. Do not show it or send it to anyone.',
+  profileCopy: 'Copy the link',
+  profileOffer: 'Use this profile here?',
+  profileReplaces: (name) => `It replaces ${name}. Without its link, you cannot get that one back.`,
+  profileUse: 'Use this profile',
+  profileKeep: 'Leave it as it is',
+  profileBadLink: 'This profile link no longer works.',
+  profileDelete: 'Delete the profile',
+  profileDeleteSure: 'It leaves the leaderboard with all its points, and this cannot be undone.',
   // Minigolfe
   golfHole: (round, rounds) => `Hole ${round}/${rounds}`,
   golfStrokes: (count, of) => `Strokes ${count}/${of}`,

@@ -586,6 +586,29 @@ export const es: Messages = {
   mute: 'Silenciar',
   unmute: 'Volver a oír',
   invitePassword: 'Quien entre también necesita la contraseña.',
+  // Ranking e perfil
+  ranking: 'Ranking',
+  rankingPeriods: { month: 'Este mes', all: 'Siempre' },
+  rankingEmpty: 'Nadie ha puntuado todavía. ¡Jueguen una partida con al menos dos personas!',
+  rankingMatches: (matches, wins) =>
+    `${matches} ${matches === 1 ? 'partida' : 'partidas'}, ${wins} ${wins === 1 ? 'victoria' : 'victorias'}`,
+  rankingHow: (beaten, won, perDay) =>
+    `Cada partida entre personas da ${beaten} puntos por cada una que quede detrás de ti y ${won} más por ganar, hasta ${perDay} al día. Los robots no cuentan.`,
+  rankingPlace: (position, points) => `${position}.º lugar, con ${points} puntos`,
+  rankingNone: 'Todavía sin puntos en este período',
+  profileTitle: 'Tu perfil',
+  profileHint:
+    'No tiene contraseña: el perfil vive en este navegador. Guarda su enlace para usarlo en otro dispositivo o recuperarlo si borras los datos.',
+  profileMove: 'Mostrar el enlace del perfil',
+  profileSecret: 'Quien tenga este enlace juega como tú. No lo muestres ni lo envíes a nadie.',
+  profileCopy: 'Copiar el enlace',
+  profileOffer: '¿Usar este perfil aquí?',
+  profileReplaces: (name) => `Reemplaza a ${name}. Sin su enlace, no podrás recuperarlo.`,
+  profileUse: 'Usar este perfil',
+  profileKeep: 'Dejarlo como está',
+  profileBadLink: 'Este enlace de perfil ya no vale.',
+  profileDelete: 'Borrar el perfil',
+  profileDeleteSure: 'Sale del ranking con todos sus puntos, y no se puede deshacer.',
   // Minigolfe
   golfHole: (round, rounds) => `Hoyo ${round}/${rounds}`,
   golfStrokes: (count, of) => `Golpes ${count}/${of}`,

@@ -14,6 +14,7 @@ import type {
   MillBoard,
   PenaltyResult,
   PokerMove,
+  RankingPeriod,
   RoomAccess,
 } from '@muvuki/shared';
 import type { ClientError } from '../room-socket';
@@ -601,6 +602,30 @@ export const pt = {
   mute: 'Silenciar',
   unmute: 'Ouvir de novo',
   invitePassword: 'Quem entrar precisa também da senha.',
+  // Ranking e perfil
+  ranking: 'Ranking',
+  rankingPeriods: { month: 'Este mês', all: 'Sempre' } as Record<RankingPeriod, string>,
+  rankingEmpty: 'Ninguém pontuou ainda. Joguem uma partida com pelo menos duas pessoas!',
+  rankingMatches: (matches: number, wins: number) =>
+    `${matches} ${matches === 1 ? 'partida' : 'partidas'}, ${wins} ${wins === 1 ? 'vitória' : 'vitórias'}`,
+  rankingHow: (beaten: number, won: number, perDay: number) =>
+    `Cada partida entre pessoas dá ${beaten} pontos por quem ficou atrás de você e mais ${won} pela vitória, até ${perDay} por dia. Robôs não contam.`,
+  rankingPlace: (position: number, points: number) => `${position}º lugar, com ${points} pontos`,
+  rankingNone: 'Ainda sem pontos neste período',
+  profileTitle: 'Seu perfil',
+  profileHint:
+    'Não tem senha: o perfil mora neste navegador. Guarde o link dele para usar em outro aparelho ou recuperar se limpar os dados.',
+  profileMove: 'Mostrar o link do perfil',
+  profileSecret: 'Quem tiver este link joga como você. Não mostre nem envie a ninguém.',
+  profileCopy: 'Copiar o link',
+  profileOffer: 'Usar este perfil aqui?',
+  profileReplaces: (name: string) =>
+    `Ele fica no lugar de ${name}. Sem o link, não dá para voltar a esse.`,
+  profileUse: 'Usar este perfil',
+  profileKeep: 'Deixar como está',
+  profileBadLink: 'Este link de perfil não vale mais.',
+  profileDelete: 'Apagar o perfil',
+  profileDeleteSure: 'O perfil sai do ranking com todos os pontos, e não dá para desfazer.',
   // Minigolfe
   golfHole: (round: number, rounds: number) => `Buraco ${round}/${rounds}`,
   golfStrokes: (count: number, of: number) => `Tacadas ${count}/${of}`,
