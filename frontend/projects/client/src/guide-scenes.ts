@@ -1,5 +1,5 @@
 import type { ColorCard, GameId, Localized, Sea, SuitCard } from '@muvuki/shared';
-import { FISH, mancalaArt, superBoard, tableArt, type Art } from './guide-art';
+import { BINGO_ART, FISH, mancalaArt, millArt, superBoard, tableArt, type Art } from './guide-art';
 
 /** Uma situação do jogo: as peças, da esquerda para a direita, e o que acontece. */
 export interface Scene {
@@ -424,6 +424,148 @@ export const SCENES: Record<GameId, readonly Scene[]> = {
       'Com 11 pontos, vocês veem as cartas um do outro e escolhem jogar valendo 3 ou correr. Sem truco!',
       'At 11 points you see each other’s cards and choose to play for 3 or run. No truco!',
       'Con 11 puntos ven las cartas de su pareja y eligen jugar por 3 o huir. ¡Sin truco!',
+    ),
+  ],
+  donkey: [
+    say(
+      [suits([9, 0], [9, 1], [9, 2], [4, 3])],
+      'Todos passam uma carta ao mesmo tempo para a pessoa seguinte. Junte quatro iguais.',
+      'Everyone passes one card at the same time to the next person. Collect four of a kind.',
+      'Todos pasan una carta al mismo tiempo a la siguiente persona. Junta cuatro iguales.',
+    ),
+    yes(
+      [suits([9, 0], [9, 1], [9, 2], [9, 3]), '>', { hands: [1] }],
+      'Fechou quatro iguais? Bata na mesa!',
+      'Got four of a kind? Slam the table!',
+      '¿Tienes cuatro iguales? ¡Golpea la mesa!',
+    ),
+    yes(
+      [{ hands: [1, 1, 1] }],
+      'Alguém bateu? Bata também, o mais rápido que puder, seja qual for a sua mão.',
+      'Did someone slam? Slam too, as fast as you can, whatever your hand is.',
+      '¿Alguien golpeó? Golpea también, lo más rápido que puedas, sea cual sea tu mano.',
+    ),
+    no(
+      [suits([9, 0], [9, 1], [4, 2], [4, 3]), '>', { hands: [1] }],
+      'Bateu à toa, sem quatro iguais e sem ninguém ter batido? Perde 20 pontos.',
+      'Slammed for nothing? You lose 20 points.',
+      '¿Golpeaste en falso? Pierdes 20 puntos.',
+    ),
+    no(
+      [{ letters: 'BUR', marks: [2, 2, 2] }],
+      'O último a bater não pontua e ganha uma letra.',
+      'The last one to slam scores nothing and gets a letter.',
+      'El último en golpear no puntúa y se lleva una letra.',
+    ),
+  ],
+  bingo: [
+    say(
+      [{ bubbles: ['B7', 'N38', 'O70'] }],
+      'As bolas saem no painel, uma a uma. Cada letra é uma coluna da cartela.',
+      'Balls come out on the panel, one by one. Each letter is a column on your card.',
+      'Las bolas salen en el panel, una a una. Cada letra es una columna del cartón.',
+    ),
+    yes(
+      [BINGO_ART],
+      'Saiu um número seu? Toque nele. Ninguém marca por você!',
+      'Was your number drawn? Tap it. Nobody marks it for you!',
+      '¿Salió un número tuyo? Tócalo. ¡Nadie lo marca por ti!',
+    ),
+    yes(
+      [BINGO_ART, '>', { bubbles: ['Bingo!'] }],
+      'Fechou uma linha, coluna ou diagonal? Grite bingo no botão. A estrela do meio já vale.',
+      'Completed a row, column or diagonal? Shout bingo with the button. The middle star is free.',
+      '¿Completaste una línea, columna o diagonal? Grita bingo con el botón. La estrella del medio ya vale.',
+    ),
+    say(
+      [{ bubbles: ['+100', '+70', '+50'], best: 0 }],
+      'Os três primeiros pontuam. Uma bola perdida ainda pode ser marcada depois.',
+      'The first three score. A number you missed can still be marked later.',
+      'Los tres primeros puntúan. Un número que se te pasó aún se puede marcar después.',
+    ),
+  ],
+  hangman: [
+    say(
+      [{ letters: 'GATO', marks: [2, 2, null, 2] }],
+      'Todos têm a mesma palavra e a mesma dica, cada um na sua forca.',
+      'Everyone gets the same word and hint, each on their own gallows.',
+      'Todos tienen la misma palabra y la misma pista, cada uno en su horca.',
+    ),
+    yes(
+      [{ letters: 'A', marks: [2] }, '>', { letters: 'ÃA', marks: [2, 2] }],
+      'Uma letra abre todas as casas dela, com acento ou não.',
+      'One letter opens every spot it has, accents included.',
+      'Una letra abre todas sus casillas, con o sin tilde.',
+    ),
+    no(
+      [{ gallows: 6 }],
+      'Seis erros e o boneco fica completo: acabou a rodada para você.',
+      'Six misses complete the figure: the round is over for you.',
+      'Seis errores completan el muñeco: se acabó la ronda para ti.',
+    ),
+    say(
+      [{ bubbles: ['+120', '+90'], best: 0 }],
+      'Acertar vale 60 pontos, mais 10 por erro que sobrou e um bônus para quem terminar antes.',
+      'Solving is worth 60 points, plus 10 for each miss left and a bonus for finishing first.',
+      'Acertar vale 60 puntos, más 10 por cada error que te quede y un bono por terminar antes.',
+    ),
+  ],
+  mill: [
+    say(
+      [millArt('0..1....1..0....0....1..')],
+      'Cada um põe nove peças, uma por vez, nos pontos do tabuleiro.',
+      'Each player places nine pieces, one at a time, on the points of the board.',
+      'Cada uno coloca nueve piezas, una por turno, en los puntos del tablero.',
+    ),
+    yes(
+      [millArt('000....1.1....0.....1...', [0, 1, 2])],
+      'Três suas na mesma linha formam uma trilha: tire uma peça do outro.',
+      'Three of yours in a line make a mill: remove a rival piece.',
+      'Tres tuyas en la misma línea forman un molino: quita una pieza del otro.',
+    ),
+    no(
+      [millArt('111....0.0....1.....0...', [0, 1, 2])],
+      'Peças em trilha estão protegidas, a menos que todas estejam.',
+      'Pieces in a mill are protected, unless all of them are.',
+      'Las piezas en molino están protegidas, salvo que todas lo estén.',
+    ),
+    say(
+      [millArt('0.......1.......0.1.....')],
+      'Depois, ande para um ponto vizinho. Com só três peças, você voa para qualquer lugar.',
+      'Then slide to a neighboring point. With only three pieces left, you fly anywhere.',
+      'Después, muévete a un punto vecino. Con solo tres piezas, vuelas a cualquier lugar.',
+    ),
+    yes(
+      [people(['6', '2'], 0)],
+      'Vence quem deixar o outro com duas peças ou sem ter como andar.',
+      'Leave the rival with two pieces, or with no moves, to win.',
+      'Gana quien deje al otro con dos piezas o sin poder moverse.',
+    ),
+  ],
+  darts: [
+    say(
+      [{ darts: [[8, 20]] }],
+      'A mira vai e volta. O primeiro toque trava o lado, e o segundo, a altura.',
+      'The aim swings back and forth. The first tap locks the side, the second one the height.',
+      'La mira va y viene. El primer toque fija el lado, y el segundo, la altura.',
+    ),
+    yes(
+      [{ darts: [[0, -59]] }, '=', { text: '60' }],
+      'O anel de dentro triplica o número do setor, e o da borda dobra.',
+      'The inner ring triples the sector number, and the outer one doubles it.',
+      'El anillo interior triplica el número del sector, y el del borde lo duplica.',
+    ),
+    yes(
+      [{ darts: [[0, 0]] }, '=', { text: '50' }],
+      'O centro vermelho vale 50, e o verde em volta, 25.',
+      'The red center is worth 50, and the green around it, 25.',
+      'El centro rojo vale 50, y el verde alrededor, 25.',
+    ),
+    no(
+      [{ darts: [[80, 78]] }, '=', { text: '0' }],
+      'Fora do alvo não vale nada. A cada dardo, a mira balança mais depressa.',
+      'Off the board is worth nothing. The aim swings faster with every dart.',
+      'Fuera del blanco no vale nada. Con cada dardo, la mira oscila más rápido.',
     ),
   ],
   ludo: [

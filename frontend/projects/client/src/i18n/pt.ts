@@ -11,6 +11,7 @@ import type {
   Vote,
   GameTag,
   TableView,
+  MillBoard,
   PenaltyResult,
   PokerMove,
 } from '@muvuki/shared';
@@ -216,6 +217,14 @@ export const pt = {
       name: 'Pênaltis',
       description: 'Escolha o canto, pule no gol e saia para o abraço.',
     },
+    donkey: {
+      name: 'Burro',
+      description: 'Junte quatro iguais e bata na mesa. O último é o burro!',
+    },
+    bingo: { name: 'Bingo', description: 'Marque a sua cartela e grite antes de todo mundo.' },
+    hangman: { name: 'Forca', description: 'Adivinhe a palavra antes de o boneco ficar completo.' },
+    mill: { name: 'Trilha', description: 'Forme trincas, tire peças e encurrale o rival.' },
+    darts: { name: 'Dardos', description: 'Trave a mira na hora certa e acerte o centro.' },
     rps: {
       name: 'Pedra, Papel e Tesoura',
       description: 'Mata-mata: quem perde vira torcida do vencedor.',
@@ -611,6 +620,44 @@ export const pt = {
   pokerLoan: (count: number) => `${count} emprestadas`,
   pokerWon: (count: number) => `Você ganhou ${count}!`,
   pokerShow: 'Mostrando as cartas',
+  // Burro
+  /** Uma letra por derrota. */
+  donkeyWord: 'BURRO',
+  donkeySlam: 'BATER!',
+  donkeyPass: 'Passe uma carta para',
+  donkeyPassing: 'Passando as cartas…',
+  donkeyGoal: 'Quatro iguais? Bata na mesa!',
+  donkeyNow: 'Bate, bate, bate!',
+  donkeyLast: 'Alguém bateu! Não seja o último',
+  donkeyLost: 'foi o burro da vez!',
+  donkeyYouLost: 'Você foi o burro da vez!',
+  donkeyNobody: 'Ninguém fechou a mão',
+  donkeyPlace: (place: number) => `Você foi o ${place}º a bater`,
+  donkeyHint: 'Bater à toa custa 20 pontos.',
+  // Bingo
+  bingoShout: 'BINGO!',
+  bingoMissing: (count: number) => (count === 1 ? 'Falta 1!' : `Faltam ${count}`),
+  bingoNobody: 'Acabaram as bolas',
+  bingoWinners: 'Cartelas premiadas',
+  bingoPlace: (place: number) => `Bingo! Você foi o ${place}º`,
+  // Forca
+  hangmanLetters: (count: number) => `${count} letras`,
+  hangmanLost: 'Seis erros, e a forca ficou completa',
+  hangmanMisses: (count: number) => (count === 1 ? '1 erro' : `${count} erros`),
+  // Trilha
+  millModes: {
+    place: 'Ponha uma peça',
+    move: 'Mova uma peça',
+    remove: 'Trilha! Tire uma peça',
+  } as Record<MillBoard['mode'], string>,
+  millHands: (count: number) => `Peças para pôr: ${count}`,
+  millSpot: (spot: number) => `Ponto ${spot}`,
+  // Dardos
+  dartsSide: 'Trave o lado',
+  dartsHeight: 'Agora, a altura',
+  dartsLock: 'Travar',
+  dartsThrow: 'Jogar o dardo',
+  dartsRound: (points: number) => `${points} pontos na rodada`,
   // Ludo
   ludoRoll: 'Jogar o dado',
   ludoPick: 'Qual peça anda?',
@@ -1532,6 +1579,31 @@ export const pt = {
       'Todos chutam e defendem na mesma rodada.',
       'Baixo entra se o goleiro errar o lado. Alto passa por ele, mas pode ir para fora.',
       'Cada gol e cada defesa vale 50 pontos.',
+    ],
+    donkey: [
+      'Todos passam uma carta por vez, ao mesmo tempo, em busca de quatro iguais.',
+      'Quem conseguir bate na mesa, e todos batem em seguida.',
+      'O último a bater ganha uma letra. Quem bate antes ganha mais pontos.',
+    ],
+    bingo: [
+      'Uma bola nova sai a cada poucos segundos. Toque nos seus números.',
+      'Complete uma linha, coluna ou diagonal e grite bingo.',
+      'Os três primeiros ganham 100, 70 e 50 pontos.',
+    ],
+    hangman: [
+      'Todos têm a mesma palavra e a mesma dica.',
+      'Cada letra errada desenha um pedaço do boneco. São seis chances.',
+      'Quem erra menos e termina antes ganha mais pontos.',
+    ],
+    mill: [
+      'Um contra um. Primeiro, cada um põe nove peças no tabuleiro. Depois, as peças andam.',
+      'Três em linha tiram uma peça do outro.',
+      'Vence quem deixar o rival com duas peças ou sem saída.',
+    ],
+    darts: [
+      'Toque para travar o lado e toque de novo para travar a altura.',
+      'O anel de dentro triplica, o da borda dobra, e o centro vale 50.',
+      'São três dardos por rodada. Quem somar mais pontos vence.',
     ],
     rps: [
       'Todos jogam ao mesmo tempo, cada um com um adversário.',

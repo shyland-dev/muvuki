@@ -32,6 +32,8 @@
             <mv-table-board [game]="table()" [board]="board" />
           } @else if (isMancala(board)) {
             <mv-mancala-board [board]="board" />
+          } @else if (isMill(board)) {
+            <mv-mill-board [board]="board" />
           } @else {
             <mv-four-board [board]="board" />
           }
@@ -41,6 +43,8 @@
             <mv-countdown [remainingMs]="board.remainingMs" />
             @if (isTable(board) && board.alert) {
               {{ t.tableAlert[table()] }}
+            } @else if (isMill(board)) {
+              · {{ t.millModes[board.mode] }}
             } @else if (isMancala(board)) {
               @if (news(board); as text) {
                 · {{ text }}

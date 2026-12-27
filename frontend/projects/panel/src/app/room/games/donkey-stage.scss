@@ -1,0 +1,7 @@
+:host {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 42);
+  --muvuki-felt-height: calc(var(--shy-responsive-unit) * 74);
+  --muvuki-seat-columns: 4;
+
+  display: contents;
+}

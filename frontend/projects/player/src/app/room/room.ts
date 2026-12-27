@@ -43,6 +43,10 @@ import { LiarPad } from './games/liar-pad';
 import { SticksPad } from './games/sticks-pad';
 import { LudoPad } from './games/ludo-pad';
 import { PenaltyPad } from './games/penalty-pad';
+import { DonkeyPad } from './games/donkey-pad';
+import { BingoPad } from './games/bingo-pad';
+import { HangmanPad } from './games/hangman-pad';
+import { DartsPad } from './games/darts-pad';
 import { BlackjackPad } from './games/blackjack-pad';
 import { ChoicePad } from './games/choice-pad';
 import { LastCardPad } from './games/last-card-pad';
@@ -101,6 +105,10 @@ import { Watch } from './watch';
     GameIcon,
     ButtonComponent,
     BlackjackPad,
+    DonkeyPad,
+    BingoPad,
+    HangmanPad,
+    DartsPad,
     LudoPad,
     PenaltyPad,
     PresidentPad,

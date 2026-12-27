@@ -58,7 +58,8 @@ export function turnOf(game: GameView, viewer: string | null): Turn | null {
     case 'chess':
     case 'checkers':
     case 'reversi':
-    case 'mancala': {
+    case 'mancala':
+    case 'mill': {
       for (const { players, result, turn } of game.boards)
         if (result === null && viewer !== null && players.includes(viewer))
           return one(players[turn]);

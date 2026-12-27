@@ -100,6 +100,12 @@ export function createBots({ port, language, problems, bots }) {
         game.step,
         game.yours?.step,
         game.yours?.kick,
+        game.yourPick,
+        game.yourMarks?.length,
+        game.balls?.length,
+        game.yourLetters?.length,
+        game.slams?.length,
+        game.seats?.find((seat) => seat.playerId === this.room.you)?.darts?.length,
         game.tables?.find((table) =>
           table.seats.some((seat) => (seat.playerId ?? seat) === this.room.you),
         )?.step,
@@ -134,6 +140,11 @@ export function createBots({ port, language, problems, bots }) {
                 'president',
                 'ludo',
                 'mancala',
+                'donkey',
+                'bingo',
+                'hangman',
+                'mill',
+                'darts',
                 'penalty',
                 'yacht',
                 'liar',
@@ -320,6 +331,52 @@ export function createBots({ port, language, problems, bots }) {
           if (table.waiting === team) return choose(this.index % 3 ? 4 : 5);
           if (table.turn !== you) return null;
           return choose(game.canRaise && table.step % 7 === 0 ? 3 : 0);
+        }
+        case 'donkey-passing':
+        case 'donkey-slamming': {
+          const isFull = game.yourHand.every(({ rank }) => rank === game.yourHand[0].rank);
+          if (this.waits || game.slams.includes(you)) return null;
+          if (game.phase === 'slamming' || isFull)
+            return { type: 'choose', round: game.step, option: 4 };
+          if (game.yourPick !== null) return null;
+          const count = (card) => game.yourHand.filter(({ rank }) => rank === card.rank).length;
+          const rare = game.yourHand.map(count);
+          return { type: 'choose', round: game.step, option: rare.indexOf(Math.min(...rare)) };
+        }
+        case 'bingo-playing': {
+          const cell = game.yourCard.findIndex(
+            (number, index) => game.balls.includes(number) && !game.yourMarks.includes(index),
+          );
+          if (this.waits) return null;
+          if (cell >= 0) return { type: 'choose', round: game.round, option: cell };
+          const own = game.seats.find((seat) => seat.playerId === you);
+          if (own.missing || own.place !== null) return null;
+          return { type: 'choose', round: game.round, option: 25 };
+        }
+        case 'hangman-answering': {
+          const own = game.boards.find((board) => board.playerId === you);
+          if (this.waits || own.misses === 6 || own.found === game.length) return null;
+          const letter = [...'AEOSRINLTDCUMPBGVHFQZXJKYW']
+            .map((item) => item.charCodeAt(0) - 65)
+            .find((item) => !game.yourLetters.includes(item));
+          return { type: 'choose', round: game.round, option: letter };
+        }
+        case 'mill-playing': {
+          const board = game.boards.find((item) => item.players.includes(you));
+          if (this.waits || !board || board.result !== null) return null;
+          if (board.players[board.turn] !== you) return null;
+          return { type: 'choose', round: board.moves, option: board.moves % board.steps.length };
+        }
+        case 'darts-throwing': {
+          const own = game.seats.find((seat) => seat.playerId === you);
+          if (this.waits || own.darts.length === 3) return null;
+          const at = this.index * 2 + own.darts.length * 5;
+          return {
+            type: 'dart',
+            round: game.round,
+            x: Math.sin(at) * 90,
+            y: Math.cos(at * 1.7) * 90,
+          };
         }
         case 'mancala-playing': {
           const board = game.boards.find((item) => item.players.includes(you));
