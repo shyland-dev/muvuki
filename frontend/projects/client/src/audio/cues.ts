@@ -184,9 +184,7 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
       const solved = (game: GameView) =>
         'yourCells' in game ? game.boards.filter(({ timeMs }) => timeMs !== null).length : 0;
       const placed = (game: GameView) =>
-        game.id === 'queens' || game.id === 'code'
-          ? game.boards.reduce((total, { count }) => total + count, 0)
-          : 0;
+        'yourCells' in game ? game.boards.reduce((total, { count }) => total + count, 0) : 0;
       return grew(solved) ? ['right'] : grew(placed) ? ['flip'] : [];
     }
     case 'telephone':
