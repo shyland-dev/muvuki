@@ -10,6 +10,11 @@ const NEXT_SAMPLE_MS = 20_000;
 const SAMPLE_MS = 3_000;
 /** Abaixo disso em duas medidas seguidas, a tela não dá conta dos efeitos. */
 const MIN_FPS = 22;
+/** Abaixo disso, uma medida basta. */
+const STUCK_FPS = 10;
+/** Com pouca memória os efeitos começam leves, e só esta folga libera os completos. */
+const SMOOTH_FPS = 45;
+const SMALL_MEMORY_GB = 1;
 
 function readChoice(): EffectChoice {
   try {
@@ -46,6 +51,9 @@ export class EffectsMode {
   readonly choice = signal(readChoice());
   readonly isLight = signal(false);
   private slowSamples = 0;
+  /** Navegadores que não dizem a memória ficam com os efeitos completos. */
+  private startsLight =
+    ((navigator as { deviceMemory?: number }).deviceMemory ?? Infinity) <= SMALL_MEMORY_GB;
 
   constructor() {
     this.apply();
@@ -66,9 +74,8 @@ export class EffectsMode {
   }
 
   private apply(): void {
-    const { deviceMemory = 1 } = navigator as { deviceMemory?: number };
     const choice = this.choice();
-    this.setLight(choice === 'light' || (choice === 'auto' && deviceMemory < 1));
+    this.setLight(choice === 'light' || (choice === 'auto' && this.startsLight));
   }
 
   private setLight(isLight: boolean): void {
@@ -78,12 +85,21 @@ export class EffectsMode {
     else delete document.documentElement.dataset['light'];
   }
 
-  /** Só desce para os leves: voltar sozinho faria a tela alternar entre os dois. */
+  private judge(fps: number): void {
+    if (this.isLight()) {
+      this.startsLight = false;
+      this.setLight(fps < SMOOTH_FPS);
+      return;
+    }
+    this.slowSamples = fps < MIN_FPS ? this.slowSamples + 1 : 0;
+    if (this.slowSamples >= 2 || fps < STUCK_FPS) this.setLight(true);
+  }
+
+  /** Os completos têm uma chance só: subir e descer de novo faria a tela alternar entre os dois. */
   private async watch(): Promise<void> {
-    if (this.choice() === 'auto' && !this.isLight()) {
+    if (this.choice() === 'auto' && (!this.isLight() || this.startsLight)) {
       const fps = await measureFps();
-      if (fps !== null) this.slowSamples = fps < MIN_FPS ? this.slowSamples + 1 : 0;
-      if (this.slowSamples >= 2 && this.choice() === 'auto') this.setLight(true);
+      if (fps !== null && this.choice() === 'auto') this.judge(fps);
     }
     setTimeout(() => void this.watch(), this.slowSamples ? SAMPLE_MS : NEXT_SAMPLE_MS);
   }

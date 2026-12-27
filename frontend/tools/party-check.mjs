@@ -425,6 +425,32 @@ try {
     await device.waitFor(`document.querySelectorAll('.messages li').length === 3`);
     await stage('lobby');
     await device.waitFor(`!document.querySelector('[data-testid="chat"] b')`);
+    // O teclado cobre a página sem encolhê-la: o campo e o botão de fechar ficam na área que sobra.
+    await device.evaluate(`(async () => {
+      const viewport = window.visualViewport;
+      const saved = Object.getOwnPropertyDescriptor(window, 'visualViewport');
+      const resize = async () => {
+        viewport.dispatchEvent(new Event('resize'));
+        await new Promise((done) => setTimeout(done, 200));
+      };
+      Object.defineProperty(window, 'visualViewport', {
+        configurable: true,
+        value: { offsetTop: 60, height: 300, scale: 1 },
+      });
+      await resize();
+      const top = document.querySelector('.drawer header').getBoundingClientRect().top;
+      const bottom = document.querySelector('.drawer form').getBoundingClientRect().bottom;
+      const list = document.querySelector('.drawer .messages');
+      const isAtEnd = list.scrollTop + list.clientHeight > list.scrollHeight - 2;
+      window.keyboardFit = { top, bottom, isAtEnd };
+      Object.defineProperty(window, 'visualViewport', saved);
+      await resize();
+    })(), true`);
+    const keyboard = await device.waitFor('window.keyboardFit');
+    assert(
+      keyboard.top >= 59 && keyboard.bottom <= 361 && keyboard.isAtEnd,
+      `the keyboard covers the chat: ${JSON.stringify(keyboard)}`,
+    );
     await device.evaluate(`document.querySelector('[data-testid="people"]').click()`);
     await device.waitFor(`document.querySelectorAll('.drawer li').length === ${PLAYERS}`);
     await stage('lobby');
