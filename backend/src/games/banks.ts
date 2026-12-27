@@ -1,4 +1,5 @@
 import { LANGUAGES, type SeenQuestions } from '@muvuki/shared';
+import { MIMIC_CARDS, WHO_CARDS } from './act-cards.ts';
 import { BLUFF_QUESTIONS } from './bluff-questions.ts';
 import { DRAW_WORDS } from './draw-words.ts';
 import { QUESTIONS } from './guess-questions.ts';
@@ -27,6 +28,8 @@ const BANKS = new Map<string, Bank>([
   ['quips', QUIP_PROMPTS],
   ['stop', STOP_TOPICS],
   ['taboo', TABOO_CARDS],
+  ['mimic', MIMIC_CARDS],
+  ['whoami', WHO_CARDS],
   ['tune', TUNE_SCALES],
   ...LANGUAGES.flatMap((language): [string, Bank][] => [
     [`word-${language}`, SECRET_WORDS[language]],

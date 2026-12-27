@@ -23,6 +23,9 @@ import { MazeGame } from './maze.ts';
 import { SilentGame } from './silent.ts';
 import { GroupsGame } from './groups.ts';
 import { QueensGame } from './queens.ts';
+import { PathGame } from './path.ts';
+import { SunsGame } from './suns.ts';
+import { TelephoneGame } from './telephone.ts';
 import { StopGame } from './stop.ts';
 import { TabooGame } from './taboo.ts';
 import { TugGame } from './tug.ts';
@@ -71,7 +74,12 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   stop: (context, now) => new StopGame(context, now),
   groups: (context, now) => new GroupsGame(context, now),
   queens: (context, now) => new QueensGame(context, now),
-  taboo: (context, now) => new TabooGame(context, now),
+  taboo: (context, now) => new TabooGame(context, now, 'taboo'),
+  mimic: (context, now) => new TabooGame(context, now, 'mimic'),
+  whoami: (context, now) => new TabooGame(context, now, 'whoami'),
+  suns: (context, now) => new SunsGame(context, now),
+  path: (context, now) => new PathGame(context, now),
+  telephone: (context, now) => new TelephoneGame(context, now),
   memory: (context, now) => new MemoryGame(context, now),
   taps: (context, now) => new TapsGame(context, now),
   bomb: (context, now) => new BombGame(context, now),

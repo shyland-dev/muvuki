@@ -47,6 +47,9 @@ import { giveAwards } from '../src/awards.ts';
 import { GROUP_SETS } from '../src/games/group-sets.ts';
 import { createGroups, hasOneAnswer } from '../src/games/groups.ts';
 import { createQueens, solveQueens } from '../src/games/queens.ts';
+import { createSuns, isSunsSolved, solveSuns } from '../src/games/suns.ts';
+import { createPath, isPathSolved } from '../src/games/path.ts';
+import { MIMIC_CARDS, WHO_CARDS } from '../src/games/act-cards.ts';
 import { TABOO_CARDS } from '../src/games/taboo-cards.ts';
 import { handTotal } from '../src/games/blackjack.ts';
 import { BLUFF_QUESTIONS } from '../src/games/bluff-questions.ts';
@@ -2501,4 +2504,155 @@ test('taboo: the word reaches only the speaker and the rivals', () => {
   mock.timers.tick(60_100);
   mock.timers.tick(9_100);
   assert.equal(gameOf(screen, 'taboo').turn, 1);
+});
+
+test('suns: every board has one answer', () => {
+  const started = performance.now();
+  let given = 0;
+  for (const signs of [14, 11, 8])
+    for (let index = 0; index < 20; index++) {
+      const puzzle = createSuns(signs, Math.random);
+      assert.deepEqual(solveSuns(puzzle.given, puzzle.signs), [puzzle.solution]);
+      assert.ok(isSunsSolved(puzzle.solution, puzzle));
+      given += puzzle.given.filter(Boolean).length;
+    }
+  assert.ok(given / 60 < 14, 'most cells start empty');
+  assert.ok((performance.now() - started) / 60 < 50, 'a board must not hold the server');
+
+  const players = ['Ana', 'Bia'].map(join);
+  const [ana, bia] = players as [FakePeer, FakePeer];
+  play('suns', players);
+  const game = gameOf(ana, 'suns');
+  const [right] = solveSuns(game.given, game.signs) as [number[]];
+  act(ana, { type: 'cells', round: 1, values: right.map((value, cell) => (cell ? value : 0)) });
+  act(ana, { type: 'cells', round: 1, values: right.map(() => 3) });
+  assert.equal(gameOf(screen, 'suns').boards[0]!.timeMs, null);
+  act(bia, { type: 'cells', round: 1, values: right });
+  act(ana, { type: 'cells', round: 1, values: right });
+  assert.deepEqual(
+    gameOf(screen, 'suns').boards.map(({ points }) => points),
+    [125, 150],
+  );
+});
+
+test('path: any line through every cell and the numbers in order counts', () => {
+  for (const [size, count] of [
+    [5, 6],
+    [6, 8],
+    [7, 10],
+  ] as const)
+    for (let index = 0; index < 100; index++) {
+      const puzzle = createPath(size, count, Math.random);
+      assert.ok(isPathSolved(puzzle.solution, puzzle));
+      assert.equal(new Set(puzzle.numbers).size, count);
+      assert.ok(!isPathSolved([...puzzle.solution].reverse(), puzzle));
+      assert.ok(!isPathSolved(puzzle.solution.slice(0, -1), puzzle));
+    }
+  // Outro caminho, diferente do sorteado, também vale.
+  const other = { size: 2, numbers: [0, 2], solution: [] };
+  assert.ok(isPathSolved([0, 1, 3, 2], other));
+  assert.ok(!isPathSolved([0, 3, 1, 2], other), 'no diagonals');
+
+  const players = ['Ana', 'Bia'].map(join);
+  play('path', players);
+  act(players[0]!, { type: 'cells', round: 1, values: [gameOf(screen, 'path').numbers[0]!] });
+  assert.equal(gameOf(screen, 'path').boards[0]!.count, 1);
+  assert.deepEqual(gameOf(players[1]!, 'path').yourCells, []);
+});
+
+test('mimic and whoami: short cards, never repeated', () => {
+  for (const bank of [MIMIC_CARDS, WHO_CARDS])
+    for (const language of LANGUAGES) {
+      const words = bank.map((card) => card[language]);
+      assert.ok(words.every((word) => word && word.length <= 34));
+      assert.equal(new Set(words).size, words.length);
+    }
+});
+
+for (const id of ['mimic', 'whoami'] as const)
+  test(`${id}: who sees the card and who judges`, () => {
+    const players = crowd(4);
+    play(id, players);
+    const view = (peer: FakePeer) => gameOf(peer, id);
+    const { sides, speakerId, step } = view(screen);
+    const peerOf = (playerId: string) => players.find((player) => player.room.you === playerId)!;
+    const speaker = peerOf(speakerId);
+    const mate = peerOf(sides[0].find((playerId) => playerId !== speakerId)!);
+    const rival = peerOf(sides[1][0]!);
+    act(speaker, { type: 'seen' });
+    const isMimic = id === 'mimic';
+    assert.equal(view(speaker).card !== null, isMimic);
+    assert.equal(view(mate).card !== null, !isMimic);
+    assert.ok(view(rival).card);
+    assert.equal(view(screen).card, null, 'the TV never shows it');
+    const press = (peer: FakePeer, round: number, option: number) =>
+      act(peer, { type: 'choose', round, option });
+    press(isMimic ? mate : speaker, step, 0);
+    press(rival, step, 0);
+    assert.equal(view(screen).log.length, 0);
+    press(isMimic ? speaker : mate, step, 0);
+    press(rival, step + 1, 2);
+    assert.deepEqual(
+      view(screen).log.map(({ result }) => result),
+      isMimic ? ['right', 'broken'] : ['right'],
+    );
+  });
+
+test('telephone: albums change hands and end in likes', () => {
+  const players = crowd(3);
+  play('telephone', players);
+  const view = (peer: FakePeer) => gameOf(peer, 'telephone');
+  const stroke = { color: 0, wide: false, points: [1, 2, 3, 4] };
+  assert.equal(view(screen).steps, 3, 'nobody gets the same album twice');
+  players.forEach((player, index) => act(player, { type: 'lie', text: `frase ${index}` }));
+
+  assert.equal(view(screen).step, 2);
+  for (const [index, player] of players.entries()) {
+    const { kind, text } = view(player).task!;
+    assert.equal(kind, 'draw');
+    assert.notEqual(text, `frase ${index}`);
+    act(player, { type: 'seen' });
+    assert.ok(!view(screen).done.includes(player.room.you!), 'an empty drawing does not count');
+    if (index === 2) continue;
+    act(player, { type: 'stroke', round: 2, isNew: true, stroke });
+    act(player, { type: 'stroke', round: 2, isNew: false, stroke });
+    act(player, { type: 'seen' });
+  }
+  assert.equal(view(screen).task, null, 'the TV does not see the tasks');
+  // A última pessoa não desenhou: quem recebe o álbum dela desenha a mesma frase.
+  mock.timers.tick(75_100);
+  assert.deepEqual(players.map((player) => view(player).task!.kind).sort(), [
+    'describe',
+    'describe',
+    'draw',
+  ]);
+  const describer = players.find((player) => view(player).task!.kind === 'describe')!;
+  assert.equal(view(describer).task!.strokes[0]!.points.length, 8);
+  for (const player of players) act(player, { type: 'lie', text: 'virou outra coisa' });
+  mock.timers.tick(75_100);
+
+  assert.equal(view(screen).phase, 'album');
+  assert.equal(view(screen).album!.pages.length, 1);
+  let liked = 0;
+  for (let step = 0; step < 40 && screen.room.phase === 'playing'; step++) {
+    const { phase, album } = view(screen);
+    if (phase === 'album' && album!.isComplete) {
+      for (const player of players) {
+        const own = album!.pages.findIndex(({ playerId }) => playerId === player.room.you);
+        const choose = (option: number) =>
+          act(player, { type: 'choose', round: album!.index, option });
+        if (own >= 0) choose(own);
+        assert.equal(view(player).yourLike, null, 'no likes for yourself');
+        choose(own === 0 ? 1 : 0);
+        liked++;
+      }
+      assert.equal(view(screen).phase, 'reveal');
+      const likes = view(screen).album!.pages.flatMap((page) => page.likes);
+      assert.equal(likes.length, 3);
+    }
+    mock.timers.tick(5_000);
+  }
+  assert.ok(liked >= 6);
+  const points = screen.room.results!.scores.reduce((sum, score) => sum + score.points, 0);
+  assert.equal(points, liked * 50);
 });
