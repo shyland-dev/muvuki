@@ -21,7 +21,7 @@
 } @else {
   <h1 class="headline">{{ game().yourPick === null ? t.raceYours : t.raceSent }}</h1>
   <p class="lead"><mv-player mini [playerId]="you()" /> {{ t.raceCell(cell() + 1, total) }}</p>
-  <div class="field">
+  <div class="board-field">
     @if (!socket.hasScreen()) {
       <mv-race-track compact [game]="game()" />
     }

@@ -1,0 +1,30 @@
+:host {
+  display: contents;
+}
+.words {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+}
+.option {
+  padding-top: calc(var(--shy-responsive-unit) * 5);
+  padding-right: calc(var(--shy-responsive-unit) * 3);
+  padding-bottom: calc(var(--shy-responsive-unit) * 5);
+  padding-left: calc(var(--shy-responsive-unit) * 3);
+  font-weight: 600;
+}
+.option[aria-pressed='true'] {
+  background-color: var(--shy-color-primary);
+  color: var(--shy-color-on-primary);
+}
+@media (min-aspect-ratio: 18/10) {
+  .words {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 18/10) {
+  .words {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

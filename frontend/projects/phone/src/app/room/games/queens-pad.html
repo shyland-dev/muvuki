@@ -1,0 +1,46 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.queens.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+<div class="board-field">
+  <mv-queens-board
+    [size]="game().size"
+    [regions]="game().regions"
+    [queens]="game().solution ?? queens()"
+    [marks]="game().solution ? [] : marks()"
+    [wrong]="game().solution ? [] : wrong()"
+    [playable]="isPlaying()"
+    (pick)="tap($event)"
+  />
+  <div class="stack">
+    <h1 class="headline">{{ t.queensTitle }}</h1>
+    @if (isPlaying()) {
+      <p class="lead">{{ t.queensHint }} {{ t.queensTap }}</p>
+      <button type="button" class="option" (click)="clear()">{{ t.clearAll }}</button>
+    } @else if (board(); as board) {
+      <p class="secret">
+        {{
+          board.points !== null
+            ? t.points(board.points)
+            : board.timeMs !== null
+              ? t.solvedIn(i18n.time(board.timeMs))
+              : ''
+        }}
+      </p>
+    }
+  </div>
+</div>
+@if (!socket.hasScreen() && game().boards.length > 1) {
+  <ul class="stack">
+    @for (item of game().boards; track item.playerId) {
+      <li class="play">
+        <mv-player [playerId]="item.playerId" />
+        <span>{{
+          item.timeMs !== null ? i18n.time(item.timeMs) : item.count + '/' + game().size
+        }}</span>
+        <strong>{{ item.points !== null ? '+' + item.points : '' }}</strong>
+      </li>
+    }
+  </ul>
+}

@@ -1,6 +1,7 @@
 // Jogadores simulados das checagens: respondem sozinhos a cada etapa de cada jogo.
 import { AVATARS } from '@muvuki/shared';
 import { WebSocket } from 'ws';
+import { solveQueens } from '../../backend/src/games/queens.ts';
 
 /** Chega com a sala cheia. */
 export const GUEST = 'Helena';
@@ -85,6 +86,7 @@ export function createBots({ port, language, problems, bots }) {
         game.step,
         game.cards?.map((card) => card.face),
         game.boards?.find((board) => board.players?.includes(this.room.you))?.moves,
+        game.boards?.find((board) => board.playerId === this.room.you)?.lives,
         this.hand(game)?.cards?.length,
       ];
       const step = [this.room.selectedGame, game.phase, game.round, game.turn, ...moves].join('-');
@@ -95,7 +97,9 @@ export function createBots({ port, language, problems, bots }) {
       // Na bomba, responde no ritmo de uma pessoa: o servidor derruba quem manda mensagens demais.
       const delay = ['bomb', 'boss', 'conquest', 'duel', 'tug'].includes(game.id)
         ? game.lockedMs + 300
-        : 0;
+        : game.id === 'taboo'
+          ? 1_500
+          : 0;
       setTimeout(() => this.send({ type: 'game.action', action }), delay);
     }
 
@@ -251,14 +255,54 @@ export function createBots({ port, language, problems, bots }) {
             right: 'Um violão velho e cordas',
             wrong: ['Uma caixa de chocolates', 'Um livro de mil páginas'],
           };
+        case 'quips-writing':
+          return { type: 'lie', text: `uma resposta engraçada e bem comprida mesmo ${this.index}` };
         case 'bluff-writing':
           return { type: 'lie', text: `mentira bem comprida demais ${this.index}` };
         case 'bluff-voting':
+        case 'quips-voting':
           return {
             type: 'choose',
             round: game.round,
             option: (game.yourOption + 1) % game.options.length,
           };
+        case 'stop-writing':
+          return {
+            type: 'answers',
+            round: game.round,
+            // Metade repete as respostas, e só o primeiro grita.
+            values: game.topics.map(
+              (_, topic) => `${game.letter}resposta ${topic} ${this.index % 2 ? '' : this.index}`,
+            ),
+            stop: this.index === 0 && !this.waits,
+          };
+        case 'stop-reviewing':
+          return this.waits ? null : { type: 'seen' };
+        case 'groups-playing': {
+          // Gasta as chances com quatro palavras quaisquer.
+          const { lives } = game.boards.find((board) => board.playerId === you);
+          if (this.waits || !lives) return null;
+          const first = this.index % 8;
+          return {
+            type: 'cells',
+            round: game.round,
+            values: [0, 1, 2, 3 + lives].map((n) => first + n),
+          };
+        }
+        case 'queens-playing':
+          if (this.waits) return null;
+          return {
+            type: 'cells',
+            round: game.round,
+            values: solveQueens(game.size, game.regions)[0].map(
+              (column, row) => row * game.size + column,
+            ),
+          };
+        case 'taboo-ready':
+          return game.speakerId === you ? { type: 'seen' } : null;
+        case 'taboo-playing':
+          if (game.speakerId !== you) return null;
+          return { type: 'choose', round: game.step, option: game.step % 3 ? 0 : 1 };
         case 'memory-playing': {
           if (game.turn !== you) return null;
           const hidden = game.cards.flatMap((card, index) => (card.face ? [] : [index]));

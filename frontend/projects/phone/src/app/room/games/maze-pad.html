@@ -10,7 +10,7 @@
   }
 } @else {
   <h1 class="headline">{{ t.mazeYours(yours().length) }}</h1>
-  <div class="field">
+  <div class="board-field">
     @if (!socket.hasScreen()) {
       <mv-maze-map [game]="game()" />
     }

@@ -47,6 +47,21 @@
         @case ('bluff') {
           <app-bluff-stage [game]="game" />
         }
+        @case ('quips') {
+          <app-bluff-stage [game]="game" />
+        }
+        @case ('stop') {
+          <app-stop-stage [game]="game" />
+        }
+        @case ('groups') {
+          <app-groups-stage [game]="game" />
+        }
+        @case ('queens') {
+          <app-queens-stage [game]="game" />
+        }
+        @case ('taboo') {
+          <app-taboo-stage [game]="game" />
+        }
         @case ('memory') {
           <app-memory-stage [game]="game" />
         }

@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { AVATARS, AWARD_KINDS, CHOICES, LANGUAGES, LIMITS, REACTIONS } from '@muvuki/shared';
 import { LIKELY_PROMPTS } from '../../backend/src/games/likely-prompts.ts';
+import { solveQueens } from '../../backend/src/games/queens.ts';
 import { en } from '../projects/client/src/i18n/en.ts';
 import { es } from '../projects/client/src/i18n/es.ts';
 import { pt } from '../projects/client/src/i18n/pt.ts';
@@ -1099,6 +1100,107 @@ try {
     );
     await stage('treasure-reveal');
     for (const bot of bots) bot.waits = false;
+    await endGame();
+  }
+  if (isPart(4)) {
+    // Frase Premiada: as telas do Blefe, com voto na favorita
+    await play('quips');
+    await stage('quips-writing');
+    await type('lie', 'uma resposta que ninguém esperava ouvir');
+    await tap(t.send);
+    await stage('quips-voting');
+    await phone.waitFor(`document.querySelectorAll('.option:disabled').length === 1`);
+    await phone.evaluate(`document.querySelector('.option:not(:disabled)').click()`);
+    await stage('quips-reveal');
+    await endGame();
+
+    // Stop: o rascunho do celular vale quando outra pessoa grita
+    for (const bot of bots) bot.waits = true;
+    await play('stop');
+    await stage('stop-writing');
+    const { letter, topics } = bots[0].room.game;
+    for (const index of topics.keys())
+      await type(`answer${index}`, `${index ? letter : letter === 'A' ? 'B' : 'A'}xepa ${index}`);
+    assert(await phone.evaluate(`!${button('Stop!')}`), 'a wrong letter must not stop the game');
+    await sleep(500);
+    bots[0].send({
+      type: 'game.action',
+      action: {
+        type: 'answers',
+        round: 1,
+        values: topics.map(() => `${letter}bacate`),
+        stop: true,
+      },
+    });
+    await tv.waitFor(`document.body.innerText.includes(${JSON.stringify(t.stopCalled)})`);
+    await stage('stop-reviewing');
+    assert(
+      (await tv.evaluate('document.body.innerText')).includes(`${letter}xepa 1`),
+      'the draft must count',
+    );
+    await phone.evaluate(`document.querySelector('.option:not(:disabled)').click()`);
+    await tv.waitFor(`!!document.querySelector('.entry b')`);
+    await tap(t.stopDone);
+    for (const bot of bots) bot.send({ type: 'game.action', action: { type: 'seen' } });
+    await stage('stop-reveal');
+    await endGame();
+
+    // Quatro Grupos: escolher, errar e acabar as chances
+    await play('groups');
+    await stage('groups-playing');
+    const pickWords = (from) =>
+      phone.evaluate(`(() => {
+        for (const item of document.querySelectorAll('.words [aria-pressed="true"]')) item.click();
+        const items = document.querySelectorAll('.words .option');
+        for (const index of [0, 5, 10, ${from}]) items[index]?.click();
+      })()`);
+    for (const from of [12, 13, 14, 15]) {
+      await pickWords(from);
+      await tap(t.groupsCheck);
+      await sleep(150);
+    }
+    for (const bot of bots) {
+      bot.waits = false;
+      bot.play(bot.room.game);
+    }
+    await stage('groups-reveal');
+    await endGame();
+
+    // Rainhas: dois toques põem a rainha, e a última resolve
+    for (const bot of bots) bot.waits = true;
+    await play('queens');
+    await stage('queens-playing');
+    const { size, regions } = bots[0].room.game;
+    const right = solveQueens(size, regions)[0].map((column, row) => row * size + column);
+    const tapCell = (cell) =>
+      phone.evaluate(`document.querySelectorAll('mv-queens-board button')[${cell}].click()`);
+    for (const cell of [0, 1]) for (const _ of [1, 2]) await tapCell(cell);
+    await phone.waitFor(`document.querySelectorAll('mv-queens-board .wrong').length === 2`);
+    await stage('queens-playing');
+    await tap(t.clearAll);
+    for (const cell of right) for (const _ of [1, 2]) await tapCell(cell);
+    await phone.waitFor(`!${button(t.clearAll)}`);
+    for (const bot of bots) {
+      bot.waits = false;
+      bot.play(bot.room.game);
+    }
+    await stage('queens-reveal');
+    await endGame();
+
+    // Palavra Proibida: a carta nunca chega à TV nem a quem adivinha
+    await play('taboo');
+    await phone.evaluate(
+      `window.speaking = setInterval(() => ${button(t.tabooStart)}?.click(), 200)`,
+    );
+    await stage('taboo-playing');
+    await phone.evaluate('clearInterval(window.speaking)');
+    const cards = bots.map((bot) => bot.room.game.card);
+    const card = cards.find(Boolean);
+    assert(card && cards.some((item) => !item), 'only the rivals and the speaker see the card');
+    assert(
+      !(await tv.evaluate('document.documentElement.outerHTML')).includes(`>${card.word}<`),
+      'the card leaked to the TV',
+    );
     await endGame();
   }
   if (isPart(3)) {

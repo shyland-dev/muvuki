@@ -1,0 +1,39 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.taboo.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    @if (game().phase === 'reveal') {
+      {{ t.roundOver }}
+    } @else {
+      <mv-player [playerId]="game().speakerId" /> {{ t.tabooSpeaks }}
+    }
+  </h1>
+  <div class="field">
+    @for (team of teams; track team) {
+      <div class="team" [class.second]="team === 1" [class.pending]="game().turn !== team">
+        <strong [style.color]="'var(--muvuki-team-' + team + ')'">{{ t.teams[team] }}</strong>
+        <span class="huge">{{ game().hits[team] }}</span>
+        <span class="members">
+          @for (id of game().sides[team]; track id) {
+            <mv-player mini [playerId]="id" />
+          }
+        </span>
+      </div>
+    }
+    <div class="log">
+      @for (item of log(); track $index) {
+        <span [class]="item.result">{{ item.word }}</span>
+      }
+    </div>
+  </div>
+  <p class="lead">
+    @if (game().phase === 'ready') {
+      {{ t.tabooReady(t.teams[game().turn]) }}
+    } @else if (game().phase === 'playing') {
+      {{ t.tabooGuess }}
+    }
+  </p>
+</section>

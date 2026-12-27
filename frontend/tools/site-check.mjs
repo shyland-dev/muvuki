@@ -53,10 +53,12 @@ try {
   await page.send('Page.enable');
   for (const path of PAGES) {
     await page.goto(ORIGIN + path);
-    await page.evaluate(`[...document.images].forEach((image) => (image.loading = 'eager'))`);
-    await page.waitFor(
-      `document.readyState === 'complete' && [...document.images].every((image) => image.complete)`,
-    );
+    // A cada volta, porque uma imagem fora da tela pode chegar ao HTML depois da primeira.
+    await page.waitFor(`(() => {
+      const images = [...document.images];
+      for (const image of images) image.loading = 'eager';
+      return document.readyState === 'complete' && images.every((image) => image.complete);
+    })()`);
     const broken = await page.evaluate(
       '[...document.images].filter((image) => !image.naturalWidth).map((image) => image.src)',
     );

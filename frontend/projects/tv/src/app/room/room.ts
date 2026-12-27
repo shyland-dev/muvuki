@@ -33,6 +33,10 @@ import { SequenceStage } from './games/sequence-stage';
 import { WordStage } from './games/word-stage';
 import { ImpostorStage } from './games/impostor-stage';
 import { ReflexStage } from './games/reflex-stage';
+import { StopStage } from './games/stop-stage';
+import { GroupsStage } from './games/groups-stage';
+import { QueensStage } from './games/queens-stage';
+import { TabooStage } from './games/taboo-stage';
 import { BluffStage } from './games/bluff-stage';
 import { MemoryStage } from './games/memory-stage';
 import { TapsStage } from './games/taps-stage';
@@ -78,6 +82,10 @@ function enterFullscreen(): void {
     ButtonComponent,
     BlackjackStage,
     BluffStage,
+    StopStage,
+    GroupsStage,
+    QueensStage,
+    TabooStage,
     MemoryStage,
     TapsStage,
     BombStage,

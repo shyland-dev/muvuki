@@ -25,8 +25,29 @@ import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-de
 export class BluffPad {
   readonly game = input.required<BluffView>();
   protected readonly i18n = inject(I18n);
+  protected readonly text = computed(() => {
+    const t = this.i18n.text();
+    return this.game().id === 'bluff'
+      ? {
+          write: t.bluffWrite,
+          vote: t.bluffVote,
+          legend: t.bluffLegend,
+          votes: t.fooled,
+          yours: t.yourLie,
+          hint: t.lieHint,
+          length: LIMITS.lieLength,
+        }
+      : {
+          write: t.quipsWrite,
+          vote: t.quipsVote,
+          legend: t.quipsLegend,
+          votes: t.liked,
+          yours: t.yourQuip,
+          hint: t.quipHint,
+          length: LIMITS.quipLength,
+        };
+  });
   private readonly socket = inject(RoomSocket);
-  protected readonly lieLength = LIMITS.lieLength;
   protected readonly lie = signal('');
   protected readonly entry = computed(() => {
     const you = this.socket.room()?.you;

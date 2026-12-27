@@ -12,6 +12,7 @@ import type {
   WordMark,
 } from '@muvuki/shared';
 import { Arrow } from './arrow';
+import { QueensBoard } from './boards/queens-board';
 import { BombIcon } from './bomb-icon';
 import { BossFace } from './boss-face';
 import { ColorCardFace, Ink, SuitCardFace } from './cards';
@@ -62,7 +63,13 @@ export type Art =
   | { readonly hands: readonly Hand[] }
   /** Ponto do Sintonia, de 0 a 100. */
   | { readonly point: number }
-  | { readonly drawing: readonly Stroke[] };
+  | { readonly drawing: readonly Stroke[] }
+  /** Um pedaço das Rainhas: a região e as casas com rainha. */
+  | {
+      readonly regions: readonly number[];
+      readonly queens: readonly number[];
+      readonly wrong?: readonly number[];
+    };
 
 const suit = (rank: number, suit: number): SuitCard => ({ rank, suit });
 const card = (value: ColorCard['value'], color: number | null, id = 0): ColorCard => ({
@@ -83,7 +90,34 @@ const FISH: readonly Stroke[] = [
 ];
 const RACE: Art = { bubbles: ['+100', '+150', '+125'], best: 1 };
 
+const REGIONS = [0, 0, 1, 1, 0, 0, 1, 1, 2, 2, 2, 3, 2, 3, 3, 3];
+
 export const ART: Record<GameId, readonly [Art, Art, Art]> = {
+  stop: [
+    { text: 'A' },
+    { bubbles: ['STOP!', '...', '...'], best: 0 },
+    { bubbles: ['+60', '+20', '+20'], best: 0 },
+  ],
+  quips: [
+    { bubbles: ['...', '...', '...'] },
+    { options: ['A', 'B', 'C', 'D'], right: 2 },
+    { bubbles: ['+50', '+200', '0'], best: 1 },
+  ],
+  groups: [
+    { inks: [0, 1, 2, 3] },
+    { inks: [2, 2, 2, 2] },
+    { bubbles: ['+160', '+210', '+80'], best: 1 },
+  ],
+  queens: [
+    { regions: REGIONS, queens: [] },
+    { regions: REGIONS, queens: [1, 7, 8, 14] },
+    { bubbles: ['+125', '+150', '0'], best: 1 },
+  ],
+  taboo: [
+    { bubbles: ['...', '?', '?'], best: 0 },
+    { bubbles: ['×', '!'], best: 1 },
+    { bubbles: ['+30', '+30'], best: 0 },
+  ],
   defuse: [{ bomb: true }, { symbols: [3, 5, 7] }, { bubbles: ['?', '!', '...'], best: 1 }],
   tune: [
     { point: 70 },
@@ -298,6 +332,7 @@ function widthOf(art: Art | string): number {
   if ('terrains' in art) return row(art.terrains.length, 26);
   if ('point' in art) return 120;
   if ('rope' in art) return 90;
+  if ('regions' in art) return 50;
   if ('screen' in art) return 28;
   if ('word' in art) return 100;
   if ('text' in art) return art.text.length * 16;
@@ -310,6 +345,7 @@ const ROOM = 128;
   selector: 'mv-guide-art',
   imports: [
     Chest,
+    QueensBoard,
     TerrainIcon,
     Domino,
     RaceMark,
@@ -353,6 +389,13 @@ const ROOM = 128;
             </span>
           }
         </span>
+      } @else if ('regions' in art) {
+        <mv-queens-board
+          [size]="sideOf(art.regions)"
+          [regions]="art.regions"
+          [queens]="art.queens"
+          [wrong]="art.wrong ?? []"
+        />
       } @else if ('drawing' in art) {
         <mv-drawing class="drawing" [strokes]="art.drawing" />
       } @else if ('text' in art) {
@@ -450,6 +493,10 @@ const ROOM = 128;
   styles: `
     mv-rope {
       width: calc(var(--muvuki-piece) * 90);
+    }
+
+    mv-queens-board {
+      width: calc(var(--muvuki-piece) * 50);
     }
 
     .drawing {
@@ -728,6 +775,7 @@ const ROOM = 128;
 })
 export class GuideArt {
   readonly pieces = input.required<readonly (Art | string)[]>();
+  protected readonly sideOf = (regions: readonly number[]) => Math.sqrt(regions.length);
   protected readonly i18n = inject(I18n);
   protected readonly avatars = AVATARS;
   protected readonly avatarOf = PIECES;
