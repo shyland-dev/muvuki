@@ -60,7 +60,8 @@ async function openDevice(name, isScreen = false) {
       target.click();
       return true;
     })()`);
-  const shows = (text) => page.waitFor(`document.body.innerText.includes(${JSON.stringify(text)})`);
+  const shows = (text) =>
+    page.waitFor(`document.body?.innerText.includes(${JSON.stringify(text)})`);
   const check = async (label) => {
     await page.waitFor('[...document.images].every((image) => image.complete)');
     if (shots) {

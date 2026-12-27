@@ -1751,8 +1751,12 @@ try {
       { ...ruling, top: null, yourHand: [], yourSwap: null },
       { yourHand: ruling.yourHand, options: [0, 1, 8, 9] },
     );
-    await device.evaluate(`document.querySelector('.group').click()`);
-    await device.waitFor(`document.querySelectorAll('.counts button').length === 2`);
+    // A mesa nova pode ainda não estar na tela: toca até a pergunta abrir.
+    await device.waitFor(`(() => {
+      const isOpen = document.querySelectorAll('.counts button').length === 2;
+      if (!isOpen) document.querySelector('.group').click();
+      return isOpen;
+    })()`);
     await stage('president-playing', undefined, 'president-lead');
     await showBoth({ ...ruling, phase: 'reveal', turn: null, yourHand: [], yourSwap: null, seats: ruling.seats.map((seat, place) => ({ ...seat, cards: 0, passed: false, place })) }, {}); // prettier-ignore
     await stage('president-reveal');
