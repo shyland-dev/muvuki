@@ -66,7 +66,7 @@ export function hurryMs({ game }: RoomView): number | null {
 }
 
 /**
- * Sons do que mudou entre dois estados. A TV só recebe o que é público, então nenhum som entrega segredo.
+ * Sons do que mudou entre dois estados. O painel só recebe o que é público, então nenhum som entrega segredo.
  * `expired`: o tempo dos jogadores acabou nesta mudança.
  */
 export function cuesBetween(before: RoomView, after: RoomView, expired: boolean): Cue[] {

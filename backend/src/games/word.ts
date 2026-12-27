@@ -25,7 +25,7 @@ export function markWord(guess: string, secret: string): WordMark[] {
   });
 }
 
-/** Todos caçam a mesma palavra, cada um no seu celular. */
+/** Todos caçam a mesma palavra, cada um no seu aparelho. */
 export class WordGame extends Game {
   private round = 0;
   private phase: WordView['phase'] = 'answering';

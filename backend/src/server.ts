@@ -17,12 +17,12 @@ const MAX_BUFFERED_BYTES = 1_000_000;
 const BURST = 20;
 /** Só este endereço entra nas buscas: o de teste mostra o mesmo site. */
 const PUBLIC_HOST = 'muvuki.party';
-/** Quem digita o endereço na TV quer o painel, e não o site. */
+/** Quem digita o endereço em uma TV quer o painel, e não o site. */
 const TV_AGENT =
   /Web0S|SmartTV|SMART-TV|Tizen|NetCast|BRAVIA|Android TV|GoogleTV|Google TV|CrKey|\bAFT|VIDAA|HbbTV|Roku/;
 
 export interface ServerOptions {
-  /** Pasta com os builds `tv`, `phone` e `site`. Sem ela, só a API e o WebSocket sobem (desenvolvimento). */
+  /** Pasta com os builds `panel`, `player` e `site`. Sem ela, só a API e o WebSocket sobem (desenvolvimento). */
   readonly clientDir?: string | undefined;
   /** Confia no `X-Forwarded-For`. Só ligar atrás do Caddy. */
   readonly trustProxy: boolean;
@@ -44,11 +44,11 @@ async function restoreRooms(hub: Hub, file: string): Promise<void> {
 
 /** Páginas com a versão marcada, para elas saberem quando recarregar. */
 async function loadPages(clientDir: string, release: string) {
-  const [tv, phone] = await Promise.all(
-    ['tv', 'phone'].map((name) => readFile(join(clientDir, name, 'index.html'), 'utf8')),
+  const [panel, player] = await Promise.all(
+    ['panel', 'player'].map((name) => readFile(join(clientDir, name, 'index.html'), 'utf8')),
   );
   const version = createHash('sha256')
-    .update(tv! + phone! + release)
+    .update(panel! + player! + release)
     .digest('hex')
     .slice(0, 12);
   const mark = (html: string) =>
@@ -56,7 +56,7 @@ async function loadPages(clientDir: string, release: string) {
       '</head>',
       `<meta name="version" content="${version}" /><meta name="release" content="${release}" /></head>`,
     );
-  return { version, tv: mark(tv!), phone: mark(phone!) };
+  return { version, panel: mark(panel!), player: mark(player!) };
 }
 
 /** Endereço e HTML de cada página do site: `jogos/domino.html` responde em `/jogos/domino`. */
@@ -106,10 +106,10 @@ export async function createServer({
 
   if (clientDir && pages) {
     const site = await loadSite(join(clientDir, 'site'));
-    // `no-cache` ainda guarda o arquivo, mas confere o ETag: um deploy nunca deixa a TV com versão antiga.
+    // `no-cache` ainda guarda o arquivo, mas confere o ETag: um deploy nunca deixa o painel com versão antiga.
     await app.register(fastifyStatic, { root: clientDir, serve: false, cacheControl: false });
-    for (const name of ['tv', 'phone'] as const) {
-      const base = name === 'tv' ? '/tv' : '/play';
+    for (const name of ['panel', 'player'] as const) {
+      const base = name === 'panel' ? '/panel' : '/play';
       app.get(base, (_request, reply) => reply.redirect(`${base}/`));
       app.get<{ Params: { '*': string } }>(`${base}/*`, (request, reply) => {
         const path = request.params['*'];
@@ -119,13 +119,18 @@ export async function createServer({
         return reply.sendFile(path, join(clientDir, name));
       });
     }
+    // O endereço antigo do painel, que ainda está aberto e salvo em algumas telas.
+    app.get('/tv', (_request, reply) => reply.redirect('/panel/', 301));
+    app.get<{ Params: { '*': string } }>('/tv/*', (request, reply) =>
+      reply.redirect(`/panel/${encodeURI(request.params['*'])}`, 301),
+    );
     app.get<{ Params: { '*': string } }>('/*', (request, reply) => {
       const path = request.params['*'];
       reply.header('Cache-Control', 'no-cache');
       if (request.host !== PUBLIC_HOST) reply.header('X-Robots-Tag', 'noindex');
       if (!path) {
         reply.header('Vary', 'User-Agent');
-        if (TV_AGENT.test(request.headers['user-agent'] ?? '')) return reply.redirect('/tv/');
+        if (TV_AGENT.test(request.headers['user-agent'] ?? '')) return reply.redirect('/panel/');
       }
       if (path.includes('.') && !path.endsWith('.html'))
         return reply.sendFile(path, join(clientDir, 'site'));

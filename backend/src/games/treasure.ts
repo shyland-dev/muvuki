@@ -95,7 +95,7 @@ export function buildIsland(players: number, random: () => number): Island {
   }
 }
 
-/** Todos ganham ou perdem juntos: as pistas estão espalhadas pelos celulares. */
+/** Todos ganham ou perdem juntos: as pistas estão espalhadas pelos aparelhos. */
 export class TreasureGame extends Game {
   private round = 0;
   private step = 0;

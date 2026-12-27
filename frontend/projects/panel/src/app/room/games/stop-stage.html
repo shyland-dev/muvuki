@@ -1,0 +1,57 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.stop.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center" [class.dense]="game().entries.length">
+  @if (game().phase === 'writing') {
+    <p class="letter">{{ game().letter }}</p>
+    <h1 class="headline">
+      @if (game().stopperId; as id) {
+        <mv-player [playerId]="id" /> {{ t.stopCalled }}
+      } @else {
+        {{ t.stopWrite }}
+      }
+    </h1>
+    <ul class="topics">
+      @for (topic of game().topics; track topic) {
+        <li>{{ topic }}</li>
+      }
+    </ul>
+    <ul class="people">
+      @for (id of game().players; track id) {
+        <li [class.pending]="!game().done.includes(id)"><mv-player [playerId]="id" /></li>
+      }
+    </ul>
+  } @else {
+    <div class="table">
+      @for (column of columns(); track column.topic) {
+        <div class="column">
+          <strong>{{ column.topic }}</strong>
+          @for (entry of column.entries; track entry.text) {
+            <span class="entry" [class.out]="!entry.valid">
+              @for (id of entry.authors.slice(0, 4); track id) {
+                <mv-player mini [playerId]="id" />
+              }
+              <span class="text">{{ entry.text }}</span>
+              @if (entry.fits && entry.rejections.length) {
+                <b>−{{ entry.rejections.length }}</b>
+              }
+            </span>
+          }
+        </div>
+      }
+    </div>
+    @if (game().scores; as scores) {
+      <ul class="scores">
+        @for (entry of scores; track entry.playerId) {
+          <li>
+            <mv-player [playerId]="entry.playerId" /> <strong>+{{ entry.points }}</strong>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="lead">{{ t.stopReviewPanel }}</p>
+    }
+  }
+</section>

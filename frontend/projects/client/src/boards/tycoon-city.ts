@@ -58,7 +58,7 @@ export class TycoonCity {
       return { ...token, place: move(column, row) };
     }),
   );
-  /** Casa de quem está com este celular. */
+  /** Casa de quem está com este aparelho. */
   protected readonly yourCell = computed(() => {
     const you = this.socket.room()?.you;
     return this.tokens().find(({ playerId }) => playerId === you)?.cell;

@@ -269,7 +269,7 @@ test('reflex: early taps score nothing and the wait time is not revealed', () =>
 
 const impostorGame = (peer: FakePeer) => peer.room.game as ImpostorView;
 
-test('impostor: the word never reaches the TV or the impostor before the end', () => {
+test('impostor: the word never reaches the panel or the impostor before the end', () => {
   const players = [join('Ana'), join('Bia'), join('Caio')];
   play('impostor', players);
   const crew = players.filter((player) => !impostorGame(player).secret?.impostor);
@@ -1182,16 +1182,16 @@ test('truth: a surer answer pays more and a mistake costs points', () => {
 test('a screen carries the seen questions to its next party', () => {
   const seenBy = (peer: FakePeer) =>
     peer.log.flatMap((message) => (message.type === 'seen' ? [message.seen] : [])).at(-1);
-  const playQuiz = (tv: FakePeer): string[] => {
-    screen = tv;
+  const playQuiz = (panel: FakePeer): string[] => {
+    screen = panel;
     const ana = join('Ana');
     play('quiz', [ana]);
-    const before = seenBy(tv);
+    const before = seenBy(panel);
     const prompts: string[] = [];
     while (ana.room.phase === 'playing') {
-      prompts.push(gameOf(tv, 'choice').prompt);
+      prompts.push(gameOf(panel, 'choice').prompt);
       // Durante a partida, nada sai do servidor.
-      assert.equal(seenBy(tv), before);
+      assert.equal(seenBy(panel), before);
       act(ana, { type: 'choose', round: prompts.length, option: 0 });
       mock.timers.tick(6_000);
     }
@@ -1202,10 +1202,10 @@ test('a screen carries the seen questions to its next party', () => {
   let seen: SeenQuestions | undefined;
   // O banco inteiro sai antes da primeira repetição.
   for (let party = 0; party < Math.floor(QUIZ_QUESTIONS.length / 8); party++) {
-    const tv = new FakePeer(hub, `tv${party}`);
-    assert.equal(tv.say({ type: 'screen.create', seen }), null);
-    all.push(...playQuiz(tv));
-    seen = seenBy(tv);
+    const panel = new FakePeer(hub, `panel${party}`);
+    assert.equal(panel.say({ type: 'screen.create', seen }), null);
+    all.push(...playQuiz(panel));
+    seen = seenBy(panel);
   }
   assert.equal(new Set(all).size, all.length);
 });
@@ -1336,7 +1336,7 @@ test('boss: the attack color is only on the screen, and the team wins or loses t
   assert.ok(boss(ana).energy < 100);
   const { step } = boss(ana);
   answer(ana);
-  assert.equal(boss(ana).step, step, 'a wrong answer must lock the phone');
+  assert.equal(boss(ana).step, step, 'a wrong answer must lock the device');
 
   while (boss(screen).phase === 'fighting') mock.timers.tick(1_000);
   assert.equal(boss(screen).phase, 'defending');
@@ -1524,7 +1524,7 @@ test('maze: every cell is reachable', () => {
   }
 });
 
-test('maze: each phone only walks its own directions, and the exit is worth points to all', () => {
+test('maze: each device only walks its own directions, and the exit is worth points to all', () => {
   const players = ['Ana', 'Bia', 'Caio'].map(join);
   play('maze', players);
   const view = () => screen.room.game as MazeView;
@@ -1862,7 +1862,7 @@ test('awards follow what each one did, without repeating a winner', () => {
   );
 });
 
-test('escape: each clue is on one phone, and the clues together open every lock', () => {
+test('escape: each clue is on one device, and the clues together open every lock', () => {
   const players = ['Ana', 'Bia', 'Caio'].map(join);
   play('escape', players);
   const view = (peer: FakePeer) => peer.room.game as EscapeView;
@@ -1944,7 +1944,7 @@ test('house questions: only the host writes and reads them, and the screen keeps
   const saved = screen.log.findLast((item) => item.type === 'house')!;
   assert.equal(saved.type === 'house' && saved.questions.length, 3);
 
-  // Outra festa na mesma TV começa com elas.
+  // Outra festa no mesmo painel começa com elas.
   const other = new FakePeer(hub);
   other.say({ type: 'screen.create', house: [question(0)] });
   assert.equal(other.room.houseCount, 1);
@@ -2211,7 +2211,7 @@ test('treasure: the clues only fit one place, whatever the number of players', (
     }
 });
 
-test('treasure: the clues are split between the phones, and the group digs together', () => {
+test('treasure: the clues are split between the devices, and the group digs together', () => {
   const players = ['Ana', 'Bia', 'Caio'].map(join);
   play('treasure', players);
   const view = (peer = screen) => peer.room.game as TreasureView;
@@ -2231,7 +2231,7 @@ test('treasure: the clues are split between the phones, and the group digs toget
   assert.equal(view().treasure, treasure);
 });
 
-test('sala só de celulares: o dono cria, joga e os celulares recebem o que ficaria na TV', () => {
+test('sala sem painel: o dono cria, joga e os aparelhos recebem o que ficaria nele', () => {
   const host = new FakePeer(hub);
   assert.equal(host.say({ type: 'room.create', name: 'Ana', avatar: 'fox', language: 'en' }), null);
   const guests = ['Bia', 'Caio'].map((name) => {
@@ -2263,15 +2263,15 @@ test('sala só de celulares: o dono cria, joga e os celulares recebem o que fica
   others[0]!.say({ type: 'react', reaction: REACTIONS[0]! });
   assert.equal(artist.log.at(-1)!.type, 'reaction');
 
-  // Uma TV que entra devolve os celulares ao papel de controle.
-  const tv = new FakePeer(hub);
-  assert.equal(tv.say({ type: 'screen.join', code: host.code }), null);
+  // Um painel que entra devolve os aparelhos ao papel de controle.
+  const panel = new FakePeer(hub);
+  assert.equal(panel.say({ type: 'screen.join', code: host.code }), null);
   assert.equal(host.room.hasScreen, true);
   assert.deepEqual((others[0]!.room.game as DrawView).strokes, []);
-  assert.deepEqual((tv.room.game as DrawView).strokes, [stroke]);
+  assert.deepEqual((panel.room.game as DrawView).strokes, [stroke]);
 });
 
-test('chefão: sem TV, a cor do ataque aparece nos celulares', () => {
+test('chefão: sem painel, a cor do ataque aparece nos aparelhos', () => {
   const host = new FakePeer(hub);
   host.say({ type: 'room.create', name: 'Ana', avatar: 'fox' });
   host.say({ type: 'vote', choice: 'boss' });
@@ -2584,7 +2584,7 @@ for (const id of ['mimic', 'whoami'] as const)
     assert.equal(view(speaker).card !== null, isMimic);
     assert.equal(view(mate).card !== null, !isMimic);
     assert.ok(view(rival).card);
-    assert.equal(view(screen).card, null, 'the TV never shows it');
+    assert.equal(view(screen).card, null, 'the panel never shows it');
     const press = (peer: FakePeer, round: number, option: number) =>
       act(peer, { type: 'choose', round, option });
     press(isMimic ? mate : speaker, step, 0);
@@ -2618,7 +2618,7 @@ test('telephone: albums change hands and end in likes', () => {
     act(player, { type: 'stroke', round: 2, isNew: false, stroke });
     act(player, { type: 'seen' });
   }
-  assert.equal(view(screen).task, null, 'the TV does not see the tasks');
+  assert.equal(view(screen).task, null, 'the panel does not see the tasks');
   // A última pessoa não desenhou: quem recebe o álbum dela desenha a mesma frase.
   mock.timers.tick(75_100);
   assert.deepEqual(players.map((player) => view(player).task!.kind).sort(), [

@@ -29,7 +29,7 @@ interface Fighter {
   blocks: number;
 }
 
-/** Todos contra o chefão: acertos tiram a vida dele, e a defesa depende de o grupo olhar para a TV. */
+/** Todos contra o chefão: acertos tiram a vida dele, e a defesa depende de o grupo olhar para o painel. */
 export class BossGame extends Game {
   private readonly fighters: Map<string, Fighter>;
   private round = 0;
@@ -113,7 +113,7 @@ export class BossGame extends Game {
       life: this.life,
       maxLife: this.maxLife,
       energy: Math.ceil(this.energy),
-      // Com uma TV na sala, quem está no celular precisa olhar para ela.
+      // Com um painel na sala, quem está no aparelho precisa olhar para ele.
       attackColor:
         this.phase === 'defending' && (viewer === null || !this.context.hasScreen())
           ? this.attackColor

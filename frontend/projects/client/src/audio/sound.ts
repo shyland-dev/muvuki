@@ -44,8 +44,8 @@ interface Track {
 }
 
 /**
- * Músicas e efeitos da sala. Só um aparelho toca, para vários não soarem fora de sincronia: a TV ou, sem ela, o
- * celular do dono. Quem joga à distância pode ligar o som do próprio.
+ * Músicas e efeitos da sala. Só um aparelho toca, para vários não soarem fora de sincronia: o painel ou, sem ele, o
+ * aparelho do dono. Quem joga à distância pode ligar o som do próprio.
  * Tudo é gerado aqui, sem arquivos para baixar nem direitos autorais, com Web Audio: um segundo elemento de
  * mídia poderia parar o vídeo do `KeepAwake` nas TVs.
  * No <html>, `data-music` mostra o cenário que está tocando e `data-sound`, o último efeito.
@@ -54,7 +54,7 @@ interface Track {
 export class Sound {
   private readonly socket = inject(RoomSocket);
   private readonly role = inject(CLIENT_ROLE);
-  /** Escolha feita neste celular. Nulo: nenhuma. */
+  /** Escolha feita neste aparelho. Nulo: nenhuma. */
   private readonly choice = signal(readChoice());
   readonly isOn = computed(
     () =>
@@ -92,7 +92,7 @@ export class Sound {
     });
   }
 
-  /** Liga ou desliga o som deste celular. É em um toque que o navegador libera o som. */
+  /** Liga ou desliga o som deste aparelho. É em um toque que o navegador libera o som. */
   toggle(): void {
     const value = !this.isOn();
     this.choice.set(value);

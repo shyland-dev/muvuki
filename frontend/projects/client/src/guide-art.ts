@@ -489,7 +489,7 @@ const ROOM = 128;
           </span>
         }
       } @else if ('screen' in art) {
-        <span class="phone" [class.go]="art.screen === 'go'"></span>
+        <span class="device" [class.go]="art.screen === 'go'"></span>
       } @else if ('word' in art) {
         <strong class="text" [style.color]="'var(--muvuki-ink-' + art.ink + ')'">
           {{ i18n.inks()[art.word] }}
@@ -563,7 +563,7 @@ const ROOM = 128;
       height: calc(var(--muvuki-piece) * 42);
     }
 
-    /* Tudo em função de --muvuki-art-unit: a TV e o celular só mudam o tamanho dela. As cenas largas encolhem. */
+    /* Tudo em função de --muvuki-art-unit: o painel e o aparelho só mudam o tamanho dela. As cenas largas encolhem. */
     :host {
       --muvuki-piece: calc(var(--muvuki-art-unit) * var(--muvuki-art-scale));
       --muvuki-card-width: calc(var(--muvuki-piece) * 24);
@@ -814,7 +814,7 @@ const ROOM = 128;
       color: var(--muvuki-on-player);
     }
 
-    .phone {
+    .device {
       width: calc(var(--muvuki-piece) * 28);
       height: calc(var(--muvuki-piece) * 50);
       border-top-left-radius: calc(var(--muvuki-piece) * 5);
@@ -825,7 +825,7 @@ const ROOM = 128;
       box-shadow: inset 0 0 0 calc(var(--muvuki-piece) * 2) var(--shy-neutral-400);
     }
 
-    .phone.go {
+    .device.go {
       background-color: var(--muvuki-accent-400);
     }
   `,

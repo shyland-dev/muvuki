@@ -22,7 +22,7 @@ interface Puzzle {
   readonly answer: readonly number[];
 }
 
-/** Todos juntos contra o relógio: um cadeado de cada tipo, e cada pista em um celular só. */
+/** Todos juntos contra o relógio: um cadeado de cada tipo, e cada pista em um aparelho só. */
 export class EscapeGame extends Game {
   private round = 0;
   private phase: EscapeView['phase'] = 'searching';

@@ -166,9 +166,9 @@ export const SCENES: Record<GameId, readonly Scene[]> = {
     ),
     say(
       [people(['Batman!', '✓'], 0)],
-      'Acertou? Quem deu a dica confirma no celular, e vem outra pessoa.',
-      'Got it? Whoever gave the hint confirms on their phone and a new name comes up.',
-      '¿Acertaste? Quien dio la pista confirma en el celular y sale otro nombre.',
+      'Acertou? Quem deu a dica confirma no aparelho, e vem outra pessoa.',
+      'Got it? Whoever gave the hint confirms on their device and a new name comes up.',
+      '¿Acertaste? Quien dio la pista confirma en el dispositivo y sale otro nombre.',
     ),
   ],
   suns: [
@@ -693,9 +693,9 @@ export const SCENES: Record<GameId, readonly Scene[]> = {
     ),
     yes(
       [{ boss: true }, { inks: [0] }, '>', { inks: [0] }],
-      'Ataque! A TV mostrou vermelho: todos tocam no vermelho.',
-      'Attack! The TV shows red: everyone taps red.',
-      '¡Ataque! La TV muestra rojo: todos tocan el rojo.',
+      'Ataque! A tela grande mostrou vermelho: todos tocam no vermelho.',
+      'Attack! The big screen shows red: everyone taps red.',
+      '¡Ataque! La pantalla grande muestra rojo: todos tocan el rojo.',
     ),
   ],
   defuse: [

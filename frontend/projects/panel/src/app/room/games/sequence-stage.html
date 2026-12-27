@@ -1,0 +1,36 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.sequence.name }} · {{ t.sequenceRound(game().round) }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  @switch (game().phase) {
+    @case ('show') {
+      <h1 class="headline">{{ t.memorize(game().length) }}</h1>
+      <mv-color-pads [sequence]="game().sequence" [remainingMs]="game().remainingMs ?? 0" />
+    }
+    @case ('input') {
+      <h1 class="headline">{{ t.repeatOnDevice(game().length) }}</h1>
+    }
+    @case ('reveal') {
+      <h1 class="headline">
+        {{ game().alive.length ? t.sequenceWas : t.nobodyLeft }}
+      </h1>
+      <p>
+        @for (ink of game().sequence; track $index) {
+          <mv-ink [ink]="ink" />
+        }
+      </p>
+    }
+  }
+  <ul class="people">
+    @for (id of game().players; track id) {
+      <li [class.pending]="!game().alive.includes(id)">
+        <mv-player [playerId]="id" />
+        <strong>
+          {{ !game().alive.includes(id) ? t.out : game().done.includes(id) ? t.sent : '' }}
+        </strong>
+      </li>
+    }
+  </ul>
+</section>
