@@ -31,7 +31,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
-  # Uma festa inteira por idioma, em três partes ao mesmo tempo: textos de tamanhos diferentes também precisam caber na tela.
+  # Uma festa inteira por idioma, em quatro partes ao mesmo tempo: textos de tamanhos diferentes também precisam caber na tela.
   party-language:
     name: Party in ${{ matrix.language }}, part ${{ matrix.part }}
     runs-on: ubuntu-latest
@@ -39,7 +39,7 @@ jobs:
     strategy:
       matrix:
         language: [pt, en, es]
-        part: [1, 2, 3]
+        part: [1, 2, 3, 4]
         # 12 lota a sala, e a TV usa listas mais compactas.
         include:
           - { language: pt, players: 12 }

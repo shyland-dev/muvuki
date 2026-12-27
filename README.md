@@ -13,7 +13,7 @@ Grátis, sem contas e sem instalar nada. Em desenvolvimento.
 - **Solo ou em grupo:** Chefão (todos contra um robô gigante), Labirinto (cooperativo), Palpite, Sabichão, Última Carta (sozinho, contra dois robôs), Vinte e Um, Palavra Secreta, Reflexo, Sequência, Conta Rápida, Cor Trocada, Verdade ou Mentira, O Intruso, Memória e Dedo Nervoso.
 - **De tabuleiro, a partir de 2 jogadores:** Dominó, Magnata, Leilão, Detetive, Corrida Maluca, Sumô, Batalha Naval (dois times) e Caça ao Tesouro (cooperativo). Com a TV, o tabuleiro fica nela, e a mão ou o plano de cada um, no celular.
 - **A partir de 2 jogadores:** Bomba-Relógio, Quatro em Linha e Pedra, Papel e Tesoura (um contra um), Cabo de Guerra e Conquista (dois times), Desarme a Bomba, Fuga, Pane na Nave e Sem Palavras (cooperativos).
-- **A partir de 3 jogadores:** Duelo (um contra um, com apostas), Espiões (dois times, a partir de 4), Sintonia, Rabisco, Quem Me Conhece?, Impostor, Blefe, Quem é mais... e O Que Você Prefere?
+- **A partir de 3 jogadores:** Duelo (um contra um, com apostas), Espiões e Palavra Proibida (dois times, a partir de 4), Sintonia, Rabisco, Quem Me Conhece?, Impostor, Blefe, Frase Premiada, Quem é mais... e O Que Você Prefere?
 
 O servidor registra a hora de chegada de cada resposta: entre quem acerta, quem envia antes ganha mais pontos. A regra fica em `Game` (`register` e `speedBonus`) e vale para todo jogo com resposta certa.
 
@@ -96,7 +96,7 @@ O `check:phones` joga em salas sem TV, com um celular em um Chromium atual, todo
 
 O `check:site` abre o site público do celular à TV e confere todos os endereços do `sitemap.xml`.
 
-O `check:party` joga uma festa inteira com 8 jogadores, ou 12 com `CHECK_PLAYERS=12`, no idioma de `CHECK_LANGUAGE` (`pt`, `en` ou `es`), com a TV no Chromium 68 e um celular em um Chromium atual. `CHECK_PART=1`, `2` ou `3` joga só uma das três partes, que podem rodar ao mesmo tempo.
+O `check:party` joga uma festa inteira com 8 jogadores, ou 12 com `CHECK_PLAYERS=12`, no idioma de `CHECK_LANGUAGE` (`pt`, `en` ou `es`), com a TV no Chromium 68 e um celular em um Chromium atual. `CHECK_PART=1`, `2`, `3` ou `4` joga só uma das quatro partes, que podem rodar ao mesmo tempo.
 
 ## Estrutura
 

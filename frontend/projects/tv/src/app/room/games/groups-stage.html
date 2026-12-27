@@ -1,0 +1,29 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.groups.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  @if (game().solution; as solution) {
+    <mv-word-groups [groups]="solution" [words]="game().words" />
+  } @else {
+    <h1 class="headline">{{ t.groupsTitle }}</h1>
+    <div class="words">
+      @for (word of game().words; track word) {
+        <span>{{ word }}</span>
+      }
+    </div>
+  }
+  <ul>
+    @for (board of game().boards; track board.playerId) {
+      <li>
+        <mv-player [playerId]="board.playerId" />
+        @if (board.points !== null) {
+          <strong>+{{ board.points }}</strong>
+        } @else {
+          <span [class.pending]="!board.lives">{{ board.found }}/4</span>
+        }
+      </li>
+    }
+  </ul>
+</section>

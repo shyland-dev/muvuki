@@ -3,6 +3,36 @@
 export const KINDS = ['party', 'coop', 'teams', 'board', 'quiz', 'speed'];
 
 export const GAME_PAGES = {
+  stop: [
+    'party',
+    'O Stop de papel e caneta, também chamado de adedonha ou adedanha, sem papel nem caneta. O celular guarda as respostas, junta as repetidas e soma os pontos; a discussão sobre o que vale continua por conta de vocês.',
+    'The classic categories game, also known as Stop or City Country River, without pen and paper. Phones collect the answers, match the repeated ones and add up the points; arguing about what counts is still up to you.',
+    'El Basta de toda la vida, también llamado Tutti Frutti o Stop, sin papel ni lápiz. El celular guarda las respuestas, junta las repetidas y suma los puntos; discutir qué vale sigue siendo cosa de ustedes.',
+  ],
+  quips: [
+    'party',
+    'Um jogo de respostas engraçadas em que a piada é de quem joga. As frases são anônimas até a votação, então a pessoa mais quieta da sala costuma ser a que mais faz rir.',
+    'A funny answers game where the jokes come from the players. Lines stay anonymous until the vote, so the quietest person in the room is often the one who gets the biggest laughs.',
+    'Un juego de respuestas graciosas en el que el chiste lo pone cada persona. Las frases son anónimas hasta la votación, así que quien menos habla suele ser quien más hace reír.',
+  ],
+  groups: [
+    'quiz',
+    'Um quebra-cabeça de associação de palavras com pegadinhas: rosa é cor ou flor? Os tabuleiros são sorteados na hora e têm sempre uma única solução, para jogar quantas vezes quiser.',
+    'A word association puzzle full of traps: is rose a color or a flower? Boards are drawn on the spot and always have a single solution, so you can play as often as you like.',
+    'Un rompecabezas de asociación de palabras lleno de trampas: ¿rosa es color o flor? Los tableros se sortean al momento y siempre tienen una sola solución, para jugar cuanto quieras.',
+  ],
+  queens: [
+    'quiz',
+    'Lógica pura, sem chute: cada tabuleiro nasce na hora, tem uma solução só e cresce a cada rodada. Serve para jogar a sós, em silêncio, ou em uma corrida com a sala inteira.',
+    'Pure logic, no guessing: every board is made on the spot, has exactly one solution and grows each round. Play it alone and in silence, or as a race with the whole room.',
+    'Lógica pura, sin adivinar: cada tablero nace al momento, tiene una sola solución y crece en cada ronda. Sirve para jugar a solas y en silencio o en una carrera con toda la sala.',
+  ],
+  taboo: [
+    'teams',
+    'Um jogo de adivinhar palavras em times, com pressa e em voz alta. O time rival vê a carta e fiscaliza, e por isso todo mundo joga o tempo todo, mesmo fora da própria vez.',
+    'A team word guessing game, fast and out loud. The other team sees the card and keeps watch, so everyone is playing all the time, even when it is not their turn.',
+    'Un juego de adivinar palabras por equipos, con prisa y en voz alta. El equipo rival ve la carta y vigila, así que todos juegan todo el tiempo, incluso fuera de su turno.',
+  ],
   boss: [
     'coop',
     'Um jogo cooperativo de perguntas para enfrentar em grupo: ninguém compete, todos somam ataques contra o mesmo robô. Bom para misturar crianças e adultos e para começar a festa com o pé direito.',

@@ -48,7 +48,109 @@ const GUESS_AWAY = say(
   'Fallar no quita puntos. ¿Dudas? ¡Arriesga!',
 );
 
+const REGIONS = [0, 0, 1, 1, 0, 0, 1, 1, 2, 2, 2, 3, 2, 3, 3, 3];
+const queens = (cells: readonly number[], wrong: readonly number[] = []): Art => ({
+  regions: REGIONS,
+  queens: cells,
+  wrong,
+});
+
 export const SCENES: Record<GameId, readonly Scene[]> = {
+  stop: [
+    yes(
+      [{ text: 'B' }, '>', people(['Bia', 'Bola', 'Bolo'])],
+      'Só vale o que começa com a letra sorteada.',
+      'Only answers that start with the letter count.',
+      'Solo vale lo que empieza con la letra.',
+    ),
+    say(
+      [people(['+60', '+40', '+20'], 0)],
+      '60 se só você respondeu, 40 se ninguém repetiu e 20 se repetiram.',
+      '60 if only you answered, 40 if nobody repeated it and 20 if someone did.',
+      '60 si solo tú respondiste, 40 si nadie la repitió y 20 si la repitieron.',
+    ),
+    no(
+      [people(['?', '×', '×'])],
+      'Mais da metade dos outros rejeitou: a resposta cai.',
+      'More than half of the others rejected it: the answer is out.',
+      'Más de la mitad de los demás la rechazó: la respuesta cae.',
+    ),
+  ],
+  quips: [
+    yes(
+      [people(['A?', 'B!', 'C?'], 1)],
+      'Responda com a primeira bobagem que vier. Ninguém sabe quem escreveu.',
+      'Answer with the first silly thing you think of. Nobody knows who wrote it.',
+      'Responde con la primera tontería que se te ocurra. Nadie sabe quién la escribió.',
+    ),
+    yes(
+      [people(['+50', '+50', '+100'], 2)],
+      'Cada voto vale 50, e a frase mais votada ganha mais 100.',
+      'Each vote is worth 50, and the favorite gets 100 more.',
+      'Cada voto vale 50, y la frase más votada gana 100 más.',
+    ),
+    no(
+      [people(['+1']), '>', people(['×'])],
+      'Não dá para votar na própria frase.',
+      'You cannot vote for your own line.',
+      'No puedes votar por tu propia frase.',
+    ),
+  ],
+  groups: [
+    yes(
+      [{ inks: [1, 1, 1, 1] }, '+40'],
+      'Quatro do mesmo grupo: 40 pontos, e elas saem da mesa.',
+      'Four of a kind: 40 points, and they leave the board.',
+      'Cuatro del mismo grupo: 40 puntos, y salen del tablero.',
+    ),
+    no(
+      [{ inks: [1, 1, 1, 3] }],
+      'Quase! O jogo avisa quando três combinam. Cada erro gasta uma das quatro chances.',
+      'So close! The game tells you when three match. Each mistake costs one of four chances.',
+      '¡Casi! El juego avisa si tres combinan. Cada error gasta una de las cuatro oportunidades.',
+    ),
+    say(
+      [{ text: 'ROSA' }, '>', { inks: [0] }, '?', { inks: [3] }],
+      'Algumas palavras cabem em dois grupos. Comece pelo grupo mais certo.',
+      'Some words fit two groups. Start with the one you are sure of.',
+      'Algunas palabras caben en dos grupos. Empieza por el más seguro.',
+    ),
+  ],
+  queens: [
+    yes(
+      [queens([1, 7, 8, 14])],
+      'Uma rainha em cada linha, em cada coluna e em cada cor.',
+      'One queen in every row, every column and every color.',
+      'Una reina en cada fila, en cada columna y en cada color.',
+    ),
+    no(
+      [queens([1, 6], [1, 6]), '×', queens([5, 10], [5, 10])],
+      'Rainhas não podem se encostar, nem na diagonal.',
+      'Queens cannot touch, not even diagonally.',
+      'Las reinas no pueden tocarse, ni en diagonal.',
+    ),
+    FASTER,
+  ],
+  taboo: [
+    yes(
+      [people(['...', 'Sol?', '!'], 0)],
+      'Explique com outras palavras. Seu time grita os palpites.',
+      'Explain it in other words. Your team shouts the guesses.',
+      'Explica con otras palabras. Tu equipo grita las respuestas.',
+    ),
+    no(
+      [people(['×', '!'], 1)],
+      'Disse uma palavra proibida? O time rival toca no botão, e a carta se perde.',
+      'Said a forbidden word? The other team hits the button and the card is lost.',
+      '¿Dijiste una palabra prohibida? El otro equipo toca el botón y se pierde la carta.',
+    ),
+    say(
+      [people(['+30', '+30'], 0)],
+      'Cada acerto vale 30 para todos do time. Pular não custa pontos, só tempo.',
+      'Each right guess gives the whole team 30. Skipping costs only time.',
+      'Cada acierto da 30 a todo el equipo. Pasar solo cuesta tiempo.',
+    ),
+  ],
   guess: [
     yes(
       [people(['120', '200', '350'], 1)],

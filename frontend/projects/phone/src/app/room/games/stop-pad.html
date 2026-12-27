@@ -1,0 +1,80 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.stop.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (game().phase === 'writing') {
+  <p class="letter">{{ game().letter }}</p>
+  @if (game().stopperId; as id) {
+    <h1 class="headline" role="status"><mv-player [playerId]="id" /> {{ t.stopCalled }}</h1>
+  }
+  @if (isDone()) {
+    <p class="lead">{{ t.answerSent }}</p>
+  } @else {
+    <form class="stack" (ngSubmit)="send(true)">
+      <div class="stack choices">
+        @for (topic of game().topics; track topic; let index = $index) {
+          <shy-form-field [label]="topic">
+            <input
+              shyInput
+              [attr.name]="'answer' + index"
+              [name]="'answer' + index"
+              autocomplete="off"
+              [maxlength]="maxLength"
+              [ngModel]="answers()[index]"
+              (ngModelChange)="write(index, $event)"
+            />
+          </shy-form-field>
+        }
+      </div>
+      <button shyButton type="submit" size="lg" block [disabled]="!canStop()">Stop!</button>
+      <p class="lead">{{ t.stopFill(game().letter) }}</p>
+    </form>
+  }
+} @else {
+  @if (points() !== null) {
+    <p class="secret">{{ t.points(points()!) }}</p>
+  } @else {
+    <h1 class="headline">{{ t.stopReview }}</h1>
+  }
+  @for (item of topics(); track item.topic) {
+    @if (item.entries.length) {
+      <h2 class="topic">{{ item.topic }}</h2>
+      <div class="stack choices">
+        @for (entry of item.entries; track entry.option) {
+          <button
+            type="button"
+            class="option"
+            [class.out]="!entry.valid"
+            [disabled]="entry.isYours || !entry.fits || isDone() || game().phase === 'reveal'"
+            [attr.aria-pressed]="entry.isRejected"
+            (click)="reject(entry.option)"
+          >
+            @for (id of entry.authors; track id) {
+              <mv-player mini [playerId]="id" />
+            }
+            <span class="text">{{ entry.text }}</span>
+            @if (entry.fits && entry.rejections.length) {
+              <b>−{{ entry.rejections.length }}</b>
+            }
+          </button>
+        }
+      </div>
+    }
+  }
+  @if (game().phase === 'reviewing') {
+    <div class="sticky">
+      <button shyButton type="button" size="lg" block [disabled]="isDone()" (click)="finish()">
+        {{ isDone() ? t.stopWaiting : t.stopDone }}
+      </button>
+    </div>
+  } @else {
+    <ol class="stack">
+      @for (entry of game().scores; track entry.playerId) {
+        <li class="play">
+          <mv-player [playerId]="entry.playerId" /><span></span><strong>+{{ entry.points }}</strong>
+        </li>
+      }
+    </ol>
+  }
+}
