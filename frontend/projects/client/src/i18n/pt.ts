@@ -10,6 +10,7 @@ import type {
   RuleKey,
   Vote,
   GameTag,
+  TableView,
 } from '@muvuki/shared';
 import type { ClientError } from '../room-socket';
 
@@ -194,6 +195,9 @@ export const pt = {
     cave: { name: 'Caverna Maldita', description: 'Siga pelo tesouro ou saia antes da maldição.' },
     bridge: { name: 'Ponte de Vidro', description: 'Só um vidro aguenta. Lembre onde quebrou.' },
     unique: { name: 'Só Eu!', description: 'Escolha um número que ninguém mais escolheu.' },
+    chess: { name: 'Xadrez', description: 'O clássico, com todas as duplas ao mesmo tempo.' },
+    checkers: { name: 'Damas', description: 'Pule, tome e vire dama. Regras brasileiras.' },
+    reversi: { name: 'Reversi', description: 'Cerque as peças do rival e vire todas.' },
     rps: {
       name: 'Pedra, Papel e Tesoura',
       description: 'Mata-mata: quem perde vira torcida do vencedor.',
@@ -525,6 +529,14 @@ export const pt = {
     quiz: 'Perguntas e lógica',
     speed: 'Rapidez',
   } as Record<GameTag, string>,
+  // Xadrez, Damas e Reversi
+  tableAlert: {
+    chess: 'Xeque!',
+    checkers: 'Captura obrigatória',
+    reversi: 'Passou a vez',
+  } as Record<TableView['id'], string>,
+  tableTotals: (first: number, second: number) => `${first} × ${second}`,
+  tableMove: (move: number) => `Lance ${move} de 100`,
   // Caverna Maldita, Ponte de Vidro e Só Eu
   caveAsk: 'Seguir ou sair?',
   caveStay: 'Seguir',
@@ -1282,6 +1294,21 @@ export const pt = {
       'Escolha um número em segredo.',
       'Se mais alguém escolheu o mesmo, ele não vale nada.',
       'Sozinho, vale 10 vezes o número. O maior ganha 50 a mais!',
+    ],
+    chess: [
+      'Cada um enfrenta um adversário. Toque na peça e depois no destino.',
+      'Dê xeque-mate: ataque o rei sem deixar saída para ele.',
+      'A vitória vale 100 e o empate 50. Após 100 lances, contam as peças.',
+    ],
+    checkers: [
+      'As pedras andam na diagonal, uma casa por vez, só nas casas escuras.',
+      'Pule por cima do rival para tomar. Se der para tomar, é obrigatório!',
+      'No outro lado, a pedra vira dama e atravessa o tabuleiro.',
+    ],
+    reversi: [
+      'Coloque uma peça para cercar as do rival em linha.',
+      'Tudo o que ficar entre duas suas vira para a sua cor.',
+      'No fim, vence quem tem mais peças. Os cantos valem ouro!',
     ],
     rps: [
       'Todos jogam ao mesmo tempo, cada um com um adversário.',

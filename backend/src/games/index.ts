@@ -23,6 +23,9 @@ import { DefuseGame } from './defuse.ts';
 import { EscapeGame } from './escape.ts';
 import { FourGame } from './four.ts';
 import { UltimateGame } from './ultimate.ts';
+import { ChessGame } from './chess.ts';
+import { CheckersGame } from './checkers.ts';
+import { ReversiGame } from './reversi.ts';
 import { MazeGame } from './maze.ts';
 import { SilentGame } from './silent.ts';
 import { GroupsGame } from './groups.ts';
@@ -97,6 +100,9 @@ export const GAME_FACTORIES: Record<GameId, (context: GameContext, now: number) 
   maze: (context, now) => new MazeGame(context, now),
   silent: (context, now) => new SilentGame(context, now),
   four: (context, now) => new FourGame(context, now),
+  chess: (context, now) => new ChessGame(context, now),
+  checkers: (context, now) => new CheckersGame(context, now),
+  reversi: (context, now) => new ReversiGame(context, now),
   ultimate: (context, now) => new UltimateGame(context, now),
   conquest: (context, now) => new ConquestGame(context, now),
   ship: (context, now) => new ShipGame(context, now),

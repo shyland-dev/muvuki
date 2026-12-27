@@ -119,7 +119,7 @@ export function createBots({ port, language, problems, bots }) {
         ? game.lockedMs + 300
         : ['taboo', 'mimic', 'whoami'].includes(game.id)
           ? 1_500
-          : game.id === 'ultimate'
+          : ['ultimate', 'chess', 'checkers', 'reversi'].includes(game.id)
             ? 150
             : 0;
       setTimeout(() => this.send({ type: 'game.action', action }), delay);
@@ -246,6 +246,15 @@ export function createBots({ port, language, problems, bots }) {
           if (board.players[board.turn] !== you) return null;
           const open = openCells(board);
           return { type: 'choose', round: board.moves, option: open[this.index % open.length] };
+        }
+        case 'chess-playing':
+        case 'checkers-playing':
+        case 'reversi-playing': {
+          const board = game.boards.find((item) => item.players.includes(you));
+          if (this.waits || !board || board.result !== null) return null;
+          if (board.players[board.turn] !== you) return null;
+          const option = (this.index * 7 + board.moves) % board.legal.length;
+          return { type: 'choose', round: board.moves, option };
         }
         case 'reflex-go':
           return { type: 'tap', round: game.round, reactionMs: 200 + this.index * 40 };

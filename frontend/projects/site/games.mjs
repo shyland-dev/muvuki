@@ -228,6 +228,21 @@ export const GAME_PAGES = {
     'Four in a row, with every pair playing at the same time and switching rivals each round. Nobody sits on the couch waiting for a turn.',
     'Cuatro en línea, con todas las parejas jugando a la vez y cambiando de rival en cada ronda. Nadie se queda en el sofá esperando su turno.',
   ],
+  chess: [
+    'Xadrez com a casa cheia: todas as duplas jogam ao mesmo tempo, com relógio curto em cada lance e um rival novo a cada rodada. Serve para quem está aprendendo, porque o aparelho mostra aonde cada peça pode ir.',
+    'Chess with a full house: every pair plays at once, with a short clock on each move and a new rival every round. Good for beginners too, because your device shows where each piece can go.',
+    'Ajedrez con la casa llena: todas las parejas juegan a la vez, con reloj corto en cada jugada y un rival nuevo en cada ronda. También sirve para quien aprende, porque el dispositivo muestra adónde puede ir cada pieza.',
+  ],
+  checkers: [
+    'As damas da mesa da praça, com as regras brasileiras: tomar é obrigatório, a pedra toma também para trás e a dama atravessa o tabuleiro. O jogo já mostra quais peças podem mexer.',
+    'Checkers with Brazilian rules: captures are mandatory, pieces also capture backwards and kings slide across the whole board. The game shows which pieces can move.',
+    'Las damas con reglas brasileñas: capturar es obligatorio, la pieza también captura hacia atrás y la dama cruza todo el tablero. El juego muestra qué piezas se pueden mover.',
+  ],
+  reversi: [
+    'Aprende-se em um minuto, e a liderança muda até a última peça. Uma jogada bem colocada vira uma linha inteira, e quem conquista os cantos costuma rir por último.',
+    'It takes a minute to learn, and the lead changes until the last disc. One good move flips a whole line, and whoever takes the corners usually laughs last.',
+    'Se aprende en un minuto, y el liderato cambia hasta la última ficha. Una buena jugada da la vuelta a una línea entera, y quien toma las esquinas suele reír el último.',
+  ],
   ultimate: [
     'Nove jogos da velha dentro de um maior: cada jogada decide em qual tabuleiro o rival joga depois. Parece brincadeira de papel, até você mandar o outro para o lugar errado.',
     'Nine tic-tac-toes inside a bigger one: each move decides which board your rival plays next. It feels like a paper doodle until you send them to the wrong place.',

@@ -124,6 +124,9 @@ export const GAME_IDS = [
   'cave',
   'bridge',
   'unique',
+  'chess',
+  'checkers',
+  'reversi',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -245,6 +248,10 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'rps', minPlayers: 2, rules: { seconds: [8, 5, 20, 1], rounds: [2, 1, 5, 1] } },
   /** `seconds`: tempo de cada jogada. */
   { id: 'four', minPlayers: 2, rules: { seconds: [20, 8, 60, 2], rounds: [2, 1, 6, 1] } },
+  /** `seconds`: tempo de cada lance. `rounds`: quantos adversários. */
+  { id: 'chess', minPlayers: 2, rules: { seconds: [30, 10, 120, 5], rounds: [1, 1, 4, 1] } },
+  { id: 'checkers', minPlayers: 2, rules: { seconds: [20, 8, 90, 2], rounds: [1, 1, 4, 1] } },
+  { id: 'reversi', minPlayers: 2, rules: { seconds: [15, 6, 60, 1], rounds: [1, 1, 4, 1] } },
   { id: 'ultimate', minPlayers: 2, rules: { seconds: [20, 8, 60, 2], rounds: [1, 1, 4, 1] } },
   { id: 'conquest', minPlayers: 2, rules: { seconds: [90, 40, 240, 10], rounds: [2, 1, 5, 1] } },
   { id: 'tug', minPlayers: 2, rules: { seconds: [45, 20, 120, 5], rounds: [3, 1, 7, 2] } },
@@ -410,6 +417,9 @@ export const TAGS_OF: Readonly<Record<GameId, readonly [GameTag, ...GameTag[]]>>
   cave: ['party', 'versus', 'casual'],
   bridge: ['party', 'versus'],
   unique: ['party', 'versus', 'casual'],
+  chess: ['board', 'versus'],
+  checkers: ['board', 'versus'],
+  reversi: ['board', 'versus'],
   four: ['board', 'versus'],
   ultimate: ['board', 'versus'],
   conquest: ['teams', 'versus', 'board'],
@@ -1493,6 +1503,32 @@ export interface UltimateView extends PairsView<UltimateBoard> {
   readonly id: 'ultimate';
 }
 
+/** Lances de uma partida de tabuleiro. No último, vence quem tem mais peças ou pontos. */
+export const TABLE_MOVES = 100;
+
+/**
+ * Tabuleiro de 8 por 8, da linha de cima para a de baixo. O primeiro jogador começa embaixo.
+ * Xadrez: peão, cavalo, bispo, torre, dama e rei são 1 a 6 no primeiro jogador e 7 a 12 no segundo.
+ * Damas: 1 e 2 são as pedras de cada um, 3 e 4 as damas. Reversi: 1 e 2.
+ */
+export interface TableBoard extends PairBoard {
+  /** Lances de quem está na vez, como `casa de saída * 64 + casa de chegada`. A jogada é a posição nesta lista. */
+  readonly legal: readonly number[];
+  readonly last: readonly [number, number] | null;
+  /** Xadrez: rei em xeque. Damas: captura obrigatória. Reversi: o outro não tinha onde jogar. */
+  readonly alert: boolean;
+  /** Pontos das peças no Xadrez, peças nos outros. */
+  readonly totals: readonly [number, number];
+  /** O que a posição não mostra. Xadrez: roques e casa do en passant. Damas: lances só de dama e peças a capturar. */
+  readonly state: readonly number[];
+}
+
+export interface TableView extends PairsView<TableBoard> {
+  readonly id: 'chess' | 'checkers' | 'reversi';
+}
+
+export type DuelBoardView = FourView | UltimateView | TableView;
+
 /** As casas em que a vez pode jogar no Super Jogo da Velha. */
 export function openCells({ cells, owners, target }: UltimateBoard): number[] {
   const open: number[] = [];
@@ -2243,6 +2279,7 @@ export type GameView =
   | SilentView
   | FourView
   | UltimateView
+  | TableView
   | ConquestView
   | DefuseView
   | TuneView

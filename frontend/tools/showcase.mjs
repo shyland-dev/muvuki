@@ -1,5 +1,6 @@
-// Imagens de divulgação: o banner de quem compartilha o link, em cada idioma, e o banner, a galeria e a lista de
-// jogos do README. Rodar quando o visual ou os jogos mudarem e conferir o resultado antes de publicar.
+// Lista de jogos do README. Rodar quando os jogos mudarem.
+// BANNER=1 refaz os banners do repositório e de quem compartilha o link. Eles não dependem dos jogos nem da quantidade
+// deles: só mudam com a marca, e o do repositório também precisa ser enviado de novo ao GitHub, à mão.
 // SCREENSHOTS=<pasta com as capturas do check:party em pt> refaz também a galeria.
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -24,6 +25,23 @@ const GALLERY = [
   'sumo-running',
 ];
 
+/** Ícones do banner. Lista fixa, para ele não mudar a cada jogo novo. */
+const BANNER_ICONS = [
+  'boss',
+  'taps',
+  'word',
+  'suns',
+  'math',
+  'escape',
+  'tycoon',
+  'race',
+  'rps',
+  'duel',
+  'telephone',
+  'tune',
+  'bluff',
+];
+
 const TAGLINES = {
   pt: ['Jogos de festa grátis', 'para jogar com os amigos'],
   en: ['Free party games', 'to play with friends'],
@@ -40,7 +58,7 @@ const embed = async (file) =>
   `data:${TYPES[file.split('.').at(-1)]};base64,${await readFile(file, 'base64')}`;
 
 const unit = (value) => `calc(var(--shy-responsive-unit) * ${value})`;
-const icons = await Promise.all(GAMES.map(({ id }) => embed(`projects/client/games/${id}.svg`)));
+const icons = await Promise.all(BANNER_ICONS.map((id) => embed(`projects/client/games/${id}.svg`)));
 const logo = await embed('projects/brand/icons/logo.svg');
 const font = await embed('projects/brand/fonts/Fredoka-Variable.woff2');
 
@@ -84,10 +102,7 @@ async function banner(language, width, height) {
   <img class="logo" src="${logo}" />
   <div class="text"><h1>Muvuki</h1><p>${first}<br />${second}</p></div>
   <img class="screen" src="${screen}" /><img class="device" src="${device}" />
-  <div class="icons">${icons
-    .filter((_, index) => index % 4 === 0)
-    .map((icon) => `<img src="${icon}" />`)
-    .join('')}</div>`;
+  <div class="icons">${icons.map((icon) => `<img src="${icon}" />`).join('')}</div>`;
 }
 
 const page = await openBrowser({ name: 'showcase', ...currentChromium() });
@@ -112,17 +127,19 @@ async function draw(html, width, height, file, format, quality) {
 }
 
 try {
-  for (const language of Object.keys(SITE))
-    // JPEG abaixo de 300 kB: o WhatsApp ignora imagens grandes.
-    await draw(
-      await banner(language, 1200, 630),
-      1200,
-      630,
-      `${IMAGES}/${language}-share.jpg`,
-      'jpeg',
-      88,
-    );
-  await draw(await banner('pt', 1280, 640), 1280, 640, `${DOCS}/banner.jpg`, 'jpeg', 90);
+  if (process.env.BANNER) {
+    for (const language of Object.keys(SITE))
+      // JPEG abaixo de 300 kB: o WhatsApp ignora imagens grandes.
+      await draw(
+        await banner(language, 1200, 630),
+        1200,
+        630,
+        `${IMAGES}/${language}-share.jpg`,
+        'jpeg',
+        88,
+      );
+    await draw(await banner('pt', 1280, 640), 1280, 640, `${DOCS}/banner.jpg`, 'jpeg', 90);
+  }
 
   const shots = process.env.SCREENSHOTS;
   if (shots) {

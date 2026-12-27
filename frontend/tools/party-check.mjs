@@ -823,6 +823,35 @@ try {
     await showGame({ ...unique, phase: 'reveal', picks, yourPick: unique.max });
     await stage('unique-reveal', undefined, 'unique-full');
     await resume();
+
+    // Tabuleiros: um toque escolhe a peça e outro o destino. O fim vem montado, com a sala cheia de partidas.
+    for (const id of ['chess', 'checkers', 'reversi']) {
+      await play(id);
+      await stage(`${id}-playing`);
+      await autoplay('mv-table-board .goal, mv-table-board button');
+      const board = () => bots[0].room.game.boards.find(({ players }) => players.includes(you));
+      const you = bots[0].room.players.find((player) => player.host).id;
+      while (board().moves < 6) await sleep(100);
+      const table = bots[0].room.game;
+      await device.evaluate('clearInterval(window.autoplay)');
+      for (const bot of bots) bot.waits = true;
+      await sleep(300);
+      const boards = table.boards.map((item, index) => ({
+        ...item,
+        turn: item.players.includes(you) ? item.players.indexOf(you) : item.turn,
+        alert: true,
+        result: index % 2 ? (index % 3 ? 'draw' : 1) : null,
+      }));
+      await showGame({ ...table, boards });
+      await stage(`${id}-playing`, undefined, `${id}-alert`);
+      await showGame({
+        ...table,
+        phase: 'reveal',
+        boards: boards.map((item) => ({ ...item, result: item.result ?? 0 })),
+      });
+      await stage(`${id}-reveal`);
+      await resume();
+    }
   }
   if (isPart(2)) {
     // Quatro em Linha: todas as duplas ao mesmo tempo

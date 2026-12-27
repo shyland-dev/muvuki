@@ -39,7 +39,10 @@ export function turnOf(game: GameView, viewer: string | null): Turn | null {
       return { players: game.sides[game.turn].filter((id) => id !== captain), team: game.turn };
     }
     case 'four':
-    case 'ultimate': {
+    case 'ultimate':
+    case 'chess':
+    case 'checkers':
+    case 'reversi': {
       for (const { players, result, turn } of game.boards)
         if (result === null && viewer !== null && players.includes(viewer))
           return one(players[turn]);

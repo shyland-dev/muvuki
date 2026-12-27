@@ -35,6 +35,7 @@ import type {
   TugView,
   TycoonView,
   UltimateBoard,
+  TableView,
   UltimateView,
   UniqueView,
   Vote,
@@ -63,6 +64,16 @@ import { placeShips } from '../src/games/fleet.ts';
 import { auctionWinner, clueFor } from '../src/games/auction.ts';
 import { landing, lineAt } from '../src/games/four.ts';
 import type { GameContext } from '../src/games/game.ts';
+import {
+  START,
+  describe as describeChess,
+  legalMoves,
+  movePiece,
+  type ChessPosition,
+} from '../src/games/chess.ts';
+import { CHECKERS_START, checkersMoves, moveChecker } from '../src/games/checkers.ts';
+import { REVERSI_START, describe as describeReversi, flips } from '../src/games/reversi.ts';
+import { encode } from '../src/games/table.ts';
 import { UltimateGame, place } from '../src/games/ultimate.ts';
 import { buildMaze } from '../src/games/maze.ts';
 import { raceMoves } from '../src/games/race.ts';
@@ -3106,3 +3117,114 @@ test('unique: only numbers picked alone score, and the highest earns the bonus',
     ],
   );
 });
+
+/** Posição a partir da notação FEN, sem os contadores do fim. */
+function fromFen(board: string, castles: string, passant = -1): ChessPosition {
+  const cells = [...board.replaceAll('/', '')].flatMap((char) =>
+    Number(char) ? Array<number>(Number(char)).fill(0) : ['PNBRQKpnbrqk'.indexOf(char) + 1],
+  );
+  const rights = [...'KQkq'].reduce(
+    (sum, char, bit) => sum + (castles.includes(char) ? 1 << bit : 0),
+    0,
+  );
+  return { cells, castles: rights, passant };
+}
+
+test('chess: the number of positions matches the published tables', () => {
+  const count = (position: ChessPosition, side: 0 | 1, depth: number): number => {
+    const moves = legalMoves(position, side);
+    if (depth === 1) return moves.length;
+    return moves.reduce(
+      (sum, move) => sum + count(movePiece(position, move), side ? 0 : 1, depth - 1),
+      0,
+    );
+  };
+  assert.deepEqual(
+    [1, 2, 3].map((depth) => count(START, 0, depth)),
+    [20, 400, 8_902],
+  );
+  // Posição cheia de roques, cravadas e en passant.
+  const busy = fromFen('r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R', 'KQkq');
+  assert.deepEqual(
+    [1, 2].map((depth) => count(busy, 0, depth)),
+    [48, 2_039],
+  );
+  const endgame = fromFen('8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8', '');
+  assert.deepEqual(
+    [1, 2, 3].map((depth) => count(endgame, 0, depth)),
+    [14, 191, 2_812],
+  );
+});
+
+test('chess: mate wins, stalemate and bare kings are draws', () => {
+  const mate = fromFen('7k/6Q1/6K1/8/8/8/8/8', '');
+  assert.equal(describeChess(mate, 1).result, 0);
+  const stuck = fromFen('7k/5Q2/6K1/8/8/8/8/8', '');
+  assert.equal(describeChess(stuck, 1).result, 'draw');
+  assert.equal(describeChess(fromFen('7k/8/6K1/8/8/8/8/6N1', ''), 1).result, 'draw');
+  assert.equal(describeChess(START, 0).result, null);
+});
+
+test('checkers: known counts, mandatory longest capture and flying kings', () => {
+  const count = (cells: readonly number[], side: 0 | 1, depth: number): number => {
+    const moves = checkersMoves(cells, side);
+    if (depth === 1) return moves.length;
+    return moves.reduce(
+      (sum, move) => sum + count(moveChecker(cells, move), side ? 0 : 1, depth - 1),
+      0,
+    );
+  };
+  assert.deepEqual(
+    [1, 2, 3, 4].map((depth) => count(CHECKERS_START, 0, depth)),
+    [7, 49, 302, 1_469],
+  );
+  const board = (pieces: Record<number, number>) =>
+    Array.from({ length: 64 }, (_, cell) => pieces[cell] ?? 0);
+  // Da casa 56 dá para tomar duas em sequência. A peça da 58 só tomaria uma, e não pode.
+  const two = checkersMoves(board({ 56: 1, 49: 2, 35: 2, 58: 1 }), 0);
+  assert.deepEqual(two, [{ move: encode(56, 28), taken: [49, 35] }]);
+  // A dama toma de longe e para em qualquer casa livre depois da peça.
+  const far = checkersMoves(board({ 56: 3, 35: 2 }), 0);
+  assert.deepEqual(
+    far.map(({ move }) => move % 64).sort((a, b) => a - b),
+    [7, 14, 21, 28],
+  );
+  // Pedra que chega à última linha vira dama.
+  assert.equal(moveChecker(board({ 10: 1 }), { move: encode(10, 1), taken: [] })[1], 3);
+});
+
+test('reversi: discs flip in every direction and a stuck player passes', () => {
+  assert.equal(describeReversi(REVERSI_START, 0).legal.length, 4);
+  assert.deepEqual(flips(REVERSI_START, 19, 0), [27]);
+  const cells = Array<number>(64).fill(0).with(0, 1).with(1, 2);
+  // O segundo não tem onde jogar: a vez volta ao primeiro.
+  const passed = describeReversi(cells, 1);
+  assert.equal(passed.turn, 0);
+  assert.equal(passed.alert, true);
+  assert.deepEqual(passed.legal, [encode(2, 2)]);
+  assert.equal(describeReversi(cells.with(1, 1), 1).result, 0);
+});
+
+for (const id of ['chess', 'checkers', 'reversi'] as const)
+  test(`${id}: a move needs the turn, and the clock plays until the end`, () => {
+    const [ana, bia] = [join('Ana'), join('Bia')];
+    play(id, [ana, bia]);
+    const view = () => screen.room.game as TableView;
+    const peerOf = (seat: 0 | 1) => (view().boards[0]!.players[seat] === ana.room.you ? ana : bia);
+    const choose = (peer: FakePeer, option: number) =>
+      peer.say({
+        type: 'game.action',
+        action: { type: 'choose', round: view().boards[0]!.moves, option },
+      });
+    choose(peerOf(1), 0);
+    assert.equal(view().boards[0]!.moves, 0);
+    choose(peerOf(0), 119);
+    assert.equal(view().boards[0]!.moves, 0);
+    choose(peerOf(0), 0);
+    assert.equal(view().boards[0]!.moves, 1);
+    // Ninguém mais joga: o tempo faz os lances, até o fim ou o limite.
+    for (let second = 0; second < 6_000 && view()?.phase === 'playing'; second++)
+      mock.timers.tick(1_000);
+    assert.equal(view().phase, 'reveal');
+    assert.notEqual(view().boards[0]!.result, null);
+  });

@@ -61,3 +61,4 @@ export * from './boards/sumo-ring';
 export * from './boards/tycoon-city';
 export * from './cave-path';
 export * from './glass-bridge';
+export * from './table-board';

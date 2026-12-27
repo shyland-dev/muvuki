@@ -10,6 +10,8 @@ import type {
   Stroke,
   SuitCard,
   SunSign,
+  TableBoard,
+  TableView,
   UltimateBoard,
   WordMark,
 } from '@muvuki/shared';
@@ -26,6 +28,7 @@ import { Chest } from './chest';
 import { Glyph } from './glyph';
 import { UltimateBoardView } from './ultimate-board';
 import { Shirt } from './shirt';
+import { TableBoardView } from './table-board';
 import { TaleCard } from './tale-card';
 import { TerrainIcon } from './terrain-icon';
 import { RaceMark } from './race-mark';
@@ -66,6 +69,7 @@ export type Art =
   | { readonly grid: readonly string[] }
   | { readonly arrows: readonly number[] }
   | { readonly ultimate: UltimateBoard }
+  | { readonly table: TableBoard; readonly game: TableView['id'] }
   | { readonly chest: 'open' | 'closed' }
   | { readonly terrains: readonly number[] }
   | { readonly dominoes: readonly DominoTile[] }
@@ -111,6 +115,32 @@ export const FISH: readonly Stroke[] = [
   { color: 2, wide: true, points: [680, 350, 830, 230, 830, 470, 680, 350] },
   { color: 0, wide: true, points: [380, 310] },
 ];
+/** Um pedaço de tabuleiro. Letras: as peças do Xadrez em inglês (`PNBRQK`), `O` pedra ou `D` dama. Minúsculas: do rival. */
+export function tableArt(
+  game: TableView['id'],
+  rows: readonly string[],
+  last: TableBoard['last'] = null,
+  alert = false,
+): Art {
+  const kinds = game === 'chess' ? 'PNBRQKpnbrqk' : 'OoDd';
+  return {
+    game,
+    table: {
+      players: ['', ''],
+      cells: [...rows.join('')].map((piece) => kinds.indexOf(piece) + 1),
+      turn: 0,
+      moves: 0,
+      remainingMs: 0,
+      result: null,
+      line: [],
+      legal: [],
+      last,
+      alert,
+      totals: [0, 0],
+      state: [],
+    },
+  };
+}
 const RACE: Art = { bubbles: ['+100', '+150', '+125'], best: 1 };
 
 const REGIONS = [0, 0, 1, 1, 0, 0, 1, 1, 2, 2, 2, 3, 2, 3, 3, 3];
@@ -295,6 +325,21 @@ export const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { inks: [3, 3, 3, 3] },
     { bubbles: ['0', '+100', '+50'], best: 1 },
   ],
+  chess: [
+    tableArt('chess', ['.k..', '....', '.P..', '.K..']),
+    tableArt('chess', ['k...', '.Q..', '..K.', '....'], [13, 5], true),
+    { bubbles: ['0', '+100', '+50'], best: 1 },
+  ],
+  checkers: [
+    tableArt('checkers', ['.o.o', '....', '....', 'O.O.']),
+    tableArt('checkers', ['....', '..o.', '.O..', '....']),
+    tableArt('checkers', ['.D..', '....', '....', '....']),
+  ],
+  reversi: [
+    tableArt('reversi', ['....', '.Oo.', '.oO.', '....']),
+    tableArt('reversi', ['....', 'OOOO', '.oO.', '....'], [7, 7]),
+    { bubbles: ['40', '24'], best: 0 },
+  ],
   conquest: [{ options: ['54', '56', '63', '58'], right: 1 }, { rope: 0 }, { symbols: [3] }],
   tug: [{ rope: 0 }, { options: ['54', '56', '63', '58'], right: 1 }, { rope: -80 }],
   boss: [{ boss: true }, { options: ['54', '56', '63', '58'], right: 1 }, { inkOptions: 0 }],
@@ -441,6 +486,7 @@ function widthOf(art: Art | string): number {
   if ('rope' in art) return 90;
   if ('regions' in art) return 50;
   if ('ultimate' in art) return 58;
+  if ('table' in art) return 50;
   if ('screen' in art) return 28;
   if ('word' in art) return 100;
   if ('text' in art) return art.text.length * 16;
@@ -452,6 +498,7 @@ const ROOM = 128;
 @Component({
   selector: 'mv-guide-art',
   imports: [
+    TableBoardView,
     UltimateBoardView,
     Chest,
     PathBoard,
@@ -520,6 +567,8 @@ const ROOM = 128;
         <mv-path-board [size]="art.side" [numbers]="art.numbers" [path]="art.route" />
       } @else if ('ultimate' in art) {
         <mv-ultimate-board [board]="art.ultimate" [colors]="inks" />
+      } @else if ('table' in art) {
+        <mv-table-board [game]="art.game" [board]="art.table" [colors]="inks" />
       } @else if ('drawing' in art) {
         <mv-drawing class="drawing" [strokes]="art.drawing" />
       } @else if ('text' in art) {
@@ -625,6 +674,7 @@ const ROOM = 128;
       width: calc(var(--muvuki-piece) * 90);
     }
 
+    mv-table-board,
     mv-queens-board,
     mv-suns-board,
     mv-path-board {
