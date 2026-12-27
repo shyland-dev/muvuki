@@ -1,7 +1,7 @@
 // Festa completa contra o servidor real: painel no Chromium 68, um aparelho em um Chromium atual e mais 7 ou 11 jogadores simulados.
 // Falha com erro de JS, tela do painel cortada, aparelho com rolagem lateral ou segredo aparecendo no painel.
 // CHECK_LANGUAGE=pt|en|es escolhe o idioma da partida (padrão: pt).
-// CHECK_PART=1|2|3|4|5 joga só uma das cinco partes, que somadas são a festa inteira.
+// CHECK_PART=1|2|3|4|5|6 joga só uma das seis partes, que somadas são a festa inteira.
 // SCREENSHOTS=<pasta> grava as telas e abre o painel com janela: o headless do Chromium 68 sobrepõe letras.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -173,10 +173,16 @@ try {
       // No aparelho, `innerWidth` cresce junto com o que passa da tela: vale o tamanho do aparelho.
       const source = base.mobile ? 'screen.width' : 'innerWidth';
       await page.waitFor(`${source} === ${width}`);
-      await sleep(60);
-      return page.evaluate(
-        `[document.documentElement.scrollHeight - ${height}, document.documentElement.scrollWidth - ${width}]`,
-      );
+      // Em uma máquina lenta a tela leva mais para se ajustar: só conta o que continua sobrando depois de 1 s.
+      let over;
+      for (let tries = 0; tries < 10; tries++) {
+        await sleep(tries ? 100 : 60);
+        over = await page.evaluate(
+          `[document.documentElement.scrollHeight - ${height}, document.documentElement.scrollWidth - ${width}]`,
+        );
+        if (over[1] <= 1 && (over[0] <= 1 || base.mobile || height > width)) break;
+      }
+      return over;
     };
     const panels = checkedPanels.has(name) ? [] : [...PANELS, [PANEL.width, PANEL.height]];
     checkedPanels.add(name);
@@ -377,6 +383,8 @@ try {
   assert(!(await device.evaluate(music)), 'the device must stay silent');
   await device.evaluate(`${option}.click()`);
   await panel.waitFor(`!${music}`);
+  // O clique manda o contrário do que o aparelho mostra: espera ele também saber da troca.
+  await device.waitFor(`${option}.getAttribute('aria-checked') === 'false'`);
   await device.evaluate(`${option}.click()`);
   await panel.waitFor(`${music} === 'lobby'`, 15_000);
 
@@ -1505,6 +1513,140 @@ try {
     const landed = (at) => ({ x: Math.sin(at) * 85, y: Math.cos(at * 1.7) * 85, score: 60 - at });
     await showBoth({ ...darts, phase: 'reveal', remainingMs: 7_000, seats: darts.seats.map((seat, index) => ({ ...seat, total: 540 - index * 31, darts: [0, 1, 2].map((dart) => landed(index * 3 + dart)) })) }, {}); // prettier-ignore
     await stage('darts-reveal');
+    await endGame();
+
+    // Boliche: as duas miras no aparelho, a bola rolando e o placar cheio
+    hold(true);
+    await play('bowling');
+    await stage('bowling-throwing');
+    const roll = `document.querySelector('app-bowling-pad button').click()`;
+    await device.waitFor(`!!document.querySelector('app-bowling-pad button:not(:disabled)')`);
+    await device.evaluate(roll);
+    await sleep(120);
+    await stage('bowling-throwing', undefined, 'bowling-aim');
+    await device.evaluate(roll);
+    const bowling = bots[0].room.game;
+    const lastBall = () => bots[0].room.game.seats.find((seat) => seat.playerId === 'p1').balls;
+    while (!lastBall().length) await sleep(50);
+    const pinsUp = (count) => ({ from: 0, to: 3, fallen: Array.from({ length: count }, (_, pin) => pin) }); // prettier-ignore
+    await showBoth({ ...bowling, phase: 'reveal', remainingMs: 6_000, seats: bowling.seats.map((seat, index) => ({ ...seat, balls: [pinsUp(index % 3 ? 7 : 10)], frames: [[10], [7, 3], [8, 1], [0, 9], index % 3 ? [7, 2] : [10]], total: 150 - index * 9 })) }, {}); // prettier-ignore
+    await sleep(1_200);
+    await stage('bowling-reveal');
+    hold(false);
+    await endGame();
+
+    // Resta Um: um pulo de verdade, desfeito, o tabuleiro cheio e o fim
+    hold(true);
+    await play('pegs');
+    await stage('pegs-playing');
+    const spot = (index) => `document.querySelectorAll('mv-pegs-board button')[${index}].click()`;
+    await device.evaluate(spot(0));
+    await device.waitFor(`!!document.querySelector('mv-pegs-board .target')`);
+    await stage('pegs-playing', undefined, 'pegs-chosen');
+    const pegs = bots[0].room.game;
+    const full = [2, 3, 4, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 44, 45, 46]; // prettier-ignore
+    await showBoth({ ...pegs, seats: pegs.seats.map((seat, index) => ({ ...seat, cells: full.slice(index % 6) })) }, { yourSteps: [], canUndo: true, yourStep: 9 }); // prettier-ignore
+    await stage('pegs-playing', undefined, 'pegs-stuck');
+    await showBoth({ ...pegs, phase: 'reveal', remainingMs: 8_000, seats: pegs.seats.map((seat, index) => ({ ...seat, cells: full.slice(0, 1 + (index % 6)), isDone: true, points: 100 - index * 5 })) }, { yourSteps: [], canUndo: false }); // prettier-ignore
+    await stage('pegs-reveal');
+    hold(false);
+    await endGame();
+
+    // Bisca: a mão só no aparelho, a resposta à carta do rival e o fim
+    hold(true);
+    await play('briscola');
+    await stage('briscola-playing');
+    assert(!(await panel.evaluate(`!!document.querySelector('.hand')`)), 'a hand leaked to the panel'); // prettier-ignore
+    const briscola = bots[0].room.game;
+    const ownSide = (board) => Math.max(0, board.players.indexOf('p1'));
+    const tricks = briscola.boards.map((board) => ({ ...board, turn: ownSide(board), points: [47, 38], deck: 12, trick: { side: 1 - ownSide(board), card: face(14, 1) } })); // prettier-ignore
+    await showBoth({ ...briscola, boards: tricks }, { yourHand: [face(7, 1), face(2, 3), face(13, 0)] }); // prettier-ignore
+    await device.waitFor(`document.querySelectorAll('.hand button:not(:disabled)').length === 3`);
+    await stage('briscola-playing', undefined, 'briscola-reply');
+    await showBoth({ ...briscola, phase: 'reveal', remainingMs: 7_000, boards: tricks.map((board, index) => ({ ...board, deck: 0, trick: null, last: { cards: [face(14, 1), face(2, 3)], winner: 1 }, points: [46, 74], result: index % 3 ? 1 : 'draw' })) }, { yourHand: [] }); // prettier-ignore
+    await stage('briscola-reveal');
+    await showOnDevice({ ...bots[0].room, you: 'p1' });
+    hold(false);
+    await endGame();
+  }
+  if (isPart(6)) {
+    // Copas: a vaza cheia, a escolha no aparelho e o fim
+    hold(true);
+    await play('hearts');
+    await stage('hearts-playing');
+    const hearts = bots[0].room.game;
+    const eaters = hostFirst(hearts).map((seat, index) => ({ ...seat, score: index % 6 }));
+    const ids = eaters.map(({ playerId }) => playerId);
+    const vaza = ids.map((playerId, index) => ({ playerId, card: face(2 + index, 2) }));
+    const clubs = [face(5, 2), face(9, 2), face(12, 0), face(3, 1), face(10, 1), face(13, 1), face(14, 1), face(2, 3), face(8, 3), face(13, 3)]; // prettier-ignore
+    await showBoth({ ...hearts, seats: eaters, turn: 'p1', trick: vaza.slice(1), yourHand: [], options: [] }, { yourHand: clubs, options: [0, 1] }); // prettier-ignore
+    await device.waitFor(`document.querySelectorAll('.own button:not(:disabled)').length === 2`);
+    await stage('hearts-playing', undefined, 'hearts-follow');
+    await showBoth({ ...hearts, phase: 'trick', turn: null, seats: eaters, trick: vaza, takerId: ids.at(-1), yourHand: [] }, { yourHand: clubs.slice(1) }); // prettier-ignore
+    await stage('hearts-trick');
+    await showBoth({ ...hearts, phase: 'reveal', turn: null, trick: [], yourHand: [], seats: eaters.map((seat, place) => ({ ...seat, cards: 0, score: place, place })) }, {}); // prettier-ignore
+    await stage('hearts-reveal');
+    hold(false);
+    await endGame();
+
+    // Duvido: escolher as cartas, julgar e abrir a mentira
+    hold(true);
+    await play('cheat');
+    await stage('cheat-playing');
+    const cheat = bots[0].room.game;
+    const liars = hostFirst(cheat);
+    const crowd = liars.map(({ playerId }) => playerId);
+    const many = [2, 4, 5, 7, 7, 9, 10, 11, 12, 13, 13, 14].map((rank, i) => face(rank, i % 4));
+    await showBoth({ ...cheat, seats: liars, turn: 'p1', rank: 7, pile: 14, yourHand: [] }, { yourHand: many }); // prettier-ignore
+    await device.evaluate(`[...document.querySelectorAll('.own button')].slice(2, 7).forEach((card) => card.click())`); // prettier-ignore
+    await device.waitFor(`document.querySelectorAll('.own .picked').length === 4`);
+    await stage('cheat-playing', undefined, 'cheat-pick');
+    const claimed = { ...cheat, seats: liars, turn: null, pile: 18, claim: { playerId: crowd.at(-1), count: 4, rank: 13 }, yourHand: [] }; // prettier-ignore
+    await showBoth({ ...claimed, phase: 'doubting', believers: crowd.slice(2, 6) }, { yourHand: many }); // prettier-ignore
+    await device.waitFor(`document.querySelectorAll('.judge button').length === 2`);
+    await stage('cheat-doubting');
+    await showBoth({ ...claimed, phase: 'opened', pile: 0, believers: crowd.slice(2, 6), result: { cards: [face(13, 0), face(13, 1), face(4, 2), face(13, 3)], doubterId: 'p1', takerId: crowd.at(-1), taken: 18 } }, { yourHand: many }); // prettier-ignore
+    await stage('cheat-opened');
+    await showBoth({ ...claimed, phase: 'reveal', seats: liars.map((seat, place) => ({ ...seat, cards: place, place })) }, {}); // prettier-ignore
+    await stage('cheat-reveal');
+    hold(false);
+    await endGame();
+
+    // Mico: as cartas viradas do outro, o par e quem ficou com o macaco
+    hold(true);
+    await play('oldmaid');
+    await stage('oldmaid-playing');
+    const oldmaid = bots[0].room.game;
+    const pairers = hostFirst(oldmaid).map((seat, index) => ({ ...seat, cards: index % 3 ? 5 : 0, place: index % 3 ? null : index / 3 })); // prettier-ignore
+    pairers[0] = { ...pairers[0], cards: 4, place: null };
+    const [, second, third] = pairers.map(({ playerId }) => playerId);
+    const monkey = [face(5, 0), face(0, 0), face(11, 1), face(8, 2)];
+    await showBoth({ ...oldmaid, seats: pairers, turn: 'p1', targetId: second, drawn: { playerId: 'p1', fromId: third, isPair: true, card: face(9, 0) }, yourHand: [] }, { yourHand: monkey }); // prettier-ignore
+    await device.waitFor(`document.querySelectorAll('.backs button').length === 5`);
+    await stage('oldmaid-playing', undefined, 'oldmaid-draw');
+    await showBoth({ ...oldmaid, phase: 'reveal', turn: null, targetId: null, drawn: { playerId: second, fromId: third, isPair: false, card: null }, yourHand: [], seats: pairers.map((seat, index) => ({ ...seat, cards: index ? 0 : 1, place: index ? index - 1 : pairers.length - 1 })) }, { yourHand: monkey.slice(1, 2) }); // prettier-ignore
+    await stage('oldmaid-reveal');
+    hold(false);
+    await endGame();
+
+    // Pife: comprar, descartar com os jogos marcados e a mão que fechou
+    hold(true);
+    await play('rummy');
+    await stage('rummy-playing');
+    const rummy = bots[0].room.game;
+    const buyers = hostFirst(rummy);
+    const nine = [face(7, 0), face(7, 1), face(7, 2), face(4, 3), face(5, 3), face(6, 3), face(2, 0), face(9, 1), face(13, 2)]; // prettier-ignore
+    const buying = { ...rummy, seats: buyers, turn: 'p1', pick: 'draw', last: { playerId: buyers.at(-1).playerId, from: 'discard' }, yourHand: [], yourMelds: [] }; // prettier-ignore
+    const own = { yourHand: nine, yourMelds: [[0, 1, 2], [3, 4, 5]] }; // prettier-ignore
+    await showBoth(buying, own);
+    await device.waitFor(`document.querySelectorAll('.piles button').length === 2`);
+    await stage('rummy-playing', undefined, 'rummy-draw');
+    await showBoth({ ...buying, pick: 'discard' }, { ...own, yourHand: [...nine, face(3, 2)], yourNew: 9 }); // prettier-ignore
+    await device.waitFor(`document.querySelectorAll('.own button:not(:disabled)').length === 10`);
+    await stage('rummy-playing', undefined, 'rummy-discard');
+    await showBoth({ ...buying, phase: 'reveal', turn: null, winnerMelds: [nine.slice(0, 3), nine.slice(3, 6), [face(11, 1), face(12, 1), face(13, 1)]], seats: buyers.map((seat, place) => ({ ...seat, place, score: Math.max(0, 9 - place) })) }, own); // prettier-ignore
+    await stage('rummy-reveal');
+    hold(false);
     await endGame();
 
     // Ludo: o dado no aparelho, a escolha da peça e o fim, com todas as mesas

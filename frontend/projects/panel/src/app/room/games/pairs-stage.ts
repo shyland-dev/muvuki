@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import {
+  BriscolaTable,
   Countdown,
   FourBoardView,
   I18n,
@@ -9,6 +10,7 @@ import {
   RoomSocket,
   TableBoardView,
   UltimateBoardView,
+  isBriscola,
   isMancala,
   isMill,
   isTable,
@@ -20,6 +22,7 @@ import type { DuelBoardView, MancalaBoard, PairBoard, TableView } from '@muvuki/
 @Component({
   selector: 'app-pairs-stage',
   imports: [
+    BriscolaTable,
     Countdown,
     FourBoardView,
     MancalaBoardView,
@@ -40,6 +43,7 @@ export class PairsStage {
   protected readonly isTable = isTable;
   protected readonly isMancala = isMancala;
   protected readonly isMill = isMill;
+  protected readonly isBriscola = isBriscola;
   /** Só existe com um tabuleiro de Xadrez, Damas ou Reversi. */
   protected readonly table = computed(() => this.game().id as TableView['id']);
 

@@ -22,6 +22,10 @@ export function turnOf(game: GameView, viewer: string | null): Turn | null {
     case 'domino':
     case 'poker':
     case 'president':
+    case 'hearts':
+    case 'cheat':
+    case 'oldmaid':
+    case 'rummy':
     case 'liar':
     case 'sticks':
       return one(game.turn);
@@ -59,7 +63,8 @@ export function turnOf(game: GameView, viewer: string | null): Turn | null {
     case 'checkers':
     case 'reversi':
     case 'mancala':
-    case 'mill': {
+    case 'mill':
+    case 'briscola': {
       for (const { players, result, turn } of game.boards)
         if (result === null && viewer !== null && players.includes(viewer))
           return one(players[turn]);

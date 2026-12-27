@@ -101,6 +101,8 @@ export function createBots({ port, language, problems, bots }) {
         game.yours?.step,
         game.yours?.kick,
         game.yourPick,
+        game.yourStep,
+        game.seats?.find((seat) => seat.playerId === this.room.you)?.balls?.length,
         game.yourMarks?.length,
         game.balls?.length,
         game.yourLetters?.length,
@@ -145,6 +147,13 @@ export function createBots({ port, language, problems, bots }) {
                 'hangman',
                 'mill',
                 'darts',
+                'bowling',
+                'pegs',
+                'briscola',
+                'hearts',
+                'cheat',
+                'oldmaid',
+                'rummy',
                 'penalty',
                 'yacht',
                 'liar',
@@ -367,6 +376,22 @@ export function createBots({ port, language, problems, bots }) {
           if (board.players[board.turn] !== you) return null;
           return { type: 'choose', round: board.moves, option: board.moves % board.steps.length };
         }
+        case 'briscola-playing': {
+          const board = game.boards.find((item) => item.players.includes(you));
+          if (this.waits || !board || board.result !== null) return null;
+          if (board.players[board.turn] !== you) return null;
+          return { type: 'choose', round: board.moves, option: 0 };
+        }
+        case 'pegs-playing': {
+          if (this.waits || game.seats.find((seat) => seat.playerId === you).isDone) return null;
+          return { type: 'choose', round: game.yourStep, option: game.yourSteps.length ? 0 : 101 };
+        }
+        case 'bowling-throwing': {
+          const own = game.seats.find((seat) => seat.playerId === you);
+          const pins = own.balls.reduce((sum, { fallen }) => sum + fallen.length, 0);
+          if (this.waits || own.balls.length === 2 || pins === 10) return null;
+          return { type: 'dart', round: game.round, x: 0, y: this.index * 9 - 40 };
+        }
         case 'darts-throwing': {
           const own = game.seats.find((seat) => seat.playerId === you);
           if (this.waits || own.darts.length === 3) return null;
@@ -398,6 +423,25 @@ export function createBots({ port, language, problems, bots }) {
           if (game.yours.kick === null)
             return { type: 'choose', round: game.round, option: this.index % 6 };
           return { type: 'choose', round: game.round, option: 6 + (this.index % 3) };
+        case 'hearts-playing':
+          if (this.waits || !game.options.length) return null;
+          return { type: 'choose', round: game.step, option: game.options[0] };
+        case 'cheat-playing':
+          if (this.waits || game.turn !== you) return null;
+          return { type: 'cells', round: game.step, values: [0] };
+        case 'cheat-doubting':
+          if (this.waits || game.claim.playerId === you) return null;
+          return { type: 'choose', round: game.step, option: game.pile % 7 === 6 ? 1 : 0 };
+        case 'oldmaid-playing':
+          if (this.waits || game.turn !== you) return null;
+          return { type: 'choose', round: game.step, option: 0 };
+        case 'rummy-playing':
+          if (this.waits || game.turn !== you) return null;
+          return {
+            type: 'choose',
+            round: game.step,
+            option: game.pick === 'draw' ? 0 : game.yourHand.length - 1,
+          };
         case 'president-playing':
           if (this.waits || !game.options.length) return null;
           return { type: 'choose', round: game.step, option: game.options[0] };

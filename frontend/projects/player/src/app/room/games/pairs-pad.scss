@@ -9,6 +9,42 @@ mv-ultimate-board {
   margin-right: auto;
   margin-left: auto;
 }
+mv-briscola-table {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 34);
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 9);
+
+  font-size: calc(var(--shy-responsive-unit) * 8.5);
+}
+
+.hand {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 44);
+
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: calc(var(--shy-responsive-unit) * 8);
+  justify-content: center;
+  min-height: calc(var(--shy-responsive-unit) * 62);
+}
+
+.hand button {
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  border-top-style: none;
+  border-right-style: none;
+  border-bottom-style: none;
+  border-left-style: none;
+  background-color: transparent;
+  color: inherit;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.hand button:disabled {
+  opacity: 0.6;
+}
+
 @media (min-aspect-ratio: 18/10) {
   mv-four-board {
     max-width: calc(var(--shy-responsive-unit) * 120);
@@ -30,5 +66,20 @@ mv-ultimate-board {
     grid-column-start: 2;
     width: calc(var(--shy-dynamic-height-unit) * 86);
     max-width: none;
+  }
+
+  /* A mão fica embaixo do texto, e a mesa, ao lado. */
+  :host(.cards) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(4, auto) 1fr;
+    row-gap: calc(var(--shy-responsive-unit) * 5);
+    column-gap: calc(var(--shy-responsive-unit) * 10);
+  }
+  :host(.cards) mv-briscola-table {
+    grid-row-start: 1;
+    grid-row-end: 6;
+    grid-column-start: 2;
+    align-self: start;
   }
 }

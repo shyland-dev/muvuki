@@ -1,0 +1,23 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.bowling.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <ul class="boards" [class.few]="game().seats.length < 4">
+    @for (seat of game().seats; track seat.playerId) {
+      <li>
+        <mv-bowling-pins [fallen]="fallen(seat.balls)" />
+        <div>
+          <mv-player [playerId]="seat.playerId" />
+          <strong [class.right]="isClear(seat.balls)">{{ seat.total }}</strong>
+          <span class="frames">
+            @for (frame of seat.frames.slice(-5); track $index) {
+              <span>{{ marks(frame) }}</span>
+            }
+          </span>
+        </div>
+      </li>
+    }
+  </ul>
+</section>

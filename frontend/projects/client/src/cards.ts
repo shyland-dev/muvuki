@@ -19,6 +19,7 @@ const SUITS = [
 ];
 
 const RANKS: Record<number, string> = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
+export const rankName = (rank: number) => RANKS[rank] ?? String(rank);
 
 /** Uma forma por cor, para quem não distingue as cores. */
 const SHAPES = [
@@ -69,8 +70,24 @@ const CARD = `
   template: `
     @if (card(); as card) {
       <span class="card" role="img" [class.red]="card.suit % 2 === 1" [attr.aria-label]="label()">
-        <span>{{ rank() }}</span>
-        <svg viewBox="0 0 24 24"><path [attr.d]="suit()" /></svg>
+        @if (card.rank) {
+          <span>{{ rank() }}</span>
+          <svg viewBox="0 0 24 24"><path [attr.d]="suit()" /></svg>
+        } @else {
+          <svg class="monkey" viewBox="0 0 48 44">
+            <path
+              d="M7 15A6 6 0 1 0 7 27ZM41 15A6 6 0 1 1 41 27ZM24 2A18 19 0 1 0 24 40A18 19 0 1 0 24 2Z"
+              fill="#8a5a33"
+            />
+            <path
+              d="M17 10A8 9 0 1 0 17 28A8 9 0 1 0 17 10ZM31 10A8 9 0 1 0 31 28A8 9 0 1 0 31 10ZM24 23A12 8.500 0 1 0 24 40A12 8.500 0 1 0 24 23Z"
+              fill="#f2c79a"
+            />
+            <circle cx="18" cy="19" r="2.500" />
+            <circle cx="30" cy="19" r="2.500" />
+            <path d="M17 30Q24 37 31 30" fill="none" stroke="currentColor" stroke-width="2.200" />
+          </svg>
+        }
       </span>
     } @else {
       <span class="card back" role="img" [attr.aria-label]="i18n.text().hiddenCard"></span>
@@ -82,6 +99,11 @@ const CARD = `
       color: #d6123f;
     }
 
+    .monkey {
+      width: calc(var(--muvuki-card-width) * 0.9);
+      height: calc(var(--muvuki-card-width) * 0.9);
+    }
+
     .back {
       background-color: var(--shy-primary-700);
     }
@@ -91,13 +113,11 @@ const CARD = `
 export class SuitCardFace {
   readonly card = input.required<SuitCard | null>();
   protected readonly i18n = inject(I18n);
-  protected readonly rank = computed(() => {
-    const rank = this.card()?.rank ?? 0;
-    return RANKS[rank] ?? String(rank);
-  });
+  protected readonly rank = computed(() => rankName(this.card()?.rank ?? 0));
   protected readonly suit = computed(() => SUITS[this.card()?.suit ?? 0]!);
   protected readonly label = computed(() => {
-    const { suitCard, suits } = this.i18n.text();
+    const { suitCard, suits, oldmaidCard } = this.i18n.text();
+    if (this.card()?.rank === 0) return oldmaidCard;
     return suitCard(this.rank(), suits[this.card()?.suit ?? 0]!);
   });
 }

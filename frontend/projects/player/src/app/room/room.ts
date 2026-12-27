@@ -37,6 +37,7 @@ import { GuessPad } from './games/guess-pad';
 import { GolfPad } from './games/golf-pad';
 import { TrucoPad } from './games/truco-pad';
 import { PokerPad } from './games/poker-pad';
+import { CardPad } from './games/card-pad';
 import { PresidentPad } from './games/president-pad';
 import { YachtPad } from './games/yacht-pad';
 import { LiarPad } from './games/liar-pad';
@@ -47,6 +48,8 @@ import { DonkeyPad } from './games/donkey-pad';
 import { BingoPad } from './games/bingo-pad';
 import { HangmanPad } from './games/hangman-pad';
 import { DartsPad } from './games/darts-pad';
+import { BowlingPad } from './games/bowling-pad';
+import { PegsPad } from './games/pegs-pad';
 import { BlackjackPad } from './games/blackjack-pad';
 import { ChoicePad } from './games/choice-pad';
 import { LastCardPad } from './games/last-card-pad';
@@ -109,8 +112,11 @@ import { Watch } from './watch';
     BingoPad,
     HangmanPad,
     DartsPad,
+    BowlingPad,
+    PegsPad,
     LudoPad,
     PenaltyPad,
+    CardPad,
     PresidentPad,
     YachtPad,
     LiarPad,

@@ -1,0 +1,58 @@
+:host {
+  display: contents;
+}
+
+mv-pegs-board {
+  max-width: calc(var(--shy-responsive-unit) * 240);
+  margin-right: auto;
+  margin-left: auto;
+  touch-action: manipulation;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+}
+
+.rivals {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 9);
+
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  font-size: calc(var(--shy-responsive-unit) * 9);
+  list-style-type: none;
+}
+
+.rivals li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+@media (min-aspect-ratio: 18/10) {
+  /* Deitado, o tabuleiro fica ao lado do texto e dos botões, inteiro na altura da tela. */
+  :host {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: repeat(5, auto) 1fr;
+    row-gap: calc(var(--shy-responsive-unit) * 6);
+    column-gap: calc(var(--shy-responsive-unit) * 10);
+  }
+
+  mv-pegs-board {
+    grid-row-start: 1;
+    grid-row-end: 7;
+    grid-column-start: 2;
+    width: calc(var(--shy-dynamic-height-unit) * 80);
+    max-width: none;
+  }
+}

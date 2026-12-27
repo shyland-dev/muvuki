@@ -18,6 +18,7 @@ import type {
   UltimateBoard,
   WordMark,
 } from '@muvuki/shared';
+import { OLD_MAID } from '@muvuki/shared';
 import { Arrow } from './arrow';
 import { PathBoard } from './boards/path-board';
 import { QueensBoard } from './boards/queens-board';
@@ -29,11 +30,13 @@ import { Drawing } from './drawing';
 import { Domino } from './domino-tile';
 import { Chest } from './chest';
 import { BingoCard } from './bingo-card';
+import { BowlingPins } from './bowling-pins';
 import { Dartboard } from './dartboard';
 import { Die } from './die';
 import { Gallows } from './gallows';
 import { MillBoardView } from './mill-board';
 import { Goal } from './goal';
+import { PegsBoard } from './pegs-board';
 import { MancalaBoardView } from './mancala-board';
 import { StickHand } from './stick-hand';
 import { Glyph } from './glyph';
@@ -90,6 +93,9 @@ export type Art =
   /** Erros na Forca. */
   | { readonly gallows: number }
   | { readonly darts: readonly (readonly [number, number])[] }
+  /** Pinos caídos no Boliche. */
+  | { readonly pins: readonly number[] }
+  | { readonly pegs: readonly number[] }
   | {
       readonly goal: {
         readonly kick: number;
@@ -448,6 +454,29 @@ export const ART: Record<GameId, readonly [Art, Art, Art]> = {
     { bubbles: ['6', '2'], best: 0 },
   ],
   darts: [{ darts: [[8, 20]] }, { darts: [[0, -59], [3, 2], [30, 60]] }, { bubbles: ['140', '85'], best: 0 }], // prettier-ignore
+  bowling: [{ pins: [] }, { pins: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }, { bubbles: ['X', '7 /', '8 1'], best: 0 }], // prettier-ignore
+  pegs: [{ pegs: [10, 17, 22, 23, 24, 25, 26, 31, 38] }, { pegs: [10, 24, 26] }, { pegs: [24] }],
+  hearts: [
+    { suits: [suit(5, 2), suit(12, 2), suit(9, 2)] },
+    { suits: [suit(14, 1), suit(4, 1), suit(12, 0)] },
+    { bubbles: ['0', '3', '8'], best: 0 },
+  ],
+  cheat: [
+    { suits: [null, null] },
+    { suits: [suit(7, 0), suit(4, 1)] },
+    { bubbles: ['0', '4', '9'], best: 0 },
+  ],
+  oldmaid: [{ suits: [null, null, null] }, { suits: [suit(9, 0), suit(9, 1)] }, { suits: [OLD_MAID] }], // prettier-ignore
+  rummy: [
+    { suits: [null, suit(8, 3)] },
+    { suits: [suit(7, 0), suit(7, 1), suit(7, 2)] },
+    { suits: [suit(4, 3), suit(5, 3), suit(6, 3)] },
+  ],
+  briscola: [
+    { suits: [suit(14, 3), suit(4, 0), suit(12, 1)] },
+    { suits: [suit(14, 0), suit(2, 3)] },
+    { bubbles: ['74', '46'], best: 0 },
+  ],
   ludo: [{ dice: [6] }, { grid: ['0..1...*'] }, { bubbles: ['1º', '2º', '3º'], best: 0 }],
   mancala: [
     mancalaArt([4, 4, 0, 5, 5, 5, 1, 4, 4, 4, 4, 4, 4, 0], 6),
@@ -611,6 +640,8 @@ function widthOf(art: Art | string): number {
   if ('bingo' in art) return 42;
   if ('gallows' in art) return 40;
   if ('darts' in art) return 48;
+  if ('pins' in art) return 46;
+  if ('pegs' in art) return 46;
   if ('goal' in art) return 74;
   if ('dice' in art) return row(art.dice.length, 22);
   if ('sticks' in art) return row(art.sticks.length, 34);
@@ -636,7 +667,9 @@ const ROOM = 128;
     UltimateBoardView,
     Chest,
     BingoCard,
+    BowlingPins,
     Dartboard,
+    PegsBoard,
     Die,
     Gallows,
     MillBoardView,
@@ -790,6 +823,10 @@ const ROOM = 128;
         <mv-gallows [misses]="art.gallows" />
       } @else if ('darts' in art) {
         <mv-dartboard [darts]="dartsOf(art.darts)" />
+      } @else if ('pins' in art) {
+        <mv-bowling-pins [fallen]="art.pins" />
+      } @else if ('pegs' in art) {
+        <mv-pegs-board [cells]="art.pegs" />
       } @else if ('goal' in art) {
         <mv-goal [kick]="art.goal.kick" [dive]="art.goal.dive" [result]="art.goal.result" />
       } @else if ('dice' in art) {
@@ -854,6 +891,11 @@ const ROOM = 128;
 
     mv-dartboard {
       width: calc(var(--muvuki-piece) * 48);
+    }
+
+    mv-bowling-pins,
+    mv-pegs-board {
+      width: calc(var(--muvuki-piece) * 46);
     }
 
     mv-goal {

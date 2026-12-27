@@ -72,6 +72,12 @@
         @case ('darts') {
           <app-darts-stage [game]="game" />
         }
+        @case ('bowling') {
+          <app-bowling-stage [game]="game" />
+        }
+        @case ('pegs') {
+          <app-pegs-stage [game]="game" />
+        }
         @case ('blackjack') {
           <app-blackjack-stage [game]="game" />
         }
@@ -152,6 +158,21 @@
         }
         @case ('silent') {
           <app-silent-stage [game]="game" />
+        }
+        @case ('hearts') {
+          <app-card-stage [game]="game" />
+        }
+        @case ('cheat') {
+          <app-card-stage [game]="game" />
+        }
+        @case ('oldmaid') {
+          <app-card-stage [game]="game" />
+        }
+        @case ('rummy') {
+          <app-card-stage [game]="game" />
+        }
+        @case ('briscola') {
+          <app-pairs-stage [game]="game" />
         }
         @case ('mill') {
           <app-pairs-stage [game]="game" />

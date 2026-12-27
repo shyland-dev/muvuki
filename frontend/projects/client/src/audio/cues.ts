@@ -9,6 +9,7 @@ const DUEL_BOARDS: readonly string[] = [
   'reversi',
   'mancala',
   'mill',
+  'briscola',
 ];
 const isPairs = (game: GameView): game is DuelBoardView => DUEL_BOARDS.includes(game.id);
 
@@ -290,6 +291,15 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
     case 'president':
       if (before.id !== 'president' || after.step === before.step) return [];
       return [after.top && after.top.playerId === before.turn ? 'flip' : 'answer'];
+    case 'hearts':
+    case 'cheat':
+    case 'oldmaid':
+    case 'rummy': {
+      if (before.id !== after.id || after.step === before.step) return [];
+      if (after.phase === 'reveal') return ['right'];
+      if (after.phase === 'opened') return ['boom'];
+      return after.id === 'oldmaid' && after.drawn?.isPair ? ['answer'] : ['flip'];
+    }
     case 'ludo': {
       if (before.id !== 'ludo') return [];
       const moved = after.tables.filter((table, i) => table.step !== before.tables[i]?.step);
@@ -319,6 +329,18 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
         game.id === 'darts' ? game.seats.reduce((sum, { darts }) => sum + darts.length, 0) : 0,
       )
         ? ['flip']
+        : [];
+    case 'bowling':
+      return grew((game) =>
+        game.id === 'bowling' ? game.seats.reduce((sum, { balls }) => sum + balls.length, 0) : 0,
+      )
+        ? ['flip']
+        : [];
+    case 'pegs':
+      return grew((game) =>
+        game.id === 'pegs' ? game.seats.filter(({ isDone }) => isDone).length : 0,
+      )
+        ? ['answer']
         : [];
     case 'penalty':
       return grew((game) => (game.id === 'penalty' ? game.ready.length : 0)) ? ['answer'] : [];
@@ -370,6 +392,7 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
     case 'reversi':
     case 'mancala':
     case 'mill':
+    case 'briscola':
       if (grew((game) => (isPairs(game) ? game.boards.filter((b) => b.result !== null).length : 0)))
         return ['right'];
       return grew((game) =>
