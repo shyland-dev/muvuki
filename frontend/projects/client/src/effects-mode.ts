@@ -7,7 +7,7 @@ const FIRST_SAMPLE_MS = 6_000;
 const NEXT_SAMPLE_MS = 20_000;
 const SAMPLE_MS = 3_000;
 /** Abaixo disso em duas medidas seguidas, a tela não dá conta dos efeitos. */
-const MIN_FPS = 22;
+const MIN_FPS = 30;
 /** Abaixo disso, uma medida basta. */
 const STUCK_FPS = 10;
 /** Com pouca memória os efeitos começam leves, e só esta folga libera os completos. */

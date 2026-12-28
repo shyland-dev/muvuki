@@ -28,9 +28,7 @@
     <app-audience [room]="room" [you]="watcher" />
   } @else if (room.game; as game) {
     @let isPresenting = !room.hasScreen && game.id === 'choice';
-    @if (
-      game.id === 'reflex' && game.participating && (room.hasScreen || game.phase !== 'reveal')
-    ) {
+    @if (game.id === 'reflex' && game.participating && game.phase !== 'reveal') {
       <app-reflex-pad [game]="game" />
     } @else if (game.id === 'taps' && game.participating && game.phase !== 'reveal') {
       <app-taps-pad [game]="game" />
@@ -219,6 +217,26 @@
         @if (!room.hasScreen) {
           <app-progress [game]="game" />
         }
+        @if (game.phase === 'reveal') {
+          @let isReady = socket.you()?.ready ?? false;
+          <div class="sticky" data-testid="keep-going">
+            <button
+              shyButton
+              type="button"
+              size="lg"
+              block
+              [variant]="isReady ? 'outline' : 'solid'"
+              (click)="toggleReady(!isReady)"
+            >
+              {{ isReady ? t.waitingOthers : t.keepGoing }}
+            </button>
+          </div>
+          @if (socket.you()?.host && humans() > 1) {
+            <button shyButton type="button" variant="soft" block (click)="startNow()">
+              {{ t.skipWait }}
+            </button>
+          }
+        }
         <app-reaction-bar />
         @if (room.match; as match) {
           @if (match.rounds.length) {
@@ -403,7 +421,7 @@
       </ol>
       @if (socket.you()?.host) {
         <button shyButton type="button" size="lg" block (click)="toLobby()">
-          {{ t.nextGame }}
+          {{ t.chooseGame }}
         </button>
       }
     </main>
@@ -442,19 +460,26 @@
       <mv-match-scores [rounds]="results.rounds" [points]="results.points" />
       @let ready = socket.you()?.ready ?? false;
       @if (room.tournament) {
-        <button
-          shyButton
-          type="button"
-          size="lg"
-          block
-          [variant]="ready ? 'outline' : 'solid'"
-          (click)="toggleReady(!ready)"
-        >
-          {{ ready ? t.waitingOthers : t.nextGame }}
-        </button>
+        <div class="sticky">
+          <button
+            shyButton
+            type="button"
+            size="lg"
+            block
+            [variant]="ready ? 'outline' : 'solid'"
+            (click)="toggleReady(!ready)"
+          >
+            {{ ready ? t.waitingOthers : next ? t.nextGame : t.chooseGame }}
+          </button>
+        </div>
+        @if (socket.you()?.host && humans() > 1) {
+          <button shyButton type="button" variant="soft" block (click)="startNow()">
+            {{ t.skipWait }}
+          </button>
+        }
       } @else {
         <!-- A maioria decide. Tocar de novo na mesma escolha retira o voto. -->
-        <div class="ballot" role="group">
+        <div class="ballot sticky" role="group">
           @for (again of [true, false]; track again) {
             @let isChosen = ready && socket.you()?.again === again;
             <button
@@ -463,7 +488,7 @@
               [attr.aria-pressed]="isChosen"
               (click)="toggleReady(!isChosen, again)"
             >
-              <strong>{{ again ? t.playAgain : t.nextGame }}</strong>
+              <strong>{{ again ? t.playAgain : t.chooseGame }}</strong>
               <span>
                 @for (player of room.players; track player.id) {
                   @if (player.ready && player.robot === null && player.again === again) {

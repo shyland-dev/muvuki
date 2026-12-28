@@ -125,7 +125,7 @@ export class Doll {
     .turning {
       animation-name: muvuki-pulse;
       animation-duration: 400ms;
-      animation-iteration-count: infinite;
+      animation-iteration-count: 4;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

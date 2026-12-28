@@ -68,15 +68,6 @@ import { I18n } from './i18n/i18n';
     .target {
       box-shadow: inset 0 0 0 calc(var(--shy-responsive-unit) * 2) white;
       cursor: pointer;
-      animation-name: territory-blink;
-      animation-duration: 600ms;
-      animation-iteration-count: infinite;
-      animation-direction: alternate;
-    }
-    @keyframes territory-blink {
-      to {
-        opacity: 0.6;
-      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

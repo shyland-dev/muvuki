@@ -321,6 +321,47 @@ test('guess: solo game runs to the end and scores', () => {
   assert.equal(ana.room.phase, 'lobby');
 });
 
+test('the reveal is skipped by everybody or by the host, and only then', () => {
+  const [ana, bia] = [join('Ana'), join('Bia')];
+  play('guess', [ana, bia]);
+  const round = () => gameOf(screen, 'guess').round;
+  const phase = () => gameOf(screen, 'guess').phase;
+  const answer = () => {
+    for (const player of [ana, bia])
+      player.say({ type: 'game.action', action: { type: 'guess', value: 100 } });
+    assert.equal(phase(), 'reveal');
+  };
+  // Enquanto respondem, nada pula a vez de ninguém.
+  ana.say({ type: 'host.start' });
+  for (const player of [ana, bia]) player.say({ type: 'ready', ready: true });
+  assert.deepEqual([round(), phase()], [1, 'answering']);
+  assert.ok(screen.room.players.every((player) => !player.ready));
+  answer();
+  bia.say({ type: 'host.start' });
+  bia.say({ type: 'ready', ready: true });
+  assert.deepEqual([round(), phase()], [1, 'reveal']);
+  ana.say({ type: 'ready', ready: true });
+  assert.deepEqual([round(), phase()], [2, 'answering']);
+  assert.ok(screen.room.players.every((player) => !player.ready));
+  answer();
+  ana.say({ type: 'host.start' });
+  assert.deepEqual([round(), phase()], [3, 'answering']);
+  // O tempo acaba com um toque só: ele não vale para a próxima revelação.
+  answer();
+  bia.say({ type: 'ready', ready: true });
+  mock.timers.tick(9_000);
+  answer();
+  ana.say({ type: 'ready', ready: true });
+  assert.deepEqual([round(), phase()], [4, 'reveal']);
+  // Quem cai deixa de travar os outros.
+  bia.drop();
+  assert.deepEqual([round(), phase()], [5, 'answering']);
+  ana.say({ type: 'game.action', action: { type: 'guess', value: 100 } });
+  ana.say({ type: 'host.start' });
+  assert.equal(screen.room.phase, 'results');
+  assert.ok(screen.room.players.every((player) => !player.ready));
+});
+
 test('guess: other guesses stay hidden until the reveal', () => {
   const [ana, bia] = [join('Ana'), join('Bia')];
   play('guess', [ana, bia]);

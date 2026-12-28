@@ -55,7 +55,7 @@
   strong {
     animation-name: muvuki-pulse;
     animation-duration: 700ms;
-    animation-iteration-count: infinite;
+    animation-iteration-count: 6;
     font-size: calc(var(--shy-responsive-unit) * 30);
   }
 }

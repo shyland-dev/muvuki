@@ -728,14 +728,14 @@ export class Room {
         if (this.phase === 'lobby') player.team = message.team;
         break;
       case 'ready':
-        if (this.phase === 'playing') break;
+        if (this.phase === 'playing' && !this.isRevealing) break;
         player.ready = message.ready;
         player.again = message.again ?? player.again;
         this.startWhenReady();
         break;
       case 'host.start':
         if (!isHost) break;
-        if (this.phase !== 'playing') this.advance();
+        this.advance();
         break;
       case 'host.lineup':
         if (isHost && this.phase === 'lineup') this.openLineup(message.size);
@@ -1033,6 +1033,7 @@ export class Room {
   /** Passa para a próxima etapa. */
   private advance(): void {
     const { tournament } = this;
+    if (this.phase === 'playing') return this.skipReveal();
     // Uma partida nova só atrasaria a troca de versão.
     if (this.updating) {
       this.guideUntil = this.resultsUntil = Date.now() + TIMES.updating;
@@ -1047,6 +1048,17 @@ export class Room {
       this.openTournamentGame(tournament.index + 1);
     else if (!tournament && this.wantsAgain) this.start();
     else this.backToLobby();
+  }
+
+  /** O resultado da rodada está na tela, e ninguém tem o que jogar. */
+  private get isRevealing(): boolean {
+    return this.game?.view(null, Date.now()).phase === 'reveal';
+  }
+
+  private skipReveal(): void {
+    if (!this.isRevealing) return;
+    for (const player of this.players) player.ready = false;
+    this.game!.advance(Date.now());
   }
 
   /** O que a maioria dos prontos pediu no placar. No empate, vale o voto do dono. */
@@ -1194,6 +1206,7 @@ export class Room {
       highlights: tally.highlights(scores.map((entry) => entry.playerId)),
     };
     this.game = null;
+    for (const player of this.players) player.ready = false;
     this.phase = 'results';
     this.resultsUntil = Date.now() + (tournament && !isLast ? TIMES.between : TIMES.results);
   }
@@ -1327,7 +1340,7 @@ export class Room {
 
   private settleGame(): void {
     this.game?.settle(Date.now());
-    if (this.phase !== 'playing') this.startWhenReady();
+    this.startWhenReady();
   }
 
   private passHost(): void {
@@ -1341,6 +1354,9 @@ export class Room {
   private update(): void {
     if (this.closed) return;
     if (this.game?.finished) this.finishGame();
+    // A revelação acabou pelo tempo: os toques em "Continuar" não valem para a próxima.
+    if (this.game && this.players.some((player) => player.ready) && !this.isRevealing)
+      for (const player of this.players) player.ready = false;
     this.planRobots();
     if (this.humans.length) this.emptySince = 0;
     else this.emptySince ||= Date.now();

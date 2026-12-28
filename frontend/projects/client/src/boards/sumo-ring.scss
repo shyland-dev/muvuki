@@ -30,7 +30,7 @@
   background-color: var(--muvuki-ink-0);
   animation-name: sumo-shake;
   animation-duration: 300ms;
-  animation-iteration-count: infinite;
+  animation-iteration-count: 4;
   animation-direction: alternate;
 }
 .gone {

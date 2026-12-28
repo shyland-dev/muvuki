@@ -3,30 +3,16 @@
 }
 .ship {
   height: calc(var(--shy-responsive-unit) * 96);
-  animation-name: ship-float;
-  animation-duration: 2400ms;
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
-  animation-timing-function: ease-in-out;
 }
 .ship.hurt {
-  animation-name: ship-shake, ship-float;
-  animation-duration: 350ms, 2400ms;
-  animation-iteration-count: 1, infinite;
-  animation-direction: normal, alternate;
-  animation-timing-function: linear, ease-in-out;
+  animation-name: ship-shake;
+  animation-duration: 350ms;
 }
 .ship.lost {
   animation-name: ship-fall;
   animation-duration: 1500ms;
   animation-iteration-count: 1;
   animation-fill-mode: forwards;
-}
-.flame {
-  animation-name: ship-flame;
-  animation-duration: 200ms;
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
 }
 .meters {
   --muvuki-meter-size: calc(var(--shy-responsive-unit) * 14);
@@ -38,11 +24,6 @@
 }
 .hull {
   --muvuki-meter-color: var(--muvuki-ink-0);
-}
-@keyframes ship-float {
-  to {
-    transform: translateY(6%);
-  }
 }
 @keyframes ship-shake {
   25% {
@@ -58,11 +39,6 @@
 @keyframes ship-fall {
   to {
     transform: rotate(14deg);
-    opacity: 0.4;
-  }
-}
-@keyframes ship-flame {
-  to {
     opacity: 0.4;
   }
 }
