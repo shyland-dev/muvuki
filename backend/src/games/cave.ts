@@ -34,7 +34,7 @@ export class CaveGame extends Game {
 
   override act(playerId: string, action: GameAction, now: number): void {
     if (action.type !== 'choose' || this.phase !== 'choosing' || action.round !== this.step) return;
-    if (action.option > 1 || !this.inside.includes(playerId) || this.choices.has(playerId)) return;
+    if (action.option > 1 || !this.inside.includes(playerId)) return;
     this.choices.set(playerId, action.option as 0 | 1);
     this.settle(now);
   }

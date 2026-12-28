@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import {
+  ConfirmTap,
   Countdown,
   I18n,
   PlayerChip,
@@ -30,6 +31,12 @@ export class TrucoPad {
   protected readonly isYourTurn = computed(() => this.table()?.turn === this.you());
   /** A sua dupla responde ao pedido ou decide a mão de onze. */
   protected readonly isAnswering = computed(() => this.table()?.waiting === this.team());
+
+  protected readonly confirm = new ConfirmTap();
+
+  protected run(): void {
+    if (this.confirm.tap('run')) this.choose(TRUCO.run);
+  }
 
   protected choose(option: number): void {
     this.socket.act({ type: 'choose', round: this.table()!.step, option });

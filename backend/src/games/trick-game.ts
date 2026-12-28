@@ -1,12 +1,13 @@
-import type { GameAction, SuitCard } from '@muvuki/shared';
+import type { GameAction, HeartsView, SuitCard } from '@muvuki/shared';
 import { CardGame } from './card-game.ts';
 import type { RobotMove } from './game.ts';
 
-const TRICK_MS = 2_200;
+const TRICK_MS = 2_800;
 
 /** Jogos de vaza: uma carta de cada um, e a mais forte leva todas. */
 export abstract class TrickGame extends CardGame {
   protected trick: { readonly seat: number; readonly card: SuitCard }[] = [];
+  private lastTrick: HeartsView['lastTrick'] = null;
   /** A vaza completa fica à vista um instante. */
   protected isShowing = false;
   protected trumpSuit: number | null = null;
@@ -67,10 +68,15 @@ export abstract class TrickGame extends CardGame {
   protected trickView(viewer: string | null) {
     const isYours = viewer !== null && !this.isShowing && this.isTurnOf(viewer);
     return {
-      trick: this.trick.map(({ seat, card }) => ({ playerId: this.seats[seat]!.id, card })),
+      trick: this.shownTrick(),
       takerId: this.isShowing ? this.seats[this.best.seat]!.id : null,
+      lastTrick: this.lastTrick,
       options: isYours ? this.options() : [],
     };
+  }
+
+  private shownTrick() {
+    return this.trick.map(({ seat, card }) => ({ playerId: this.seats[seat]!.id, card }));
   }
 
   protected play(option: number, now: number): void {
@@ -85,6 +91,7 @@ export abstract class TrickGame extends CardGame {
 
   private endTrick(now: number): void {
     const { seat } = this.best;
+    this.lastTrick = { takerId: this.seats[seat]!.id, cards: this.shownTrick() };
     this.collect(
       seat,
       this.trick.map(({ card }) => card),
@@ -92,6 +99,7 @@ export abstract class TrickGame extends CardGame {
     if (this.seats[seat]!.hand.length) return this.openTrick(seat, now);
     this.trick = [];
     this.isShowing = false;
+    this.lastTrick = null;
     this.finish(now);
   }
 }

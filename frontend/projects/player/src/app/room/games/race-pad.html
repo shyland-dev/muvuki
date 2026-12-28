@@ -31,7 +31,6 @@
           type="button"
           class="option"
           [attr.aria-pressed]="game().yourPick === number.value"
-          [disabled]="game().yourPick !== null && game().yourPick !== number.value"
           (click)="choose(number.value)"
         >
           <strong>{{ number.value }}</strong>

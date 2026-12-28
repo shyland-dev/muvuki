@@ -47,7 +47,7 @@ export class BluffGame extends Game {
   }
 
   override act(playerId: string, action: GameAction, now: number): void {
-    if (action.type === 'lie' && this.phase === 'writing' && !this.lies.has(playerId)) {
+    if (action.type === 'lie' && this.phase === 'writing') {
       if (!plain(action.text)) return;
       if (this.truth === undefined) this.lies.set(playerId, action.text);
       else {
@@ -57,9 +57,10 @@ export class BluffGame extends Game {
       }
       this.settle(now);
     }
-    if (action.type === 'choose' && this.phase === 'voting' && !this.choices.has(playerId)) {
+    if (action.type === 'choose' && this.phase === 'voting') {
       const option = this.options[action.option];
       if (action.round !== this.round + 1 || !option || option.authors.includes(playerId)) return;
+      if (this.choices.get(playerId) === action.option) return;
       this.choices.set(playerId, action.option);
       this.register(playerId, now);
       this.settle(now);

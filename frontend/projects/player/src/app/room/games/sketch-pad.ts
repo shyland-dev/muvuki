@@ -6,7 +6,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { Drawing, I18n, RoomSocket, addStroke, resetOn } from '@muvuki/client';
+import { ConfirmTap, Drawing, I18n, RoomSocket, addStroke, resetOn } from '@muvuki/client';
 import { DRAW_COLORS, LIMITS, PAPER, type Stroke } from '@muvuki/shared';
 
 /** De quanto em quanto o traço vai para o servidor: menos que isso passaria do limite de mensagens. */
@@ -30,6 +30,7 @@ export class SketchPad {
   private readonly socket = inject(RoomSocket);
   protected readonly colors = DRAW_COLORS;
   protected readonly color = signal(0);
+  protected readonly confirm = new ConfirmTap();
   protected readonly wide = signal(false);
   /** O desenho daqui está sempre à frente do que voltou do servidor. */
   readonly strokes = resetOn<readonly Stroke[]>(
@@ -83,6 +84,7 @@ export class SketchPad {
   }
 
   protected clear(): void {
+    if (this.strokes().length && !this.confirm.tap('clear')) return;
     this.flush();
     this.strokes.set([]);
     this.socket.act({ type: 'stroke.clear' });

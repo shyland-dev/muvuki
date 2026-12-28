@@ -1,13 +1,16 @@
 @let t = i18n.text();
 <p class="lead">
   {{ t.games[game().id].name }} {{ game().round }}/{{ game().rounds }} ·
-  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" (ending)="send()" /> s
 </p>
 <h1 class="headline">{{ game().prompt }}</h1>
 @if (game().phase === 'writing') {
-  @if (game().yourLie; as lie) {
-    <p class="secret">{{ lie }}</p>
+  @if (game().yourLie && !editing()) {
+    <p class="secret">{{ game().yourLie }}</p>
     <p class="lead">{{ t.answerSent }}</p>
+    <button shyButton type="button" variant="outline" size="lg" block (click)="edit()">
+      {{ t.changeAnswer }}
+    </button>
   } @else {
     <form class="stack" (ngSubmit)="send()">
       <shy-form-field [label]="text().yours" [hint]="text().hint">
@@ -33,16 +36,16 @@
     }
     <p class="lead">{{ text().legend }}</p>
   } @else {
-    <p class="lead">{{ game().yourChoice === null ? text().vote : t.answerSent }}</p>
+    <p class="lead">
+      {{ game().yourChoice === null ? text().vote : t.answerSent + ' ' + t.canChange }}
+    </p>
   }
   <div class="stack choices">
     @for (option of game().options; track option; let index = $index) {
       <button
         type="button"
         class="option"
-        [disabled]="
-          game().yourChoice !== null || game().yourOption === index || game().result !== null
-        "
+        [disabled]="game().yourOption === index || game().result !== null"
         [attr.aria-pressed]="game().yourChoice === index"
         [class.right]="game().result?.right?.includes(index)"
         (click)="choose(index)"

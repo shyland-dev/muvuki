@@ -42,10 +42,11 @@ export class FriendsGame extends Game {
       });
       this.settle(now);
     }
-    if (action.type === 'choose' && this.phase === 'answering' && !this.choices.has(playerId)) {
+    if (action.type === 'choose' && this.phase === 'answering') {
       const { authorId, options } = this.question;
       if (action.round !== this.index + 1 || playerId === authorId) return;
       if (action.option >= options.length) return;
+      if (this.choices.get(playerId) === action.option) return;
       this.choices.set(playerId, action.option);
       this.register(playerId, now);
       this.settle(now);
@@ -137,7 +138,7 @@ export class FriendsGame extends Game {
           : { right: isRight(playerId) ? CORRECT : 0, speed: bonuses.get(playerId) ?? 0 },
       );
       const choice = this.choices.get(playerId) ?? null;
-      return { playerId, choice, bet: null, timeMs: this.timeOf(playerId), points };
+      return { playerId, choice, bet: null, streak: 0, timeMs: this.timeOf(playerId), points };
     });
     return { correct: [correct], entries: entries.sort((a, b) => b.points - a.points) };
   }

@@ -41,6 +41,12 @@ export type Cue =
   | 'tick'
   | 'timeUp'
   | 'boom'
+  | 'close'
+  | 'hint'
+  | 'skip'
+  | 'streak'
+  | 'react'
+  | 'chat'
   | 'fanfare'
   | 'champion';
 
@@ -132,6 +138,7 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
     return [
       ...(expired ? (['timeUp'] as const) : []),
       after.id === 'bomb' ? 'boom' : outcome(after),
+      ...(hasStreak(after) ? (['streak'] as const) : []),
     ];
   // As perguntas da turma ficaram prontas.
   if (before.id !== after.id) return ['round'];
@@ -150,10 +157,13 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
       if (after.phase !== before.phase) return after.phase === 'input' ? ['go'] : [];
       return grew((game) => ('done' in game ? game.done.length : 0)) ? ['answer'] : [];
     case 'draw':
-      if (grew((game) => (game.id === 'draw' ? game.solved.length : 0))) return ['right'];
-      return before.id === 'draw' && JSON.stringify(after.misses) !== JSON.stringify(before.misses)
-        ? ['answer']
-        : [];
+      if (before.id !== 'draw') return [];
+      if (after.phase !== before.phase) return ['go'];
+      if (after.skips < before.skips) return ['skip'];
+      if (after.solved.length > before.solved.length) return ['right'];
+      if (JSON.stringify(after.misses) !== JSON.stringify(before.misses))
+        return [after.misses[0]!.isClose ? 'close' : 'answer'];
+      return after.blanks !== before.blanks ? ['hint'] : [];
     case 'friends':
       return grew((game) => ('done' in game ? game.done.length : 0)) ? ['answer'] : [];
     case 'bluff':
@@ -547,6 +557,11 @@ function gameCues(before: GameView, after: GameView, expired: boolean): Cue[] {
     }
   }
 }
+
+/** Alguém chegou a três respostas certas seguidas, ou a mais um múltiplo de três. */
+const hasStreak = (game: GameView) =>
+  game.id === 'choice' &&
+  !!game.result?.entries.some(({ streak }) => streak > 0 && streak % 3 === 0);
 
 /** Se alguém pontuou na rodada que acabou. */
 function outcome(game: GameView): Cue {

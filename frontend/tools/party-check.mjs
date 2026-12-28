@@ -1564,7 +1564,12 @@ try {
     const position = `[...document.querySelectorAll('.token')].map((item) => item.style.transform).join()`;
     const atStart = await panel.evaluate(position);
     await press('.numbers .option:nth-child(5)');
-    await device.waitFor(`document.querySelectorAll('.numbers .option:disabled').length === 5`);
+    await device.waitFor(`!!document.querySelector('.numbers [aria-pressed="true"]')`);
+    // Dá para trocar enquanto os outros escolhem.
+    await press('.numbers .option:nth-child(4)');
+    await device.waitFor(
+      `document.querySelector('.numbers .option:nth-child(4)').getAttribute('aria-pressed') === 'true'`,
+    );
     assert(
       !(await panel.evaluate(`!!document.querySelector('.picks strong')`)),
       'a secret number leaked to the panel',
@@ -1641,7 +1646,7 @@ try {
     await play('tycoon');
     await stage('tycoon-choosing');
     await press('.steps .option');
-    await device.waitFor(`document.querySelectorAll('.steps .option:disabled').length === 1`);
+    await device.waitFor(`!!document.querySelector('.steps [aria-pressed="true"]')`);
     hold(false);
     await stage('tycoon-moving');
     for (const bot of bots) bot.waits = true;
@@ -1893,7 +1898,7 @@ try {
     const ids = eaters.map(({ playerId }) => playerId);
     const vaza = ids.map((playerId, index) => ({ playerId, card: face(2 + index, 2) }));
     const clubs = [face(5, 2), face(9, 2), face(12, 0), face(3, 1), face(10, 1), face(13, 1), face(14, 1), face(2, 3), face(8, 3), face(13, 3)]; // prettier-ignore
-    await showBoth({ ...hearts, seats: eaters, turn: 'p1', trick: vaza.slice(1), yourHand: [], options: [] }, { yourHand: clubs, options: [0, 1] }); // prettier-ignore
+    await showBoth({ ...hearts, seats: eaters, turn: 'p1', trick: vaza.slice(1), lastTrick: { takerId: ids[1], cards: vaza }, yourHand: [], options: [] }, { yourHand: clubs, options: [0, 1] }); // prettier-ignore
     await device.waitFor(`document.querySelectorAll('.own button:not(:disabled)').length === 2`);
     await stage('hearts-playing', undefined, 'hearts-follow');
     await showBoth({ ...hearts, phase: 'trick', turn: null, seats: eaters, trick: vaza, takerId: ids.at(-1), yourHand: [] }, { yourHand: clubs.slice(1) }); // prettier-ignore
@@ -2134,7 +2139,9 @@ try {
     await play('quips');
     await stage('quips-writing');
     await type('lie', 'uma resposta que ninguém esperava ouvir');
-    await tap(t.send);
+    // Quem escreveu e não mandou não perde o texto quando o tempo acaba.
+    const { game: quips } = bots[0].room;
+    await show(device, { ...bots[0].room, you: 'p1', game: { ...quips, yourLie: null, remainingMs: 1_500 } }); // prettier-ignore
     await stage('quips-voting');
     await device.waitFor(`document.querySelectorAll('.option:disabled').length === 1`);
     await press('.option:not(:disabled)');
@@ -2206,6 +2213,11 @@ try {
     for (const cell of [0, 1]) for (const _ of [1, 2]) await tapCell(cell);
     await device.waitFor(`document.querySelectorAll('mv-queens-board .wrong').length === 2`);
     await stage('queens-playing');
+    // Apagar tudo por engano tem volta.
+    await tap(t.clearAll);
+    await device.waitFor(`!document.querySelector('mv-queens-board .wrong')`);
+    await tap(t.undo);
+    await device.waitFor(`document.querySelectorAll('mv-queens-board .wrong').length === 2`);
     await tap(t.clearAll);
     for (const cell of right) for (const _ of [1, 2]) await tapCell(cell);
     await device.waitFor(`!${button(t.clearAll)}`);
@@ -2377,6 +2389,8 @@ try {
     await device.waitFor(`document.querySelectorAll('.tries li').length === 1`);
     for (let index = 0; index < 6; index++) await sendCells([index, index, 5, 4]);
     await device.waitFor(`document.querySelectorAll('.tries li').length === 7`);
+    await tap(t.codeRepeat);
+    await device.waitFor(`!document.querySelector('.slots .empty')`);
     await stage('code-playing', undefined, 'code-tries');
     await sendCells([5, 4, 5, 4]);
     await device.waitFor(`!document.querySelector('.palette')`);
@@ -2700,6 +2714,10 @@ try {
       'an unknown word must not spend a try',
     );
     await stage('word-answering', undefined, 'word-unknown');
+    // As teclas da tela escrevem no mesmo campo.
+    for (const _ of 'xzxzx') await press('.key[aria-label]');
+    await press('.key');
+    await device.waitFor(`document.querySelector('input[name="word"]').value === 'Q'`);
     for (let index = 1; index <= 6; index++) {
       await type('word', words[0]);
       await tap(t.tryWord);
@@ -2804,10 +2822,25 @@ try {
 
     // Rabisco: o painel mostra o desenho e nunca a palavra. O aparelho é conferido nos dois papéis:
     // o que o sorteio não der é posto no estado.
+    hold();
     await play('draw');
+    await stage('draw-choosing');
+    const isArtist = bots[0].room.game.artistId === 'p1';
+    const longWords = ['guarda-chuva', 'máquina de lavar', 'montanha-russa'];
+    if (isArtist) {
+      await tap(t.drawSkip(2));
+      await tap(t.drawSkip(1));
+      await press('.choice');
+    } else {
+      // O sorteio não deu este papel: serve para conferir a tela de quem escolhe.
+      const game = { ...bots[0].room.game, artistId: 'p1', choices: longWords };
+      await show(device, { ...bots[0].room, you: 'p1', game });
+      await device.waitFor(`document.querySelectorAll('.choice').length === 3`);
+      await stage('draw-choosing');
+    }
+    release();
     await stage('draw-drawing');
     const { game: drawGame } = bots[0].room;
-    const isArtist = drawGame.artistId === 'p1';
     const drawnWord = isArtist
       ? await device.evaluate(`document.querySelector('.word').textContent`)
       : bots.find((bot) => bot.room.you === drawGame.artistId).room.game.word;
@@ -2848,6 +2881,32 @@ try {
       'the word leaked to the panel',
     );
     await stage('draw-drawing');
+    const drawers = drawGame.players;
+    const guessed = {
+      ...drawGame,
+      misses: drawers.map((playerId, index) => ({
+        playerId,
+        text: index % 3 ? 'um palpite bem comprido' : null,
+        isClose: index % 3 === 0,
+      })),
+      past: drawers.slice(0, 5).map((playerId, index) => ({
+        playerId,
+        word: longWords[index % 3],
+        solved: index,
+        guessers: drawers.length - 1,
+      })),
+    };
+    await showBoth({ ...guessed, solved: drawers.slice(1, 4), word: null }, {});
+    await stage('draw-drawing', undefined, 'draw-history');
+    for (const count of [2, 4, drawers.length - 2]) {
+      await showBoth({ ...guessed, solved: drawers.slice(1, 1 + count), word: null }, {});
+      await stage('draw-drawing', undefined, `draw-history-${count}`);
+    }
+    const entries = drawers.map((playerId) => ({ playerId, points: 150, timeMs: 9_000 }));
+    await showBoth({ ...guessed, phase: 'reveal', word: 'máquina de lavar', entries }, {});
+    await stage('draw-reveal', undefined, 'draw-reveal-history');
+    // O painel volta ao desenho sem depender de uma atualização do servidor.
+    await showBoth({ ...guessed, word: null }, {});
     await device.evaluate(
       `window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(
         JSON.stringify({
@@ -2856,8 +2915,8 @@ try {
             ...bots[0].room,
             you: 'p1',
             game: isArtist
-              ? { ...drawGame, artistId: 'p2', word: null, strokes: [] }
-              : { ...drawGame, artistId: 'p1', word: 'guarda-chuva', strokes: [] },
+              ? { ...guessed, artistId: 'p2', word: null, strokes: [] }
+              : { ...guessed, artistId: 'p1', word: 'guarda-chuva', strokes: [] },
           },
         }),
       )} }))`,

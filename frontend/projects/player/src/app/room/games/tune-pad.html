@@ -1,7 +1,7 @@
 @let t = i18n.text();
 <p class="lead">
   {{ t.games.tune.name }} {{ game().round }}/{{ game().rounds }} ·
-  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" (ending)="sendClue()" /> s
 </p>
 @if (game().clue) {
   <p class="secret">{{ game().clue }}</p>

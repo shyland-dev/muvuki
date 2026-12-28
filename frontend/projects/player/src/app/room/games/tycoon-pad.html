@@ -25,7 +25,6 @@
               type="button"
               class="option"
               [attr.aria-pressed]="game().yourPick === $index"
-              [disabled]="game().yourPick !== null && game().yourPick !== $index"
               (click)="choose($index)"
             >
               <strong>{{ choice.steps }}</strong>

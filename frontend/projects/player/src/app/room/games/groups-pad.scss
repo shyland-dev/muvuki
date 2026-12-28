@@ -14,6 +14,21 @@
   padding-left: calc(var(--shy-responsive-unit) * 3);
   font-weight: 600;
 }
+.tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+
+  .option {
+    text-align: center;
+  }
+}
+.tries p {
+  margin-top: calc(var(--shy-responsive-unit) * 2);
+  margin-bottom: 0;
+  color: var(--shy-color-text-muted);
+  overflow-wrap: anywhere;
+}
 .option[aria-pressed='true'] {
   background-color: var(--shy-color-primary);
   color: var(--shy-color-on-primary);

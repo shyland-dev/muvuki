@@ -53,7 +53,7 @@ export class TalesGame extends Game {
     } else if (action.type === 'choose' && this.phase === 'voting' && !isTeller) {
       const card = this.table[action.option];
       if (card === undefined || card === this.played.get(playerId)) return;
-      if (this.choices.has(playerId)) return;
+      if (this.choices.get(playerId) === action.option) return;
       this.choices.set(playerId, action.option);
       this.register(playerId, now);
       this.settle(now);

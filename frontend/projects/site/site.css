@@ -431,6 +431,18 @@ article {
 .facts dd {
   font-weight: 600;
 }
+.version p {
+  color: var(--shy-color-text-muted);
+}
+.version strong {
+  margin-right: calc(var(--shy-responsive-unit) * 4);
+  color: var(--shy-color-primary-text);
+}
+.version ul {
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  padding-left: calc(var(--shy-responsive-unit) * 11);
+}
 .closing {
   row-gap: calc(var(--shy-responsive-unit) * 12);
   text-align: center;

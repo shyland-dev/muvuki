@@ -51,6 +51,7 @@ export interface Profile {
  */
 export class Profiles {
   private readonly db: DatabaseSync;
+  private readonly pruning: NodeJS.Timeout;
   private readonly cache = new Map<
     RankingPeriod,
     { readonly until: number; readonly entries: readonly RankingEntry[] }
@@ -83,7 +84,13 @@ export class Profiles {
         PRIMARY KEY (profile_id, day)
       ) STRICT, WITHOUT ROWID;
     `);
-    this.db.prepare('DELETE FROM profiles WHERE seen_at < ?').run(Date.now() - KEEP_MS);
+    this.prune();
+    this.pruning = setInterval(() => this.prune(), 24 * HOUR_MS).unref();
+  }
+
+  /** Apaga os perfis parados há tempo demais. Todo dia, porque o servidor pode passar meses sem reiniciar. */
+  prune(now = Date.now()): void {
+    this.db.prepare('DELETE FROM profiles WHERE seen_at < ?').run(now - KEEP_MS);
   }
 
   /** O perfil desta chave, criado no primeiro uso. Nulo com perfis demais vindos do mesmo endereço. */
@@ -192,6 +199,7 @@ export class Profiles {
   }
 
   close(): void {
+    clearInterval(this.pruning);
     this.db.close();
   }
 

@@ -22,13 +22,15 @@
   }
 } @else {
   <h1 class="headline">{{ game().yourPick === null ? t.uniqueAsk : t.waitingOthers }}</h1>
+  @if (game().yourPick !== null) {
+    <p class="lead">{{ t.canChange }}</p>
+  }
   <div class="numbers">
     @for (number of numbers(); track number) {
       <button
         type="button"
         class="option"
         [attr.aria-pressed]="game().yourPick === number"
-        [disabled]="game().yourPick !== null && game().yourPick !== number"
         (click)="choose(number)"
       >
         {{ number }}

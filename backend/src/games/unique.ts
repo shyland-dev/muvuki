@@ -23,7 +23,6 @@ export class UniqueGame extends Game {
   override act(playerId: string, action: GameAction, now: number): void {
     if (action.type !== 'choose' || this.phase !== 'choosing') return;
     if (action.round !== this.round + 1 || action.option < 1 || action.option > this.max) return;
-    if (this.choices.has(playerId)) return;
     this.choices.set(playerId, action.option);
     this.settle(now);
   }

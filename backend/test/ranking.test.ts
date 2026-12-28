@@ -94,6 +94,13 @@ test('the ranking has a daily limit, a month and all time', () => {
   add(ana!, 10, now);
   assert.ok(!JSON.stringify(profiles.ranking('all', now)).includes('Ana'));
   assert.equal(profiles.remove(keyOf('a')), false);
+
+  // Um ano sem uso, e o perfil some, mesmo sem reiniciar o servidor.
+  const year = 365 * 24 * 3_600_000;
+  profiles.prune(now + year - 1000);
+  assert.ok(profiles.own(keyOf('b'), now));
+  profiles.prune(now + 2 * year);
+  assert.equal(profiles.own(keyOf('b'), now), null);
   profiles.close();
 });
 

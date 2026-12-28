@@ -3,8 +3,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { GAME_IDS } from '@muvuki/shared';
 import { GAME_PAGES } from '../projects/site/games.mjs';
+import { CHANGELOG } from '../projects/site/changelog.mjs';
 import { SITE } from '../projects/site/texts.mjs';
 import { ORIGIN, renderSite } from '../projects/site/pages.mjs';
+import { renderChangelog } from './changelog.mjs';
 
 const site = renderSite();
 const pages = [...site].filter(([path]) => path.endsWith('.html') && path !== '404.html');
@@ -13,7 +15,7 @@ const urlOf = (path) =>
 
 test('every game has its page in every language', () => {
   assert.deepEqual(Object.keys(GAME_PAGES).sort(), [...GAME_IDS].sort());
-  assert.equal(pages.length, 3 * (GAME_IDS.length + 1));
+  assert.equal(pages.length, 3 * (GAME_IDS.length + 2));
 });
 
 // Regra do projeto: o README e o site mostram sempre todos os jogos. O site sai de `GAMES`; o README, do comando abaixo.
@@ -25,6 +27,23 @@ test('the README lists every game: run npm run build:showcase -w frontend', () =
     rows.map(([, id, name]) => `${id}: ${name}`).sort(),
     GAME_IDS.map((id) => `${id}: ${SITE.pt.app.games[id].name}`).sort(),
   );
+});
+
+test('CHANGELOG.md is up to date: run npm run build:changelog -w frontend', () => {
+  const file = readFileSync(new URL('../../CHANGELOG.md', import.meta.url), 'utf8');
+  assert.equal(file.replaceAll('\r\n', '\n'), renderChangelog());
+  const numbers = CHANGELOG.map(({ version }) => Number(/^v0\.(\d+)$/.exec(version)?.[1]));
+  assert.deepEqual(
+    numbers,
+    [...new Set(numbers)].sort((a, b) => b - a),
+  );
+  for (const { date, title, changes } of CHANGELOG) {
+    assert.match(date, /^\d{4}-\d\d-\d\d$/);
+    for (const texts of [title, ...changes]) {
+      assert.equal(texts.length, Object.keys(SITE).length);
+      assert.ok(texts.every(Boolean));
+    }
+  }
 });
 
 test('every page has its own title and description, and is in the sitemap', () => {

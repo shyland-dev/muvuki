@@ -22,6 +22,52 @@
   aspect-ratio: 10 / 7;
 }
 
-.misses span {
-  margin-right: calc(var(--shy-responsive-unit) * 6);
+.choice {
+  font-size: calc(var(--shy-responsive-unit) * 15);
+  font-weight: 700;
+  text-align: center;
+}
+
+.close {
+  color: var(--muvuki-accent-400);
+  font-weight: 700;
+}
+
+/* Os palpites de todos continuam à vista depois do acerto e no fim da rodada. */
+.guesses {
+  h2 {
+    margin-top: 0;
+    margin-bottom: calc(var(--shy-responsive-unit) * 2);
+    color: var(--shy-color-text-muted);
+    font-size: 80%;
+    font-weight: 600;
+  }
+
+  ul {
+    display: grid;
+    row-gap: calc(var(--shy-responsive-unit) * 2);
+    max-height: calc(var(--shy-responsive-unit) * 90);
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 0;
+    overflow-y: auto;
+    list-style-type: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: calc(var(--shy-responsive-unit) * 4);
+    color: var(--shy-color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .yours {
+    color: var(--shy-color-text);
+  }
+
+  strong {
+    color: var(--muvuki-accent-400);
+  }
 }

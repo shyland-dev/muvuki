@@ -600,6 +600,11 @@ test('choice games: right answers score by arrival and stay hidden until the rev
   act(bia, { type: 'choose', round, option });
   assert.equal(gameOf(ana, 'choice').result, null);
   assert.equal(gameOf(ana, 'choice').yourChoice, null);
+  // Dá para trocar a resposta enquanto alguém ainda pensa. Quem troca vai para o fim da fila.
+  const other = (option + 1) % 4;
+  act(bia, { type: 'choose', round, option: other });
+  assert.equal(gameOf(bia, 'choice').yourChoice, other);
+  act(bia, { type: 'choose', round, option });
   act(ana, { type: 'choose', round, option });
   assert.deepEqual(
     gameOf(screen, 'choice').result!.entries.map((entry) => [entry.playerId, entry.points]),
@@ -608,6 +613,7 @@ test('choice games: right answers score by arrival and stay hidden until the rev
       [ana.room.you, 125],
     ],
   );
+  assert.ok(gameOf(screen, 'choice').result!.entries.every(({ streak }) => streak === 1));
 });
 
 test('every game that allows it runs solo to the end without any input', () => {
@@ -849,7 +855,22 @@ test('draw: only the artist sees the word, strokes go to the screens and right g
   const { artistId } = view(screen);
   const artist = players.find((player) => player.room.you === artistId)!;
   const [first, second] = players.filter((player) => player !== artist) as [FakePeer, FakePeer];
+  // Antes de desenhar, a pessoa escolhe entre três palavras, e pode trocar as três.
+  assert.equal(view(artist).phase, 'choosing');
+  assert.equal(view(artist).choices.length, 3);
+  assert.deepEqual([view(screen).choices, view(first).choices], [[], []]);
+  const offered = view(artist).choices;
+  act(first, { type: 'choose', round: 1, option: 0 });
+  act(artist, { type: 'choose', round: 1, option: 3 });
+  assert.ok(view(artist).choices.every((word) => !offered.includes(word)));
+  act(artist, { type: 'choose', round: 1, option: 3 });
+  assert.equal(view(screen).skips, 0);
+  const last = view(artist).choices;
+  act(artist, { type: 'choose', round: 1, option: 3 });
+  assert.deepEqual(view(artist).choices, last);
+  act(artist, { type: 'choose', round: 1, option: 1 });
   const word = view(artist).word!;
+  assert.equal(word, last[1]);
   assert.ok(DRAW_WORDS.some((names) => names.pt[0] === word));
   assert.deepEqual([view(screen).word, view(first).word], [null, null]);
   assert.equal(view(screen).blanks.length, word.length);
@@ -869,12 +890,14 @@ test('draw: only the artist sees the word, strokes go to the screens and right g
   act(first, { type: 'word', word: 'xilofone' });
   assert.deepEqual(view(screen).strokes, [{ ...stroke, points: [10, 10, 20, 20, 30, 30] }]);
   assert.deepEqual(view(first).strokes, []);
-  assert.deepEqual(view(screen).misses, [{ playerId: first.room.you, text: 'xilofone' }]);
+  assert.deepEqual(view(screen).misses, [
+    { playerId: first.room.you, text: 'xilofone', isClose: false },
+  ]);
   assert.deepEqual(view(screen).solved, []);
   mock.timers.tick(1_000);
   act(first, { type: 'word', word: ` ${word.toUpperCase()}!` });
   assert.deepEqual(view(second).solved, [first.room.you]);
-  assert.equal(view(second).word, null);
+  assert.deepEqual([view(first).word, view(second).word], [word, null]);
   act(artist, { type: 'stroke.undo' });
   assert.deepEqual(view(screen).strokes, []);
   mock.timers.tick(view(screen).remainingMs!);
@@ -889,6 +912,41 @@ test('draw: only the artist sees the word, strokes go to the screens and right g
   mock.timers.tick(view(screen).remainingMs!);
   assert.notEqual(view(screen).artistId, artistId);
   assert.deepEqual([view(screen).round, view(screen).strokes.length], [2, 0]);
+  // A palavra que já saiu continua à vista.
+  assert.deepEqual(view(second).past, [{ playerId: artistId, word, solved: 1, guessers: 2 }]);
+  // Sem escolha no tempo, vale a primeira.
+  const next = players.find((player) => player.room.you === view(screen).artistId)!;
+  const [fallback] = view(next).choices;
+  mock.timers.tick(view(screen).remainingMs!);
+  assert.deepEqual([view(next).phase, view(next).word], ['drawing', fallback]);
+});
+
+test('draw: a close guess stays between the guesser and who knows the word, and letters show up', () => {
+  const players = ['Ana', 'Bia', 'Caio'].map(join);
+  play('draw', players);
+  const view = (peer: FakePeer) => gameOf(peer, 'draw');
+  const artist = players.find((player) => player.room.you === view(screen).artistId)!;
+  const [first, second] = players.filter((player) => player !== artist) as [FakePeer, FakePeer];
+  const letters = (text: string) => text.replace(/[^\p{L}\p{N}]/gu, '').length;
+  while (letters(view(artist).choices[0]!) < 5 && view(artist).skips)
+    act(artist, { type: 'choose', round: 1, option: 3 });
+  const longest = [...view(artist).choices].sort((a, b) => letters(b) - letters(a))[0]!;
+  act(artist, { type: 'choose', round: 1, option: view(artist).choices.indexOf(longest) });
+  const word = view(artist).word!;
+  assert.ok(letters(word) >= 4);
+  const close = `${word}x`;
+  act(first, { type: 'word', word: close });
+  const texts = [screen, first, second, artist].map((peer) => view(peer).misses[0]!.text);
+  assert.deepEqual(texts, [null, close, null, close]);
+  assert.ok(view(screen).misses[0]!.isClose);
+  // Na metade do tempo aparece uma letra, sem mexer no relógio.
+  const shown = () => letters(view(second).blanks);
+  assert.equal(shown(), 0);
+  const total = view(screen).remainingMs!;
+  mock.timers.tick(total / 2);
+  assert.equal(view(screen).phase, 'drawing');
+  assert.equal(view(screen).remainingMs, total / 2);
+  assert.equal(shown(), 1);
 });
 
 test('friends: each question is answered by the others, and being known pays', () => {
@@ -2546,6 +2604,7 @@ test('sala sem painel: o dono cria, joga e os aparelhos recebem o que ficaria ne
   const artist = all.find((peer) => peer.room.you === (game as DrawView).artistId)!;
   const others = all.filter((peer) => peer !== artist);
   const stroke = { color: 0, wide: false, points: [1, 1, 9, 9] };
+  artist.say({ type: 'game.action', action: { type: 'choose', round: 1, option: 0 } });
   artist.say({ type: 'game.action', action: { type: 'stroke', round: 1, isNew: true, stroke } });
   assert.notEqual(artist.log.at(-1)!.type, 'stroke');
   for (const peer of others) {
@@ -2712,6 +2771,8 @@ test('groups: every board has one answer, and only the owner sees the groups fou
     act(player, { type: 'cells', round: 1, values });
   send(bia, [...answer[0]!.slice(1), answer[1]![0]!]);
   assert.equal(gameOf(bia, 'groups').yourLast, 'near');
+  assert.equal(gameOf(bia, 'groups').yourTries.length, 1);
+  assert.deepEqual(gameOf(ana, 'groups').yourTries, []);
   send(ana, answer[0]!);
   assert.equal(gameOf(ana, 'groups').yourFound.length, 1);
   assert.equal(gameOf(bia, 'groups').yourFound.length, 0);
@@ -4001,6 +4062,7 @@ test('hearts: follow the suit, hearts wait to be broken and the round is played 
     playOut(game, context.players, () => {
       const view = checkCards(game) as HeartsView;
       assert.ok(view.trick.length <= count);
+      if (view.lastTrick) assert.equal(view.lastTrick.cards.length, count);
       if (view.phase === 'reveal') assert.ok(view.seats.every(({ cards }) => cards === 0));
     });
     assert.equal(game.history.length, 2);

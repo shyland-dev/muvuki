@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Countdown, I18n, PlayerChip, RoomSocket } from '@muvuki/client';
+import { Countdown, I18n, PlayerChip, RoomSocket, resetOn } from '@muvuki/client';
 import { LIMITS, type BluffView } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 
@@ -54,10 +54,23 @@ export class BluffPad {
     return this.game().result?.entries.find((entry) => entry.playerId === you) ?? null;
   });
 
+  /** Trocando um texto já enviado. */
+  protected readonly editing = resetOn(
+    () => `${this.game().round}-${this.game().yourLie}`,
+    () => false,
+  );
+
+  protected edit(): void {
+    this.lie.set(this.game().yourLie ?? '');
+    this.editing.set(true);
+  }
+
   protected send(): void {
+    if (this.game().phase !== 'writing') return;
     const text = this.lie().trim();
     if (!text) return;
     this.socket.act({ type: 'lie', text });
+    this.editing.set(false);
     this.lie.set('');
   }
 

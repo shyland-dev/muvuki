@@ -1,7 +1,7 @@
 @let t = i18n.text();
 <p class="lead">
   {{ t.games.draw.name }} {{ game().round }}/{{ game().rounds }} ·
-  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" (ending)="send()" /> s
 </p>
 @if (entry(); as entry) {
   <p class="lead">{{ t.wordWas }}</p>
@@ -10,22 +10,39 @@
     <mv-drawing class="paper" [strokes]="game().strokes" />
   }
   <p class="secret">{{ t.points(entry.points) }}</p>
+} @else if (game().phase === 'choosing') {
+  @if (isArtist()) {
+    <h1 class="headline">{{ t.drawChoose }}</h1>
+    <div class="stack">
+      @for (word of game().choices; track word) {
+        <button type="button" class="option choice" (click)="choose($index)">{{ word }}</button>
+      }
+    </div>
+    @if (game().skips) {
+      <button
+        shyButton
+        type="button"
+        variant="outline"
+        size="lg"
+        block
+        class="skip"
+        (click)="choose(game().choices.length)"
+      >
+        {{ t.drawSkip(game().skips) }}
+      </button>
+    }
+  } @else {
+    <h1 class="headline"><mv-player [playerId]="game().artistId" /> {{ t.drawChoosing }}</h1>
+  }
 } @else if (isArtist()) {
   <h1 class="headline word">{{ game().word }}</h1>
   <app-sketch-pad [round]="game().round" [saved]="game().strokes" />
   <p class="lead">{{ t.drawRule }}</p>
 } @else {
   <p class="lead">{{ t.drawingNow }} <mv-player [playerId]="game().artistId" /></p>
-  <h1 class="headline word blanks">{{ game().blanks }}</h1>
+  <h1 class="headline word" [class.blanks]="!game().word">{{ game().word ?? game().blanks }}</h1>
   @if (!socket.hasScreen()) {
     <mv-drawing class="paper" [strokes]="game().strokes" />
-    @if (game().misses.length) {
-      <p class="lead misses">
-        @for (miss of game().misses.slice(0, 3); track $index) {
-          <span><mv-player mini [playerId]="miss.playerId" /> {{ miss.text }}</span>
-        }
-      </p>
-    }
   }
   @if (isSolved()) {
     <p class="secret">{{ t.gotItRight }}</p>
@@ -46,5 +63,29 @@
         {{ t.send }}
       </button>
     </form>
+    @if (lastMiss(); as miss) {
+      <p class="lead" [class.close]="miss.isClose" role="status">
+        {{ miss.isClose ? t.drawCloseYou : t.drawMissYou }}
+      </p>
+    }
   }
 }
+@if (game().misses.length) {
+  <section class="guesses">
+    <h2>{{ t.drawGuesses }}</h2>
+    <ul>
+      @for (miss of game().misses; track $index) {
+        <li [class.yours]="miss.playerId === you()">
+          <mv-player mini [playerId]="miss.playerId" />
+          <span>
+            {{ miss.text }}
+            @if (miss.isClose) {
+              <strong>{{ t.drawClose }}</strong>
+            }
+          </span>
+        </li>
+      }
+    </ul>
+  </section>
+}
+<mv-word-history [past]="game().past" />

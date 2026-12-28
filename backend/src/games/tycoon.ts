@@ -54,8 +54,7 @@ export class TycoonGame extends Game {
 
   override act(playerId: string, action: GameAction, now: number): void {
     if (action.type !== 'choose' || action.round !== this.step || action.option > 1) return;
-    if (this.phase === 'choosing' && !this.picks.has(playerId))
-      this.picks.set(playerId, action.option);
+    if (this.phase === 'choosing') this.picks.set(playerId, action.option);
     else if (this.phase === 'buying' && this.offers.has(playerId) && !this.answers.has(playerId))
       this.answers.set(playerId, action.option === 1);
     else return;

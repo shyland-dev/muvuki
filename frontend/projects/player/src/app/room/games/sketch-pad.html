@@ -26,5 +26,7 @@
     {{ t.wideStroke }}
   </button>
   <button type="button" class="option" (click)="undo()">{{ t.undo }}</button>
-  <button type="button" class="option" (click)="clear()">{{ t.clearAll }}</button>
+  <button type="button" class="option" (click)="clear()">
+    {{ confirm.armed() ? t.tapAgain : t.clearAll }}
+  </button>
 </div>
