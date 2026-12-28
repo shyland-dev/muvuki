@@ -27,6 +27,8 @@ export class ChoiceGame extends Game {
   private phase: ChoiceView['phase'] = 'answering';
   private readonly choices = new Map<string, number>();
   private readonly bets = new Map<string, number>();
+  /** Respostas certas seguidas de cada um. */
+  private readonly streaks = new Map<string, number>();
   private result: ChoiceView['result'] = null;
 
   constructor(context: GameContext, now: number, config: ChoiceConfig) {
@@ -37,11 +39,14 @@ export class ChoiceGame extends Game {
   }
 
   override act(playerId: string, action: GameAction, now: number): void {
-    if (action.type !== 'choose' || this.phase !== 'answering' || this.choices.has(playerId))
-      return;
+    if (action.type !== 'choose' || this.phase !== 'answering') return;
     if (action.round !== this.index + 1 || action.option >= this.round.options.length) return;
+    // O mesmo toque duas vezes não tira ninguém do lugar na fila.
+    const bet = action.bet ?? 0;
+    if (this.choices.get(playerId) === action.option && (this.bets.get(playerId) ?? bet) === bet)
+      return;
     this.choices.set(playerId, action.option);
-    if (this.config.hasBets) this.bets.set(playerId, action.bet ?? 0);
+    if (this.config.hasBets) this.bets.set(playerId, bet);
     this.register(playerId, now);
     this.settle(now);
   }
@@ -132,7 +137,10 @@ export class ChoiceGame extends Game {
           : { wrong },
       );
       const choice = this.choices.get(playerId) ?? null;
-      return { playerId, choice, bet, timeMs: this.timeOf(playerId), points };
+      const streak =
+        this.round.correct && isRight(playerId) ? (this.streaks.get(playerId) ?? 0) + 1 : 0;
+      this.streaks.set(playerId, streak);
+      return { playerId, choice, bet, timeMs: this.timeOf(playerId), points, streak };
     });
     return { correct, entries: entries.sort((a, b) => b.points - a.points) };
   }

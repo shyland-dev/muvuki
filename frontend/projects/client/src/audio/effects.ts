@@ -44,6 +44,12 @@ export const EFFECTS: Readonly<Record<Cue, readonly Voice[]>> = {
     { noise: 300, seconds: 1.1, volume: 0.9 },
     { noise: 1_400, seconds: 0.35, volume: 0.4 },
   ],
+  close: run([76, 79, 78], 0.09, 0.3, 0.24, 'triangle'),
+  hint: run([84, 91], 0.12, 0.6, 0.18),
+  skip: [{ note: 64, slideTo: 76, seconds: 0.18, volume: 0.2 }],
+  streak: run([79, 84, 88, 91, 96], 0.06, 0.35, 0.18, 'triangle'),
+  react: [{ note: 69, slideTo: 81, seconds: 0.12, volume: 0.2 }],
+  chat: run([88, 84], 0.08, 0.16, 0.14),
   fanfare: [
     ...run([67, 67, 72], 0.14, 0.25, 0.26, 'triangle'),
     ...chord([72, 76, 79, 84], 0.46, 1.6, 0.15),

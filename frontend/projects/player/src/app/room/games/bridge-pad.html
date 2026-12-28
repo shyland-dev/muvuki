@@ -21,7 +21,6 @@
           type="button"
           class="option"
           [attr.aria-pressed]="game().yourChoice === $index"
-          [disabled]="game().yourChoice !== null && game().yourChoice !== $index"
           (click)="choose($index)"
         >
           {{ label }}
@@ -32,7 +31,7 @@
       type="button"
       class="option"
       [attr.aria-pressed]="game().yourChoice === 2"
-      [disabled]="!walker.waits || (game().yourChoice !== null && game().yourChoice !== 2)"
+      [disabled]="!walker.waits"
       (click)="choose(2)"
     >
       {{ t.bridgeWait(walker.waits) }}

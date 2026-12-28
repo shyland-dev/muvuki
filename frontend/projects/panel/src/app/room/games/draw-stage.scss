@@ -31,6 +31,20 @@
   letter-spacing: calc(var(--shy-responsive-unit) * 5);
 }
 
+.choosing {
+  text-transform: none;
+}
+
+.close {
+  color: var(--muvuki-accent-400);
+}
+
+.past {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 10);
+
+  font-size: calc(var(--shy-responsive-unit) * 9);
+}
+
 .list,
 .misses {
   --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 13);

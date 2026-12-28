@@ -40,15 +40,8 @@
       {{ options.call ? t.pokerCall(options.call) : t.pokerCheck }}
     </button>
     @if (options.call) {
-      <button
-        shyButton
-        type="button"
-        variant="outline"
-        size="lg"
-        block
-        (click)="choose(moves.fold)"
-      >
-        {{ t.pokerFold }}
+      <button shyButton type="button" variant="outline" size="lg" block (click)="risk(moves.fold)">
+        {{ isArmed(moves.fold) ? t.tapAgain : t.pokerFold }}
       </button>
     }
     @for (to of options.raises; track to) {
@@ -58,9 +51,15 @@
         variant="outline"
         size="lg"
         block
-        (click)="choose(moves.raise + $index)"
+        (click)="to === options.max ? risk(moves.raise + $index) : choose(moves.raise + $index)"
       >
-        {{ to === options.max ? t.pokerAllIn(to) : t.pokerRaise(to) }}
+        {{
+          isArmed(moves.raise + $index)
+            ? t.tapAgain
+            : to === options.max
+              ? t.pokerAllIn(to)
+              : t.pokerRaise(to)
+        }}
       </button>
     }
   </div>

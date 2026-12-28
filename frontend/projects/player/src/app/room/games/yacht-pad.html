@@ -43,7 +43,7 @@
           [disabled]="line !== null || !canPlay()"
           (click)="score($index)"
         >
-          <span>{{ t.yachtLines[$index] }}</span>
+          <span>{{ confirm.armed() === '' + $index ? t.tapAgain : t.yachtLines[$index] }}</span>
           <strong>{{ line ?? (canPlay() ? yours.worth[$index] : '–') }}</strong>
         </button>
       }

@@ -6,7 +6,15 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { Countdown, Die, I18n, PlayerChip, RoomSocket, YachtTable } from '@muvuki/client';
+import {
+  ConfirmTap,
+  Countdown,
+  Die,
+  I18n,
+  PlayerChip,
+  RoomSocket,
+  YachtTable,
+} from '@muvuki/client';
 import { YACHT, type YachtView } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 
@@ -48,7 +56,11 @@ export class YachtPad {
     this.act(this.held());
   }
 
+  protected readonly confirm = new ConfirmTap();
+
+  /** Zerar uma linha pede dois toques. */
   protected score(line: number): void {
+    if (!this.game().yours!.worth[line] && !this.confirm.tap(`${line}`)) return;
     this.act(YACHT.score + line);
   }
 

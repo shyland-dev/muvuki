@@ -28,9 +28,12 @@
       </li>
     }
   </ol>
-} @else if (game().yourGuess !== null) {
+} @else if (game().yourGuess !== null && !editing()) {
   <p class="secret">{{ i18n.number(game().yourGuess!) }}</p>
   <p class="lead">{{ t.guessSent }}</p>
+  <button shyButton type="button" variant="outline" size="lg" block (click)="editing.set(true)">
+    {{ t.changeAnswer }}
+  </button>
 } @else {
   <form class="stack" (ngSubmit)="send()">
     <shy-form-field [label]="t.guessField">

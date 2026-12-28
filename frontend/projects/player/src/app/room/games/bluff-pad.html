@@ -33,16 +33,16 @@
     }
     <p class="lead">{{ text().legend }}</p>
   } @else {
-    <p class="lead">{{ game().yourChoice === null ? text().vote : t.answerSent }}</p>
+    <p class="lead">
+      {{ game().yourChoice === null ? text().vote : t.answerSent + ' ' + t.canChange }}
+    </p>
   }
   <div class="stack choices">
     @for (option of game().options; track option; let index = $index) {
       <button
         type="button"
         class="option"
-        [disabled]="
-          game().yourChoice !== null || game().yourOption === index || game().result !== null
-        "
+        [disabled]="game().yourOption === index || game().result !== null"
         [attr.aria-pressed]="game().yourChoice === index"
         [class.right]="game().result?.right?.includes(index)"
         (click)="choose(index)"

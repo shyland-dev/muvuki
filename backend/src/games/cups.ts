@@ -25,8 +25,8 @@ export class CupsGame extends Game {
 
   override act(playerId: string, action: GameAction, now: number): void {
     if (action.type !== 'choose' || action.round !== this.round + 1) return;
-    if (this.phase !== 'choosing' || action.option >= this.cups || this.choices.has(playerId))
-      return;
+    if (this.phase !== 'choosing' || action.option >= this.cups) return;
+    if (this.choices.get(playerId) === action.option) return;
     this.choices.set(playerId, action.option);
     this.register(playerId, now);
     this.settle(now);

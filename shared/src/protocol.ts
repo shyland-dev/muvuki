@@ -1364,6 +1364,8 @@ export interface ChoiceView extends GameViewBase {
     readonly entries: readonly (TimedEntry & {
       readonly choice: number | null;
       readonly bet: number | null;
+      /** Quantas respostas certas seguidas. Zero nos jogos de opinião. */
+      readonly streak: number;
     })[];
   } | null;
 }
@@ -1685,6 +1687,11 @@ export interface HeartsView extends CardTableBase {
   readonly phase: 'playing' | 'trick' | 'reveal';
   readonly trick: readonly { readonly playerId: string; readonly card: SuitCard }[];
   readonly takerId: string | null;
+  /** A vaza anterior, para quem perdeu o que saiu. */
+  readonly lastTrick: {
+    readonly takerId: string;
+    readonly cards: readonly { readonly playerId: string; readonly card: SuitCard }[];
+  } | null;
   /** As cartas que podem sair agora. Vazia fora da vez. */
   readonly options: readonly number[];
 }
@@ -1756,6 +1763,7 @@ export interface BidsView extends CardTableBase {
   readonly bids: readonly { readonly playerId: string; readonly bid: number | null }[];
   readonly trick: HeartsView['trick'];
   readonly takerId: string | null;
+  readonly lastTrick: HeartsView['lastTrick'];
   readonly options: readonly number[];
 }
 
@@ -2117,20 +2125,39 @@ export interface BombView extends GameViewBase {
 
 export interface DrawView extends GameViewBase {
   readonly id: 'draw';
-  readonly phase: 'drawing' | 'reveal';
+  /** `choosing`: quem vai desenhar escolhe a palavra com `choose`. O número depois da última pede outras. */
+  readonly phase: 'choosing' | 'drawing' | 'reveal';
   readonly round: number;
   readonly rounds: number;
   readonly artistId: string;
-  /** Só quem desenha recebe, até o fim da rodada. */
+  /** Só quem vai desenhar recebe. Vazia fora da escolha. */
+  readonly choices: readonly string[];
+  /** Quantas vezes ainda dá para pedir outras palavras. */
+  readonly skips: number;
+  /** Até o fim da rodada, só para quem desenha e para quem já acertou. */
   readonly word: string | null;
-  /** A palavra com um traço no lugar de cada letra. */
+  /** A palavra com um traço no lugar de cada letra ainda escondida. Vazia durante a escolha. */
   readonly blanks: string;
   /** Só para o painel e para quem desenha. Sem painel, para todos. */
   readonly strokes: readonly Stroke[];
   /** Quem acertou, na ordem. */
   readonly solved: readonly string[];
-  /** Os últimos palpites errados, do mais recente para o mais antigo. */
-  readonly misses: readonly { readonly playerId: string; readonly text: string }[];
+  /**
+   * Os últimos palpites errados, do mais recente para o mais antigo. O texto de um quase acerto só vai para
+   * quem o mandou e para quem já sabe a palavra.
+   */
+  readonly misses: readonly {
+    readonly playerId: string;
+    readonly text: string | null;
+    readonly isClose: boolean;
+  }[];
+  /** As palavras das rodadas encerradas, da mais recente para a mais antiga. */
+  readonly past: readonly {
+    readonly playerId: string;
+    readonly word: string;
+    readonly solved: number;
+    readonly guessers: number;
+  }[];
   readonly entries: readonly TimedEntry[] | null;
 }
 
@@ -3387,6 +3414,8 @@ export interface GroupsView extends GameViewBase {
   readonly yourFound: readonly WordGroup[];
   /** A última tentativa errada. `near`: três das quatro eram do mesmo grupo. */
   readonly yourLast: 'near' | 'wrong' | null;
+  /** As tentativas erradas, em índices das palavras. */
+  readonly yourTries: readonly (readonly number[])[];
   readonly solution: readonly WordGroup[] | null;
 }
 

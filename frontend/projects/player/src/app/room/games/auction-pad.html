@@ -41,8 +41,11 @@
       }
     </p>
   }
-  @if (game().yourBid !== null) {
+  @if (game().yourBid !== null && !editing()) {
     <h1 class="headline">{{ t.auctionSent(game().yourBid!) }}</h1>
+    <button shyButton type="button" variant="outline" size="lg" block (click)="editing.set(true)">
+      {{ t.changeAnswer }}
+    </button>
   } @else {
     <h1 class="headline">{{ t.auctionMoney(money()) }}</h1>
     <p class="bid">{{ bid() }}</p>

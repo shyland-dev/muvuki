@@ -21,10 +21,16 @@ export class GroupsPad {
   protected readonly isPlaying = computed(
     () => this.game().phase === 'playing' && this.board()!.found < 4 && this.board()!.lives > 0,
   );
+  /** A ordem das palavras neste aparelho. */
+  private readonly order = resetOn<readonly number[]>(
+    () => this.game().round,
+    () => [...this.game().words.keys()],
+  );
   protected readonly left = computed(() => {
     const found = this.game().yourFound.flatMap(({ cells }) => cells);
-    return this.game().words.flatMap((word, cell) =>
-      found.includes(cell) ? [] : [{ word, cell }],
+    const { words } = this.game();
+    return this.order().flatMap((cell) =>
+      found.includes(cell) ? [] : [{ word: words[cell]!, cell }],
     );
   });
   /** Continua depois de um erro, para trocar só uma palavra. */
@@ -32,6 +38,23 @@ export class GroupsPad {
     () => `${this.game().round}-${this.game().yourFound.length}`,
     () => [],
   );
+
+  protected readonly wasTried = computed(() => {
+    const key = [...this.chosen()].sort((a, b) => a - b).join();
+    return this.game().yourTries.some((cells) => cells.join() === key);
+  });
+  protected readonly tries = computed(() =>
+    this.game().yourTries.map((cells) => cells.map((cell) => this.game().words[cell]).join(' · ')),
+  );
+
+  protected shuffle(): void {
+    this.order.update((order) =>
+      order
+        .map((cell) => ({ cell, at: Math.random() }))
+        .sort((a, b) => a.at - b.at)
+        .map(({ cell }) => cell),
+    );
+  }
 
   protected toggle(cell: number): void {
     if (this.chosen().includes(cell))

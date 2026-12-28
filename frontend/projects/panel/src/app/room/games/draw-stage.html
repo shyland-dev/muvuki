@@ -11,6 +11,8 @@
   <div class="side">
     @if (game().word; as word) {
       <h1 class="word">{{ word }}</h1>
+    } @else if (game().phase === 'choosing') {
+      <h1 class="word choosing"><mv-player [playerId]="game().artistId" /> {{ t.drawChoosing }}</h1>
     } @else {
       <h1 class="word blanks">{{ game().blanks }}</h1>
     }
@@ -23,7 +25,7 @@
           </li>
         }
       </ol>
-    } @else {
+    } @else if (game().phase === 'drawing') {
       <ul class="list">
         @for (id of game().solved; track id) {
           <li>
@@ -36,10 +38,13 @@
       <ul class="misses">
         @for (miss of game().misses; track $index) {
           @if ($index < 4) {
-            <li><mv-player mini [playerId]="miss.playerId" /> {{ miss.text }}</li>
+            <li [class.close]="miss.isClose">
+              <mv-player mini [playerId]="miss.playerId" /> {{ miss.text ?? t.drawClose }}
+            </li>
           }
         }
       </ul>
     }
+    <mv-word-history class="past" [past]="earlier()" [limit]="room()" />
   </div>
 </section>

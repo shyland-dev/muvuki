@@ -39,7 +39,7 @@ export class BridgeGame extends Game {
   override act(playerId: string, action: GameAction, now: number): void {
     if (action.type !== 'choose' || this.phase !== 'choosing' || action.round !== this.step) return;
     const walker = this.walkers.get(playerId);
-    if (!walker || walker.place !== null || this.choices.has(playerId)) return;
+    if (!walker || walker.place !== null) return;
     if (action.option > WAIT || (action.option === WAIT && !walker.waits)) return;
     this.choices.set(playerId, action.option as 0 | 1 | 2);
     this.settle(now);

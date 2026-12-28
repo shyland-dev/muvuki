@@ -64,7 +64,7 @@ export function createGroups(bank: readonly GroupSet[], random: () => number): G
 
 interface Progress {
   readonly found: number[];
-  readonly tried: Set<string>;
+  readonly tried: number[][];
   mistakes: number;
   last: GroupsView['yourLast'];
 }
@@ -100,9 +100,8 @@ export class GroupsGame extends Game {
       if (progress.found.length === GROUPS - 1)
         progress.found.push([0, 1, 2, 3].find((group) => !progress.found.includes(group))!);
     } else {
-      const key = cells.join();
-      if (progress.tried.has(key)) return;
-      progress.tried.add(key);
+      if (progress.tried.some((tried) => tried.join() === cells.join())) return;
+      progress.tried.push(cells);
       progress.mistakes++;
       const most = Math.max(...owners.map((owner) => owners.filter((o) => o === owner).length));
       progress.last = most === SIZE - 1 ? 'near' : 'wrong';
@@ -177,6 +176,7 @@ export class GroupsGame extends Game {
       })),
       yourFound: (yours?.found ?? []).map((group) => this.groupOf(group)),
       yourLast: yours?.last ?? null,
+      yourTries: yours?.tried ?? [],
       solution: this.phase === 'reveal' ? [0, 1, 2, 3].map((group) => this.groupOf(group)) : null,
     };
   }
@@ -194,10 +194,7 @@ export class GroupsGame extends Game {
     this.puzzle = createGroups(bank, this.context.random);
     for (const name of this.puzzle.names) this.used.add(name);
     this.progress = new Map(
-      this.context.players.map((id) => [
-        id,
-        { found: [], tried: new Set<string>(), mistakes: 0, last: null },
-      ]),
+      this.context.players.map((id) => [id, { found: [], tried: [], mistakes: 0, last: null }]),
     );
     this.done.clear();
     this.earned.clear();

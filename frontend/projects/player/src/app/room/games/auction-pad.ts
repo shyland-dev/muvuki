@@ -24,11 +24,18 @@ export class AuctionPad {
     () => 0,
   );
 
+  /** Trocando um lance já enviado. */
+  protected readonly editing = resetOn(
+    () => this.game().round,
+    () => false,
+  );
+
   protected change(amount: number): void {
     this.bid.update((bid) => Math.min(this.money(), Math.max(0, bid + amount)));
   }
 
   protected send(): void {
     this.socket.act({ type: 'choose', round: this.game().round, option: this.bid() });
+    this.editing.set(false);
   }
 }

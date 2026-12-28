@@ -18,7 +18,6 @@
           type="button"
           class="option"
           [attr.aria-pressed]="game().yourChoice === $index"
-          [disabled]="game().yourChoice !== null && game().yourChoice !== $index"
           (click)="choose($index)"
         >
           {{ label }}
