@@ -23,6 +23,7 @@ import {
   PlayerChip,
   Reactions,
   RoomSocket,
+  isSpectating,
   formatDuration,
   StartingBar,
   TeamScores,
@@ -233,6 +234,7 @@ export class RoomPage {
     return code && this.i18n.text().errors[code];
   });
   protected readonly formatDuration = formatDuration;
+  protected readonly isSpectating = isSpectating;
   /** Reflexo e toques usam a tela inteira como botão. */
   protected readonly hasBar = computed(() => {
     const game = this.socket.room()?.game;

@@ -51,6 +51,10 @@ export class SlideGame extends PuzzleGame<SlidePuzzle> {
     return cells.filter((tile, cell) => tile && tile === this.puzzle.solution[cell]).length;
   }
 
+  protected override isPublic(): boolean {
+    return true;
+  }
+
   protected override unfinished(): readonly number[] {
     return this.puzzle.given;
   }

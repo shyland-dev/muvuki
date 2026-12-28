@@ -653,6 +653,9 @@ export const pt = {
   fitsNow: 'Dá para jogar agora',
   noGames: 'Nenhum jogo com esses filtros.',
   watching: 'Você está assistindo',
+  spectating: 'Acompanhe quem ainda joga',
+  hideReactions: 'Esconder as reações neste aparelho',
+  showReactions: 'Mostrar as reações neste aparelho',
   tags: {
     party: 'Festa',
     casual: 'Casuais',

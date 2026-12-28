@@ -4,14 +4,9 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 @Component({
   selector: 'mv-rope',
   template: `
-    <span
-      class="pull"
-      [class.lime]="value() > 0"
-      [style.left]="left()"
-      [style.width]="width()"
-    ></span>
+    <span class="pull" [class.lime]="value() > 0" [style.transform]="stretch()"></span>
     <span class="center"></span>
-    <span class="knot" [style.left]="knot()"></span>
+    <span class="slide" [style.transform]="slide()"><span class="knot"></span></span>
   `,
   styles: `
     :host {
@@ -36,7 +31,10 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       top: 0;
       bottom: 0;
       background-color: var(--muvuki-team-0);
-      transition-property: left, width;
+      left: 50%;
+      width: 50%;
+      transform-origin: left;
+      transition-property: transform;
       transition-duration: 250ms;
     }
 
@@ -56,13 +54,22 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       top: calc(var(--shy-responsive-unit) * -2);
       bottom: calc(var(--shy-responsive-unit) * -2);
       width: calc(var(--shy-responsive-unit) * 6);
-      margin-left: calc(var(--shy-responsive-unit) * -3);
+      right: 0;
+      margin-right: calc(var(--shy-responsive-unit) * -3);
       border-top-left-radius: calc(var(--shy-responsive-unit) * 3);
       border-top-right-radius: calc(var(--shy-responsive-unit) * 3);
       border-bottom-right-radius: calc(var(--shy-responsive-unit) * 3);
       border-bottom-left-radius: calc(var(--shy-responsive-unit) * 3);
       background-color: white;
-      transition-property: left;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      transition-property: transform;
       transition-duration: 250ms;
     }
   `,
@@ -73,7 +80,8 @@ export class Rope {
   readonly value = input.required<number>();
   /** As pontas ficam um pouco para dentro, para o nó não sair da barra. */
   private readonly position = computed(() => 50 + this.value() * 0.47);
-  protected readonly knot = computed(() => `${this.position()}%`);
-  protected readonly left = computed(() => `${Math.min(50, this.position())}%`);
-  protected readonly width = computed(() => `${Math.abs(this.position() - 50)}%`);
+  /** O nó fica na ponta direita e vem de fora pela esquerda: pela direita, a página ganharia rolagem. */
+  protected readonly slide = computed(() => `translateX(${this.position() - 100}%)`);
+  /** Do meio para um dos lados: escala negativa vira a barra para a esquerda. */
+  protected readonly stretch = computed(() => `scaleX(${(this.position() - 50) / 50})`);
 }

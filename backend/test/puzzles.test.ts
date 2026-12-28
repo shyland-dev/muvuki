@@ -101,6 +101,34 @@ test('code: eight tries, hidden from the others, and the round ends when all are
   assert.ok(viewOf(game, 'code', 'p1').yourTries.length <= 8);
 });
 
+test('live previews: the board of the others only shows when it gives nothing away', () => {
+  const previewOf = (id: 'queens' | 'path' | 'sudoku' | 'suns' | 'pipes' | 'slide' | 'flasks') => {
+    const game = GAME_FACTORIES[id](contextOf(2), 0);
+    const values = game.robotMove('p1', 0)!.action();
+    assert.ok(values.type === 'cells');
+    game.act('p1', values, 0);
+    return { board: viewOf(game, id).boards[0]!, values: values.values, game };
+  };
+  for (const id of ['queens', 'path'] as const) {
+    const { board } = previewOf(id);
+    assert.deepEqual([board.cells, board.filled], [null, null]);
+    assert.ok(board.count > 0);
+  }
+  for (const id of ['sudoku', 'suns', 'pipes'] as const) {
+    const { board } = previewOf(id);
+    assert.equal(board.cells, null);
+    assert.ok(board.filled!.every((value) => value === 0 || value === 1));
+  }
+  for (const id of ['slide', 'flasks'] as const) {
+    const { board, values } = previewOf(id);
+    assert.deepEqual(board.cells, values);
+  }
+  // No fim da rodada, todos veem o tabuleiro de todos.
+  const { game, values } = previewOf('queens');
+  game.advance(1);
+  assert.deepEqual(viewOf(game, 'queens').boards[0]!.cells, values);
+});
+
 test('flasks: the whole top color pours, only onto the same color or an empty flask', () => {
   const cells = [1, 2, 2, 2, 3, 2, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0];
   assert.deepEqual(

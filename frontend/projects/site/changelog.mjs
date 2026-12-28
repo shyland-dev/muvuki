@@ -3,6 +3,33 @@
 // Versão nova: some uma entrada no topo e rode `npm run build:changelog -w frontend`.
 export const CHANGELOG = [
   {
+    version: 'v0.50',
+    date: '2026-12-28',
+    title: ['Todo mundo acompanha', 'Everyone can follow', 'Todos siguen la partida'],
+    changes: [
+      [
+        'Prévia ao vivo no painel: nos quebra-cabeças, um tabuleiro em miniatura por jogador. Onde daria para copiar a resposta, aparece só o progresso.',
+        'Live previews on the board: puzzles show a small board for every player. Where it would give the answer away, only the progress is shown.',
+        'Vista previa en vivo en el panel: en los rompecabezas, un tablero en miniatura por jugador. Donde se podría copiar la respuesta, solo aparece el progreso.',
+      ],
+      [
+        'Modo espectador: quem foi eliminado ou terminou antes assiste aos outros no próprio aparelho.',
+        'Spectator mode: players who are out or finish early watch the others on their own device.',
+        'Modo espectador: quien queda fuera o termina antes mira a los demás en su propio dispositivo.',
+      ],
+      [
+        'As reações também aparecem nos aparelhos, pequenas e na beirada. Cada um pode escondê-las na lista de pessoas.',
+        'Reactions now show on every device too, small and at the edge. Anyone can hide them in the people list.',
+        'Las reacciones también aparecen en los dispositivos, pequeñas y en el borde. Cada uno puede ocultarlas en la lista de personas.',
+      ],
+      [
+        'Barras, copos, corredores e goleiros se movem com menos esforço da TV e do celular.',
+        'Bars, cups, runners and goalkeepers move with less work for TVs and phones.',
+        'Barras, vasos, corredores y porteros se mueven con menos esfuerzo del televisor y del móvil.',
+      ],
+    ],
+  },
+  {
     version: 'v0.49',
     date: '2026-12-27',
     title: ['Mais fácil de jogar', 'Easier to play', 'Más fácil de jugar'],

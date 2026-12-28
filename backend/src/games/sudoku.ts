@@ -106,6 +106,10 @@ export class SudokuGame extends PuzzleGame<SudokuPuzzle> {
     return (values.length ? values : this.puzzle.given).filter(Boolean).length;
   }
 
+  protected override filled(values: readonly number[]): readonly number[] {
+    return values.map((value) => +!!value);
+  }
+
   protected override unfinished(): readonly number[] {
     return this.puzzle.solution.map((value, cell) => (cell < CELLS - 4 ? value : 0));
   }
