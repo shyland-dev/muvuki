@@ -7,6 +7,9 @@ const RATE = 24_000;
 const TAIL_SECONDS = 2;
 const MAJOR = [0, 2, 4, 5, 7, 9, 11];
 const PENTATONIC = [0, 2, 4, 7, 9];
+const MINOR = [0, 2, 3, 5, 7, 8, 10];
+const MINOR_PENTATONIC = [0, 3, 5, 7, 10];
+const DRUMS = 'khshkhsh';
 
 export interface RenderedTune {
   readonly main: AudioBuffer;
@@ -34,8 +37,9 @@ async function renderLoop(length: number, voices: readonly Voice[]): Promise<Aud
 
 function mainVoices(tune: Tune, bar: number, step: number): Voice[] {
   const voices: Voice[] = [];
+  const [scale, tones] = tune.minor ? [MINOR, MINOR_PENTATONIC] : [MAJOR, PENTATONIC];
   const root = Number(tune.chords[bar]) - 1;
-  const chord = [0, 2, 4, 6].map((third) => fold(tune.key + degree(MAJOR, root + third), 53));
+  const chord = [0, 2, 4, 6].map((third) => fold(tune.key + degree(scale, root + third), 53));
   const melody = tune.melody[bar]!;
   for (let index = 0; index < STEPS; index++) {
     const at = (bar * STEPS + index + (index % 2 ? tune.swing : 0)) * step;
@@ -47,19 +51,24 @@ function mainVoices(tune: Tune, bar: number, step: number): Voice[] {
         );
     const bass = tune.bass[index];
     if (bass !== '.') {
-      const note = fold(tune.key + degree(MAJOR, root + (bass === 'f' ? 4 : 0)), 40);
+      const note = fold(tune.key + degree(scale, root + (bass === 'f' ? 4 : 0)), 40);
       voices.push({ note, at, seconds: step * 2.5, volume: 0.17, type: 'triangle' });
     }
     if (melody[index] !== '.') {
-      const note = tune.key + degree(PENTATONIC, Number(melody[index]) - 1);
+      const note = tune.key + degree(tones, Number(melody[index]) - 1);
       voices.push(
-        { note, at, seconds: 1.4, volume: 0.13 },
+        // Só o seno soa longe de cansar em notas longas.
+        tune.lead
+          ? { note, at, seconds: 0.7, volume: 0.09, type: tune.lead }
+          : { note, at, seconds: 1.4, volume: 0.13 },
         { note: note + 24, at, seconds: 0.18, volume: 0.022 },
       );
     }
-    if (index % 4 === 0) voices.push({ note: 45, slideTo: 28, at, seconds: 0.22, volume: 0.2 });
-    if (index % 4 === 2) voices.push({ noise: 1_900, at, seconds: 0.09, volume: 0.12 });
-    voices.push({ noise: 7_500, at, seconds: 0.05, volume: index % 2 ? 0.07 : 0.035 });
+    const drum = (tune.drums ?? DRUMS)[index];
+    if (drum === 'k') voices.push({ note: 45, slideTo: 28, at, seconds: 0.22, volume: 0.2 });
+    if (drum === 's') voices.push({ noise: 1_900, at, seconds: 0.09, volume: 0.12 });
+    if (drum !== '.')
+      voices.push({ noise: 7_500, at, seconds: 0.05, volume: index % 2 ? 0.07 : 0.035 });
   }
   return voices;
 }
