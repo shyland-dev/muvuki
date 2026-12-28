@@ -209,7 +209,7 @@ Com uma sala aberta, o painel e os aparelhos não apagam a tela, e o painel tamb
 - **Votação:** os jogos com voto ficam fixos no painel, com o avatar de quem votou. Os outros passam nos lugares que sobram.
 - **Escolha do jogo:** o salão filtra por categoria (`TAGS_OF`) e por número de jogadores, e a busca aceita os nomes em português, inglês e espanhol ao mesmo tempo, com ou sem acento.
 - **Faixa do topo:** no aparelho, código, pessoas, votação, idioma e chat ficam à vista durante a rolagem (`top-bar.ts`). A coroa marca o dono.
-- **Chat:** as últimas 40 mensagens ficam na sala, para quem chega depois. O painel mostra as novas por alguns segundos, fora das partidas. O dono pode desligar.
+- **Chat:** as últimas 40 mensagens ficam na sala, para quem chega depois. O painel mostra as novas por alguns segundos, também durante as partidas, e cada aparelho dá um aviso curto que não recebe toques. O dono pode desligar.
 - **Robôs:** o dono completa a sala com robôs fáceis, médios ou difíceis. Cada jogo diz o que eles fazem em `robotMove`, e `humansOnly` (`GAMES`) marca os jogos de conversa, que eles não jogam.
 - **Perguntas da Casa:** o dono escreve as próprias perguntas no aparelho. Elas ficam guardadas só no painel dele, e com três ou mais o jogo entra na votação.
 - **Plateia:** com as 12 vagas ocupadas, até 20 pessoas entram pelo mesmo QR Code para reagir e apostar em quem vai ganhar. Quando abre uma vaga no salão, qualquer uma delas pode pegar.
@@ -225,7 +225,8 @@ Com uma sala aberta, o painel e os aparelhos não apagam a tela, e o painel tamb
 - **Placar:** é do grupo. Quando alguém entra ou sai, começa outro; o mesmo grupo de volta reencontra os pontos.
 - **Perguntas:** os jogos sorteiam com `context.draw`, que não repete o que a sala já viu até o banco acabar. O painel guarda isso entre as festas, pela posição no banco: perguntas novas entram sempre no fim.
 - **Destaques:** o placar mostra por que cada um pontuou (acertos, tempo, quem enganou), com estrela em quem foi o melhor. Cada jogo anota em `tally` (`backend/src/games/tally.ts`), e o torneio junta as anotações de todos.
-- **Som:** toca no painel ou, sem ele, no aparelho do dono (cada um liga ou desliga o do próprio), com música para cada cenário (salão, guia, jogo e fim do torneio) e efeitos para o que acontece na sala. Nos últimos segundos a música acelera e ganha uma camada de tensão. Tudo é gerado no navegador (`client/src/audio`), sem arquivos: `cues.ts` decide o som de cada mudança e `effects.ts`, como ele soa. O dono desliga música e efeitos nos ajustes ou durante o jogo.
+- **Animações:** ficam no painel e nos jogos (`brand/motion.scss`), com confete por rodada, partida e torneio. No automático, o painel as desliga se tiver pouca memória ou ficar lento, avisa e diz o motivo (`effects-mode.ts`). O dono pode forçar ligadas ou desligadas.
+- **Som:** toca no painel ou, sem ele, no aparelho do dono (cada um liga ou desliga o do próprio), com música para cada cenário (salão, guia, jogo e fim do torneio) e efeitos para o que acontece na sala. Nos últimos segundos a música acelera e ganha uma camada de tensão. Tudo é gerado no navegador (`client/src/audio`), sem arquivos: `cues.ts` decide o som de cada mudança, `effects.ts` tem os sons comuns e `game-sounds.ts`, os de cada jogo: vinheta de abertura, jogadas e o estilo das músicas (`tunes.ts`), que se alternam. O dono desliga música e efeitos nos ajustes ou durante o jogo.
 - **Rodadas:** todo jogo chama `endRound()` ao dar pontos. É o que alimenta o placar da partida e o histórico.
 
 ## Quem entra na sala

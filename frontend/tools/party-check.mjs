@@ -247,6 +247,14 @@ try {
       input.dispatchEvent(new Event('input', { bubbles: true }));
     })()`);
   };
+  /** Toca assim que o botão existir e estiver ativo: a tela pode ainda estar sendo desenhada. */
+  const press = (selector) =>
+    device.waitFor(`(() => {
+      const target = document.querySelector(${JSON.stringify(selector)});
+      if (!target || target.disabled) return false;
+      target.click();
+      return true;
+    })()`);
   const play = async (id) => {
     await tap(t.games[id].name);
     for (const bot of bots) bot.send({ type: 'vote', choice: id });
@@ -325,7 +333,7 @@ try {
     `document.querySelectorAll('.avatar img').length === ${AVATARS.length} && [...document.images].every((image) => image.naturalWidth)`,
   );
   // O avatar mais parecido com os robôs da sala: os dois têm de ser diferentes.
-  await device.evaluate(`document.querySelector('.avatar img[src="avatars/robot.svg"]').click()`);
+  await press('.avatar img[src="avatars/robot.svg"]');
   if (shots) await device.screenshot(join(shots, '00-join-device.png'));
   await tap(MESSAGES[other].join);
   await device.waitFor(`!!document.querySelector('app-lobby')`);
@@ -363,9 +371,9 @@ try {
   if (isPart(1)) {
     // O dono troca o idioma e as duas telas mudam juntas. Termina no idioma da partida.
     for (const next of [...LANGUAGES.filter((item) => item !== language), language]) {
-      await device.evaluate(`document.querySelector('[data-testid="language"]').click()`);
+      await press('[data-testid="language"]');
       await device.waitFor(`!!document.querySelector('.drawer [lang="${next}"]')`);
-      await device.evaluate(`document.querySelector('.drawer [lang="${next}"]').click()`);
+      await press(`.drawer [lang="${next}"]`);
       for (const [page, text] of [
         [panel, MESSAGES[next].gamesTitle],
         [device, MESSAGES[next].voteTitle],
@@ -477,7 +485,7 @@ try {
     await panel.waitFor(`!document.querySelector('.chip.team')`);
 
     // Reações: aparecem só no painel e somem sozinhas
-    await device.evaluate(`document.querySelector('app-reaction-bar button').click()`);
+    await press('app-reaction-bar button');
     for (const bot of bots) bot.send({ type: 'react', reaction: REACTIONS[bot.index % 6] });
     await panel.waitFor(`document.querySelectorAll('mv-reactions img').length === ${PLAYERS} * 2`);
     await stage('lobby');
@@ -487,7 +495,7 @@ try {
     for (const bot of bots.slice(0, 3)) bot.send({ type: 'chat', text: LONG_MESSAGE });
     await device.waitFor(`document.querySelector('[data-testid="chat"] b')?.innerText === '3'`);
     await panel.waitFor(`document.querySelectorAll('app-chat-feed p').length === 2`);
-    await device.evaluate(`document.querySelector('[data-testid="chat"]').click()`);
+    await press('[data-testid="chat"]');
     await device.waitFor(`document.querySelectorAll('.messages li').length === 3`);
     await stage('lobby');
     await device.waitFor(`!document.querySelector('[data-testid="chat"] b')`);
@@ -517,10 +525,10 @@ try {
       keyboard.top >= 59 && keyboard.bottom <= 361 && keyboard.isAtEnd,
       `the keyboard covers the chat: ${JSON.stringify(keyboard)}`,
     );
-    await device.evaluate(`document.querySelector('[data-testid="people"]').click()`);
+    await press('[data-testid="people"]');
     await device.waitFor(`document.querySelectorAll('.drawer li').length === ${PLAYERS}`);
     await stage('lobby');
-    await device.evaluate(`document.querySelector('[data-testid="close"]').click()`);
+    await press('[data-testid="close"]');
 
     // Busca: em qualquer idioma, com ou sem acento
     const search = (value) =>
@@ -622,7 +630,7 @@ try {
     // Chefão: a cor do ataque só aparece no painel
     await play('boss');
     await stage('boss-fighting');
-    await device.evaluate(`document.querySelector('.options .option').click()`);
+    await press('.options .option');
     await stage('boss-defending', 30_000);
     const attack = await panel.evaluate(
       `document.querySelector('.attack strong').innerText.trim()`,
@@ -772,7 +780,7 @@ try {
       const option = way.get(position);
       const walker = bots.find((bot) => holders[option].includes(bot.room.you));
       if (walker) walker.send({ type: 'game.action', action: { type: 'choose', round, option } });
-      else await device.evaluate(`document.querySelector('.cross .to${option}').click()`);
+      else await press(`.cross .to${option}`);
       await sleep(130);
     }
     await stage('maze-reveal');
@@ -797,7 +805,7 @@ try {
     for (const { bot, value } of numbers.slice(-2)) {
       if (bot)
         bot.send({ type: 'game.action', action: { type: 'choose', round: 1, option: value } });
-      else await device.evaluate(`document.querySelector('.play-card').click()`);
+      else await press('.play-card');
       if (value === numbers.at(-1).value) break;
       await panel.waitFor(`document.querySelectorAll('.card').length === 1`);
       await stage('silent-playing');
@@ -1023,7 +1031,7 @@ try {
       { card: 1, takes: [] },
     ];
     await showGame({ ...escopa, boards: full, yourHand: [heart(7), heart(2)], yourPlays: plays });
-    await device.evaluate(`document.querySelector('.hand .takes').click()`);
+    await press('.hand .takes');
     await device.waitFor(`document.querySelectorAll('.picks button').length === 3`);
     await stage('escopa-playing', undefined, 'escopa-full');
     await showGame({
@@ -1087,7 +1095,7 @@ try {
     await stage('cups-showing');
     await stage('cups-mixing');
     await stage('cups-choosing');
-    await device.evaluate(`document.querySelector('mv-cups-table button').click()`);
+    await press('mv-cups-table button');
     await stage('cups-reveal');
     const cups = await freeze();
     const bets = cups.players.map((playerId, i) => ({ playerId, option: i % 5, points: 100 }));
@@ -1377,7 +1385,7 @@ try {
       send('pointerup', 120, 230);
     }`);
     await stage('golf-aiming');
-    await device.evaluate(`document.querySelector('.putt').click()`);
+    await press('.putt');
     await device.waitFor(`!document.querySelector('.field.live')`);
     for (const bot of bots) {
       bot.waits = false;
@@ -1530,7 +1538,7 @@ try {
     );
     await device.waitFor(`document.querySelectorAll('.tile.fits').length === 5`);
     await stage('domino-playing', undefined, 'domino-full');
-    await device.evaluate(`document.querySelector('.tile.fits').click()`);
+    await press('.tile.fits');
     await device.waitFor(`document.querySelectorAll('.sides .option').length === 2`);
     await stage('domino-playing', undefined, 'domino-sides');
     await showBoth(
@@ -1555,7 +1563,7 @@ try {
     await stage('race-choosing');
     const position = `[...document.querySelectorAll('.token')].map((item) => item.style.transform).join()`;
     const atStart = await panel.evaluate(position);
-    await device.evaluate(`document.querySelector('.numbers .option:nth-child(5)').click()`);
+    await press('.numbers .option:nth-child(5)');
     await device.waitFor(`document.querySelectorAll('.numbers .option:disabled').length === 5`);
     assert(
       !(await panel.evaluate(`!!document.querySelector('.picks strong')`)),
@@ -1576,10 +1584,10 @@ try {
     // Sumô: três passos no aparelho, e a plataforma encolhe no painel
     await play('sumo');
     await stage('sumo-planning');
-    await device.evaluate(`document.querySelector('.to0').click()`);
-    await device.evaluate(`document.querySelector('.to1').click()`);
+    await press('.to0');
+    await press('.to1');
     await stage('sumo-planning', undefined, 'sumo-half');
-    await device.evaluate(`document.querySelector('.to4').click()`);
+    await press('.to4');
     await device.waitFor(`!document.querySelector('.cross')`);
     hold(false);
     await stage('sumo-running');
@@ -1632,7 +1640,7 @@ try {
     hold(true);
     await play('tycoon');
     await stage('tycoon-choosing');
-    await device.evaluate(`document.querySelector('.steps .option').click()`);
+    await press('.steps .option');
     await device.waitFor(`document.querySelectorAll('.steps .option:disabled').length === 1`);
     hold(false);
     await stage('tycoon-moving');
@@ -1668,7 +1676,7 @@ try {
       !(await panel.evaluate(`!!document.querySelector('.secret')`)),
       'a clue leaked to the panel',
     );
-    await device.evaluate(`document.querySelector('.changes .option:last-child').click()`);
+    await press('.changes .option:last-child');
     await device.waitFor(`document.querySelector('.bid').innerText.trim() === '25'`);
     await stage('auction-bidding', undefined, 'auction-bid');
     await tap(t.auctionBid(25));
@@ -1686,13 +1694,10 @@ try {
       'three cards',
     );
     await tap(t.detectiveAccuse);
-    for (const column of [1, 2])
-      await device.evaluate(
-        `document.querySelector('.column:nth-child(${column}) button:not(.known)').click()`,
-      );
+    for (const column of [1, 2]) await press(`.column:nth-child(${column}) button:not(.known)`);
     await stage('detective-choosing', undefined, 'detective-accusing');
     await tap(t.detectiveCancel);
-    await device.evaluate(`document.querySelector('.rooms .option').click()`);
+    await press('.rooms .option');
     await device.waitFor(`!document.querySelector('.rooms')`);
     hold(false);
     await stage('detective-moving');
@@ -1781,7 +1786,7 @@ try {
     hold(true);
     await play('hangman');
     await stage('hangman-answering');
-    await device.evaluate(`document.querySelector('.keys button').click()`);
+    await press('.keys button');
     await device.waitFor(`!!document.querySelector('.keys button:disabled')`);
     const hangman = bots[0].room.game;
     const gallows = hangman.boards.map((board, index) => ({ ...board, misses: index % 7, found: index % 7 === 6 ? 4 : 11 })); // prettier-ignore
@@ -2062,7 +2067,7 @@ try {
     );
     // Na tela anterior, os grupos estavam desligados: espera a nova.
     await device.waitFor(`!!document.querySelector('.group:not(:disabled)')`);
-    await device.evaluate(`document.querySelector('.group').click()`);
+    await press('.group');
     await device.waitFor(`document.querySelectorAll('.counts button').length === 2`);
     await stage('president-playing', undefined, 'president-lead');
     await showBoth({ ...ruling, phase: 'reveal', turn: null, yourHand: [], yourSwap: null, seats: ruling.seats.map((seat, place) => ({ ...seat, cards: 0, passed: false, place })) }, {}); // prettier-ignore
@@ -2073,11 +2078,11 @@ try {
     // General: o aparelho guarda um dado, joga os outros e marca uma linha
     await play('yacht');
     await stage('yacht-playing');
-    await device.evaluate(`document.querySelector('.die').click()`);
+    await press('.die');
     await device.waitFor(`document.querySelector('.die').getAttribute('aria-pressed') === 'true'`);
     await tap(t.yachtRoll(2));
     await device.waitFor(`[...document.querySelectorAll('button')].some((item) => item.innerText.includes(${JSON.stringify(t.yachtRoll(1))}))`); // prettier-ignore
-    await device.evaluate(`document.querySelector('.line.good').click()`);
+    await press('.line.good');
     await stage('yacht-reveal', 60_000);
     const yacht = bots[0].room.game;
     await showBoth({ ...yacht, round: yacht.rounds, seats: yacht.seats.map((seat, index) => ({ ...seat, line: 6 + (index % 4), gained: 50, total: 240 - index })) }, {}); // prettier-ignore
@@ -2132,7 +2137,7 @@ try {
     await tap(t.send);
     await stage('quips-voting');
     await device.waitFor(`document.querySelectorAll('.option:disabled').length === 1`);
-    await device.evaluate(`document.querySelector('.option:not(:disabled)').click()`);
+    await press('.option:not(:disabled)');
     await stage('quips-reveal');
     await endGame();
 
@@ -2160,7 +2165,7 @@ try {
       (await panel.evaluate('document.body.innerText')).includes(`${letter}xepa 1`),
       'the draft must count',
     );
-    await device.evaluate(`document.querySelector('.option:not(:disabled)').click()`);
+    await press('.option:not(:disabled)');
     await panel.waitFor(`!!document.querySelector('.entry b')`);
     await tap(t.stopDone);
     for (const bot of bots) bot.send({ type: 'game.action', action: { type: 'seen' } });
@@ -2458,7 +2463,7 @@ try {
     await stage('telephone-album');
     await panel.waitFor(`document.querySelectorAll('.pages li').length === ${steps}`, 40_000);
     await stage('telephone-album');
-    await device.evaluate(`document.querySelector('.page:not(:disabled)').click()`);
+    await press('.page:not(:disabled)');
     await device.waitFor(`!!document.querySelector('.page[aria-pressed="true"]')`);
     for (const bot of bots) {
       bot.waits = false;
@@ -2585,7 +2590,7 @@ try {
       await device.waitFor(`!!document.querySelector('.option:not(:disabled)')`);
       if (id === 'truth')
         await device.evaluate(`document.querySelectorAll('.bets .option')[2].click()`);
-      await device.evaluate(`document.querySelector('.stack .option').click()`);
+      await press('.stack .option');
       if (id === 'likely') {
         // A frase é sorteada: a tela tem de caber com a mais comprida.
         await panel.waitFor(`!!document.querySelector('[data-stage="likely-reveal"]')`);
@@ -2730,7 +2735,7 @@ try {
       'the lie must be among the options',
     );
     await device.waitFor(`document.querySelectorAll('.option:disabled').length === 1`);
-    await device.evaluate(`document.querySelector('.option:not(:disabled)').click()`);
+    await press('.option:not(:disabled)');
     await stage('bluff-reveal');
     await endGame();
 
@@ -2766,7 +2771,7 @@ try {
       teller.play(teller.room.game);
     } else {
       await pickCard(1);
-      await device.evaluate(`document.querySelector('.ideas button').click()`);
+      await press('.ideas button');
       await stage('tales-clue', undefined, 'tales-teller');
       await tap(t.send);
     }
@@ -2784,7 +2789,7 @@ try {
     await stage('tales-voting');
     if (!tellsTale) {
       await device.waitFor(`document.querySelectorAll('.card:disabled').length === 1`);
-      await device.evaluate(`document.querySelector('.card:not(:disabled)').click()`);
+      await press('.card:not(:disabled)');
     }
     release();
     await stage('tales-reveal');
@@ -2895,7 +2900,7 @@ try {
         await device.evaluate(`!document.querySelector('.stack .option:not(:disabled)')`),
         'the author must not answer',
       );
-    else await device.evaluate(`document.querySelector('.stack .option').click()`);
+    else await press('.stack .option');
     await stage('friends-reveal');
     await endGame();
 
@@ -2973,7 +2978,7 @@ try {
     if (impostor) {
       await stage('impostor-lastChance');
       await assertHidden();
-      await device.evaluate(`document.querySelector('.stack button').click()`);
+      await press('.stack button');
     }
     await stage('impostor-reveal');
     assert(

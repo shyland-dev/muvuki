@@ -2,10 +2,10 @@ import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { CLIENT_ROLE, RoomSocket } from '../room-socket';
 import type { RoomView } from '@muvuki/shared';
 import { cuesBetween, hurryMs, sceneOf, type Cue } from './cues';
-import { EFFECTS } from './effects';
+import { GAME_SOUNDS, voicesFor } from './game-sounds';
 import { renderTune, type RenderedTune } from './render';
 import { playVoice } from './synth';
-import { SCENES, TUNES, type Scene } from './tunes';
+import { SCENES, STYLES, TUNES, type Scene } from './tunes';
 
 const STORAGE_KEY = 'muvuki.sound';
 const MUSIC_VOLUME = 0.4;
@@ -28,6 +28,10 @@ const EXPIRY_MS = 200;
 const UNLOCK_MS = 1_500;
 /** Entre dois sons do mesmo instante. */
 const CUE_GAP = 0.5;
+/** Músicas prontas na memória, com uns 4 MB cada: as TVs têm pouca. */
+const MAX_TUNES = 6;
+/** Quanto a altura de uma jogada varia, em semitons. */
+const CUE_SHIFT = 1.5;
 
 function readChoice(): boolean | null {
   try {
@@ -65,8 +69,8 @@ export class Sound {
         (!this.socket.hasScreen() && (this.choice() ?? this.socket.you()?.host ?? false))),
   );
   private readonly tunes = new Map<number, Promise<RenderedTune>>();
-  /** Próxima música de cada cenário. */
-  private readonly turns: Record<Scene, number> = { lobby: 0, guide: 0, game: 0, party: 0 };
+  /** Próxima música de cada lista. Começa em um ponto sorteado, para as festas não abrirem iguais. */
+  private readonly turns = new Map<readonly number[], number>();
   private context: AudioContext | null = null;
   private output: AudioNode | null = null;
   private track: Track | null = null;
@@ -119,7 +123,7 @@ export class Sound {
     const scene = room?.settings.options.music ? sceneOf(room) : null;
     if (scene !== this.scene) {
       this.scene = scene;
-      void this.changeTune();
+      void this.changeTune().then(() => this.prepare());
     }
     this.followTime(room);
   }
@@ -136,20 +140,35 @@ export class Sound {
     limiter.connect(this.context.destination);
     this.output = limiter;
     setTimeout(() => this.isSuspended.set(this.context?.state === 'suspended'), UNLOCK_MS);
-    void this.prepare();
   }
 
-  /** Gera as outras músicas aos poucos, no salão, para nenhuma travar o começo de um jogo. */
+  /** A lista de músicas do momento: dentro do jogo, a do clima dele. */
+  private listOf(scene: Scene): readonly number[] {
+    if (scene !== 'game') return SCENES[scene];
+    const id = this.room?.selectedGame;
+    return STYLES[id ? GAME_SOUNDS[id].style : 'party'];
+  }
+
+  private nextOf(list: readonly number[]): number {
+    let turn = this.turns.get(list);
+    if (turn === undefined) this.turns.set(list, (turn = Math.floor(Math.random() * list.length)));
+    return list[turn % list.length]!;
+  }
+
+  /** Gera a música antes da hora, para ela não travar o começo do jogo. */
   private async prepare(): Promise<void> {
-    for (const index of Object.values(SCENES).flat()) {
-      await this.tune(index);
-      await new Promise((resolve) => setTimeout(resolve, 500));
-    }
+    const { context, room } = this;
+    if (!context || !room?.settings.options.music || room.phase === 'playing') return;
+    const scene = room.phase === 'guide' || room.phase === 'lineup' ? 'game' : 'guide';
+    await this.tune(this.nextOf(this.listOf(scene)));
   }
 
   private tune(index: number): Promise<RenderedTune> {
-    let tune = this.tunes.get(index);
-    if (!tune) this.tunes.set(index, (tune = renderTune(TUNES[index]!)));
+    const tune = this.tunes.get(index) ?? renderTune(TUNES[index]!);
+    // No fim da fila fica a usada por último; a primeira é a que sai.
+    this.tunes.delete(index);
+    this.tunes.set(index, tune);
+    if (this.tunes.size > MAX_TUNES) this.tunes.delete(this.tunes.keys().next().value!);
     return tune;
   }
 
@@ -161,8 +180,12 @@ export class Sound {
     const volume = context.createGain();
     volume.gain.value = EFFECTS_VOLUME;
     volume.connect(output);
-    for (const voice of EFFECTS[cue])
-      playVoice(context, volume, voice, context.currentTime + delay);
+    const room = this.room;
+    const id = room?.phase === 'playing' ? room.selectedGame : null;
+    const isAction = id && (cue === 'flip' || cue === 'answer');
+    const shift = isAction ? (Math.random() * 2 - 1) * CUE_SHIFT : 0;
+    for (const voice of voicesFor(cue, id))
+      playVoice(context, volume, voice, context.currentTime + delay, shift);
     document.documentElement.dataset['sound'] = cue;
   }
 
@@ -174,10 +197,12 @@ export class Sound {
     clearTimeout(this.tuneTimer);
     this.fadeOut(scene ? FADE : STOP);
     if (!context || !output || !scene) return;
-    const list = SCENES[scene];
-    const { main, tension } = await this.tune(list[this.turns[scene]++ % list.length]!);
+    const list = this.listOf(scene);
+    const index = this.nextOf(list);
+    this.turns.set(list, this.turns.get(list)! + 1);
+    const { main, tension } = await this.tune(index);
     // O cenário pode ter mudado enquanto a música era gerada.
-    if (this.scene !== scene || this.track) return;
+    if (this.scene !== scene || this.track || this.listOf(scene) !== list) return;
     const start = context.currentTime;
     const volume = context.createGain();
     const tensionVolume = context.createGain();

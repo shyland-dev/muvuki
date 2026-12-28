@@ -75,3 +75,18 @@ test('the music never gives away a secret time', () => {
   assert.equal(hurryMs(playing({ id: 'bomb', phase: 'playing', remainingMs: null })), null);
   assert.equal(hurryMs(playing({ id: 'reflex', phase: 'go', remainingMs: 3_000 })), null);
 });
+
+test('every puzzle sounds as it advances, and louder news win', () => {
+  for (const id of ['queens', 'suns', 'sudoku', 'slide', 'pipes', 'flasks', 'code', 'path']) {
+    const puzzle = (count, timeMs = null) => ({
+      id,
+      phase: 'playing',
+      round: 1,
+      yourCells: null,
+      boards: [{ playerId: 'p1', count, timeMs }],
+    });
+    assert.deepEqual(cues(puzzle(1), puzzle(2)), ['flip'], id);
+    assert.deepEqual(cues(puzzle(2), puzzle(1)), [], id);
+    assert.deepEqual(cues(puzzle(2), puzzle(3, 9_000)), ['right'], id);
+  }
+});
