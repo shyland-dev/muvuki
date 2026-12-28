@@ -55,6 +55,9 @@
           </button>
         }
       </div>
+      @if (game().yourTries.length) {
+        <button type="button" class="option repeat" (click)="repeat()">{{ t.codeRepeat }}</button>
+      }
       <button shyButton type="button" size="lg" block [disabled]="!isFull()" (click)="send()">
         {{ t.codeTry }} {{ game().yourTries.length + 1 }}/{{ game().total }}
       </button>

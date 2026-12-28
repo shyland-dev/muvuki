@@ -52,6 +52,11 @@ export class CodePad {
     this.draft.update((draft) => draft.map((value, index) => (index === slot ? symbol : value)));
   }
 
+  /** Parte da última tentativa, para mudar só um ou dois símbolos. */
+  protected repeat(): void {
+    this.draft.set(this.game().yourTries.at(-1)!.values);
+  }
+
   protected send(): void {
     const values = this.draft().filter((value) => value !== null);
     if (this.isFull()) this.socket.act({ type: 'cells', round: this.game().round, values });

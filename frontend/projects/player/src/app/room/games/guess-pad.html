@@ -1,7 +1,7 @@
 @let t = i18n.text();
 <p class="lead">
   {{ t.games.guess.name }} {{ game().round }}/{{ game().rounds }} ·
-  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" (ending)="send()" /> s
 </p>
 <h1 class="headline">{{ game().question }}</h1>
 @if (game().result; as result) {
@@ -28,9 +28,12 @@
       </li>
     }
   </ol>
-} @else if (game().yourGuess !== null) {
+} @else if (game().yourGuess !== null && !editing()) {
   <p class="secret">{{ i18n.number(game().yourGuess!) }}</p>
   <p class="lead">{{ t.guessSent }}</p>
+  <button shyButton type="button" variant="outline" size="lg" block (click)="editing.set(true)">
+    {{ t.changeAnswer }}
+  </button>
 } @else {
   <form class="stack" (ngSubmit)="send()">
     <shy-form-field [label]="t.guessField">

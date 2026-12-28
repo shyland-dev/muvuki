@@ -23,8 +23,8 @@
       <button shyButton type="button" size="lg" block (click)="choose(moves.accept)">
         {{ table.raise ? t.trucoAccept : t.trucoPlay }}
       </button>
-      <button shyButton type="button" variant="outline" size="lg" block (click)="choose(moves.run)">
-        {{ t.trucoRun }}
+      <button shyButton type="button" variant="outline" size="lg" block (click)="run()">
+        {{ confirm.armed() ? t.tapAgain : t.trucoRun }}
       </button>
     </div>
   }

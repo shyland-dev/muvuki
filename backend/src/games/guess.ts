@@ -19,7 +19,8 @@ export class GuessGame extends Game {
   }
 
   override act(playerId: string, action: GameAction, now: number): void {
-    if (action.type !== 'guess' || this.phase !== 'answering' || this.guesses.has(playerId)) return;
+    if (action.type !== 'guess' || this.phase !== 'answering') return;
+    if (this.guesses.get(playerId) === action.value) return;
     this.guesses.set(playerId, action.value);
     this.register(playerId, now);
     this.settle(now);

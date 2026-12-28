@@ -226,6 +226,8 @@ Com uma sala aberta, o painel e os aparelhos não apagam a tela, e o painel tamb
 - **Perguntas:** os jogos sorteiam com `context.draw`, que não repete o que a sala já viu até o banco acabar. O painel guarda isso entre as festas, pela posição no banco: perguntas novas entram sempre no fim.
 - **Destaques:** o placar mostra por que cada um pontuou (acertos, tempo, quem enganou), com estrela em quem foi o melhor. Cada jogo anota em `tally` (`backend/src/games/tally.ts`), e o torneio junta as anotações de todos.
 - **Sem espera:** na revelação de cada rodada, todos tocando em "Continuar" abrem a próxima na hora. O dono também pode pular a espera por todos.
+- **Escolhas sem susto:** nas escolhas simultâneas dá para trocar a resposta enquanto alguém ainda pensa (quem troca vai para o fim da fila do bônus de velocidade), e o que não tem volta, como apostar tudo ou apagar o desenho, pede dois toques (`confirm-tap.ts`).
+- **Memória à vista:** cada jogo mostra o que as pessoas precisariam decorar, como as palavras e os palpites do Rabisco, as letras já usadas na Palavra Secreta, as tentativas do Quatro Grupos e a última vaza nos jogos de cartas.
 - **Animações:** ficam no painel e nos jogos (`brand/motion.scss`), com confete por rodada, partida e torneio. São curtas e nunca sem fim, e o fundo para durante os jogos: animação contínua trava as TVs (`tools/styles.test.mjs` confere). No automático, o painel as desliga se tiver pouca memória ou ficar lento, avisa e diz o motivo (`effects-mode.ts`). O dono pode forçar ligadas ou desligadas.
 - **Som:** toca no painel ou, sem ele, no aparelho do dono (cada um liga ou desliga o do próprio), com música para cada cenário (salão, guia, jogo e fim do torneio) e efeitos para o que acontece na sala. Nos últimos segundos a música acelera e ganha uma camada de tensão. Tudo é gerado no navegador (`client/src/audio`), sem arquivos: `cues.ts` decide o som de cada mudança, `effects.ts` tem os sons comuns e `game-sounds.ts`, os de cada jogo: vinheta de abertura, jogadas e o estilo das músicas (`tunes.ts`), que se alternam. O dono desliga música e efeitos nos ajustes ou durante o jogo.
 - **Rodadas:** todo jogo chama `endRound()` ao dar pontos. É o que alimenta o placar da partida e o histórico.
@@ -262,7 +264,13 @@ Publicar uma versão não derruba a festa quando o servidor tem `STATE_FILE`, em
 2. Com `playing` em zero no `/api/health`, o servidor pode parar (`SIGTERM`): as salas vão para o arquivo.
 3. O servidor novo recupera as salas. As páginas voltam sozinhas e recarregam se a versão delas mudou.
 
-A versão ao lado do nome é `v0.N`, com N crescendo a cada publicação da imagem (`RELEASE`). Fora da imagem, é `dev`.
+A versão ao lado do nome (`RELEASE`) é a do topo do changelog. Fora da imagem, é `dev`.
+
+## Changelog e releases
+
+Tudo sai de `frontend/projects/site/changelog.mjs`, nos três idiomas: a página [Novidades](https://muvuki.party/novidades), o [`CHANGELOG.md`](CHANGELOG.md), o número da versão e a release no GitHub, criada quando a versão chega à produção.
+
+Toda versão nova ganha uma entrada no topo, no mesmo PR, com o que muda para quem joga. Depois, `npm run build:changelog -w frontend` refaz o `CHANGELOG.md`.
 
 Se a troca não vier em 30 minutos, as salas voltam ao normal. Sem `STATE_FILE`, reiniciar encerra as salas.
 

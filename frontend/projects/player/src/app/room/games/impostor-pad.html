@@ -1,7 +1,7 @@
 @let t = i18n.text();
 <p class="lead">
   {{ t.category }} {{ game().category }} ·
-  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" (ending)="sendClue()" /> s
 </p>
 
 @if (game().secret; as secret) {

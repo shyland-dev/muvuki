@@ -1,0 +1,437 @@
+// O que mudou em cada versão, da mais nova para a mais antiga, em português, inglês e espanhol.
+// Daqui saem a página do site, o `CHANGELOG.md`, a release no GitHub e o número da versão publicada.
+// Versão nova: some uma entrada no topo e rode `npm run build:changelog -w frontend`.
+export const CHANGELOG = [
+  {
+    version: 'v0.49',
+    date: '2026-12-27',
+    title: ['Mais fácil de jogar', 'Easier to play', 'Más fácil de jugar'],
+    changes: [
+      [
+        'Rabisco: quem desenha escolhe entre três palavras e pode pedir outras. Os palpites perto da resposta são avisados, aparecem letras de dica e as palavras anteriores ficam na tela.',
+        'Drawing game: the artist picks one of three words and can ask for others. Close guesses are flagged, hint letters show up and earlier words stay on screen.',
+        'Dibujo: quien dibuja elige entre tres palabras y puede pedir otras. Se avisa cuando un intento está cerca, aparecen letras de pista y las palabras anteriores quedan en pantalla.',
+      ],
+      [
+        'Dá para trocar a resposta enquanto a rodada não fecha, e o que você estava digitando é enviado quando o tempo acaba.',
+        'You can change your answer until the round closes, and whatever you were typing is sent when time runs out.',
+        'Puedes cambiar la respuesta hasta que cierre la ronda, y lo que estabas escribiendo se envía al acabar el tiempo.',
+      ],
+      [
+        'Desfazer em todos os quebra-cabeças, teclado colorido na Palavra Secreta e a última rodada de cartas à vista.',
+        'Undo in every puzzle, a coloured keyboard in the secret word game and the last card trick in view.',
+        'Deshacer en todos los rompecabezas, teclado de colores en la palabra secreta y la última baza a la vista.',
+      ],
+      [
+        'Jogadas sem volta, como apostar tudo, pedem um segundo toque.',
+        'Moves you cannot take back, such as going all in, ask for a second tap.',
+        'Las jugadas sin vuelta atrás, como apostarlo todo, piden un segundo toque.',
+      ],
+      [
+        'Página de novidades com o histórico de versões.',
+        'A changelog page with the history of every version.',
+        'Página de novedades con el historial de versiones.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.48',
+    date: '2026-12-27',
+    title: ['Animações mais leves', 'Lighter animations', 'Animaciones más ligeras'],
+    changes: [
+      [
+        'Animações simplificadas, que pesam bem menos nas TVs.',
+        'Simpler animations that are much easier on TVs.',
+        'Animaciones simplificadas, mucho más ligeras en los televisores.',
+      ],
+      [
+        'O dono pula a espera entre as rodadas e no fim do jogo.',
+        'The host can skip the wait between rounds and at the end of a game.',
+        'El anfitrión puede saltarse la espera entre rondas y al final del juego.',
+      ],
+      [
+        'A música acelera quando o tempo está acabando.',
+        'The music speeds up as time runs out.',
+        'La música se acelera cuando se acaba el tiempo.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.47',
+    date: '2026-12-27',
+    title: ['Sons de cada jogo', 'Sounds for every game', 'Sonidos de cada juego'],
+    changes: [
+      [
+        'Efeitos sonoros próprios para cada jogo e mais músicas.',
+        'Themed sound effects for every game and more music.',
+        'Efectos de sonido propios para cada juego y más músicas.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.46',
+    date: '2026-12-27',
+    title: ['Animações e chat na partida', 'Animations and in-game chat', 'Animaciones y chat'],
+    changes: [
+      [
+        'Animações nas jogadas, com modo leve automático em telas mais lentas e controle do dono.',
+        'Animated moves, with an automatic light mode on slower screens and a host setting.',
+        'Jugadas animadas, con modo ligero automático en pantallas lentas y control del anfitrión.',
+      ],
+      [
+        'O chat aparece no painel durante os jogos, com um aviso curto em cada aparelho.',
+        'Chat shows on the board during games, with a short notice on every device.',
+        'El chat aparece en el panel durante los juegos, con un aviso breve en cada dispositivo.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.45',
+    date: '2026-12-27',
+    title: ['Frascos e ranking no fim', 'Flasks and final ranking', 'Frascos y ranking final'],
+    changes: [
+      [
+        'Jogo novo: separar líquidos coloridos em frascos.',
+        'New game: sort coloured liquids into flasks.',
+        'Juego nuevo: separar líquidos de colores en frascos.',
+      ],
+      [
+        'Navegação igual em todas as páginas e ranking global no placar final.',
+        'The same navigation on every page and the global ranking on the final scoreboard.',
+        'La misma navegación en todas las páginas y el ranking global en el marcador final.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.44',
+    date: '2026-12-27',
+    title: ['Cem jogos', 'One hundred games', 'Cien juegos'],
+    changes: [
+      [
+        '17 jogos novos, e o Muvuki chega a cem.',
+        '17 new games bring Muvuki to one hundred.',
+        '17 juegos nuevos, y Muvuki llega a cien.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.43',
+    date: '2026-12-27',
+    title: ['Salas públicas e ranking', 'Public rooms and ranking', 'Salas públicas y ranking'],
+    changes: [
+      [
+        'Salas públicas ou com senha, e filtros do salão que ficam guardados.',
+        'Public or password-protected rooms, and lobby filters that are remembered.',
+        'Salas públicas o con contraseña, y filtros del salón que se recuerdan.',
+      ],
+      [
+        'Perfil no aparelho, sem cadastro, e ranking global.',
+        'A profile kept on your device, with no sign-up, and a global ranking.',
+        'Perfil en el dispositivo, sin registro, y ranking global.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.41',
+    date: '2026-12-27',
+    title: ['Mais cartas e boliche', 'More cards and bowling', 'Más cartas y bolos'],
+    changes: [
+      [
+        'Copas, Duvido, Mico, cartas de combinação, bríscola, boliche e resta um.',
+        'Hearts, cheat, old maid, rummy, briscola, bowling and peg solitaire.',
+        'Corazones, mentiroso de cartas, la solterona, rummy, brisca, bolos y solitario de clavijas.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.40',
+    date: '2026-12-27',
+    title: ['Clássicos de mesa', 'Tabletop classics', 'Clásicos de mesa'],
+    changes: [
+      [
+        'Truco, pôquer, minigolfe, presidente, dados, porrinha, ludo, mancala, pênaltis, burro, bingo, forca, trilha e dardos.',
+        'Truco, poker, mini golf, president, dice games, matchsticks, ludo, mancala, penalty kicks, donkey, bingo, hangman, nine men’s morris and darts.',
+        'Truco, póker, minigolf, presidente, dados, palitos, parchís, mancala, penaltis, burro, bingo, ahorcado, molino y dardos.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.36',
+    date: '2026-12-27',
+    title: ['Xadrez, damas e reversi', 'Chess, checkers and reversi', 'Ajedrez, damas y reversi'],
+    changes: [
+      ['Três tabuleiros clássicos.', 'Three classic board games.', 'Tres tableros clásicos.'],
+      [
+        'O chat fica acima do teclado, e TVs pequenas já começam com efeitos leves.',
+        'Chat stays above the keyboard, and small TVs start with light effects.',
+        'El chat queda encima del teclado, y los televisores pequeños empiezan con efectos ligeros.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.34',
+    date: '2026-12-27',
+    title: ['Chat e assistir ao vivo', 'Chat and live viewing', 'Chat y ver en vivo'],
+    changes: [
+      [
+        'Chat da sala, voto para jogar de novo e busca de jogos.',
+        'Room chat, replay votes and game search.',
+        'Chat de la sala, voto para repetir y búsqueda de juegos.',
+      ],
+      [
+        'Quem chega no meio assiste à partida no próprio aparelho.',
+        'Latecomers watch the match on their own device.',
+        'Quien llega a mitad de partida la ve en su propio dispositivo.',
+      ],
+      [
+        'Jogos novos: Caverna Maldita, Ponte de Vidro e Só Eu!',
+        'New games: a cursed cave, a glass bridge and unique numbers.',
+        'Juegos nuevos: la cueva maldita, el puente de cristal y números únicos.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.32',
+    date: '2026-12-27',
+    title: ['Histórias e camisetas', 'Tales and shirts', 'Historias y camisetas'],
+    changes: [
+      [
+        'Jogos novos: Mil Histórias e Camiseta Campeã.',
+        'New games: one about picture tales and one about T-shirt battles.',
+        'Juegos nuevos: uno de historias con cartas y otro de duelos de camisetas.',
+      ],
+      [
+        'Painel mais leve para TVs fracas e conexão mais estável.',
+        'A lighter board for weak TVs and more reliable connections.',
+        'Panel más ligero para televisores modestos y conexión más estable.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.30',
+    date: '2026-12-27',
+    title: ['É a sua vez', 'Your turn', 'Es tu turno'],
+    changes: [
+      [
+        'Uma borda colorida mostra quando é a sua vez.',
+        'A coloured frame shows when it is your turn.',
+        'Un borde de color muestra cuándo es tu turno.',
+      ],
+      [
+        'Placar que explica cada ponto, tela cheia e o Jogo da Velha Supremo.',
+        'Scores that explain every point, full screen and ultimate tic-tac-toe.',
+        'Marcador que explica cada punto, pantalla completa y el tres en raya definitivo.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.29',
+    date: '2026-12-27',
+    title: ['Dez jogos de festa', 'Ten party games', 'Diez juegos de fiesta'],
+    changes: [
+      [
+        'Dez jogos novos para a festa.',
+        'Ten new party games.',
+        'Diez juegos nuevos para la fiesta.',
+      ],
+      [
+        'Links compartilhados mostram uma prévia do Muvuki.',
+        'Shared links show a preview of Muvuki.',
+        'Los enlaces compartidos muestran una vista previa de Muvuki.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.28',
+    date: '2026-12-27',
+    title: ['Jogar sem painel', 'Play without a big screen', 'Jugar sin panel'],
+    changes: [
+      [
+        'Salas só com os aparelhos, sem precisar de uma tela grande.',
+        'Rooms that only need your devices, no big screen required.',
+        'Salas solo con los dispositivos, sin necesidad de una pantalla grande.',
+      ],
+      [
+        'Site público com uma página para cada jogo.',
+        'A public site with a page for every game.',
+        'Sitio público con una página para cada juego.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.27',
+    date: '2026-12-26',
+    title: ['Guias ilustrados', 'Illustrated guides', 'Guías ilustradas'],
+    changes: [
+      [
+        'Um ícone para cada jogo, guias com mais desenhos e um salão que se adapta a qualquer tela.',
+        'An icon for every game, richer guides and a lobby that adapts to any screen.',
+        'Un icono para cada juego, guías con más dibujos y un salón que se adapta a cualquier pantalla.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.26',
+    date: '2026-12-26',
+    title: ['Tabuleiros', 'Board games', 'Tableros'],
+    changes: [
+      [
+        'Magnata, Leilão, Detetive, Caça ao Tesouro, Dominó, Corrida Maluca, Sumô e Batalha Naval.',
+        'Tycoon, auction, detective, treasure hunt, dominoes, wacky race, sumo and sea battle.',
+        'Magnate, subasta, detective, búsqueda del tesoro, dominó, carrera loca, sumo y batalla naval.',
+      ],
+      [
+        'A Palavra Secreta confere se a palavra existe no idioma da sala.',
+        'The secret word game checks that the word exists in the language of the room.',
+        'La palabra secreta comprueba que la palabra exista en el idioma de la sala.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.24',
+    date: '2026-12-26',
+    title: ['Duelos e cooperação', 'Duels and co-op', 'Duelos y cooperación'],
+    changes: [
+      [
+        'Duelo, Pedra Papel Tesoura, Espiões, Nave em Apuros, Labirinto, Sem Palavras, Quatro em Linha e Conquista.',
+        'Duel, rock paper scissors, spies, a ship in trouble, a maze, a silent game, four in a row and conquest.',
+        'Duelo, piedra papel o tijera, espías, nave en apuros, laberinto, juego en silencio, cuatro en raya y conquista.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.20',
+    date: '2026-12-26',
+    title: [
+      'Salas maiores e plateia',
+      'Bigger rooms and an audience',
+      'Salas más grandes y público',
+    ],
+    changes: [
+      [
+        'Até 12 jogadores por sala, plateia que reage e aposta, e prêmios da festa.',
+        'Up to 12 players per room, an audience that reacts and bets, and party awards.',
+        'Hasta 12 jugadores por sala, público que reacciona y apuesta, y premios de la fiesta.',
+      ],
+      [
+        'Jogo de fuga, cabo de guerra, jogos de conversa e perguntas da casa.',
+        'An escape game, tug of war, talking games and your own house questions.',
+        'Juego de escape, tira y afloja, juegos de conversación y preguntas de la casa.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.18',
+    date: '2026-12-26',
+    title: ['Times, robôs e chefão', 'Teams, robots and a boss', 'Equipos, robots y un jefe'],
+    changes: [
+      [
+        'Times, reações, desenho e perguntas sobre a turma.',
+        'Teams, reactions, a drawing game and questions about your friends.',
+        'Equipos, reacciones, dibujo y preguntas sobre el grupo.',
+      ],
+      [
+        'Robôs completam o grupo, e todos juntos enfrentam um chefão.',
+        'Robots fill the group, and everyone can take on a boss together.',
+        'Los robots completan el grupo, y todos juntos se enfrentan a un jefe.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.16',
+    date: '2026-12-26',
+    title: ['Festa sem interrupção', 'No interruptions', 'Fiesta sin interrupciones'],
+    changes: [
+      [
+        'Uma versão nova entra sem derrubar a festa: a partida termina, e a sala continua de onde estava.',
+        'New versions arrive without ending the party: the match finishes and the room carries on.',
+        'Las versiones nuevas llegan sin cortar la fiesta: la partida termina y la sala continúa.',
+      ],
+      [
+        'As perguntas não se repetem de uma festa para outra.',
+        'Questions do not repeat from one party to the next.',
+        'Las preguntas no se repiten de una fiesta a otra.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.13',
+    date: '2026-12-26',
+    title: ['Música e destaques', 'Music and highlights', 'Música y momentos destacados'],
+    changes: [
+      [
+        'Música e efeitos sonoros no painel, e destaques de cada jogador no placar.',
+        'Music and sound effects on the board, and highlights for every player on the scoreboard.',
+        'Música y efectos de sonido en el panel, y lo mejor de cada jugador en el marcador.',
+      ],
+      [
+        'O painel mostra quem caiu e quanto tempo a vaga fica guardada.',
+        'The board shows who dropped out and how long their seat is kept.',
+        'El panel muestra quién se desconectó y cuánto tiempo se guarda su lugar.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.11',
+    date: '2026-12-26',
+    title: ['Torneio', 'Tournament', 'Torneo'],
+    changes: [
+      [
+        'Torneio com vários jogos em sequência, jogo aleatório e início automático.',
+        'A tournament of several games in a row, a random game and automatic start.',
+        'Torneo con varios juegos seguidos, juego aleatorio e inicio automático.',
+      ],
+      [
+        'Logo do Muvuki, e a TV não apaga mais no meio da festa.',
+        'The Muvuki logo, and the TV no longer goes to sleep mid-party.',
+        'El logo de Muvuki, y el televisor ya no se apaga en plena fiesta.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.9',
+    date: '2026-12-26',
+    title: ['Dezenove jogos', 'Nineteen games', 'Diecinueve juegos'],
+    changes: [
+      [
+        'Sete jogos novos, entre eles Blefe, Memória e Bomba-Relógio.',
+        'Seven new games, including bluffing, memory and a time bomb.',
+        'Siete juegos nuevos, entre ellos uno de faroles, memoria y una bomba de tiempo.',
+      ],
+      [
+        'Guia ilustrado antes de cada jogo, jogar de novo, ajustes do dono e histórico de partidas.',
+        'An illustrated guide before each game, play again, host settings and match history.',
+        'Guía ilustrada antes de cada juego, jugar otra vez, ajustes del anfitrión e historial de partidas.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.6',
+    date: '2026-12-25',
+    title: ['Três idiomas', 'Three languages', 'Tres idiomas'],
+    changes: [
+      [
+        'Português, inglês e espanhol, com perguntas e palavras em cada idioma.',
+        'Portuguese, English and Spanish, with questions and words in each language.',
+        'Portugués, inglés y español, con preguntas y palabras en cada idioma.',
+      ],
+      [
+        'Nove jogos novos, e quem responde certo primeiro ganha mais pontos.',
+        'Nine new games, and the first right answer earns more points.',
+        'Nueve juegos nuevos, y quien acierta primero gana más puntos.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.1',
+    date: '2026-12-25',
+    title: ['A primeira festa', 'The first party', 'La primera fiesta'],
+    changes: [
+      [
+        'Sala com QR Code, painel na TV, celulares como controle e três jogos: Palpite, Impostor e Reflexo.',
+        'A room with a QR code, a board on the TV, phones as controllers and three games: guessing, impostor and reflexes.',
+        'Sala con código QR, panel en el televisor, móviles como mando y tres juegos: apuestas, impostor y reflejos.',
+      ],
+    ],
+  },
+];

@@ -1,7 +1,7 @@
 @let t = i18n.text();
 <p class="lead">
   {{ t.games.word.name }} {{ game().round }}/{{ game().rounds }} ·
-  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" (ending)="send()" /> s
 </p>
 <h1 class="headline">{{ t.wordTitle(length) }}</h1>
 <div class="grid">
@@ -57,6 +57,31 @@
     </shy-form-field>
     <button shyButton type="submit" size="lg" block [disabled]="!valid()">{{ t.tryWord }}</button>
   </form>
+  <div class="keyboard" role="group" [attr.aria-label]="t.wordKeys">
+    @for (row of rows; track row) {
+      <div class="row">
+        @for (letter of row; track letter) {
+          <button
+            type="button"
+            class="key"
+            [class.right]="marks()[letter] === 2"
+            [class.near]="marks()[letter] === 1"
+            [class.absent]="marks()[letter] === 0"
+            (click)="press(letter)"
+          >
+            {{ letter }}
+          </button>
+        }
+        @if ($last) {
+          <button type="button" class="key" [attr.aria-label]="t.wordErase" (click)="erase()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5h12v14H9l-6-7zM12 9l6 6M18 9l-6 6" />
+            </svg>
+          </button>
+        }
+      </div>
+    }
+  </div>
 }
 @if (!socket.hasScreen() && !game().word && game().boards.length > 1) {
   <ul class="rivals">

@@ -9,6 +9,7 @@
     "build:player": "ng build player",
     "build:site": "node tools/build-site.mjs",
     "test": "node --test 'tools/*.test.mjs'",
+    "build:changelog": "node tools/changelog.mjs",
     "build:tales": "node tools/tale-cards.mjs",
     "build:showcase": "node tools/showcase.mjs",
     "check:party": "node tools/party-check.mjs",

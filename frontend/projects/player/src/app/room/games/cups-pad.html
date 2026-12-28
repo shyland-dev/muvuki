@@ -16,12 +16,8 @@
           ? t.cupsWatch
           : game().yourChoice === null
             ? t.cupsAsk
-            : t.waitingOthers
+            : t.waitingOthers + ' ' + t.canChange
     }}
   </h1>
 }
-<mv-cups-table
-  [game]="game()"
-  [pickable]="game().phase === 'choosing' && game().yourChoice === null"
-  (pick)="choose($event)"
-/>
+<mv-cups-table [game]="game()" [pickable]="game().phase === 'choosing'" (pick)="choose($event)" />

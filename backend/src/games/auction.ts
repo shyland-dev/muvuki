@@ -45,7 +45,7 @@ export class AuctionGame extends Game {
 
   override act(playerId: string, action: GameAction, now: number): void {
     if (action.type !== 'choose' || this.phase !== 'bidding') return;
-    if (action.round !== this.round + 1 || this.bids.has(playerId)) return;
+    if (action.round !== this.round + 1) return;
     if (action.option > this.money.get(playerId)! || action.option % AUCTION.step) return;
     this.bids.set(playerId, action.option);
     this.settle(now);

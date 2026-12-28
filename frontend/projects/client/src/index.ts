@@ -105,3 +105,5 @@ export * from './trumps-table';
 export * from './card-table';
 export * from './pegs-board';
 export * from './device-key';
+export * from './confirm-tap';
+export * from './word-history';

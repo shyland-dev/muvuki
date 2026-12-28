@@ -31,6 +31,10 @@ export class SequencePad {
     computation: () => [],
   });
 
+  protected undo(): void {
+    this.values.update((values) => values.slice(0, -1));
+  }
+
   /** Envia sozinho ao completar a sequência. */
   protected press(value: number): void {
     const values = [...this.values(), value];

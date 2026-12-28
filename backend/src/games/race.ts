@@ -50,7 +50,7 @@ export class RaceGame extends Game {
 
   override act(playerId: string, action: GameAction, now: number): void {
     if (action.type !== 'choose' || this.phase !== 'choosing' || action.round !== this.step) return;
-    if (action.option < 1 || action.option > RACE.highest || this.picks.has(playerId)) return;
+    if (action.option < 1 || action.option > RACE.highest) return;
     this.picks.set(playerId, action.option);
     this.settle(now);
   }

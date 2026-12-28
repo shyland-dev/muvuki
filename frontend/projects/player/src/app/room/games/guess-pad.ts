@@ -7,7 +7,7 @@ import {
   linkedSignal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Countdown, I18n, PlayerChip, RoomSocket } from '@muvuki/client';
+import { Countdown, I18n, PlayerChip, RoomSocket, resetOn } from '@muvuki/client';
 import type { GuessView } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 
@@ -36,6 +36,11 @@ export class GuessPad {
   private readonly round = computed(() => this.game().round);
   /** Esvazia a cada rodada. */
   protected readonly text = linkedSignal({ source: this.round, computation: () => '' });
+  /** Trocando um palpite já enviado. */
+  protected readonly editing = resetOn(
+    () => this.round(),
+    () => false,
+  );
   protected readonly value = computed(() => this.i18n.parseNumber(this.text()));
   protected readonly entry = computed(() => {
     const you = this.socket.room()?.you;
@@ -44,6 +49,8 @@ export class GuessPad {
 
   protected send(): void {
     const value = this.value();
-    if (value !== null) this.socket.act({ type: 'guess', value });
+    if (value === null) return;
+    this.socket.act({ type: 'guess', value });
+    this.editing.set(false);
   }
 }

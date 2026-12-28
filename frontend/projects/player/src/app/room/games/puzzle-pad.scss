@@ -28,6 +28,28 @@ mv-puzzle-board {
   text-align: center;
 }
 
+.digits small {
+  display: block;
+  color: var(--shy-color-text-muted);
+  font-size: calc(var(--shy-responsive-unit) * 7);
+  font-weight: 400;
+}
+
+/* Todos os iguais a este já estão no tabuleiro. */
+.full {
+  opacity: 0.5;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+
+  .option {
+    text-align: center;
+  }
+}
+
 .option:disabled {
   opacity: 0.4;
 }

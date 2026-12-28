@@ -105,6 +105,16 @@
         }
       </div>
     }
+    @if ((view.id === 'hearts' || view.id === 'bids') && view.phase === 'playing') {
+      @if (view.lastTrick; as last) {
+        <p class="lead">{{ t.lastTrick }} <mv-player mini [playerId]="last.takerId" /></p>
+        <div class="last">
+          @for (item of last.cards; track item.playerId) {
+            <mv-suit-card [card]="item.card" />
+          }
+        </div>
+      }
+    }
     @if (view.id === 'cheat' && isYourTurn()) {
       <button
         shyButton

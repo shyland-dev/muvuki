@@ -55,6 +55,9 @@
               {{ t.author }}
             } @else {
               {{ entry.timeMs === null ? t.noAnswer : i18n.time(entry.timeMs) }}
+              @if (entry.streak > 1) {
+                · {{ t.streak(entry.streak) }}
+              }
             }
           </span>
           <span class="points">{{ i18n.signed(entry.points) }}</span>

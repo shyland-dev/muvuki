@@ -540,6 +540,10 @@ export function createBots({ port, language, problems, bots }) {
           return { type: this.hand(game).total < 17 ? 'hit' : 'stand' };
         case 'sequence-input':
           return { type: 'sequence', values: this.index % 2 ? this.sequence : [] };
+        case 'draw-choosing':
+          return game.choices.length && !this.waits
+            ? { type: 'choose', round: game.round, option: 0 }
+            : null;
         case 'draw-drawing':
           if (game.artistId !== you)
             return { type: 'word', word: `palpite comprido ${this.index}` };

@@ -1,6 +1,6 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { CLIENT_ROLE, RoomSocket } from '../room-socket';
-import type { RoomView } from '@muvuki/shared';
+import { REACTIONS, type RoomView } from '@muvuki/shared';
 import { cuesBetween, hurryMs, sceneOf, type Cue } from './cues';
 import { GAME_SOUNDS, voicesFor } from './game-sounds';
 import { renderTune, type RenderedTune } from './render';
@@ -34,6 +34,8 @@ const EXPIRY_MS = 200;
 const UNLOCK_MS = 1_500;
 /** Entre dois sons do mesmo instante. */
 const CUE_GAP = 0.5;
+/** Entre os sons de duas reações. */
+const REACTION_GAP = 250;
 /** Músicas prontas na memória, com uns 4 MB cada: as TVs têm pouca. */
 const MAX_TUNES = 6;
 /** Quanto a altura de uma jogada varia, em semitons. */
@@ -87,6 +89,9 @@ export class Sound {
   private deadline: number | null = null;
   private stageMs = 0;
   private ticks: ReturnType<typeof setTimeout>[] = [];
+  private lastReaction = 0;
+  private chatCount = 0;
+  private quietUntil = 0;
   private readonly isSuspended = signal(false);
   /** O navegador espera um toque para tocar, por exemplo depois de recarregar a página. */
   readonly isBlocked = computed(() => {
@@ -96,6 +101,18 @@ export class Sound {
 
   constructor() {
     effect(() => this.update(this.isOn() ? this.socket.room() : null));
+    // As mensagens e reações vêm fora do estado da sala.
+    effect(() => {
+      const last = this.socket.reactions().at(-1);
+      if (last && last.id !== this.lastReaction)
+        this.react('react', REACTIONS.length - REACTIONS.indexOf(last.reaction));
+      this.lastReaction = last?.id ?? this.lastReaction;
+    });
+    effect(() => {
+      const count = this.socket.chat().length;
+      if (count === this.chatCount + 1) this.react('chat');
+      this.chatCount = count;
+    });
     // O navegador só libera o som depois de um toque ou tecla.
     for (const event of ['click', 'keydown'])
       document.addEventListener(event, () => void this.context?.resume());
@@ -180,7 +197,15 @@ export class Sound {
 
   // ---------- Efeitos ----------
 
-  private play(cue: Cue, delay = 0): void {
+  /** O som de uma reação ou mensagem. Várias no mesmo instante soam como uma só. */
+  private react(cue: Cue, shift = 0): void {
+    const now = performance.now();
+    if (!this.room?.settings.options.sounds || now < this.quietUntil) return;
+    this.quietUntil = now + REACTION_GAP;
+    this.play(cue, 0, shift);
+  }
+
+  private play(cue: Cue, delay = 0, extraShift = 0): void {
     const { context, output } = this;
     if (!context || !output || context.state !== 'running') return;
     const volume = context.createGain();
@@ -189,7 +214,7 @@ export class Sound {
     const room = this.room;
     const id = room?.phase === 'playing' ? room.selectedGame : null;
     const isAction = id && (cue === 'flip' || cue === 'answer');
-    const shift = isAction ? (Math.random() * 2 - 1) * CUE_SHIFT : 0;
+    const shift = isAction ? (Math.random() * 2 - 1) * CUE_SHIFT : extraShift;
     for (const voice of voicesFor(cue, id))
       playVoice(context, volume, voice, context.currentTime + delay, shift);
     document.documentElement.dataset['sound'] = cue;

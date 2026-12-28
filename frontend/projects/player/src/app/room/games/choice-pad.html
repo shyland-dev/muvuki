@@ -25,7 +25,6 @@
       <button
         type="button"
         class="option"
-        [disabled]="game().yourChoice !== null"
         [attr.aria-pressed]="chosenBet() === $index"
         (click)="chosenBet.set($index)"
       >
@@ -40,9 +39,7 @@
     <button
       type="button"
       class="option"
-      [disabled]="
-        !game().participating || game().yourChoice !== null || game().result !== null || isAuthor()
-      "
+      [disabled]="!game().participating || game().result !== null || isAuthor()"
       [attr.aria-pressed]="game().yourChoice === index"
       [class.right]="game().result?.correct?.includes(index)"
       (click)="choose(index)"
@@ -62,11 +59,14 @@
 </div>
 @if (entry(); as entry) {
   <p class="secret">{{ t.points(entry.points) }}</p>
+  @if (entry.streak > 1) {
+    <p class="lead streak">{{ t.streak(entry.streak) }}</p>
+  }
   @if (!isAuthor()) {
     <p class="lead">
       {{ entry.timeMs === null ? t.youDidNotAnswer : t.answeredIn(i18n.time(entry.timeMs)) }}
     </p>
   }
 } @else if (game().yourChoice !== null) {
-  <p class="lead">{{ t.answerSent }}</p>
+  <p class="lead">{{ t.answerSent }} {{ t.canChange }}</p>
 }

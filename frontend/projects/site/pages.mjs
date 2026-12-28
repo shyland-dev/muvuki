@@ -1,6 +1,7 @@
 // Monta as páginas do site público. Sem JavaScript: quem busca, humano ou robô, recebe o texto inteiro no HTML.
 import { GAMES, LIMITS, TAGS_OF } from '@muvuki/shared';
 import { GAME_PAGES, KINDS } from './games.mjs';
+import { CHANGELOG } from './changelog.mjs';
 import { SITE } from './texts.mjs';
 import { SITE_PAGES } from '../client/src/site-pages.ts';
 
@@ -27,6 +28,7 @@ export const slugOf = (name) =>
     .replace(/^-|-$/g, '');
 
 const homePath = (key) => `/${SITE[key].path}`;
+const changelogPath = (key) => `/${SITE[key].path}${SITE[key].changelog.path}`;
 const gamePath = (key, id) =>
   `/${SITE[key].path}${SITE[key].games}/${slugOf(SITE[key].app.games[id].name)}`;
 
@@ -80,6 +82,7 @@ function layout({ key, title, description, pathOf, data, body, isMissing = false
       <a class="logo" href="${homePath(key)}"><img src="/logo.svg" alt="" width="48" height="48" /> Muvuki</a>
       <nav class="sections">
         ${['how', 'games', 'questions'].map((id, index) => `<a href="${homePath(key)}#${id}">${escape(site.nav[index])}</a>`).join('\n        ')}
+        <a href="${changelogPath(key)}">${escape(site.changelog.title)}</a>
       </nav>
       <nav class="languages" aria-label="${escape(site.languages)}">
         ${LANGUAGES.map((item) => `<a href="${pathOf(item)}" hreflang="${SITE[item].language}" lang="${SITE[item].language}"${item === key ? ' aria-current="true"' : ''} aria-label="${SITE[item].label}" title="${SITE[item].label}"><img src="/flags/${item}.svg" alt="" width="32" height="32" /></a>`).join('\n        ')}
@@ -92,7 +95,7 @@ function layout({ key, title, description, pathOf, data, body, isMissing = false
 ${body}
     </main>
     <footer>
-      <p>${escape(site.footer)} <a href="https://github.com/shyland-dev/muvuki">${escape(site.source)}</a></p>
+      <p>${escape(site.footer)} <a href="${changelogPath(key)}">${escape(site.changelog.title)}</a> · <a href="https://github.com/shyland-dev/muvuki">${escape(site.source)}</a></p>
     </footer>
   </body>
 </html>
@@ -325,6 +328,44 @@ function gamePage(key, game) {
   });
 }
 
+/** As mesmas notas das releases do GitHub. */
+function changelogPage(key) {
+  const site = SITE[key];
+  const { title, description, lead } = site.changelog;
+  const index = LANGUAGES.indexOf(key);
+  const formatDate = new Intl.DateTimeFormat(site.language, { dateStyle: 'long', timeZone: 'UTC' });
+  return layout({
+    key,
+    title: `${title} | Muvuki`,
+    description,
+    pathOf: changelogPath,
+    data: [
+      publisher,
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Muvuki', item: ORIGIN + homePath(key) },
+          { '@type': 'ListItem', position: 2, name: title },
+        ],
+      },
+    ],
+    body: `      <article>
+        <p class="crumbs"><a href="${homePath(key)}">Muvuki</a> › ${escape(title)}</p>
+        <h1>${escape(title)}</h1>
+        <p class="lead">${escape(lead)} <a href="https://github.com/shyland-dev/muvuki/releases">GitHub</a></p>
+        ${CHANGELOG.map(
+          (entry) => `<section class="panel version" id="${entry.version}">
+          <p><strong>${entry.version}</strong> <time datetime="${entry.date}">${formatDate.format(new Date(entry.date))}</time></p>
+          <h2>${escape(entry.title[index])}</h2>
+          <ul>
+            ${entry.changes.map((change) => `<li>${escape(change[index])}</li>`).join('\n            ')}
+          </ul>
+        </section>`,
+        ).join('\n        ')}
+      </article>`,
+  });
+}
+
 function missingPage() {
   const site = SITE.pt;
   return layout({
@@ -342,6 +383,7 @@ function missingPage() {
 /** Todos os endereços: um conjunto de idiomas por página. */
 const pathSets = () => [
   homePath,
+  changelogPath,
   ...GAMES.map(
     ({ id }) =>
       (key) =>
@@ -401,6 +443,7 @@ export function renderSite() {
   const files = new Map();
   for (const key of LANGUAGES) {
     files.set(`${SITE[key].path}index.html`, home(key));
+    files.set(`${changelogPath(key).slice(1)}.html`, changelogPage(key));
     for (const game of GAMES)
       files.set(`${gamePath(key, game.id).slice(1)}.html`, gamePage(key, game));
   }

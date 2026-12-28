@@ -53,6 +53,28 @@ export const plain = (text: string) =>
     .normalize('NFD')
     .replace(/[^\p{L}\p{N}]/gu, '');
 
+/** Quantas letras é preciso pôr, tirar ou trocar para uma palavra virar a outra. */
+function distance(first: string, second: string): number {
+  let row = Array.from({ length: second.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= first.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= second.length; j++)
+      next.push(
+        Math.min(
+          row[j]! + 1,
+          next[j - 1]! + 1,
+          row[j - 1]! + (first[i - 1] === second[j - 1] ? 0 : 1),
+        ),
+      );
+    row = next;
+  }
+  return row[second.length]!;
+}
+
+/** "Quase!": uma letra errada, ou duas nas palavras longas. Recebe textos já passados por `plain`. */
+export const isClose = (guess: string, word: string) =>
+  word.length >= 4 && distance(guess, word) <= (word.length >= 8 ? 2 : 1);
+
 export function shuffle<T>(items: readonly T[], random: () => number): T[] {
   const result = [...items];
   for (let index = result.length - 1; index > 0; index--) {

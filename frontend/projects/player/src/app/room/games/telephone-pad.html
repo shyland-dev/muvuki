@@ -3,7 +3,7 @@
   {{ t.games.telephone.name }} {{ game().step > game().steps ? game().steps : game().step }}/{{
     game().steps
   }}
-  · <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+  · <mv-countdown [remainingMs]="game().remainingMs ?? 0" (ending)="send()" /> s
 </p>
 @if (game().album; as album) {
   <h1 class="headline">{{ t.telephoneAlbum(album.index, album.count) }}</h1>
