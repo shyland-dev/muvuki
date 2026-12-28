@@ -2,6 +2,10 @@
 @if (socket.room(); as room) {
   @if (room.updating) {
     <mv-update-notice class="bottom" />
+  } @else if (lightNotice(); as reason) {
+    <p class="bottom hint light" role="status" data-testid="light-notice">
+      {{ t.lightReasons[reason] }} {{ t.lightHint }}
+    </p>
   } @else if (sound.isBlocked()) {
     <p class="bottom hint">{{ t.soundHint }}</p>
   }
@@ -13,10 +17,11 @@
     <mv-offline-players />
   }
   <mv-reactions />
-  @if (room.phase !== 'playing') {
-    <app-chat-feed />
-  }
+  <app-chat-feed [class.playing]="room.phase === 'playing'" />
   <mv-turn-frame />
+  @if (cheers().length) {
+    <mv-confetti size="round" [colors]="cheers()" />
+  }
   @if (room.game; as game) {
     <main
       class="stage playing"
@@ -382,7 +387,7 @@
       </section>
     </main>
   } @else if (room.awards; as awards) {
-    <mv-confetti />
+    <mv-confetti size="party" />
     <main class="stage" data-stage="awards">
       <header class="stage-header">
         <span>{{ t.awardsHint }}</span>
@@ -405,9 +410,9 @@
       </footer>
     </main>
   } @else if (room.results; as results) {
-    <mv-confetti />
     @let next = nextTournamentGame(room);
     @let isOver = room.tournament && !next;
+    <mv-confetti [size]="isOver ? 'party' : 'match'" />
     <main class="stage" [attr.data-stage]="isOver ? 'champion' : 'results'">
       <header class="stage-header">
         <span><mv-game-icon [game]="results.gameId" /> {{ t.games[results.gameId].name }}</span>
@@ -507,5 +512,8 @@
     <button shyButton type="button" variant="ghost" class="effects" (click)="effects.next()">
       {{ t.effects }}: {{ t.effectChoices[effects.choice()] }}
     </button>
+    @if (effects.reason(); as reason) {
+      <p class="lead">{{ t.lightReasons[reason] }}</p>
+    }
   </main>
 }

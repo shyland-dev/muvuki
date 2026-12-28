@@ -1,5 +1,7 @@
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import {
+  type EffectChoice,
+  type LightReason,
   CHAT_GAP_MS,
   CHOICES,
   GAMES,
@@ -231,6 +233,7 @@ const defaultSettings = (): RoomSettings => ({
     resetScores: true,
     chat: true,
   },
+  effects: 'auto',
   rules: {},
 });
 
@@ -269,6 +272,8 @@ export class Room {
   private awards: RoomView['awards'] = null;
   private awardsUntil = 0;
   private readonly screens = new Map<string, Peer>();
+  /** Painéis que desligaram as animações sozinhos. */
+  private readonly lightScreens = new Map<Peer, LightReason>();
   /** Aparelhos que só assistem à partida. Recebem o que o painel recebe, mas a sala não os conta como painel. */
   private readonly viewers = new Set<Peer>();
   private chat: ChatMessage[] = [];
@@ -317,12 +322,14 @@ export class Room {
 
   // ---------- Entrada e saída ----------
 
-  addScreen(peer: Peer, token?: string): ErrorCode | null {
+  addScreen(peer: Peer, token?: string, effects?: EffectChoice): ErrorCode | null {
     const known = token !== undefined && this.screens.get(token);
     if (known && known !== peer) known.close('replaced');
     else if (!known && this.screens.size >= LIMITS.screensPerRoom) return 'screens_full';
     const key = known ? token : newToken();
     this.screens.set(key, peer);
+    if (known) this.lightScreens.delete(known);
+    if (effects) this.settings = { ...this.settings, effects };
     this.knownScreens.add(key);
     if (this.knownScreens.size > KNOWN_SCREENS)
       this.knownScreens.delete(this.knownScreens.values().next().value!);
@@ -453,6 +460,7 @@ export class Room {
   disconnect(peer: Peer): void {
     if (this.closed || this.viewers.delete(peer)) return;
     for (const [token, screen] of this.screens) if (screen === peer) this.screens.delete(token);
+    this.lightScreens.delete(peer);
     const watcher = this.audience.find((item) => item.peer === peer);
     if (watcher) {
       watcher.peer = null;
@@ -648,6 +656,8 @@ export class Room {
     this.nextId = saved.nextId;
     this.settings = {
       options: { ...defaults.options, ...saved.settings.options },
+      // Falta nas salas guardadas por versões anteriores.
+      effects: saved.settings.effects ?? defaults.effects,
       rules: saved.settings.rules,
     };
     this.startedAt = saved.startedAt;
@@ -695,6 +705,7 @@ export class Room {
   handle(peer: Peer, message: ClientMessage): ErrorCode | null {
     const watcher = this.audience.find((item) => item.peer === peer);
     if (watcher) return this.handleWatcher(watcher, message);
+    if (message.type === 'screen.light') return this.reportLight(peer, message.reason);
     const player = this.playerOf(peer);
     if (!player) return 'invalid_message';
     const isHost = player.id === this.hostId;
@@ -777,6 +788,10 @@ export class Room {
           };
         if (message.key === 'teams' && message.value && this.phase === 'lobby') this.balanceTeams();
         break;
+      case 'host.effects':
+        // O dono só descobre que o painel travou no meio do jogo: muda em qualquer fase.
+        if (isHost) this.settings = { ...this.settings, effects: message.choice };
+        break;
       case 'host.rule':
         if (isHost && this.phase === 'lobby')
           this.changeRule(message.gameId, message.key, message.value);
@@ -812,6 +827,15 @@ export class Room {
       default:
         return 'invalid_message';
     }
+    this.update();
+    return null;
+  }
+
+  private reportLight(peer: Peer, reason: LightReason | null): ErrorCode | null {
+    if (![...this.screens.values()].includes(peer)) return 'invalid_message';
+    if ((this.lightScreens.get(peer) ?? null) === reason) return null;
+    if (reason) this.lightScreens.set(peer, reason);
+    else this.lightScreens.delete(peer);
     this.update();
     return null;
   }
@@ -1449,6 +1473,7 @@ export class Room {
       access: this.access,
       language: this.language,
       hasScreen: this.hasScreen,
+      lightReason: this.lightScreens.values().next().value ?? null,
       updating: this.updating,
       phase: this.phase,
       guideMs:

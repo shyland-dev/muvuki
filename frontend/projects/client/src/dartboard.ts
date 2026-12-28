@@ -54,16 +54,18 @@ export interface BoardDart {
         </text>
       }
       @for (dart of darts(); track $index) {
-        <g class="dart" [attr.transform]="'translate(' + dart.x + ' ' + dart.y + ')'">
-          <path d="M0 0L9 -9" stroke="#e8e4ec" stroke-width="2.5" stroke-linecap="round" />
-          <path
-            d="M7 -7L14 -21L17 -17L21 -14Z"
-            [attr.fill]="dart.color"
-            stroke="#1c1220"
-            stroke-width="1.5"
-            stroke-linejoin="round"
-          />
-          <circle r="2.6" [attr.fill]="dart.color" stroke="#1c1220" stroke-width="1" />
+        <g [attr.transform]="'translate(' + dart.x + ' ' + dart.y + ')'">
+          <g class="dart">
+            <path d="M0 0L9 -9" stroke="#e8e4ec" stroke-width="2.5" stroke-linecap="round" />
+            <path
+              d="M7 -7L14 -21L17 -17L21 -14Z"
+              [attr.fill]="dart.color"
+              stroke="#1c1220"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+            <circle r="2.6" [attr.fill]="dart.color" stroke="#1c1220" stroke-width="1" />
+          </g>
         </g>
       }
       @if (aim(); as aim) {

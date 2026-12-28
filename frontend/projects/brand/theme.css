@@ -116,9 +116,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  :root:not([data-moving]) *,
+  :root:not([data-moving]) *::before,
+  :root:not([data-moving]) *::after {
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;

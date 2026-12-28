@@ -56,6 +56,21 @@
         <span class="track" [class.on]="room().settings.options[key]"></span>
       </button>
     }
+    @if (room().hasScreen) {
+      <strong id="panel-effects">{{ t.panelEffects }}</strong>
+      <div class="effects" role="group" aria-labelledby="panel-effects">
+        @for (choice of effectChoices; track choice) {
+          <button
+            type="button"
+            class="option"
+            [attr.aria-pressed]="room().settings.effects === choice"
+            (click)="setEffects(choice)"
+          >
+            {{ t.effectChoices[choice] }}
+          </button>
+        }
+      </div>
+    }
     <button shyButton type="button" variant="outline" size="sm" block (click)="restore()">
       {{ t.defaults }}
     </button>

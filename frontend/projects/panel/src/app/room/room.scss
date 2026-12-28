@@ -62,6 +62,14 @@
   text-align: center;
 }
 
+/* Lido do sofá, e por cima do rodapé: dura só alguns segundos. */
+.light {
+  padding-top: calc(var(--shy-responsive-unit) * 3);
+  padding-bottom: calc(var(--shy-responsive-unit) * 3);
+  background-color: var(--shy-neutral-900);
+  font-size: calc(var(--shy-responsive-unit) * 11);
+}
+
 .starting {
   font-size: calc(var(--shy-responsive-unit) * 12);
 }

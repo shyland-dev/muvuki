@@ -8,6 +8,8 @@ import {
   LANGUAGES,
   LIMITS,
   MEMORY_PAIRS,
+  EFFECT_CHOICES,
+  LIGHT_REASONS,
   OPTION_KEYS,
   PAPER,
   REACTIONS,
@@ -190,7 +192,12 @@ const profile = {
 };
 
 const message = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('screen.create'), ...memory }),
+  z.object({
+    type: z.literal('screen.create'),
+    ...memory,
+    effects: z.enum(EFFECT_CHOICES).optional().catch(undefined),
+  }),
+  z.object({ type: z.literal('screen.light'), reason: z.enum(LIGHT_REASONS).nullable() }),
   z.object({
     type: z.literal('room.create'),
     ...profile,
@@ -235,6 +242,7 @@ const message = z.discriminatedUnion('type', [
   z.object({ type: z.literal('host.access'), access, password: password.optional() }),
   z.object({ type: z.literal('host.language'), language: z.enum(LANGUAGES) }),
   z.object({ type: z.literal('host.replay') }),
+  z.object({ type: z.literal('host.effects'), choice: z.enum(EFFECT_CHOICES) }),
   z.object({ type: z.literal('host.option'), key: z.enum(OPTION_KEYS), value: z.boolean() }),
   z.object({
     type: z.literal('host.rule'),

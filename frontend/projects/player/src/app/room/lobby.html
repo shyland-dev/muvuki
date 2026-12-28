@@ -35,6 +35,9 @@
       <app-invite-panel [code]="room().code" [access]="room().access" />
     }
     <app-reaction-bar />
+    @if (you.host && room().lightReason) {
+      <app-light-notice [room]="room()" />
+    }
 
     @if (you.team !== null) {
       <h2 class="headline">{{ t.yourTeam }}</h2>

@@ -278,6 +278,26 @@ test('only the host changes the language, never during a game', () => {
   assert.equal(spanish.room.language, 'es');
 });
 
+test('the owner controls the panel animations, and the panel tells when it turned them off', () => {
+  const ana = join('Ana');
+  const bia = join('Bia');
+  assert.deepEqual([ana.room.settings.effects, ana.room.lightReason], ['auto', null]);
+  assert.equal(screen.say({ type: 'screen.light', reason: 'slow' }), null);
+  assert.equal(ana.room.lightReason, 'slow');
+  assert.equal(bia.say({ type: 'screen.light', reason: null }), 'invalid_message');
+  bia.say({ type: 'host.effects', choice: 'full' });
+  assert.equal(ana.room.settings.effects, 'auto');
+  // Vale também no meio de um jogo: é quando o painel trava.
+  play('truth', [ana, bia]);
+  ana.say({ type: 'host.effects', choice: 'full' });
+  assert.equal(screen.room.settings.effects, 'full');
+  screen.drop();
+  assert.equal(ana.room.lightReason, null);
+  const next = new FakePeer(hub);
+  next.say({ type: 'screen.create', effects: 'light' });
+  assert.equal(next.room.settings.effects, 'light');
+});
+
 test('a game that needs more players cannot start', () => {
   const ana = join('Ana');
   ana.say({ type: 'vote', choice: 'impostor' });

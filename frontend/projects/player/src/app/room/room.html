@@ -9,8 +9,17 @@
   }
   <mv-starting-bar />
   <mv-turn-frame />
+  <app-chat-notice />
   @if (!room.hasScreen) {
     <mv-reactions />
+    @if (cheers().length) {
+      <mv-confetti size="round" [colors]="cheers()" />
+    }
+  }
+  @if (room.awards && !room.hasScreen) {
+    <mv-confetti size="party" />
+  } @else if (room.results && (!room.hasScreen || hasWon())) {
+    <mv-confetti />
   }
   @if (hasBar()) {
     <app-top-bar [class.playing]="room.phase === 'playing'" [room]="room" />
@@ -234,6 +243,20 @@
               (click)="toggle(key)"
             >
               {{ room.settings.options[key] ? t.turnOff[key] : t.turnOn[key] }}
+            </button>
+          }
+          @if (room.lightReason) {
+            <app-light-notice [room]="room" />
+          } @else if (room.hasScreen) {
+            <button
+              shyButton
+              type="button"
+              variant="ghost"
+              intent="neutral"
+              size="sm"
+              (click)="setEffects(room.settings.effects === 'light' ? 'full' : 'light')"
+            >
+              {{ room.settings.effects === 'light' ? t.turnOnEffects : t.turnOffEffects }}
             </button>
           }
           <button

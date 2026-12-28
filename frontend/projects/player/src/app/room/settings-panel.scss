@@ -63,3 +63,16 @@
   background-color: var(--muvuki-on-accent);
   transform: translateX(calc(var(--shy-responsive-unit) * 8));
 }
+
+.effects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--shy-responsive-unit) * 48), 1fr));
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+
+  .option {
+    padding-right: calc(var(--shy-responsive-unit) * 2);
+    padding-left: calc(var(--shy-responsive-unit) * 2);
+    text-align: center;
+  }
+}

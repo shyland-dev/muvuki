@@ -694,6 +694,14 @@ export const OPTION_KEYS = [
 ] as const;
 export type OptionKey = (typeof OPTION_KEYS)[number];
 
+/** Animações do painel. `auto`: o próprio painel desliga quando não dá conta. */
+export const EFFECT_CHOICES = ['auto', 'full', 'light'] as const;
+export type EffectChoice = (typeof EFFECT_CHOICES)[number];
+
+/** Por que o painel desligou as animações sozinho: pouca memória, tela travando ou preferência do sistema. */
+export const LIGHT_REASONS = ['memory', 'slow', 'calm'] as const;
+export type LightReason = (typeof LIGHT_REASONS)[number];
+
 /** Tintas do Cor Trocada, da Sequência e da Última Carta: o índice é o de `--muvuki-ink-N`. */
 export const INKS: Localized<readonly [string, string, string, string]> = {
   pt: ['Vermelho', 'Azul', 'Verde', 'Amarelo'],
@@ -847,6 +855,8 @@ export type ClientMessage =
   | {
       readonly type: 'screen.create';
       readonly language?: Language | undefined;
+      /** O que esta tela usou na última festa. */
+      readonly effects?: EffectChoice | undefined;
       readonly seen?: SeenQuestions | undefined;
       readonly house?: readonly HouseQuestion[] | undefined;
     }
@@ -886,6 +896,8 @@ export type ClientMessage =
       readonly password?: string | undefined;
     }
   | { readonly type: 'player.resume'; readonly code: string; readonly token: string }
+  /** O painel conta se desligou as animações sozinho. */
+  | { readonly type: 'screen.light'; readonly reason: LightReason | null }
   | { readonly type: 'player.leave' }
   | { readonly type: 'vote'; readonly choice: Vote }
   /** `again`: no placar, o voto para jogar o mesmo jogo de novo. Sem ele, vale o anterior. */
@@ -924,6 +936,7 @@ export type ClientMessage =
       readonly key: RuleKey;
       readonly value: number;
     }
+  | { readonly type: 'host.effects'; readonly choice: EffectChoice }
   | { readonly type: 'host.defaults' }
   | { readonly type: 'host.clearScores' }
   | { readonly type: 'game.action'; readonly action: GameAction };
@@ -1056,6 +1069,8 @@ export interface RoomView {
   readonly language: Language;
   /** Falso nas salas sem painel: cada um vê no próprio aparelho o que ficaria no painel. */
   readonly hasScreen: boolean;
+  /** Preenchido quando o painel desligou as animações sozinho. */
+  readonly lightReason: LightReason | null;
   /** Há versão nova: a partida termina, nenhuma outra começa e a sala volta sozinha depois da troca. */
   readonly updating: boolean;
   /** `lineup`: os jogos sorteados do torneio. `guide`: como jogar, antes da partida. */
@@ -1222,6 +1237,7 @@ export type MatchRounds = readonly (readonly ScoreEntry[])[];
 
 export interface RoomSettings {
   readonly options: Readonly<Record<OptionKey, boolean>>;
+  readonly effects: EffectChoice;
   /** Só o que o dono mudou; o resto vale o padrão de `GAMES`. */
   readonly rules: { readonly [Id in GameId]?: { readonly [Key in RuleKey]?: number } };
 }

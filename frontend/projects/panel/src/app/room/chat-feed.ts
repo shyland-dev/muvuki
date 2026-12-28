@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { PlayerChip, RoomSocket } from '@muvuki/client';
 
-/** As duas últimas mensagens do chat, por alguns segundos, no rodapé. Fora das partidas, para não cobrir o jogo. */
+/** As duas últimas mensagens do chat, por alguns segundos, no rodapé ou, nas partidas, ao lado do relógio. */
 @Component({
   selector: 'app-chat-feed',
   imports: [PlayerChip],
@@ -21,6 +21,15 @@ import { PlayerChip, RoomSocket } from '@muvuki/client';
       row-gap: calc(var(--shy-responsive-unit) * 3);
       max-width: calc(var(--shy-responsive-unit) * 370);
       pointer-events: none;
+    }
+
+    /* O rodapé tem o placar, o meio é do jogo, e a borda de cima diz de quem é a vez. */
+    :host(.playing) {
+      top: calc(var(--shy-responsive-unit) * 9);
+      right: calc(var(--shy-responsive-unit) * 60);
+      bottom: auto;
+      row-gap: calc(var(--shy-responsive-unit) * 1.5);
+      max-width: calc(var(--shy-responsive-unit) * 300);
     }
 
     p {
@@ -44,6 +53,10 @@ import { PlayerChip, RoomSocket } from '@muvuki/client';
       white-space: nowrap;
       animation-name: enter;
       animation-duration: 250ms;
+    }
+
+    :host(.playing) p {
+      font-size: calc(var(--shy-responsive-unit) * 8);
     }
 
     @keyframes enter {
