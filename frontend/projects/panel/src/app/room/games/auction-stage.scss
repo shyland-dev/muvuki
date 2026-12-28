@@ -17,7 +17,7 @@
 .closed {
   animation-name: chest-shake;
   animation-duration: 1800ms;
-  animation-iteration-count: infinite;
+  animation-iteration-count: 2;
 }
 .bids {
   --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 17);

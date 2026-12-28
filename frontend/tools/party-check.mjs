@@ -2581,6 +2581,13 @@ try {
     await tap(t.send);
     await panel.waitFor(`['answer', 'right'].includes(document.documentElement.dataset.sound)`);
     await stage('guess-reveal');
+    // Todos tocando em "Continuar", a rodada seguinte começa antes da hora.
+    await tap(t.keepGoing);
+    await panel.waitFor(
+      `document.querySelector('.stage-footer').innerText.includes(${JSON.stringify(t.keepGoingCount(1, bots.length + 1))})`,
+    );
+    for (const bot of bots) bot.send({ type: 'ready', ready: true });
+    await panel.waitFor(`!!document.querySelector('[data-stage="guess-answering"]')`, 3_000);
     await endGame();
 
     // Jogos de escolher uma opção
@@ -3096,7 +3103,7 @@ try {
       `window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(JSON.stringify({ type: 'state', room: { ...awardsRoom, you: null, awards } }))} }))`,
     );
     await stage('awards');
-    await tap(t.nextGame);
+    await tap(t.chooseGame);
     await stage('lobby');
     // O dono muda as regras do jogo em que votou
     await tap(t.games.impostor.name);
@@ -3134,8 +3141,10 @@ try {
     });
     await device.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await stage('reflex-reveal');
-    const reaction = await device.evaluate(`document.querySelector('.pad strong').innerText`);
-    assert(/^\d+ ms$/.test(reaction), `unexpected reaction on the device: ${reaction}`);
+    const reaction = await device.evaluate(
+      `[...document.querySelectorAll('.play')].find((item) => item.innerText.includes('Ana')).innerText`,
+    );
+    assert(/\d+ ms/.test(reaction), `unexpected reaction on the device: ${reaction}`);
 
     // O painel guarda as perguntas que já saíram.
     const saved = await panel.evaluate(`localStorage.getItem('muvuki.seen')`);

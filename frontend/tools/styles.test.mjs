@@ -63,3 +63,15 @@ test('styles use only the responsive unit and no shorthands', async () => {
   assert.ok(blocks > 50, `only ${blocks} style blocks found`);
   assert.deepEqual(problems, []);
 });
+
+/** Um elemento pequeno cada, e só enquanto o tempo corre. */
+const ENDLESS = ['countdown.ts', 'bomb-icon.ts', 'chairs-stage.scss', 'compat.scss'];
+
+test('nothing moves without end: it makes the TVs stutter', async () => {
+  const found = [];
+  for (const name of await readdir(ROOT, { recursive: true }))
+    if (/\.(css|scss|ts)$/.test(name) && !ENDLESS.some((allowed) => name.endsWith(allowed)))
+      if (/animation-iteration-count: [^;]*infinite/.test(await readFile(join(ROOT, name), 'utf8')))
+        found.push(name);
+  assert.deepEqual(found, []);
+});

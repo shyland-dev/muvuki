@@ -15,11 +15,17 @@ const FADE = 1.2;
 const STOP = 0.15;
 /** Tempo com a mesma música antes de passar para a próxima do cenário. */
 const TUNE_MS = 150_000;
-/** Quanto a música acelera até o tempo acabar. */
-const TOP_SPEED = 1.16;
+/** Quanto a música acelera até o tempo acabar. O primeiro salto já se percebe, e o resto vem aos poucos. */
+const TOP_SPEED = 1.4;
+const FIRST_LEAP = 0.35;
+const LEAP_SECONDS = 0.4;
 /** A tensão começa nos últimos segundos, sem passar desta parte do tempo total. */
-const TENSION_MS = 10_000;
-const TENSION_SHARE = 0.4;
+const TENSION_MS = 15_000;
+const TENSION_SHARE = 0.5;
+/** O relógio bate uma vez por segundo e, no fim, duas. */
+const TICKS = [6, 5, 4, 3, 2.5, 2, 1.5, 1, 0.5].map((seconds) => seconds * 1_000);
+/** Em etapas mais curtas não há aviso nem relógio. */
+const TICKING_MS = 10_000;
 /** Na Bomba-Relógio o tempo é segredo: a tensão é a mesma do começo ao fim. */
 const BOMB_TENSION = 0.6;
 /** Folga para reconhecer que a etapa acabou por tempo. */
@@ -254,12 +260,14 @@ export class Sound {
     this.followTension();
     for (const timer of this.ticks) clearTimeout(timer);
     this.ticks = [];
-    if (remaining === null || remaining < 6_000) return;
-    this.ticks = [3_000, 2_000, 1_000].map((left) =>
+    if (remaining === null || remaining < TICKING_MS) return;
+    const plan = (cue: Cue, left: number) =>
       setTimeout(() => {
-        if (this.room?.settings.options.sounds) this.play('tick');
-      }, remaining - left),
-    );
+        if (this.room?.settings.options.sounds) this.play(cue);
+      }, remaining - left);
+    this.ticks = TICKS.map((left) => plan('tick', left));
+    const tension = Math.min(TENSION_MS, remaining * TENSION_SHARE);
+    if (tension > TICKS[0]!) this.ticks.push(plan('hurry', tension));
   }
 
   /** Agenda a aceleração até o fim do tempo ou volta ao normal, sempre aos poucos. */
@@ -279,7 +287,8 @@ export class Sound {
       if (left === null || lasts <= 0) return;
       const start = now + Math.max(0.8, (left - lasts) / 1_000);
       param.setValueAtTime(from, start);
-      param.linearRampToValueAtTime(to, Math.max(start + 0.1, now + left / 1_000));
+      param.linearRampToValueAtTime(from + (to - from) * FIRST_LEAP, start + LEAP_SECONDS);
+      param.linearRampToValueAtTime(to, Math.max(start + LEAP_SECONDS + 0.1, now + left / 1_000));
     };
     for (const source of track.sources) ramp(source.playbackRate, 1, TOP_SPEED);
     ramp(track.tension.gain, 0, 1);

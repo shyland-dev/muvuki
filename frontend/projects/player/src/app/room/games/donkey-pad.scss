@@ -80,7 +80,7 @@ mv-donkey-table {
 .urgent {
   animation-name: donkey-urgent;
   animation-duration: 250ms;
-  animation-iteration-count: infinite;
+  animation-iteration-count: 12;
   animation-direction: alternate;
 }
 

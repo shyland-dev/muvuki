@@ -104,8 +104,11 @@ export function cuesBetween(before: RoomView, after: RoomView, expired: boolean)
   const online = (room: RoomView) => room.players.filter((player) => player.connected).length;
   if (online(after) > online(before)) cues.push('join');
   if (online(after) < online(before)) cues.push('leave');
-  if (before.game && after.game) return [...cues, ...gameCues(before.game, after.game, expired)];
   const ready = (room: RoomView) => room.players.filter((player) => player.ready).length;
+  if (before.game && after.game) {
+    if (ready(after) > ready(before)) cues.push('ready');
+    return [...cues, ...gameCues(before.game, after.game, expired)];
+  }
   if (after.startsInMs !== null && before.startsInMs === null) cues.push('hurry');
   else if (ready(after) > ready(before)) cues.push('ready');
   const isNewVote = after.players.some(

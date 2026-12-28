@@ -4,9 +4,9 @@ import { EffectsMode } from './effects-mode';
 
 /** Quantos papéis e quantas vezes cada um cai. */
 const SIZES = {
-  round: { pieces: 24, falls: 1 },
-  match: { pieces: 44, falls: 2 },
-  party: { pieces: 64, falls: 5 },
+  round: { pieces: 10, falls: 1 },
+  match: { pieces: 16, falls: 1 },
+  party: { pieces: 20, falls: 2 },
 } as const;
 const SHAPES = ['strip', 'square', 'dot'] as const;
 
@@ -21,23 +21,19 @@ export function roundWinners(room: RoomView | null): readonly number[] {
   return room.players.filter(({ id }) => winners.includes(id)).map(({ color }) => color);
 }
 
-/** Chuva de confete de uma vitória. Só `transform` e `opacity`, leves para as TVs antigas. */
+/** Chuva de confete de uma vitória. Poucos papéis, com uma animação só em cada: as TVs antigas travavam com mais. */
 @Component({
   selector: 'mv-confetti',
   template: `
     @for (piece of pieces(); track $index) {
-      <span
+      <i
+        [class]="piece.shape"
         [style.left.%]="piece.left"
         [style.animation-delay.ms]="piece.delay"
         [style.animation-duration.ms]="piece.duration"
         [style.animation-iteration-count]="falls()"
-      >
-        <i
-          [class]="piece.shape"
-          [style.animation-duration.ms]="piece.swing"
-          [style.background-color]="'var(--muvuki-player-' + piece.color + ')'"
-        ></i>
-      </span>
+        [style.background-color]="'var(--muvuki-player-' + piece.color + ')'"
+      ></i>
     }
   `,
   styles: `
@@ -53,31 +49,23 @@ export function roundWinners(room: RoomView | null): readonly number[] {
       pointer-events: none;
     }
 
-    span {
+    i {
       position: absolute;
       top: 0;
+      width: calc(var(--shy-responsive-unit) * 7);
+      height: calc(var(--shy-responsive-unit) * 11);
       animation-name: fall;
       animation-timing-function: linear;
       animation-fill-mode: both;
     }
 
-    i {
-      display: block;
-      width: calc(var(--shy-responsive-unit) * 5);
-      height: calc(var(--shy-responsive-unit) * 8);
-      animation-name: swing;
-      animation-timing-function: ease-in-out;
-      animation-iteration-count: infinite;
-      animation-direction: alternate;
-    }
-
     .strip {
-      width: calc(var(--shy-responsive-unit) * 3);
-      height: calc(var(--shy-responsive-unit) * 13);
+      width: calc(var(--shy-responsive-unit) * 4);
+      height: calc(var(--shy-responsive-unit) * 18);
     }
 
     .dot {
-      height: calc(var(--shy-responsive-unit) * 5);
+      height: calc(var(--shy-responsive-unit) * 7);
       border-top-left-radius: 50%;
       border-top-right-radius: 50%;
       border-bottom-right-radius: 50%;
@@ -94,17 +82,7 @@ export function roundWinners(room: RoomView | null): readonly number[] {
       }
       to {
         opacity: 0;
-        transform: translateY(calc(var(--shy-dynamic-height-unit) * 100));
-      }
-    }
-
-    /* Vai e vem de lado enquanto gira, como papel de verdade. */
-    @keyframes swing {
-      from {
-        transform: translateX(calc(var(--shy-responsive-unit) * -9)) rotate(-70deg) rotateX(0deg);
-      }
-      to {
-        transform: translateX(calc(var(--shy-responsive-unit) * 9)) rotate(110deg) rotateX(180deg);
+        transform: translateY(calc(var(--shy-dynamic-height-unit) * 100)) rotate(400deg);
       }
     }
   `,
@@ -121,9 +99,8 @@ export class Confetti {
   private readonly drops = computed(() =>
     Array.from({ length: SIZES[this.size()].pieces }, (_, index) => ({
       left: Math.random() * 98,
-      delay: Math.random() * 1_400,
+      delay: Math.random() * 800,
       duration: 2_400 + Math.random() * 1_900,
-      swing: 450 + Math.random() * 600,
       shape: SHAPES[index % SHAPES.length]!,
     })),
   );

@@ -900,12 +900,16 @@ export type ClientMessage =
   | { readonly type: 'screen.light'; readonly reason: LightReason | null }
   | { readonly type: 'player.leave' }
   | { readonly type: 'vote'; readonly choice: Vote }
-  /** `again`: no placar, o voto para jogar o mesmo jogo de novo. Sem ele, vale o anterior. */
+  /**
+   * `again`: no placar, o voto para jogar o mesmo jogo de novo. Sem ele, vale o anterior.
+   * Na revelação de uma rodada, todos prontos pulam o resto da espera.
+   */
   | { readonly type: 'ready'; readonly ready: boolean; readonly again?: boolean | undefined }
   | { readonly type: 'chat'; readonly text: string }
   | { readonly type: 'react'; readonly reaction: Reaction }
   /** Troca o próprio time, no salão. */
   | { readonly type: 'team'; readonly team: Team }
+  /** Segue sem esperar ninguém. Também pula a revelação de uma rodada. */
   | { readonly type: 'host.start' }
   /** Sorteia de novo os jogos do torneio, com `size` jogos. */
   | { readonly type: 'host.lineup'; readonly size: number }

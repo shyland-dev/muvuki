@@ -245,6 +245,14 @@ export class RoomPage {
   protected readonly bets = computed(
     () => this.socket.room()?.audience.filter((person) => person.hasPicked).length ?? 0,
   );
+  /** Quantos já tocaram em "Continuar" na revelação. Nulo antes do primeiro toque. */
+  protected readonly keepGoing = computed(() => {
+    const room = this.socket.room();
+    if (room?.game?.phase !== 'reveal') return null;
+    const people = room.players.filter(({ connected, robot }) => connected && robot === null);
+    const ready = people.filter((player) => player.ready).length;
+    return ready ? this.i18n.text().keepGoingCount(ready, people.length) : null;
+  });
   /** Quem votou para jogar de novo. */
   protected readonly again = computed(
     () => this.socket.room()?.players.filter((player) => player.again) ?? [],

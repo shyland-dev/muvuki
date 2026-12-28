@@ -137,7 +137,7 @@ export const isUltimate = (board: PairBoard): board is UltimateBoard => 'owners'
     .won {
       animation-name: ultimate-blink;
       animation-duration: 500ms;
-      animation-iteration-count: infinite;
+      animation-iteration-count: 6;
       animation-direction: alternate;
     }
 

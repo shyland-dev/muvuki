@@ -322,6 +322,9 @@
           @if (room.tournament; as tournament) {
             · {{ t.tournamentProgress(tournament.index + 1, tournament.games.length) }}
           }
+          @if (keepGoing(); as text) {
+            · {{ text }}
+          }
         </span>
         <span>
           @for (total of totals(); track total.playerId) {
