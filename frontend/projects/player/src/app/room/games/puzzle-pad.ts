@@ -68,8 +68,10 @@ export class PuzzlePad {
     () => this.game().round,
     () => null,
   );
-  /** Os Frascos antes de cada despejo, para desfazer. */
-  protected readonly past = resetOn<readonly (readonly number[])[]>(
+  /** O tabuleiro antes de cada jogada, para desfazer. */
+  protected readonly past = resetOn<
+    readonly { readonly cells: readonly number[]; readonly marks: readonly number[] }[]
+  >(
     () => this.game().round,
     () => [],
   );
@@ -78,6 +80,12 @@ export class PuzzlePad {
     ['slide', 'pipes', 'flasks'].includes(this.game().id),
   );
   protected readonly digits = [1, 2, 3, 4, 5, 6];
+  /** Quantos de cada número do Sudoku ainda faltam. */
+  protected readonly missing = computed(() =>
+    [0, ...this.digits].map((digit) =>
+      Math.max(0, this.digits.length - this.cells().filter((value) => value === digit).length),
+    ),
+  );
   private timer: ReturnType<typeof setTimeout> | undefined;
   private isDrawing = false;
   /** Onde o dedo estava, em casas. */
@@ -91,8 +99,14 @@ export class PuzzlePad {
     const game = this.game();
     const cells = this.cells();
     if (game.id === 'sudoku') return this.selected.set(cell);
-    if (game.id === 'slide') return this.place(slideTile(game.size, cells, cell));
     if (game.id === 'flasks') return this.tapFlask(cell);
+    if (game.id === 'slide') {
+      const next = slideTile(game.size, cells, cell);
+      if (next === cells) return;
+      this.remember();
+      return this.place(next);
+    }
+    this.remember();
     if (game.id === 'pipes')
       return this.place(cells.map((turns, index) => (index === cell ? (turns + 1) % 4 : turns)));
     const without = (list: readonly number[]) => list.filter((item) => item !== cell);
@@ -107,15 +121,18 @@ export class PuzzlePad {
 
   protected undo(): void {
     const past = this.past();
+    const { cells, marks } = past.at(-1)!;
     this.past.set(past.slice(0, -1));
-    this.selected.set(null);
-    this.place(past.at(-1)!);
+    if (this.game().id === 'flasks') this.selected.set(null);
+    this.marks.set(marks);
+    this.place(cells);
   }
 
   protected write(digit: number): void {
     const selected = this.selected();
-    if (selected !== null)
-      this.place(this.cells().map((value, cell) => (cell === selected ? digit : value)));
+    if (selected === null || this.cells()[selected] === digit) return;
+    this.remember();
+    this.place(this.cells().map((value, cell) => (cell === selected ? digit : value)));
   }
 
   protected down(event: PointerEvent): void {
@@ -123,6 +140,7 @@ export class PuzzlePad {
     event.preventDefault();
     (event.currentTarget as Element).setPointerCapture(event.pointerId);
     this.isDrawing = true;
+    this.remember();
     this.last = this.placeOf(event);
     this.reach(this.last);
   }
@@ -139,12 +157,15 @@ export class PuzzlePad {
   }
 
   protected up(): void {
+    // Um toque que não mudou o traço não conta como jogada.
+    if (this.isDrawing && this.past().at(-1)?.cells === this.cells())
+      this.past.update((past) => past.slice(0, -1));
     this.isDrawing = false;
   }
 
   protected clear(): void {
+    this.remember();
     this.marks.set([]);
-    this.past.set([]);
     if (this.game().id === 'flasks') this.selected.set(null);
     this.place(this.start());
   }
@@ -154,13 +175,18 @@ export class PuzzlePad {
     const [cells, from] = [this.cells(), this.selected()];
     const next = from === null ? cells : pourFlask(cells, from, flask);
     if (next !== cells) {
-      this.past.update((past) => [...past, cells]);
+      this.remember();
       this.selected.set(null);
       return this.place(next);
     }
     const levels = cells.slice(flask * FLASK_LEVELS, (flask + 1) * FLASK_LEVELS);
     const canPour = !!levels[0] && !isFlaskDone(levels);
     this.selected.set(canPour && flask !== from ? flask : null);
+  }
+
+  private remember(): void {
+    const step = { cells: this.cells(), marks: this.marks() };
+    this.past.update((past) => [...past, step]);
   }
 
   private start(): readonly number[] {

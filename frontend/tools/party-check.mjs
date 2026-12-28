@@ -2139,7 +2139,9 @@ try {
     await play('quips');
     await stage('quips-writing');
     await type('lie', 'uma resposta que ninguém esperava ouvir');
-    await tap(t.send);
+    // Quem escreveu e não mandou não perde o texto quando o tempo acaba.
+    const { game: quips } = bots[0].room;
+    await show(device, { ...bots[0].room, you: 'p1', game: { ...quips, yourLie: null, remainingMs: 1_500 } }); // prettier-ignore
     await stage('quips-voting');
     await device.waitFor(`document.querySelectorAll('.option:disabled').length === 1`);
     await press('.option:not(:disabled)');
@@ -2211,6 +2213,11 @@ try {
     for (const cell of [0, 1]) for (const _ of [1, 2]) await tapCell(cell);
     await device.waitFor(`document.querySelectorAll('mv-queens-board .wrong').length === 2`);
     await stage('queens-playing');
+    // Apagar tudo por engano tem volta.
+    await tap(t.clearAll);
+    await device.waitFor(`!document.querySelector('mv-queens-board .wrong')`);
+    await tap(t.undo);
+    await device.waitFor(`document.querySelectorAll('mv-queens-board .wrong').length === 2`);
     await tap(t.clearAll);
     for (const cell of right) for (const _ of [1, 2]) await tapCell(cell);
     await device.waitFor(`!${button(t.clearAll)}`);
@@ -2382,6 +2389,8 @@ try {
     await device.waitFor(`document.querySelectorAll('.tries li').length === 1`);
     for (let index = 0; index < 6; index++) await sendCells([index, index, 5, 4]);
     await device.waitFor(`document.querySelectorAll('.tries li').length === 7`);
+    await tap(t.codeRepeat);
+    await device.waitFor(`!document.querySelector('.slots .empty')`);
     await stage('code-playing', undefined, 'code-tries');
     await sendCells([5, 4, 5, 4]);
     await device.waitFor(`!document.querySelector('.palette')`);
@@ -2708,10 +2717,7 @@ try {
     // As teclas da tela escrevem no mesmo campo.
     for (const _ of 'xzxzx') await press('.key[aria-label]');
     await press('.key');
-    assert(
-      (await device.evaluate(`document.querySelector('input[name="word"]').value`)) === 'Q',
-      'the keys must write the word',
-    );
+    await device.waitFor(`document.querySelector('input[name="word"]').value === 'Q'`);
     for (let index = 1; index <= 6; index++) {
       await type('word', words[0]);
       await tap(t.tryWord);
@@ -2892,6 +2898,15 @@ try {
     };
     await showBoth({ ...guessed, solved: drawers.slice(1, 4), word: null }, {});
     await stage('draw-drawing', undefined, 'draw-history');
+    for (const count of [2, 4, drawers.length - 2]) {
+      await showBoth({ ...guessed, solved: drawers.slice(1, 1 + count), word: null }, {});
+      await stage('draw-drawing', undefined, `draw-history-${count}`);
+    }
+    const entries = drawers.map((playerId) => ({ playerId, points: 150, timeMs: 9_000 }));
+    await showBoth({ ...guessed, phase: 'reveal', word: 'máquina de lavar', entries }, {});
+    await stage('draw-reveal', undefined, 'draw-reveal-history');
+    // O painel volta ao desenho sem depender de uma atualização do servidor.
+    await showBoth({ ...guessed, word: null }, {});
     await device.evaluate(
       `window.lastSocket.onmessage(new MessageEvent('message', { data: ${JSON.stringify(
         JSON.stringify({

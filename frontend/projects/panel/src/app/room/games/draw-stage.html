@@ -37,7 +37,7 @@
       </ul>
       <ul class="misses">
         @for (miss of game().misses; track $index) {
-          @if ($index < 4) {
+          @if ($index < missRoom()) {
             <li [class.close]="miss.isClose">
               <mv-player mini [playerId]="miss.playerId" /> {{ miss.text ?? t.drawClose }}
             </li>

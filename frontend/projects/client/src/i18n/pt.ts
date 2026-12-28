@@ -582,6 +582,7 @@ export const pt = {
   drawClose: 'quase!',
   drawCloseYou: 'Quase! Falta muito pouco.',
   drawMissYou: 'Não é isso. Tente de novo!',
+  codeRepeat: 'Copiar a última tentativa',
   tapAgain: 'Toque de novo para confirmar',
   canChange: 'Dá para trocar enquanto alguém ainda responde.',
   changeAnswer: 'Trocar',

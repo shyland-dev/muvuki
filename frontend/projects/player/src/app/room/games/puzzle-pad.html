@@ -30,9 +30,11 @@
               type="button"
               class="option"
               [disabled]="selected() === null"
+              [class.full]="!missing()[digit]"
               (click)="write(digit)"
             >
               {{ digit }}
+              <small>{{ missing()[digit] }}</small>
             </button>
           }
           <button
@@ -46,14 +48,14 @@
           </button>
         </div>
       }
-      @if (game().id === 'flasks') {
+      <div class="tools">
         <button type="button" class="option" [disabled]="!past().length" (click)="undo()">
           {{ t.undo }}
         </button>
-      }
-      <button type="button" class="option" (click)="clear()">
-        {{ restarts() ? t.startOver : t.clearAll }}
-      </button>
+        <button type="button" class="option" (click)="clear()">
+          {{ restarts() ? t.startOver : t.clearAll }}
+        </button>
+      </div>
     } @else if (board(); as board) {
       <p class="secret">
         {{

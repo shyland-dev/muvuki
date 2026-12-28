@@ -568,6 +568,7 @@ export const es: Messages = {
   drawClose: '¡casi!',
   drawCloseYou: '¡Casi! Falta muy poco.',
   drawMissYou: 'No es eso. ¡Prueba otra vez!',
+  codeRepeat: 'Copiar el último intento',
   tapAgain: 'Toca de nuevo para confirmar',
   canChange: 'Puedes cambiarla mientras alguien aún responde.',
   changeAnswer: 'Cambiar',

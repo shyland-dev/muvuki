@@ -9,7 +9,7 @@ import { currentChromium, openBrowser, waitForOutput } from './browser.mjs';
 
 const PORT = 4480;
 const ORIGIN = `http://localhost:${PORT}`;
-const PAGES = ['/', '/en/', '/es/', '/jogos/domino', '/en/games/maze', '/nada'];
+const PAGES = ['/', '/en/', '/es/', '/jogos/domino', '/en/games/maze', '/novidades', '/nada'];
 const SIZES = [
   [320, 568],
   [390, 844],

@@ -264,7 +264,13 @@ Publicar uma versão não derruba a festa quando o servidor tem `STATE_FILE`, em
 2. Com `playing` em zero no `/api/health`, o servidor pode parar (`SIGTERM`): as salas vão para o arquivo.
 3. O servidor novo recupera as salas. As páginas voltam sozinhas e recarregam se a versão delas mudou.
 
-A versão ao lado do nome é `v0.N`, com N crescendo a cada publicação da imagem (`RELEASE`). Fora da imagem, é `dev`.
+A versão ao lado do nome (`RELEASE`) é a do topo do changelog. Fora da imagem, é `dev`.
+
+## Changelog e releases
+
+Tudo sai de `frontend/projects/site/changelog.mjs`, nos três idiomas: a página [Novidades](https://muvuki.party/novidades), o [`CHANGELOG.md`](CHANGELOG.md), o número da versão e a release no GitHub, criada quando a versão chega à produção.
+
+Toda versão nova ganha uma entrada no topo, no mesmo PR, com o que muda para quem joga. Depois, `npm run build:changelog -w frontend` refaz o `CHANGELOG.md`.
 
 Se a troca não vier em 30 minutos, as salas voltam ao normal. Sem `STATE_FILE`, reiniciar encerra as salas.
 

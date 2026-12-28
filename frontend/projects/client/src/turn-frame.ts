@@ -1,7 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import type { GameView, Team } from '@muvuki/shared';
 import { I18n } from './i18n/i18n';
 import { RoomSocket } from './room-socket';
+
+const VIBRATE_MS = 60;
 
 interface Turn {
   readonly players: readonly string[];
@@ -152,6 +154,19 @@ export function turnOf(game: GameView, viewer: string | null): Turn | null {
 export class TurnFrame {
   private readonly socket = inject(RoomSocket);
   private readonly i18n = inject(I18n);
+  private readonly isYours = computed(() => {
+    const room = this.socket.room();
+    if (!room?.game || room.you === null) return false;
+    return !!turnOf(room.game, room.you)?.players.includes(room.you);
+  });
+
+  constructor() {
+    // Quem olha para o painel sente a vez chegar. O iPhone não tem o recurso.
+    effect(() => {
+      if (this.isYours()) navigator.vibrate?.(VIBRATE_MS);
+    });
+  }
+
   /** Uma só, ou nenhuma. A lista faz a moldura nascer de novo, e piscar, a cada troca. */
   protected readonly turns = computed(() => {
     const room = this.socket.room();

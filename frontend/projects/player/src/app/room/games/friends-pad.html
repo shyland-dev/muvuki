@@ -1,6 +1,7 @@
 @let t = i18n.text();
 <p class="lead">
-  {{ t.games.friends.name }} · <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+  {{ t.games.friends.name }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" (ending)="send()" /> s
 </p>
 @if (isSent()) {
   <h1 class="headline">{{ t.friendsSent }}</h1>

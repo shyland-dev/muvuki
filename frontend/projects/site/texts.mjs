@@ -10,6 +10,12 @@ export const SITE = {
     label: 'Português',
     path: '',
     games: 'jogos',
+    changelog: {
+      path: 'novidades',
+      title: 'Novidades',
+      description: 'O que mudou em cada versão do Muvuki: jogos novos, melhorias e correções.',
+      lead: 'O que mudou em cada versão, da mais nova para a mais antiga. As mesmas notas saem no',
+    },
     title: 'Muvuki: jogos de festa grátis para jogar com amigos',
     description: (count) =>
       `${count} minigames de festa grátis para jogar com amigos no navegador. Use uma tela grande como painel (TV, monitor ou computador) e os celulares como controle, ou jogue só nos celulares. Sem cadastro e sem instalar nada.`,
@@ -152,6 +158,12 @@ export const SITE = {
     label: 'English',
     path: 'en/',
     games: 'games',
+    changelog: {
+      path: 'changelog',
+      title: 'Changelog',
+      description: 'What changed in every version of Muvuki: new games, improvements and fixes.',
+      lead: 'What changed in every version, newest first. The same notes, in Portuguese, are on',
+    },
     title: 'Muvuki: free party games to play with friends',
     description: (count) =>
       `${count} free party minigames to play with friends in the browser. Use a big screen as the board (TV, monitor or computer) and your phones as controllers, or play on phones only. No sign-up, nothing to install.`,
@@ -294,6 +306,12 @@ export const SITE = {
     label: 'Español',
     path: 'es/',
     games: 'juegos',
+    changelog: {
+      path: 'novedades',
+      title: 'Novedades',
+      description: 'Qué cambió en cada versión de Muvuki: juegos nuevos, mejoras y correcciones.',
+      lead: 'Qué cambió en cada versión, de la más nueva a la más antigua. Las mismas notas, en portugués, están en',
+    },
     title: 'Muvuki: juegos de fiesta gratis para jugar con amigos',
     description: (count) =>
       `${count} minijuegos de fiesta gratis para jugar con amigos en el navegador. Usa una pantalla grande como tablero (TV, monitor o computadora) y los celulares como control, o juega solo con celulares. Sin registro y sin instalar nada.`,

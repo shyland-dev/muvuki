@@ -540,6 +540,7 @@ export const en: Messages = {
   drawClose: 'close!',
   drawCloseYou: 'So close! Almost there.',
   drawMissYou: 'Not that. Try again!',
+  codeRepeat: 'Copy the last try',
   tapAgain: 'Tap again to confirm',
   canChange: 'You can change it while others are still answering.',
   changeAnswer: 'Change',

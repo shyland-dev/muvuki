@@ -16,11 +16,16 @@ export class DrawStage {
   protected readonly earlier = computed(() =>
     this.game().phase === 'reveal' ? this.game().past.slice(1) : this.game().past,
   );
+  /** Quantos palpites errados cabem abaixo de quem já acertou. */
+  protected readonly missRoom = computed(() => {
+    const { length } = this.game().solved;
+    return length > 8 ? 0 : length > 5 ? 1 : length > 3 ? 2 : 4;
+  });
   /** Quantas palavras cabem abaixo das pessoas. */
   protected readonly room = computed(() => {
     const { phase, solved, players } = this.game();
     if (phase === 'choosing') return 8;
-    const people = phase === 'reveal' ? players.length : solved.length;
-    return people > 6 ? 0 : people > 3 ? 2 : 4;
+    if (phase === 'reveal') return players.length > 6 ? 0 : players.length > 4 ? 2 : 4;
+    return solved.length > 3 ? 0 : solved.length > 2 ? 2 : 4;
   });
 }
