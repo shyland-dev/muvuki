@@ -68,7 +68,7 @@ import { I18n } from './i18n/i18n';
     .won {
       animation-name: four-blink;
       animation-duration: 500ms;
-      animation-iteration-count: infinite;
+      animation-iteration-count: 6;
       animation-direction: alternate;
     }
     .columns {

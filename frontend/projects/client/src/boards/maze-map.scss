@@ -13,10 +13,6 @@ svg {
 }
 .exit {
   fill: var(--muvuki-accent-400);
-  animation-name: exit-blink;
-  animation-duration: 700ms;
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
 }
 .star {
   fill: var(--muvuki-ink-3);
@@ -24,9 +20,4 @@ svg {
 .hero {
   transition-property: transform;
   transition-duration: 120ms;
-}
-@keyframes exit-blink {
-  to {
-    opacity: 0.4;
-  }
 }

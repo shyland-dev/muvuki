@@ -23,9 +23,6 @@ export class ReflexPad {
   private readonly you = computed(() => this.socket.room()?.you ?? '');
   protected readonly phase = computed(() => this.game().phase);
   protected readonly tapped = computed(() => this.game().tapped.includes(this.you()));
-  protected readonly entry = computed(
-    () => this.game().result?.find((entry) => entry.playerId === this.you()) ?? null,
-  );
   /** Quando a cor apareceu na tela, no relógio dos eventos do navegador. */
   private shownAt: number | null = null;
 

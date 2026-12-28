@@ -1,14 +1,7 @@
 /*
  * O movimento das peças de cada jogo, no painel e nos aparelhos. Tudo aqui some nas animações leves (`EffectsMode`).
- * Só `transform` e `opacity`. Quase tudo dispara quando a peça entra na tela: o Angular cria o elemento a cada lance.
+ * Só `transform` e `opacity`, sempre curto e nunca sem fim: o que se move sem parar trava as TVs. Tudo dispara quando a peça entra na tela: o Angular cria o elemento a cada lance.
  */
-
-@keyframes motion-appear {
-  from {
-    opacity: 0;
-    transform: scale(0.94);
-  }
-}
 
 /* Carta ou peça jogada na mesa. */
 @keyframes motion-throw {
@@ -98,40 +91,13 @@
   }
 }
 
-@keyframes motion-sway {
-  from {
-    transform: rotate(-3deg);
-  }
-  to {
-    transform: rotate(3deg);
-  }
-}
-
 @keyframes motion-shimmer {
   to {
     opacity: 0.6;
   }
 }
 
-@keyframes motion-blink {
-  0%,
-  92%,
-  100% {
-    transform: scaleY(1);
-  }
-  96% {
-    transform: scaleY(0.1);
-  }
-}
-
 :root:not([data-light]) {
-  /* O conteúdo da tela entra em ordem, de cima para baixo. */
-  .playing .stage-center > :not(.headline):not(.lead):not(.huge):not(.people):not(.board) {
-    animation-name: motion-appear;
-    animation-duration: 450ms;
-    animation-fill-mode: backwards;
-  }
-
   /* Quem acabou de responder. */
   .people li:not(.pending) mv-player {
     animation-name: muvuki-pop;
@@ -152,7 +118,7 @@
     animation-name: motion-cheer;
     animation-duration: 600ms;
     animation-fill-mode: backwards;
-    animation-iteration-count: 4;
+    animation-iteration-count: 2;
   }
 
   .seats .out mv-player {
@@ -162,18 +128,12 @@
     animation-iteration-count: 2;
   }
 
-  /* Perguntas: as opções caem em ordem, a certa comemora e as erradas tremem. */
-  .options li {
-    animation-name: motion-drop;
-    animation-duration: 450ms;
-    animation-fill-mode: backwards;
-  }
-
+  /* Perguntas: a certa comemora e as erradas tremem. */
   .options li.right {
     animation-name: motion-cheer;
     animation-duration: 500ms;
     animation-fill-mode: backwards;
-    animation-iteration-count: 3;
+    animation-iteration-count: 2;
   }
 
   .options li.wrong {
@@ -227,14 +187,6 @@
     animation-timing-function: ease-out;
   }
 
-  mv-die circle {
-    animation-name: muvuki-pop;
-    animation-duration: 400ms;
-    animation-fill-mode: backwards;
-    transform-box: fill-box;
-    transform-origin: 50% 50%;
-  }
-
   /* Xadrez e Damas: a peça desliza de onde saiu. */
   mv-table-board .moved {
     animation-name: motion-slide;
@@ -269,37 +221,11 @@
     transform-origin: 50% 50%;
   }
 
-  mv-golf-course .flag {
-    animation-name: motion-shimmer;
-    animation-duration: 900ms;
-    animation-fill-mode: backwards;
-    animation-iteration-count: infinite;
-    animation-direction: alternate;
-  }
-
-  mv-golf-course .water {
-    animation-name: motion-shimmer;
-    animation-duration: 1600ms;
-    animation-fill-mode: backwards;
-    animation-iteration-count: infinite;
-    animation-direction: alternate;
-  }
-
   /* Forca: cada parte do corpo aparece. */
   mv-gallows g > * {
     animation-name: motion-land;
     animation-duration: 450ms;
     animation-fill-mode: backwards;
-    transform-box: fill-box;
-    transform-origin: 50% 50%;
-  }
-
-  /* Cobras piscam. */
-  mv-snakes-arena .eye {
-    animation-name: motion-blink;
-    animation-duration: 3600ms;
-    animation-fill-mode: backwards;
-    animation-iteration-count: infinite;
     transform-box: fill-box;
     transform-origin: 50% 50%;
   }
@@ -376,16 +302,6 @@
     animation-fill-mode: backwards;
   }
 
-  mv-boss svg {
-    animation-name: motion-sway;
-    animation-duration: 1400ms;
-    animation-fill-mode: backwards;
-    animation-iteration-count: infinite;
-    animation-direction: alternate;
-    animation-timing-function: ease-in-out;
-    transform-origin: 50% 100%;
-  }
-
   app-defuse-stage mv-glyph,
   app-escape-stage mv-glyph,
   app-silent-stage mv-glyph,
@@ -432,57 +348,7 @@
     animation-name: motion-cheer;
     animation-duration: 700ms;
     animation-fill-mode: backwards;
-    animation-iteration-count: 6;
+    animation-iteration-count: 2;
     animation-delay: 700ms;
-  }
-
-  /* Uma de cada vez. */
-  .options li:nth-child(2):not(.right):not(.wrong),
-  .playing
-    .stage-center
-    > :nth-child(2):not(.headline):not(.lead):not(.huge):not(.people):not(.board) {
-    animation-delay: 90ms;
-  }
-
-  .options li:nth-child(3):not(.right):not(.wrong),
-  .playing
-    .stage-center
-    > :nth-child(3):not(.headline):not(.lead):not(.huge):not(.people):not(.board) {
-    animation-delay: 180ms;
-  }
-
-  .options li:nth-child(4):not(.right):not(.wrong),
-  .playing
-    .stage-center
-    > :nth-child(4):not(.headline):not(.lead):not(.huge):not(.people):not(.board) {
-    animation-delay: 270ms;
-  }
-
-  .options li:nth-child(5):not(.right):not(.wrong),
-  .playing
-    .stage-center
-    > :nth-child(5):not(.headline):not(.lead):not(.huge):not(.people):not(.board) {
-    animation-delay: 360ms;
-  }
-
-  .options li:nth-child(6):not(.right):not(.wrong),
-  .playing
-    .stage-center
-    > :nth-child(6):not(.headline):not(.lead):not(.huge):not(.people):not(.board) {
-    animation-delay: 450ms;
-  }
-
-  .options li:nth-child(7):not(.right):not(.wrong),
-  .playing
-    .stage-center
-    > :nth-child(7):not(.headline):not(.lead):not(.huge):not(.people):not(.board) {
-    animation-delay: 450ms;
-  }
-
-  .options li:nth-child(8):not(.right):not(.wrong),
-  .playing
-    .stage-center
-    > :nth-child(8):not(.headline):not(.lead):not(.huge):not(.people):not(.board) {
-    animation-delay: 450ms;
   }
 }

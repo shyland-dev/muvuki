@@ -254,6 +254,12 @@ export class RoomPage {
     return room?.awards?.find((award) => award.playerId === room.you);
   });
   protected readonly firstPlace = computed(() => this.i18n.number(TOURNAMENT.firstPlace));
+  /** Pessoas conectadas: quem está só não tem quem esperar. */
+  protected readonly humans = computed(
+    () =>
+      this.socket.room()?.players.filter(({ connected, robot }) => connected && robot === null)
+        .length ?? 0,
+  );
   protected readonly nextTournamentGame = nextTournamentGame;
   protected readonly seatMs = SEAT_MS;
   /** O dono muda estes também durante o jogo. */

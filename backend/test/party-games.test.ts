@@ -4,6 +4,7 @@ import type { GameAction, GameId, GameView } from '@muvuki/shared';
 import {
   ANIMALS,
   DOTS,
+  GAMES,
   MINES,
   escopaWorth,
   dotBoxes,
@@ -439,5 +440,28 @@ test('escopa: takes add up to 15, sweeps count and all 40 cards end up with some
       for (const { result, taken, table: left } of view.boards)
         if (result !== null) assert.equal(taken[0] + taken[1] + left.length, 40);
     });
+  }
+});
+
+test('every game leaves the reveal before its time is up', () => {
+  for (const { id, minPlayers } of GAMES) {
+    if (id === 'house') continue;
+    const game = start(id, Math.max(4, minPlayers), {
+      rounds: 2,
+      seconds: 10,
+      discussion: 10,
+    });
+    let now = 0;
+    for (let step = 0; !game.finished && game.view(null, now).phase !== 'reveal'; step++) {
+      assert.ok(step < 5_000, `${id} must reach a reveal`);
+      now = Math.max(now, game.deadline);
+      game.advance(now);
+    }
+    // Sem ninguém escrever, estes não têm o que mostrar e acabam direto.
+    if (game.finished && (id === 'telephone' || id === 'friends')) continue;
+    const shown = JSON.stringify(game.view(null, now));
+    assert.ok(game.deadline > now, id);
+    game.advance(now);
+    assert.ok(game.finished || JSON.stringify(game.view(null, now)) !== shown, `${id} must go on`);
   }
 });

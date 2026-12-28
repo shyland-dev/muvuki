@@ -92,15 +92,7 @@ const SHOWN = 14;
       cursor: pointer;
     }
     button:not(:disabled) {
-      animation-name: mancala-glow;
-      animation-duration: 900ms;
-      animation-iteration-count: infinite;
-      animation-direction: alternate;
-    }
-    @keyframes mancala-glow {
-      to {
-        background-color: rgba(255, 255, 255, 0.14);
-      }
+      background-color: rgba(255, 255, 255, 0.1);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -134,16 +134,7 @@ const DONE = 99;
       cursor: pointer;
     }
     .halo {
-      opacity: 0.25;
-      animation-name: ludo-halo;
-      animation-duration: 600ms;
-      animation-iteration-count: infinite;
-      animation-direction: alternate;
-    }
-    @keyframes ludo-halo {
-      to {
-        opacity: 0.6;
-      }
+      opacity: 0.45;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
