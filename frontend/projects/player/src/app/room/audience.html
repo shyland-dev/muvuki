@@ -44,7 +44,14 @@
     <p class="lead">{{ t.audienceRight(result.right, result.total) }}</p>
   }
   <p class="lead">{{ t.audienceScore(you().score) }}</p>
-  <button shyButton type="button" variant="ghost" intent="neutral" size="sm" (click)="leave()">
-    {{ t.leaveRoom }}
+  <button
+    shyButton
+    type="button"
+    intent="danger"
+    block
+    data-testid="leave"
+    (click)="confirm.tap('leave') && leave()"
+  >
+    {{ confirm.armed() ? t.leaveSure : t.leaveRoom }}
   </button>
 </main>

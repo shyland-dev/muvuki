@@ -6,7 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { I18n, adoptKey, askApi, buildQr, deviceKey, isKey } from '@muvuki/client';
+import { GameIcon, I18n, adoptKey, askApi, buildQr, deviceKey, isKey } from '@muvuki/client';
 import {
   RANKING,
   RANKING_PERIODS,
@@ -24,7 +24,7 @@ const LINK_KEY = '#key=';
 /** Ranking de todas as salas e o perfil deste aparelho: levar para outro ou apagar. */
 @Component({
   selector: 'app-ranking',
-  imports: [ButtonComponent, SiteHeader],
+  imports: [ButtonComponent, GameIcon, SiteHeader],
   templateUrl: './ranking.html',
   styleUrl: './ranking.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

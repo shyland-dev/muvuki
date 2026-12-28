@@ -12,14 +12,12 @@
       >
         <mv-logo />
       </button>
-      <span class="you">
-        <mv-player [playerId]="you.id" />
-        @if (you.tag; as tag) {
-          <span class="tag">#{{ tag }}</span>
-        }
-      </span>
+      <mv-player [playerId]="you.id" />
       @if (room().elapsedMs; as elapsed) {
-        <span class="lead">{{ t.party }} <mv-elapsed [ms]="elapsed" /></span>
+        <span class="lead party">{{ t.party }} <mv-elapsed [ms]="elapsed" /></span>
+      }
+      @if (you.tag; as tag) {
+        <span class="tag">#{{ tag }}</span>
       }
     </header>
     @if (isLeaving()) {
@@ -41,18 +39,18 @@
 
     @if (you.team !== null) {
       <h2 class="headline">{{ t.yourTeam }}</h2>
-      <div class="specials" role="group" [attr.aria-label]="t.yourTeam">
+      <div class="teams" role="group" [attr.aria-label]="t.yourTeam">
         @for (team of teams; track team) {
           <button
             type="button"
-            class="game team"
+            class="option"
             [attr.aria-pressed]="you.team === team"
             (click)="joinTeam(team)"
           >
-            <strong class="text" [style.color]="'var(--muvuki-team-' + team + ')'">
+            <strong [style.color]="'var(--muvuki-team-' + team + ')'">
               {{ t.teams[team] }}
             </strong>
-            <span class="text">
+            <span>
               @for (player of room().players; track player.id) {
                 @if (player.team === team) {
                   <mv-player mini [playerId]="player.id" />
@@ -127,123 +125,7 @@
       </details>
     }
 
-    <h1 class="headline">
-      {{ t.voteTitle }} <span class="votes">{{ t.gameCount(games().length) }}</span>
-    </h1>
-    <input
-      shyInput
-      type="search"
-      autocomplete="off"
-      enterkeyhint="search"
-      [attr.aria-label]="t.searchGames"
-      [placeholder]="t.searchGames"
-      [ngModel]="search()"
-      (ngModelChange)="search.set($event)"
-    />
-    <details
-      class="filters"
-      [open]="filters.isOpen()"
-      (toggle)="filters.setOpen($any($event.target).open)"
-    >
-      <summary>
-        {{ t.filters }}
-        @if (filters.count(); as count) {
-          <span class="badge">{{ count }}</span>
-        }
-      </summary>
-      <strong id="filter-tag">{{ t.filterTag }}</strong>
-      <div class="chips" role="group" aria-labelledby="filter-tag">
-        @for (item of tags(); track item.tag) {
-          <button
-            type="button"
-            [attr.aria-pressed]="filters.tags().includes(item.tag)"
-            (click)="filters.toggleTag(item.tag)"
-          >
-            {{ t.tags[item.tag] }} <span class="amount">{{ item.count }}</span>
-          </button>
-        }
-      </div>
-      <strong id="filter-size">{{ t.filterPlayers }}</strong>
-      <div class="chips" role="group" aria-labelledby="filter-size">
-        @for (item of sizes(); track item.size) {
-          <button
-            type="button"
-            [attr.aria-pressed]="filters.size() === item.size"
-            (click)="filters.setSize(item.size)"
-          >
-            {{ sizeName(item.size) }} <span class="amount">{{ item.count }}</span>
-          </button>
-        }
-      </div>
-    </details>
-    @if (filters.count()) {
-      <!-- O filtro volta sozinho de outra visita: precisa estar à vista, e sair com um toque. -->
-      <div class="chips" role="group" [attr.aria-label]="t.filters">
-        @for (tag of filters.tags(); track tag) {
-          <button type="button" class="active" (click)="filters.toggleTag(tag)">
-            {{ t.tags[tag] }} <span aria-hidden="true">✕</span>
-          </button>
-        }
-        @if (filters.size() !== 'all') {
-          <button type="button" class="active" (click)="filters.setSize('all')">
-            {{ sizeName(filters.size()) }} <span aria-hidden="true">✕</span>
-          </button>
-        }
-        <button type="button" (click)="filters.clear()">{{ t.clearFilters }}</button>
-      </div>
-    }
-    <div class="specials">
-      @for (choice of specials(); track choice.id) {
-        <button
-          type="button"
-          class="game special"
-          [disabled]="choice.missing > 0"
-          [attr.aria-pressed]="you.vote === choice.id"
-          (click)="vote(choice.id)"
-        >
-          <mv-special-icon [kind]="choice.id" />
-          <span class="votes">{{ choice.votes }}</span>
-          <strong class="text">{{ t.games[choice.id].name }}</strong>
-          <span class="lead text">
-            {{ choice.missing ? t.missingPlayers(choice.missing) : t.games[choice.id].description }}
-          </span>
-        </button>
-      }
-    </div>
-    <div class="catalog">
-      @for (game of games(); track game.id) {
-        <button
-          type="button"
-          class="game playable"
-          [disabled]="game.missing > 0 || game.questions > 0"
-          [attr.aria-pressed]="you.vote === game.id"
-          (click)="vote(game.id)"
-        >
-          <mv-game-icon [game]="game.id" />
-          <span class="votes">{{ game.votes || '' }}</span>
-          <strong class="text">{{ t.games[game.id].name }}</strong>
-          <span class="lead text">
-            {{
-              game.missing
-                ? t.missingPlayers(game.missing)
-                : game.questions
-                  ? t.houseNeeds(game.questions)
-                  : t.games[game.id].description
-            }}
-          </span>
-          <span class="needs text">
-            {{ game.minPlayers === 1 ? t.solo : t.minPlayers(game.minPlayers) }}
-          </span>
-        </button>
-      } @empty {
-        <div class="none">
-          <p class="lead">{{ t.noGames }}</p>
-          <button shyButton type="button" variant="outline" (click)="clearAll()">
-            {{ t.clearFilters }}
-          </button>
-        </div>
-      }
-    </div>
+    <app-game-browser [room]="room()" [you]="you" />
 
     <div class="sticky">
       <button
@@ -281,8 +163,15 @@
       }
     }
     <app-history-panel [room]="room()" />
-    <button shyButton type="button" variant="ghost" intent="neutral" size="sm" (click)="leave()">
-      {{ t.leaveRoom }}
+    <button
+      shyButton
+      type="button"
+      intent="danger"
+      block
+      data-testid="leave"
+      (click)="confirm.tap('leave') && leave()"
+    >
+      {{ confirm.armed() ? t.leaveSure : t.leaveRoom }}
     </button>
   </main>
 }

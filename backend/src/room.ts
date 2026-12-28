@@ -456,6 +456,14 @@ export class Room {
     return null;
   }
 
+  /** O perfil de quem está nesta conexão. Nulo para as telas e para quem joga sem um. */
+  profileOf(peer: Peer): Profile | null {
+    return (
+      [...this.players, ...this.audience].find((person) => person.peer === peer)?.origin.profile ??
+      null
+    );
+  }
+
   /** A conexão caiu: o painel sai na hora e o jogador fica com a vaga guardada. */
   disconnect(peer: Peer): void {
     if (this.closed || this.viewers.delete(peer)) return;

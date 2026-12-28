@@ -167,3 +167,50 @@ test('a match between people reaches the ranking, and one against robots does no
     mock.timers.reset();
   }
 });
+
+test('favorites belong to the profile, on any device, and go away with it', () => {
+  const profiles = new Profiles();
+  const hub = new Hub(profiles);
+  const connect = () => {
+    let favorites: readonly string[] | null = null;
+    let code = '';
+    const peer = {
+      send: (update: ServerMessage) => {
+        if (update.type === 'favorites') favorites = update.gameIds;
+        if (update.type === 'welcome') code = update.code;
+      },
+      close: () => {},
+    };
+    return {
+      say: (message: ClientMessage) => hub.handle(peer, '1', message),
+      favorites: () => favorites,
+      code: () => code,
+    };
+  };
+  const [phone, tablet, guest] = [connect(), connect(), connect()];
+  phone.say({ type: 'room.create', name: 'Ana', avatar: 'fox', key: keyOf('a') });
+  assert.deepEqual(phone.favorites(), []);
+  phone.say({ type: 'favorite', gameId: 'word', isFavorite: true });
+  phone.say({ type: 'favorite', gameId: 'word', isFavorite: true });
+  phone.say({ type: 'favorite', gameId: 'chess', isFavorite: true });
+  assert.deepEqual([...phone.favorites()!].sort(), ['chess', 'word']);
+  phone.say({ type: 'favorite', gameId: 'chess', isFavorite: false });
+  assert.deepEqual(phone.favorites(), ['word']);
+
+  // Outra sala, outro apelido e outro aparelho, com a mesma chave.
+  tablet.say({ type: 'room.create', name: 'Aninha', avatar: 'bear', key: keyOf('a') });
+  assert.deepEqual(tablet.favorites(), ['word']);
+  assert.deepEqual(profiles.own(keyOf('a'))!.favorites, ['word']);
+
+  // Sem perfil não há onde guardar.
+  guest.say({ type: 'player.join', code: phone.code(), name: 'Bia', avatar: 'lion' });
+  assert.equal(guest.say({ type: 'favorite', gameId: 'word', isFavorite: true }), null);
+  assert.equal(guest.favorites(), null);
+
+  // Apagado com a pessoa ainda na sala.
+  assert.ok(profiles.remove(keyOf('a')));
+  phone.say({ type: 'favorite', gameId: 'chess', isFavorite: true });
+  assert.deepEqual(phone.favorites(), []);
+  hub.closeAll('server_restart');
+  profiles.close();
+});

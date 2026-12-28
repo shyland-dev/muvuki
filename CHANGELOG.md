@@ -2,6 +2,16 @@
 
 O que mudou em cada versão. O mesmo texto aparece em [muvuki.party/novidades](https://muvuki.party/novidades) e nas [releases](https://github.com/shyland-dev/muvuki/releases).
 
+## v0.51: Jogos favoritos
+
+_28/12/2026_
+
+- Toque na estrela de um jogo para guardá-lo nos favoritos. Eles ficam no seu perfil e aparecem em qualquer sala.
+- A busca acompanha a rolagem, perdoa erros de digitação e conhece outros nomes dos jogos.
+- Filtros rápidos à vista: favoritos, dá para jogar agora e ainda não jogados. A lista também pode ficar de A a Z.
+- Guia, partida e placar começam sempre no topo da tela, e o salão volta para onde você estava na lista.
+- Cabeçalho do salão alinhado e botão de sair da sala em vermelho, com um segundo toque para confirmar.
+
 ## v0.50: Todo mundo acompanha
 
 _28/12/2026_
