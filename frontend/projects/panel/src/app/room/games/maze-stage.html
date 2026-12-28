@@ -1,0 +1,21 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.maze.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  @if (game().won !== null) {
+    <h1 class="headline">{{ game().won ? t.mazeWon : t.mazeLost }}</h1>
+  }
+  <mv-maze-map class="maze" [class.done]="game().won !== null" [game]="game()" />
+  <div class="holders">
+    @for (ids of game().holders; track $index) {
+      <span class="holder">
+        <mv-arrow [direction]="$index" />
+        @for (id of ids; track id) {
+          <mv-player mini [playerId]="id" />
+        }
+      </span>
+    }
+  </div>
+</section>

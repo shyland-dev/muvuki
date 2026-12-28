@@ -1,0 +1,87 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.spies.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" (ending)="sendClue()" /> s
+</p>
+<p class="lead">
+  {{ t.tugYours }}
+  <strong [style.color]="'var(--muvuki-team-' + team() + ')'">{{ t.teams[team()] }}</strong>
+</p>
+@if (game().winner !== null) {
+  <p class="secret">{{ game().winner === team() ? t.tugWonYou : t.tugLostYou }}</p>
+} @else if (game().phase === 'reveal') {
+  <p class="secret">{{ t.fourDraw }}</p>
+} @else if (game().phase === 'clue' && isCaptain() && isYourTurn()) {
+  <h1 class="headline">{{ t.spiesYourClue }}</h1>
+  <form class="stack" (ngSubmit)="sendClue()">
+    <shy-form-field [label]="t.spiesClueField">
+      <input
+        shyInput
+        name="clue"
+        autocomplete="off"
+        [attr.name]="'clue'"
+        [attr.maxlength]="maxLength"
+        [ngModel]="clue()"
+        (ngModelChange)="clue.set($event)"
+      />
+    </shy-form-field>
+    <div class="counts" role="group" [attr.aria-label]="t.spiesCount">
+      @for (value of counts; track value) {
+        <button
+          type="button"
+          class="option"
+          [attr.aria-pressed]="count() === value"
+          (click)="count.set(value)"
+        >
+          {{ value }}
+        </button>
+      }
+    </div>
+    <button shyButton type="submit" size="lg" block [disabled]="!clue().trim()">
+      {{ t.send }}
+    </button>
+  </form>
+} @else {
+  @if (game().clue; as clue) {
+    <p class="secret">{{ clue.text }} · {{ clue.count }}</p>
+  }
+  <h1 class="headline">
+    @if (canVote()) {
+      {{ t.spiesVote }}
+    } @else if (game().phase === 'guessing') {
+      {{ isYourTurn() ? t.spiesCaptainWait : t.spiesRivalTurn }}
+    } @else {
+      <mv-player [playerId]="game().captains[game().turn]" /> {{ t.spiesThinking }}
+    }
+  </h1>
+}
+<div class="words">
+  @for (word of game().words; track $index) {
+    <button
+      type="button"
+      [class]="'word owner-' + word.owner"
+      [class.opened]="word.opened"
+      [attr.aria-pressed]="yourVote() === $index"
+      [disabled]="!canVote() || word.opened"
+      (click)="vote($index)"
+    >
+      {{ word.text }}
+      @if (votesFor($index)) {
+        <strong>{{ votesFor($index) }}</strong>
+      }
+    </button>
+  }
+</div>
+@if (canVote()) {
+  <button
+    type="button"
+    class="option"
+    [attr.aria-pressed]="yourVote() === stop"
+    (click)="vote(stop)"
+  >
+    {{ t.spiesStop }}
+    @if (votesFor(stop)) {
+      <strong>{{ votesFor(stop) }}</strong>
+    }
+  </button>
+}

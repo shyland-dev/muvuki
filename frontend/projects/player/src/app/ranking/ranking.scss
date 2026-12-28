@@ -1,0 +1,144 @@
+.notice {
+  margin-top: 0;
+  margin-bottom: 0;
+  color: var(--muvuki-accent-400);
+}
+
+.periods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+}
+
+.periods .option {
+  text-align: center;
+}
+
+.entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--shy-responsive-unit) * 135), 1fr));
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  list-style-type: none;
+}
+
+.entries li {
+  display: grid;
+  grid-template-columns: calc(var(--shy-responsive-unit) * 16) auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+  padding-top: calc(var(--shy-responsive-unit) * 5);
+  padding-right: calc(var(--shy-responsive-unit) * 5);
+  padding-bottom: calc(var(--shy-responsive-unit) * 5);
+  padding-left: calc(var(--shy-responsive-unit) * 5);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
+  background-color: var(--shy-color-surface);
+}
+
+.entries .me {
+  box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 1) var(--muvuki-accent-400);
+}
+
+.entries img,
+.self img {
+  width: calc(var(--shy-responsive-unit) * 20);
+  height: calc(var(--shy-responsive-unit) * 20);
+}
+
+.position {
+  color: var(--shy-color-text-muted);
+  font-weight: 700;
+  text-align: center;
+}
+
+.top .position {
+  color: var(--muvuki-accent-400);
+  font-size: calc(var(--shy-responsive-unit) * 14);
+}
+
+.who {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tag,
+.who small {
+  color: var(--shy-color-text-muted);
+  font-size: calc(var(--shy-responsive-unit) * 7);
+  font-weight: 400;
+}
+
+/* O Angular tira o espaço entre o apelido e a etiqueta. */
+.tag {
+  margin-left: calc(var(--shy-responsive-unit) * 2);
+}
+
+.who small {
+  display: block;
+}
+
+.points {
+  color: var(--muvuki-accent-400);
+  font-size: calc(var(--shy-responsive-unit) * 12);
+  font-weight: 700;
+}
+
+.card {
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 6);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--shy-responsive-unit) * 260);
+  margin-right: auto;
+  margin-left: auto;
+  padding-top: calc(var(--shy-responsive-unit) * 7);
+  padding-right: calc(var(--shy-responsive-unit) * 7);
+  padding-bottom: calc(var(--shy-responsive-unit) * 7);
+  padding-left: calc(var(--shy-responsive-unit) * 7);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 6);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
+  background-color: var(--shy-color-surface);
+}
+
+.card h3,
+.card p {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.offer {
+  box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 1) var(--muvuki-accent-400);
+}
+
+.self {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+}
+
+.qr {
+  justify-self: center;
+  width: calc(var(--shy-responsive-unit) * 90);
+  height: calc(var(--shy-responsive-unit) * 90);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 4);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 4);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 4);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 4);
+  background-color: white;
+}
+
+.or {
+  margin-top: 0;
+  margin-bottom: 0;
+  color: var(--shy-color-text-muted);
+  text-align: center;
+}

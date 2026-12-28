@@ -1,0 +1,15 @@
+:host {
+  --muvuki-cave-size: calc(var(--shy-responsive-unit) * 34);
+  display: contents;
+}
+.people {
+  column-gap: calc(var(--shy-responsive-unit) * 16);
+}
+.people strong {
+  margin-left: calc(var(--shy-responsive-unit) * 3);
+  color: #35d3c0;
+}
+.decided strong {
+  text-decoration-line: underline;
+  text-decoration-color: var(--muvuki-accent-400);
+}

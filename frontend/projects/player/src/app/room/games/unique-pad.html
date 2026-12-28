@@ -1,0 +1,41 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.unique.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (game().picks; as picks) {
+  <p class="secret">{{ yourPoints() ? t.uniqueYes(yourPoints()) : t.uniqueNo }}</p>
+  @if (!socket.hasScreen()) {
+    <ul class="stack">
+      @for (pick of picks; track pick.number) {
+        <li class="play" [class.repeated]="!pick.points">
+          <span>
+            @for (id of pick.players; track id) {
+              <mv-player [mini]="pick.players.length > 1" [playerId]="id" />
+            }
+          </span>
+          <strong>{{ pick.number }}</strong>
+          <span>{{ pick.points ? i18n.signed(pick.points) : '' }}</span>
+        </li>
+      }
+    </ul>
+  }
+} @else {
+  <h1 class="headline">{{ game().yourPick === null ? t.uniqueAsk : t.waitingOthers }}</h1>
+  @if (game().yourPick !== null) {
+    <p class="lead">{{ t.canChange }}</p>
+  }
+  <div class="numbers">
+    @for (number of numbers(); track number) {
+      <button
+        type="button"
+        class="option"
+        [attr.aria-pressed]="game().yourPick === number"
+        (click)="choose(number)"
+      >
+        {{ number }}
+      </button>
+    }
+  </div>
+  <p class="lead">{{ t.uniqueHint }}</p>
+}

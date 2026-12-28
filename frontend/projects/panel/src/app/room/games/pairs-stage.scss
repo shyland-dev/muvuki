@@ -1,0 +1,88 @@
+:host {
+  display: contents;
+}
+.boards {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 40);
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 12);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(var(--shy-responsive-unit) * 178);
+  justify-content: center;
+  column-gap: calc(var(--shy-responsive-unit) * 18);
+  font-size: calc(var(--shy-responsive-unit) * 10);
+}
+.boards.one {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 58);
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 18);
+  grid-auto-columns: calc(var(--shy-responsive-unit) * 230);
+  font-size: calc(var(--shy-responsive-unit) * 14);
+}
+.boards.many {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 25);
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 9);
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, calc(var(--shy-responsive-unit) * 110));
+  row-gap: calc(var(--shy-responsive-unit) * 3);
+  column-gap: calc(var(--shy-responsive-unit) * 46);
+  font-size: calc(var(--shy-responsive-unit) * 8);
+}
+.boards.square {
+  grid-template-columns: repeat(2, calc(var(--shy-responsive-unit) * 110));
+}
+
+/* Quadrado: mais alto que o do Quatro em Linha na mesma largura. */
+.boards.tall.one {
+  grid-auto-columns: calc(var(--shy-responsive-unit) * 200);
+}
+.boards.tall.many {
+  grid-template-columns: repeat(3, calc(var(--shy-responsive-unit) * 88));
+}
+.boards.tall.square {
+  grid-template-columns: repeat(4, calc(var(--shy-responsive-unit) * 124));
+  column-gap: calc(var(--shy-responsive-unit) * 14);
+}
+
+/* Mancala é baixo e comprido. */
+.boards.wide {
+  grid-auto-columns: calc(var(--shy-responsive-unit) * 250);
+}
+.boards.wide.one {
+  grid-auto-columns: calc(var(--shy-responsive-unit) * 420);
+}
+.boards.wide.many {
+  grid-template-columns: repeat(3, calc(var(--shy-responsive-unit) * 172));
+  row-gap: calc(var(--shy-responsive-unit) * 14);
+  column-gap: calc(var(--shy-responsive-unit) * 14);
+}
+.boards.wide.square {
+  grid-template-columns: repeat(2, calc(var(--shy-responsive-unit) * 220));
+}
+
+.match {
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+}
+/* A moldura da vez. A sombra não ocupa espaço nem muda o tamanho do tabuleiro. */
+.table {
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
+  box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 3) currentColor;
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: calc(var(--shy-responsive-unit) * 3);
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.side {
+  min-width: 0;
+}
+.state {
+  margin-top: 0;
+  margin-bottom: 0;
+  color: var(--muvuki-accent-400);
+  font-weight: 700;
+}

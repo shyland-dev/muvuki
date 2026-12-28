@@ -1,0 +1,60 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.duel.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@switch (game().phase) {
+  @case ('betting') {
+    @if (seat() >= 0) {
+      <p class="secret">{{ t.duelYou }}</p>
+      <p class="lead">
+        {{ t.duelAgainst }} <mv-player [playerId]="game().duelists[1 - seat()]!" />
+      </p>
+    } @else {
+      <h1 class="headline">{{ t.duelBet }}</h1>
+      <div class="stack">
+        @for (side of seats; track side) {
+          <button
+            type="button"
+            class="option"
+            [attr.aria-pressed]="game().yourBet === side"
+            (click)="bet(side)"
+          >
+            <mv-player [playerId]="game().duelists[side]" />
+          </button>
+        }
+      </div>
+    }
+  }
+  @case ('playing') {
+    <p class="score">
+      <mv-player [playerId]="game().duelists[0]" />
+      <strong>{{ game().hits[0] }} × {{ game().hits[1] }}</strong>
+      <mv-player [playerId]="game().duelists[1]" />
+    </p>
+    @if (seat() >= 0) {
+      <app-quick-challenge [game]="game()" />
+    } @else {
+      <h1 class="headline">{{ game().yourBet === null ? t.duelWatch : t.duelCheer }}</h1>
+      @if (game().yourBet !== null) {
+        <p class="secret"><mv-player [playerId]="game().duelists[game().yourBet!]" /></p>
+      }
+    }
+  }
+  @case ('reveal') {
+    <p class="secret">
+      @if (game().winner === null) {
+        {{ t.duelDraw }}
+      } @else if (seat() >= 0) {
+        {{ seat() === game().winner ? t.fourYouWon : t.fourYouLost }}
+      } @else {
+        {{ game().yourBet === game().winner ? t.duelBetRight : t.duelBetWrong }}
+      }
+    </p>
+    @if (game().winner !== null) {
+      <p class="lead">
+        <mv-player [playerId]="game().duelists[game().winner!]" /> {{ t.duelStays }}
+      </p>
+    }
+  }
+}

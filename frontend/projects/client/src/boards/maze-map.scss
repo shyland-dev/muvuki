@@ -1,0 +1,23 @@
+:host {
+  display: grid;
+}
+svg {
+  width: 100%;
+  height: 100%;
+}
+.walls {
+  fill: none;
+  stroke: var(--muvuki-ink-1);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.exit {
+  fill: var(--muvuki-accent-400);
+}
+.star {
+  fill: var(--muvuki-ink-3);
+}
+.hero {
+  transition-property: transform;
+  transition-duration: 120ms;
+}

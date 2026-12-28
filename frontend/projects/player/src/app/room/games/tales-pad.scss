@@ -1,0 +1,86 @@
+:host {
+  display: contents;
+}
+
+.clue {
+  color: var(--muvuki-accent-400);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, calc(var(--shy-responsive-unit) * 78)));
+  justify-content: center;
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+  width: 100%;
+}
+
+@media (orientation: landscape) {
+  .cards {
+    grid-template-columns: repeat(5, minmax(0, calc(var(--shy-responsive-unit) * 78)));
+  }
+}
+
+.card {
+  position: relative;
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  border-top-style: none;
+  border-right-style: none;
+  border-bottom-style: none;
+  border-left-style: none;
+  border-top-left-radius: 7%;
+  border-top-right-radius: 7%;
+  border-bottom-right-radius: 7%;
+  border-bottom-left-radius: 7%;
+  background-color: transparent;
+  color: inherit;
+}
+
+.card[aria-pressed='true'],
+.card.right {
+  outline-width: calc(var(--shy-responsive-unit) * 2);
+  outline-style: solid;
+  outline-color: var(--shy-color-primary-text);
+}
+
+.card.right {
+  outline-color: var(--muvuki-accent-400);
+}
+
+.tag {
+  position: absolute;
+  bottom: calc(var(--shy-responsive-unit) * 2);
+  left: calc(var(--shy-responsive-unit) * 2);
+  max-width: 90%;
+  padding-top: calc(var(--shy-responsive-unit) * 1);
+  padding-right: calc(var(--shy-responsive-unit) * 3);
+  padding-bottom: calc(var(--shy-responsive-unit) * 1);
+  padding-left: calc(var(--shy-responsive-unit) * 3);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
+  background-color: var(--shy-neutral-950);
+  font-size: calc(var(--shy-responsive-unit) * 8);
+  font-weight: 700;
+}
+
+.voters {
+  top: calc(var(--shy-responsive-unit) * 2);
+  bottom: auto;
+  background-color: var(--muvuki-accent-400);
+}
+
+.voters:empty {
+  display: none;
+}
+
+.ideas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--shy-responsive-unit) * 70), 1fr));
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+}

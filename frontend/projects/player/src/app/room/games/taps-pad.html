@@ -1,0 +1,35 @@
+<!-- `pointerdown`, e não `click`: vale cada dedo que encosta. -->
+@let t = i18n.text();
+@if (phase() === 'reveal') {
+  <p class="lead">{{ t.games.taps.name }} {{ game().round }}/{{ game().rounds }}</p>
+  <p class="secret">{{ t.points(you()?.points ?? 0) }}</p>
+  <ol class="stack">
+    @for (racer of ranking(); track racer.playerId) {
+      <li class="play">
+        <mv-player [playerId]="racer.playerId" />
+        <span>{{ t.taps(racer.count) }}</span>
+        <strong>+{{ racer.points }}</strong>
+      </li>
+    }
+  </ol>
+} @else {
+  <button
+    type="button"
+    class="pad"
+    [class.go]="open()"
+    (pointerdown)="tap($event)"
+    (keydown.enter)="tap($event)"
+    (keydown.space)="tap($event)"
+  >
+    @if (phase() === 'waiting') {
+      <strong><mv-countdown [remainingMs]="game().remainingMs ?? 0" /></strong>
+      <span>{{ t.getReady }}</span>
+      <span>{{ t.tapsHint }}</span>
+    } @else {
+      <strong>{{ count() }}</strong>
+      <span>{{ open() ? t.tapNow : t.timeUp }}</span>
+      <mv-countdown [remainingMs]="game().remainingMs ?? 0" />
+    }
+    <span class="round">{{ t.round(game().round, game().rounds) }}</span>
+  </button>
+}

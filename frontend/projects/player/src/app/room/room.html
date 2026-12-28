@@ -1,0 +1,537 @@
+@let t = i18n.text();
+@if (socket.room(); as room) {
+  <mv-update-notice />
+  @if (socket.status() === 'reconnecting' && !room.updating) {
+    <p class="offline" role="status">
+      {{ t.offline }} {{ t.seatKept }}
+      <mv-elapsed countdown [ms]="seatMs" [since]="socket.droppedAt()" />
+    </p>
+  }
+  <mv-starting-bar />
+  <mv-turn-frame />
+  <app-chat-notice />
+  <mv-reactions edge />
+  @if (!room.hasScreen) {
+    @if (cheers().length) {
+      <mv-confetti size="round" [colors]="cheers()" />
+    }
+  }
+  @if (room.awards && !room.hasScreen) {
+    <mv-confetti size="party" />
+  } @else if (room.results && (!room.hasScreen || hasWon())) {
+    <mv-confetti />
+  }
+  @if (hasBar()) {
+    <app-top-bar [class.playing]="room.phase === 'playing'" [room]="room" />
+  }
+  @if (socket.watcher(); as watcher) {
+    <app-audience [room]="room" [you]="watcher" />
+  } @else if (room.game; as game) {
+    @let isPresenting = !room.hasScreen && game.id === 'choice';
+    @if (game.id === 'reflex' && game.participating && game.phase !== 'reveal') {
+      <app-reflex-pad [game]="game" />
+    } @else if (game.id === 'taps' && game.participating && game.phase !== 'reveal') {
+      <app-taps-pad [game]="game" />
+    } @else {
+      <main class="sheet">
+        @if (!game.participating && !isPresenting) {
+          <h1 class="headline">{{ t.watching }}</h1>
+          <app-watch [code]="room.code" />
+          <p class="lead">
+            {{
+              room.selectedGame === 'house' && socket.you()?.host ? t.housePresenter : t.watchPanel
+            }}
+          </p>
+        } @else if (game.id === 'reflex') {
+          <app-reflex-pad [game]="game" />
+        } @else if (game.id === 'guess') {
+          <app-guess-pad [game]="game" />
+        } @else if (game.id === 'impostor') {
+          <app-impostor-pad [game]="game" />
+        } @else if (game.id === 'golf') {
+          <app-golf-pad [game]="game" />
+        } @else if (game.id === 'truco') {
+          <app-truco-pad [game]="game" />
+        } @else if (game.id === 'poker') {
+          <app-poker-pad [game]="game" />
+        } @else if (
+          game.id === 'hearts' ||
+          game.id === 'bids' ||
+          game.id === 'cheat' ||
+          game.id === 'oldmaid' ||
+          game.id === 'rummy'
+        ) {
+          <app-card-pad [game]="game" />
+        } @else if (game.id === 'president') {
+          <app-president-pad [game]="game" />
+        } @else if (game.id === 'yacht') {
+          <app-yacht-pad [game]="game" />
+        } @else if (game.id === 'liar') {
+          <app-liar-pad [game]="game" />
+        } @else if (game.id === 'sticks') {
+          <app-sticks-pad [game]="game" />
+        } @else if (game.id === 'ludo') {
+          <app-ludo-pad [game]="game" />
+        } @else if (game.id === 'penalty') {
+          <app-penalty-pad [game]="game" />
+        } @else if (game.id === 'donkey') {
+          <app-donkey-pad [game]="game" />
+        } @else if (game.id === 'bingo') {
+          <app-bingo-pad [game]="game" />
+        } @else if (game.id === 'hangman') {
+          <app-hangman-pad [game]="game" />
+        } @else if (game.id === 'darts') {
+          <app-darts-pad [game]="game" />
+        } @else if (game.id === 'bowling') {
+          <app-bowling-pad [game]="game" />
+        } @else if (game.id === 'pegs') {
+          <app-pegs-pad [game]="game" />
+        } @else if (game.id === 'trumps') {
+          <app-trumps-pad [game]="game" />
+        } @else if (game.id === 'blackjack' || game.id === 'sevenhalf') {
+          <app-blackjack-pad [game]="game" />
+        } @else if (game.id === 'choice') {
+          <app-choice-pad [game]="game" />
+        } @else if (game.id === 'lastcard') {
+          <app-last-card-pad [game]="game" />
+        } @else if (game.id === 'sequence') {
+          <app-sequence-pad [game]="game" />
+        } @else if (game.id === 'word') {
+          <app-word-pad [game]="game" />
+        } @else if (game.id === 'bluff' || game.id === 'quips') {
+          <app-bluff-pad [game]="game" />
+        } @else if (game.id === 'stop') {
+          <app-stop-pad [game]="game" />
+        } @else if (game.id === 'groups') {
+          <app-groups-pad [game]="game" />
+        } @else if (game.id === 'code') {
+          <app-code-pad [game]="game" />
+        } @else if (
+          game.id === 'queens' ||
+          game.id === 'suns' ||
+          game.id === 'path' ||
+          game.id === 'sudoku' ||
+          game.id === 'slide' ||
+          game.id === 'pipes' ||
+          game.id === 'flasks'
+        ) {
+          <app-puzzle-pad [game]="game" />
+        } @else if (game.id === 'shirts') {
+          <app-shirts-pad [game]="game" />
+        } @else if (game.id === 'tales') {
+          <app-tales-pad [game]="game" />
+        } @else if (game.id === 'telephone') {
+          <app-telephone-pad [game]="game" />
+        } @else if (game.id === 'taboo' || game.id === 'mimic' || game.id === 'whoami') {
+          <app-taboo-pad [game]="game" />
+        } @else if (game.id === 'memory') {
+          <app-memory-pad [game]="game" />
+        } @else if (game.id === 'taps') {
+          <app-taps-pad [game]="game" />
+        } @else if (game.id === 'draw') {
+          <app-draw-pad [game]="game" />
+        } @else if (game.id === 'friends') {
+          <app-friends-pad [game]="game" />
+        } @else if (game.id === 'defuse') {
+          <app-defuse-pad [game]="game" />
+        } @else if (game.id === 'tune') {
+          <app-tune-pad [game]="game" />
+        } @else if (game.id === 'escape') {
+          <app-escape-pad [game]="game" />
+        } @else if (game.id === 'maze') {
+          <app-maze-pad [game]="game" />
+        } @else if (game.id === 'silent') {
+          <app-silent-pad [game]="game" />
+        } @else if (
+          game.id === 'mancala' ||
+          game.id === 'mill' ||
+          game.id === 'briscola' ||
+          game.id === 'escopa' ||
+          game.id === 'four' ||
+          game.id === 'ultimate' ||
+          game.id === 'chess' ||
+          game.id === 'checkers' ||
+          game.id === 'reversi'
+        ) {
+          <app-pairs-pad [game]="game" />
+        } @else if (game.id === 'conquest') {
+          <app-conquest-pad [game]="game" />
+        } @else if (game.id === 'duel') {
+          <app-duel-pad [game]="game" />
+        } @else if (game.id === 'cave') {
+          <app-cave-pad [game]="game" />
+        } @else if (game.id === 'bridge') {
+          <app-bridge-pad [game]="game" />
+        } @else if (game.id === 'chairs') {
+          <app-chairs-pad [game]="game" />
+        } @else if (game.id === 'statue') {
+          <app-statue-pad [game]="game" />
+        } @else if (game.id === 'cups') {
+          <app-cups-pad [game]="game" />
+        } @else if (game.id === 'slap') {
+          <app-slap-pad [game]="game" />
+        } @else if (game.id === 'mines') {
+          <app-mines-pad [game]="game" />
+        } @else if (game.id === 'dots') {
+          <app-dots-pad [game]="game" />
+        } @else if (game.id === 'snakes') {
+          <app-snakes-pad [game]="game" />
+        } @else if (game.id === 'greed') {
+          <app-greed-pad [game]="game" />
+        } @else if (game.id === 'letters') {
+          <app-letters-pad [game]="game" />
+        } @else if (game.id === 'unique') {
+          <app-unique-pad [game]="game" />
+        } @else if (game.id === 'rps') {
+          <app-rps-pad [game]="game" />
+        } @else if (game.id === 'spies') {
+          <app-spies-pad [game]="game" />
+        } @else if (game.id === 'ship') {
+          <app-ship-pad [game]="game" />
+        } @else if (game.id === 'domino') {
+          <app-domino-pad [game]="game" />
+        } @else if (game.id === 'race') {
+          <app-race-pad [game]="game" />
+        } @else if (game.id === 'sumo') {
+          <app-sumo-pad [game]="game" />
+        } @else if (game.id === 'fleet') {
+          <app-fleet-pad [game]="game" />
+        } @else if (game.id === 'tycoon') {
+          <app-tycoon-pad [game]="game" />
+        } @else if (game.id === 'auction') {
+          <app-auction-pad [game]="game" />
+        } @else if (game.id === 'detective') {
+          <app-detective-pad [game]="game" />
+        } @else if (game.id === 'treasure') {
+          <app-treasure-pad [game]="game" />
+        } @else if (game.id === 'tug') {
+          <app-tug-pad [game]="game" />
+        } @else if (game.id === 'boss') {
+          <app-boss-pad [game]="game" />
+        } @else if (game.id === 'bomb') {
+          <app-bomb-pad [game]="game" />
+        }
+        @if (game.participating && isSpectating(game, room.you ?? '', room.hasScreen)) {
+          <details class="spectate" open>
+            <summary>{{ t.spectating }}</summary>
+            <app-watch [code]="room.code" />
+          </details>
+        }
+        @if (error(); as error) {
+          <p class="error" role="alert">{{ error }}</p>
+        }
+        @if (!room.hasScreen) {
+          <app-progress [game]="game" />
+        }
+        @if (game.phase === 'reveal') {
+          @let isReady = socket.you()?.ready ?? false;
+          <div class="sticky" data-testid="keep-going">
+            <button
+              shyButton
+              type="button"
+              size="lg"
+              block
+              [variant]="isReady ? 'outline' : 'solid'"
+              (click)="toggleReady(!isReady)"
+            >
+              {{ isReady ? t.waitingOthers : t.keepGoing }}
+            </button>
+          </div>
+          @if (socket.you()?.host && humans() > 1) {
+            <button shyButton type="button" variant="soft" block (click)="startNow()">
+              {{ t.skipWait }}
+            </button>
+          }
+        }
+        <app-reaction-bar />
+        @if (room.match; as match) {
+          @if (match.rounds.length) {
+            <details [open]="game.phase === 'reveal'">
+              <summary>{{ t.matchScores }}</summary>
+              <mv-match-scores [rounds]="match.rounds" [points]="match.points" />
+            </details>
+          }
+          <p class="lead times">
+            {{ t.match }} <mv-elapsed [ms]="match.elapsedMs" /> · {{ t.party }}
+            <mv-elapsed [ms]="room.elapsedMs ?? 0" />
+          </p>
+        }
+        @if (socket.you()?.host) {
+          @for (key of room.hasScreen ? audioOptions : []; track key) {
+            <button
+              shyButton
+              type="button"
+              variant="ghost"
+              intent="neutral"
+              size="sm"
+              (click)="toggle(key)"
+            >
+              {{ room.settings.options[key] ? t.turnOff[key] : t.turnOn[key] }}
+            </button>
+          }
+          @if (room.lightReason) {
+            <app-light-notice [room]="room" />
+          } @else if (room.hasScreen) {
+            <button
+              shyButton
+              type="button"
+              variant="ghost"
+              intent="neutral"
+              size="sm"
+              (click)="setEffects(room.settings.effects === 'light' ? 'full' : 'light')"
+            >
+              {{ room.settings.effects === 'light' ? t.turnOnEffects : t.turnOffEffects }}
+            </button>
+          }
+          <button
+            shyButton
+            type="button"
+            variant="ghost"
+            intent="neutral"
+            size="sm"
+            (click)="endGame()"
+          >
+            {{ confirmingEnd() ? t.endGameConfirm : room.tournament ? t.endTournament : t.endGame }}
+          </button>
+        }
+      </main>
+    }
+  } @else if (room.phase === 'lineup' && room.tournament) {
+    @let lineup = room.tournament.games;
+    @let isReady = socket.you()?.ready ?? false;
+    <main class="sheet">
+      <p class="lead">
+        {{ t.games.tournament.name }} · <mv-countdown [remainingMs]="room.guideMs ?? 0" /> s
+      </p>
+      <h1 class="headline">{{ t.lineupTitle }}</h1>
+      <ol class="stack lineup">
+        @for (id of lineup; track id) {
+          <li>
+            <mv-game-icon [game]="id" />
+            <strong>{{ $index + 1 }}. {{ t.games[id].name }}</strong>
+            @if ($last) {
+              <span class="double">{{ t.doublePoints }}</span>
+            }
+          </li>
+        }
+      </ol>
+      <p class="lead">{{ t.tournamentRule(firstPlace()) }}</p>
+      @if (socket.you()?.host) {
+        <div class="sizes" role="group" [attr.aria-label]="t.lineupSize">
+          @for (size of sizes; track size) {
+            <button
+              type="button"
+              class="option"
+              [attr.aria-pressed]="size === lineup.length"
+              (click)="drawLineup(size)"
+            >
+              {{ t.gameCount(size) }}
+            </button>
+          }
+        </div>
+        <button shyButton type="button" variant="soft" block (click)="drawLineup(lineup.length)">
+          {{ t.redraw }}
+        </button>
+      }
+      <div class="sticky">
+        <button
+          shyButton
+          type="button"
+          size="lg"
+          block
+          [variant]="isReady ? 'outline' : 'solid'"
+          (click)="toggleReady(!isReady)"
+        >
+          {{ isReady ? t.waitingOthers : t.ready }}
+        </button>
+      </div>
+      @if (socket.you()?.host) {
+        <button shyButton type="button" variant="soft" block (click)="startNow()">
+          {{ t.startNow }}
+        </button>
+        <button
+          shyButton
+          type="button"
+          variant="ghost"
+          intent="neutral"
+          size="sm"
+          (click)="toLobby()"
+        >
+          {{ t.back }}
+        </button>
+      }
+    </main>
+  } @else if (room.phase === 'guide' && room.selectedGame) {
+    @let isReady = socket.you()?.ready ?? false;
+    <main class="sheet wide">
+      <p class="lead">
+        {{
+          room.tournament
+            ? t.tournamentProgress(room.tournament.index + 1, room.tournament.games.length)
+            : t.howToPlay
+        }}
+        · <mv-countdown [remainingMs]="room.guideMs ?? 0" /> s
+      </p>
+      <h1 class="headline">
+        <mv-game-icon [game]="room.selectedGame" /> {{ t.games[room.selectedGame].name }}
+      </h1>
+      <!-- Os desenhos e exemplos de todos os jogos pesam: só vêm quando o guia aparece. -->
+      @defer (on immediate) {
+        <mv-guide-steps class="guide" [gameId]="room.selectedGame" />
+      }
+      <app-reaction-bar />
+      <div class="sticky">
+        <button
+          shyButton
+          type="button"
+          size="lg"
+          block
+          [variant]="isReady ? 'outline' : 'solid'"
+          (click)="toggleReady(!isReady)"
+        >
+          {{ isReady ? t.waitingOthers : t.gotIt }}
+        </button>
+      </div>
+      @if (socket.you()?.host) {
+        <button shyButton type="button" variant="soft" block (click)="startNow()">
+          {{ t.startNow }}
+        </button>
+        <button
+          shyButton
+          type="button"
+          variant="ghost"
+          intent="neutral"
+          size="sm"
+          (click)="toLobby()"
+        >
+          {{ room.tournament ? t.endTournament : t.back }}
+        </button>
+      }
+    </main>
+  } @else if (room.awards; as awards) {
+    <main class="sheet">
+      <h1 class="headline">{{ t.awards }}</h1>
+      @if (yourAward(); as award) {
+        <p class="lead">{{ t.yourAward }}</p>
+        <p class="secret">{{ t.awardKinds[award.kind].name }}</p>
+        <p class="lead">{{ t.awardKinds[award.kind].description }}</p>
+      }
+      <app-reaction-bar />
+      <ol class="stack">
+        @for (award of awards; track award.playerId) {
+          <li class="standing">
+            <mv-player [playerId]="award.playerId" />
+            <strong>{{ t.awardKinds[award.kind].name }}</strong>
+          </li>
+        }
+      </ol>
+      @if (socket.you()?.host) {
+        <button shyButton type="button" size="lg" block (click)="toLobby()">
+          {{ t.chooseGame }}
+        </button>
+      }
+    </main>
+  } @else if (room.results; as results) {
+    <main class="sheet">
+      @let next = nextTournamentGame(room);
+      <h1 class="headline">
+        {{ !room.tournament ? t.scoreboard : next ? t.tournamentScores : t.tournamentOver }}
+      </h1>
+      @if (next) {
+        <p class="lead"><mv-game-icon [game]="next" /> {{ t.upNext(t.games[next].name) }}</p>
+      }
+      <app-reaction-bar />
+      <mv-team-scores [players]="standings()" />
+      <ol class="stack">
+        @for (player of standings(); track player.id) {
+          <li class="standing">
+            <span>{{ t.place(player.position) }} <mv-player [playerId]="player.id" /></span>
+            <strong>{{ player.score }}</strong>
+            <mv-highlights
+              [playerId]="player.id"
+              [from]="room.tournament && !next ? room.tournament.highlights : results.highlights"
+            />
+          </li>
+        }
+      </ol>
+      <mv-global-ranking />
+      @if (room.tournament && !next) {
+        <h2 class="headline">{{ t.gamePoints }}</h2>
+        <mv-match-scores [rounds]="room.tournament.rounds" [limit]="room.tournament.games.length" />
+      }
+      <h2 class="headline">
+        <mv-game-icon [game]="results.gameId" /> {{ t.games[results.gameId].name }} ·
+        {{ formatDuration(results.durationMs) }}
+      </h2>
+      <mv-match-scores [rounds]="results.rounds" [points]="results.points" />
+      @let ready = socket.you()?.ready ?? false;
+      @if (room.tournament) {
+        <div class="sticky">
+          <button
+            shyButton
+            type="button"
+            size="lg"
+            block
+            [variant]="ready ? 'outline' : 'solid'"
+            (click)="toggleReady(!ready)"
+          >
+            {{ ready ? t.waitingOthers : next ? t.nextGame : t.chooseGame }}
+          </button>
+        </div>
+        @if (socket.you()?.host && humans() > 1) {
+          <button shyButton type="button" variant="soft" block (click)="startNow()">
+            {{ t.skipWait }}
+          </button>
+        }
+      } @else {
+        <!-- A maioria decide. Tocar de novo na mesma escolha retira o voto. -->
+        <div class="ballot sticky" role="group">
+          @for (again of [true, false]; track again) {
+            @let isChosen = ready && socket.you()?.again === again;
+            <button
+              type="button"
+              class="option"
+              [attr.aria-pressed]="isChosen"
+              (click)="toggleReady(!isChosen, again)"
+            >
+              <strong>{{ again ? t.playAgain : t.chooseGame }}</strong>
+              <span>
+                @for (player of room.players; track player.id) {
+                  @if (player.ready && player.robot === null && player.again === again) {
+                    <mv-player mini [playerId]="player.id" />
+                  }
+                }
+              </span>
+            </button>
+          }
+        </div>
+        @if (socket.you()?.host) {
+          <button shyButton type="button" variant="soft" block (click)="startNow()">
+            {{ t.startNow }}
+          </button>
+        }
+      }
+      @if (!next && socket.you()?.host) {
+        <button shyButton type="button" variant="soft" block (click)="openAwards()">
+          {{ t.awards }}
+        </button>
+      }
+      @if (next && socket.you()?.host) {
+        <button
+          shyButton
+          type="button"
+          variant="ghost"
+          intent="neutral"
+          size="sm"
+          (click)="toLobby()"
+        >
+          {{ t.endTournament }}
+        </button>
+      }
+    </main>
+  } @else {
+    <app-lobby [room]="room" />
+  }
+} @else {
+  <app-join-form [code]="code()" [isNew]="isNew() ?? false" />
+}

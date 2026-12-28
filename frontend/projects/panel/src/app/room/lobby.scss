@@ -1,0 +1,319 @@
+.lobby {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 24);
+  box-sizing: border-box;
+  min-height: calc(var(--shy-dynamic-height-unit) * 100);
+  padding-top: calc(var(--shy-responsive-unit) * 14);
+  padding-right: calc(var(--shy-responsive-unit) * 20);
+  padding-bottom: calc(var(--shy-responsive-unit) * 14);
+  padding-left: calc(var(--shy-responsive-unit) * 20);
+}
+
+.invite {
+  text-align: center;
+}
+
+.logo {
+  --muvuki-logo-size: calc(var(--shy-responsive-unit) * 28);
+
+  line-height: 1;
+}
+
+.qr {
+  width: calc(var(--shy-responsive-unit) * 150);
+  height: calc(var(--shy-responsive-unit) * 150);
+  margin-top: calc(var(--shy-responsive-unit) * 6);
+  margin-right: auto;
+  margin-left: auto;
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 6);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
+  background-color: white;
+  fill: black;
+}
+
+.address {
+  margin-top: calc(var(--shy-responsive-unit) * 8);
+  color: var(--shy-color-text-muted);
+  font-size: calc(var(--shy-responsive-unit) * 11);
+}
+
+.code {
+  color: var(--muvuki-accent-400);
+  font-size: calc(var(--shy-responsive-unit) * 34);
+  font-weight: 700;
+  letter-spacing: calc(var(--shy-responsive-unit) * 4);
+}
+
+.content {
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 7);
+}
+
+.title {
+  font-size: calc(var(--shy-responsive-unit) * 15);
+}
+
+.elapsed {
+  margin-left: calc(var(--shy-responsive-unit) * 8);
+  color: var(--shy-color-text-muted);
+  font-size: calc(var(--shy-responsive-unit) * 11);
+  font-weight: 400;
+}
+
+.score {
+  margin-left: calc(var(--shy-responsive-unit) * 4);
+}
+
+.players {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 14);
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+  column-gap: calc(var(--shy-responsive-unit) * 8);
+  min-height: calc(var(--shy-responsive-unit) * 84);
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  font-size: calc(var(--shy-responsive-unit) * 11);
+  list-style-type: none;
+}
+
+.players li {
+  animation-name: muvuki-pop;
+  animation-duration: 450ms;
+  animation-fill-mode: backwards;
+}
+
+.status {
+  margin-left: calc(var(--shy-responsive-unit) * 4);
+  color: var(--muvuki-accent-400);
+}
+
+/* Cabe em uma linha ao lado do nome mais comprido. */
+.leaving {
+  font-size: calc(var(--shy-responsive-unit) * 8);
+}
+
+.games {
+  display: grid;
+  /* Colunas iguais: um nome comprido quebra a linha em vez de apertar os vizinhos. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: calc(var(--shy-responsive-unit) * 8);
+  /* A altura não muda entre as páginas. */
+  min-height: calc(var(--shy-responsive-unit) * 88);
+}
+
+.compact {
+  row-gap: calc(var(--shy-responsive-unit) * 6);
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+}
+
+.compact .game-name {
+  --muvuki-icon-size: calc(var(--shy-responsive-unit) * 13);
+
+  column-gap: calc(var(--shy-responsive-unit) * 3);
+  font-size: calc(var(--shy-responsive-unit) * 8.5);
+  line-height: 1.1;
+}
+
+.count {
+  color: var(--muvuki-accent-400);
+}
+
+/* O número de jogadores e os votos ficam sempre no pé do cartão. */
+.info {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  position: relative;
+  min-height: calc(var(--shy-responsive-unit) * 80);
+}
+
+.compact .info {
+  min-height: 0;
+}
+
+.compact .game-votes {
+  line-height: 1;
+}
+
+/* Com todos os votados na tela, não há páginas. */
+.compact + .pages {
+  display: none;
+}
+
+/* O jogo também aparece grande e apagado no fundo do cartão. */
+.backdrop {
+  --muvuki-icon-size: calc(var(--shy-responsive-unit) * 76);
+
+  position: absolute;
+  right: calc(var(--shy-responsive-unit) * -16);
+  bottom: calc(var(--shy-responsive-unit) * -16);
+  opacity: 0.2;
+  transform: rotate(-12deg);
+}
+
+.game {
+  position: relative;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  animation-name: appear;
+  animation-duration: 400ms;
+  border-top-color: var(--shy-color-border);
+  border-right-color: var(--shy-color-border);
+  border-bottom-color: var(--shy-color-border);
+  border-left-color: var(--shy-color-border);
+}
+
+/* Aleatório e Torneio não são jogos: cartão rosa, com ícone. */
+.special {
+  background-color: var(--shy-primary-950);
+  border-top-color: var(--shy-primary-600);
+  border-right-color: var(--shy-primary-600);
+  border-bottom-color: var(--shy-primary-600);
+  border-left-color: var(--shy-primary-600);
+}
+
+.selected {
+  border-top-color: var(--muvuki-accent-400);
+  border-right-color: var(--muvuki-accent-400);
+  border-bottom-color: var(--muvuki-accent-400);
+  border-left-color: var(--muvuki-accent-400);
+}
+
+.unavailable {
+  opacity: 0.55;
+}
+
+.game-name {
+  --muvuki-icon-size: calc(var(--shy-responsive-unit) * 26);
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+  font-size: calc(var(--shy-responsive-unit) * 9.5);
+  line-height: 1.2;
+}
+
+.game-text {
+  color: var(--shy-color-text-muted);
+  font-size: calc(var(--shy-responsive-unit) * 9);
+  line-height: 1.35;
+}
+
+.pages {
+  min-height: calc(var(--shy-responsive-unit) * 4);
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: center;
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+
+  span {
+    width: calc(var(--shy-responsive-unit) * 4);
+    height: calc(var(--shy-responsive-unit) * 4);
+    border-top-left-radius: 50%;
+    border-top-right-radius: 50%;
+    border-bottom-right-radius: 50%;
+    border-bottom-left-radius: 50%;
+    background-color: var(--shy-color-border-strong);
+  }
+
+  .current {
+    background-color: var(--muvuki-accent-400);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.game-votes {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 10);
+
+  color: var(--muvuki-accent-400);
+  font-size: calc(var(--shy-responsive-unit) * 7.5);
+  font-weight: 600;
+}
+
+.hint {
+  /* Reserva duas linhas: o texto muda conforme os votos. */
+  min-height: calc(var(--shy-responsive-unit) * 34);
+  font-size: calc(var(--shy-responsive-unit) * 11);
+}
+
+/* Painel em pé: o convite vai para cima, e tudo cresce para usar a largura. */
+@media (max-aspect-ratio: 4/5) {
+  :host {
+    --shy-responsive-unit: calc(var(--shy-dynamic-width-unit) * 0.22);
+  }
+
+  .lobby {
+    grid-template-columns: 1fr;
+    align-content: center;
+    row-gap: calc(var(--shy-responsive-unit) * 16);
+  }
+
+  .invite {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: 1fr auto auto 1fr;
+    justify-items: center;
+  }
+
+  .logo {
+    grid-row-start: 2;
+    grid-column-start: 2;
+  }
+
+  .qr {
+    grid-row-start: 1;
+    grid-row-end: 5;
+    grid-column-start: 1;
+    margin-top: 0;
+  }
+
+  .address {
+    grid-row-start: 3;
+    grid-column-start: 2;
+  }
+
+  .code {
+    grid-row-start: 4;
+    grid-column-start: 2;
+  }
+}
+
+/* Até doze jogos votados são três linhas de cartões. */
+:host-context(.crowd) .content {
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+}
+
+:host-context(.crowd) .compact {
+  row-gap: calc(var(--shy-responsive-unit) * 3);
+}
+
+/* De nove a doze jogadores: três colunas, na mesma altura das duas. */
+:host-context(.crowd) .players {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 11);
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+  font-size: calc(var(--shy-responsive-unit) * 8.5);
+}
+
+:host-context(.crowd) .leaving {
+  font-size: calc(var(--shy-responsive-unit) * 6.5);
+}
+
+:host-context(.crowd) .status,
+:host-context(.crowd) .score {
+  margin-left: calc(var(--shy-responsive-unit) * 2);
+}

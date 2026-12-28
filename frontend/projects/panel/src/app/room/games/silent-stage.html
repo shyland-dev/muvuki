@@ -1,0 +1,45 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.silent.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <p class="lives" role="img" [attr.aria-label]="t.silentLives(game().lives)">
+    @for (life of maxLives; track life) {
+      <mv-glyph [class.lost]="life >= game().lives" [symbol]="4" />
+    }
+  </p>
+  @if (game().won !== null) {
+    <h1 class="headline">{{ game().won ? t.silentWon : t.silentLost }}</h1>
+  }
+  <div class="table">
+    @for (card of game().pile; track card.value) {
+      <span class="card" [class.top]="$first">
+        <strong>{{ card.value }}</strong>
+        <mv-player [mini]="!$first" [playerId]="card.playerId" />
+      </span>
+    } @empty {
+      <h1 class="headline">{{ t.silentStart }}</h1>
+    }
+  </div>
+  <p class="lead mistake">
+    @if (game().mistake; as mistake) {
+      {{ t.silentMistake(mistake.value) }}
+      @for (card of mistake.skipped.slice(0, 3); track card.value) {
+        <mv-player mini [playerId]="card.playerId" /> <strong>{{ card.value }}</strong>
+      }
+      @if (mistake.skipped.length > 3) {
+        +{{ mistake.skipped.length - 3 }}
+      }
+    } @else {
+      {{ t.silentHint }}
+    }
+  </p>
+  <ul class="people">
+    @for (hand of game().hands; track hand.playerId) {
+      <li [class.pending]="!hand.count">
+        <mv-player [playerId]="hand.playerId" /> {{ hand.count }}
+      </li>
+    }
+  </ul>
+</section>

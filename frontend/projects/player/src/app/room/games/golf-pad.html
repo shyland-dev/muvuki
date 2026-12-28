@@ -1,0 +1,59 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.golfHole(game().round, game().rounds) }} · {{ t.golfStrokes(ball().strokes, size.strokes) }}
+  @if (game().phase === 'aiming') {
+    · <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+  }
+</p>
+<h1 class="headline" role="status">
+  @if (game().phase === 'rolling') {
+    {{ t.golfRolling }}
+  } @else if (ball().isIn) {
+    {{ ball().strokes === 1 ? t.golfAce : t.golfIn }}
+  } @else if (ball().strokes === size.strokes) {
+    {{ t.golfOver }}
+  } @else {
+    {{ isAiming() ? t.golfAim : t.answerSent }}
+  }
+</h1>
+<div
+  class="field"
+  [class.live]="isAiming()"
+  (pointerdown)="start($event)"
+  (pointermove)="drag($event)"
+  (pointerup)="stop()"
+  (pointercancel)="stop()"
+>
+  <mv-golf-course [game]="game()" [aim]="isAiming() ? aim() : null" />
+  @if (isAiming()) {
+    <div class="power" aria-hidden="true">
+      <span [style.width.%]="4 + aim().power * 96"></span>
+    </div>
+  }
+</div>
+@if (isAiming()) {
+  <div class="tune">
+    <button type="button" class="option" [attr.aria-label]="t.golfLeft" (click)="turn(-2)">
+      <svg viewBox="0 0 24 24"><path [attr.d]="curve" /></svg>
+    </button>
+    <button type="button" class="option" [attr.aria-label]="t.golfWeaker" (click)="push(-0.05)">
+      −
+    </button>
+    <button type="button" class="option" [attr.aria-label]="t.golfStronger" (click)="push(0.05)">
+      +
+    </button>
+    <button type="button" class="option" [attr.aria-label]="t.golfRight" (click)="turn(2)">
+      <svg class="mirror" viewBox="0 0 24 24"><path [attr.d]="curve" /></svg>
+    </button>
+  </div>
+  <button shyButton type="button" class="putt" size="lg" block (click)="putt()">
+    {{ t.golfPutt }}
+  </button>
+}
+@if (!socket.hasScreen()) {
+  <ul class="scores">
+    @for (item of game().balls; track item.playerId) {
+      <li><mv-player mini [playerId]="item.playerId" /> {{ item.strokes }}</li>
+    }
+  </ul>
+}

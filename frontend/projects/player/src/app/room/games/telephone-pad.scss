@@ -1,0 +1,35 @@
+:host {
+  display: contents;
+}
+.word {
+  color: var(--muvuki-accent-400);
+}
+.paper {
+  display: block;
+  /* Com o celular deitado, o papel inteiro ainda cabe na altura da tela. */
+  width: 100%;
+  max-width: calc(var(--shy-dynamic-height-unit) * 120);
+  margin-right: auto;
+  margin-left: auto;
+  aspect-ratio: 10 / 7;
+}
+.page {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+  padding-top: calc(var(--shy-responsive-unit) * 5);
+  padding-right: calc(var(--shy-responsive-unit) * 6);
+  padding-bottom: calc(var(--shy-responsive-unit) * 5);
+  padding-left: calc(var(--shy-responsive-unit) * 6);
+  text-align: left;
+}
+.page[aria-pressed='true'] {
+  border-top-color: var(--muvuki-accent-400);
+  border-right-color: var(--muvuki-accent-400);
+  border-bottom-color: var(--muvuki-accent-400);
+  border-left-color: var(--muvuki-accent-400);
+}
+b {
+  color: var(--muvuki-accent-400);
+}

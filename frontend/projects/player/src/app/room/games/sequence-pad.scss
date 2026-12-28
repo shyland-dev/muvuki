@@ -1,0 +1,11 @@
+:host {
+  display: contents;
+}
+
+mv-color-pads {
+  --muvuki-pad-size: calc(var(--shy-responsive-unit) * 76);
+}
+
+mv-ink {
+  margin-right: calc(var(--shy-responsive-unit) * 2);
+}

@@ -1,0 +1,135 @@
+:host {
+  display: contents;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, calc(var(--shy-responsive-unit) * 26));
+  justify-content: center;
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+}
+
+.tile {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  height: calc(var(--shy-responsive-unit) * 26);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 4);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 4);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 4);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 4);
+  background-color: var(--shy-neutral-600);
+  color: white;
+  font-size: calc(var(--shy-responsive-unit) * 14);
+  font-weight: 700;
+}
+
+/* As letras usadas ficam coloridas, e as que não existem, apagadas. */
+.keyboard {
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 3);
+}
+
+.row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, calc(var(--shy-responsive-unit) * 26));
+  justify-content: center;
+  column-gap: calc(var(--shy-responsive-unit) * 2);
+}
+
+.key {
+  height: calc(var(--shy-responsive-unit) * 26);
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  border-top-width: 0;
+  border-right-width: 0;
+  border-bottom-width: 0;
+  border-left-width: 0;
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 4);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 4);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 4);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 4);
+  background-color: var(--shy-neutral-600);
+  color: white;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: calc(var(--shy-responsive-unit) * 11);
+  font-weight: 700;
+  touch-action: manipulation;
+
+  svg {
+    display: block;
+    width: calc(var(--shy-responsive-unit) * 13);
+    height: calc(var(--shy-responsive-unit) * 13);
+    margin-right: auto;
+    margin-left: auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+}
+
+.absent {
+  opacity: 0.3;
+}
+
+.tries {
+  grid-row-start: 2;
+  grid-column-start: 1;
+  grid-column-end: -1;
+  padding-top: calc(var(--shy-responsive-unit) * 2);
+  color: var(--shy-color-text-muted);
+  font-size: calc(var(--shy-responsive-unit) * 7.5);
+}
+
+.near,
+.key.near {
+  background-color: var(--muvuki-ink-3);
+  color: var(--muvuki-on-player);
+}
+
+.right,
+.key.right {
+  background-color: var(--muvuki-ink-2);
+  color: var(--muvuki-on-player);
+}
+
+/* A última tentativa de cada adversário, só com as cores. */
+.rivals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  list-style-type: none;
+}
+
+.rivals li {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  justify-content: start;
+  column-gap: calc(var(--shy-responsive-unit) * 1.5);
+}
+
+.rivals i {
+  width: calc(var(--shy-responsive-unit) * 6);
+  height: calc(var(--shy-responsive-unit) * 6);
+  background-color: var(--shy-neutral-600);
+}
+
+.rivals .near {
+  background-color: var(--muvuki-ink-3);
+}
+
+.rivals .right {
+  background-color: var(--muvuki-accent-400);
+}

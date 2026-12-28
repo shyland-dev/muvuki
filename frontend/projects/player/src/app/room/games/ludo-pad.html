@@ -1,0 +1,49 @@
+@let t = i18n.text();
+<p class="lead">{{ t.games.ludo.name }}</p>
+@if (table(); as table) {
+  <h1 class="headline" role="status">
+    @if (table.places) {
+      {{ place() ? t.presidentPlace(place() + 1) : t.fourYouWon }}
+    } @else if (table.phase === 'moved') {
+      @if (table.move?.hits?.length) {
+        {{ t.ludoHit }}
+      } @else if (!table.move) {
+        {{ t.ludoStuck }}
+      } @else {
+        <mv-player [playerId]="turnId()" /> {{ t.ludoWalks }}
+      }
+    } @else if (isYourTurn()) {
+      {{ table.phase === 'rolling' ? t.fourYourTurn : t.ludoPick }}
+      <mv-countdown [remainingMs]="table.remainingMs" /> s
+    } @else {
+      <mv-player [playerId]="turnId()" /> {{ t.dominoTurn }}
+    }
+  </h1>
+  <div class="actions">
+    @if (table.die; as die) {
+      <mv-die class="die" [value]="die" />
+    }
+    @if (isYourTurn() && table.phase === 'rolling') {
+      <button shyButton type="button" size="lg" block (click)="choose(rollMove)">
+        {{ t.ludoRoll }}
+      </button>
+    }
+    @for (choice of choices(); track choice.token) {
+      <button
+        shyButton
+        type="button"
+        size="lg"
+        block
+        [variant]="$first ? 'solid' : 'outline'"
+        (click)="choose(choice.token)"
+      >
+        {{ choice.isHome ? t.ludoLeave : $first ? t.ludoFront : t.ludoBack }}
+      </button>
+    }
+  </div>
+  <mv-ludo-board [table]="table" [playable]="isYourTurn()" (pick)="choose($event)" />
+} @else {
+  @for (table of game().tables; track table.seats[0]!.playerId) {
+    <mv-ludo-board [table]="table" />
+  }
+}

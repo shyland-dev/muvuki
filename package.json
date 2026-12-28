@@ -1,0 +1,29 @@
+{
+  "name": "muvuki",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "start": "npm start -w backend",
+    "serve": "node backend/src/main.ts",
+    "build": "npm run build:panel -w frontend && npm run build:player -w frontend && npm run build:site -w frontend",
+    "test": "npm test -w backend && npm test -w frontend",
+    "typecheck": "tsc -p shared && tsc -p backend",
+    "format:check": "prettier --check .",
+    "check:party": "npm run check:party -w frontend",
+    "check:no-panel": "npm run check:no-panel -w frontend",
+    "check:rooms": "npm run check:rooms -w frontend",
+    "check:site": "npm run check:site -w frontend",
+    "check:weak-tv": "npm run check:weak-tv -w frontend"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/ws": "8.18.2",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,59 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.friends.name }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" (ending)="send()" /> s
+</p>
+@if (isSent()) {
+  <h1 class="headline">{{ t.friendsSent }}</h1>
+  <p class="lead">{{ t.waitingOthers }}</p>
+} @else {
+  <h1 class="headline">{{ t.friendsWrite }}</h1>
+  <form class="stack" (ngSubmit)="send()">
+    <shy-form-field [label]="t.friendsQuestion">
+      <input
+        shyInput
+        name="question"
+        autocomplete="off"
+        [maxlength]="limits.questionLength"
+        [ngModel]="question()"
+        (ngModelChange)="question.set($event)"
+      />
+    </shy-form-field>
+    <button shyButton type="button" variant="soft" size="sm" (click)="suggest()">
+      {{ t.friendsIdea }}
+    </button>
+    <shy-form-field [label]="t.friendsRight">
+      <input
+        shyInput
+        name="right"
+        autocomplete="off"
+        [maxlength]="limits.answerLength"
+        [ngModel]="right()"
+        (ngModelChange)="right.set($event)"
+      />
+    </shy-form-field>
+    <shy-form-field [label]="t.friendsWrong + ' 1'">
+      <input
+        shyInput
+        name="wrong1"
+        autocomplete="off"
+        [maxlength]="limits.answerLength"
+        [ngModel]="wrong1()"
+        (ngModelChange)="wrong1.set($event)"
+      />
+    </shy-form-field>
+    <shy-form-field [label]="t.friendsWrong + ' 2'">
+      <input
+        shyInput
+        name="wrong2"
+        autocomplete="off"
+        [maxlength]="limits.answerLength"
+        [ngModel]="wrong2()"
+        (ngModelChange)="wrong2.set($event)"
+      />
+    </shy-form-field>
+    <button shyButton type="submit" size="lg" block [disabled]="!isComplete()">
+      {{ t.send }}
+    </button>
+  </form>
+}

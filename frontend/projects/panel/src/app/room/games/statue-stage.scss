@@ -1,0 +1,17 @@
+:host {
+  --muvuki-lane-height: calc(var(--shy-responsive-unit) * 16);
+  --muvuki-doll-size: calc(var(--shy-responsive-unit) * 90);
+  display: contents;
+}
+.over {
+  --muvuki-lane-height: calc(var(--shy-responsive-unit) * 15);
+}
+.over .headline {
+  font-size: calc(var(--shy-responsive-unit) * 22);
+}
+.warning {
+  color: #ffd23f;
+}
+.stop {
+  color: #ff4d6d;
+}

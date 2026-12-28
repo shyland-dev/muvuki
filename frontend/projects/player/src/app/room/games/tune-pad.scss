@@ -1,0 +1,15 @@
+:host {
+  --muvuki-scale-size: calc(var(--shy-responsive-unit) * 18);
+
+  display: contents;
+}
+
+.slider {
+  width: 100%;
+  height: calc(var(--shy-responsive-unit) * 28);
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+  accent-color: var(--muvuki-accent-400);
+}

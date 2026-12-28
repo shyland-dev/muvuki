@@ -1,0 +1,48 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.race.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (!socket.hasScreen() && game().phase !== 'choosing') {
+  <mv-race-track compact [game]="game()" />
+}
+@if (game().phase === 'reveal') {
+  <p class="secret">{{ game().winners.includes(you()) ? t.fourYouWon : t.fourYouLost }}</p>
+  <p class="lead">{{ t.raceCell(cell() + 1, total) }}</p>
+} @else if (game().phase === 'moving') {
+  @if (yours(); as yours) {
+    <p class="secret">{{ t.racePicked(yours.value, yours.moved) }}</p>
+    @if (yours.moved < yours.value) {
+      <p class="lead">{{ t.raceRepeated }}</p>
+    }
+  } @else {
+    <p class="secret">{{ t.raceStood }}</p>
+  }
+} @else {
+  <h1 class="headline">{{ game().yourPick === null ? t.raceYours : t.raceSent }}</h1>
+  <p class="lead"><mv-player mini [playerId]="you()" /> {{ t.raceCell(cell() + 1, total) }}</p>
+  <div class="board-field">
+    @if (!socket.hasScreen()) {
+      <mv-race-track compact [game]="game()" />
+    }
+    <div class="numbers" [class.row]="!socket.hasScreen()">
+      @for (number of numbers(); track number.value) {
+        <button
+          type="button"
+          class="option"
+          [attr.aria-pressed]="game().yourPick === number.value"
+          (click)="choose(number.value)"
+        >
+          <strong>{{ number.value }}</strong>
+          <mv-race-mark [kind]="number.kind" />
+        </button>
+      }
+    </div>
+  </div>
+  <p class="lead">{{ t.raceHint }}</p>
+  <ul class="legend">
+    @for (kind of kinds; track kind) {
+      <li><mv-race-mark [kind]="kind" /> {{ t.raceKinds[$index] }}</li>
+    }
+  </ul>
+}

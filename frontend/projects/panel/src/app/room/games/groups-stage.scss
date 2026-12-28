@@ -1,0 +1,81 @@
+:host {
+  display: contents;
+}
+.headline {
+  font-size: calc(var(--shy-responsive-unit) * 18);
+}
+.words {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+  width: 92%;
+}
+.words span {
+  padding-top: calc(var(--shy-responsive-unit) * 8);
+  padding-right: calc(var(--shy-responsive-unit) * 4);
+  padding-bottom: calc(var(--shy-responsive-unit) * 8);
+  padding-left: calc(var(--shy-responsive-unit) * 4);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
+  background-color: var(--shy-neutral-700);
+  font-size: calc(var(--shy-responsive-unit) * 14);
+  font-weight: 600;
+  line-height: 1.2;
+}
+mv-word-groups {
+  width: 88%;
+  font-size: calc(var(--shy-responsive-unit) * 14);
+}
+ul {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 14);
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  row-gap: calc(var(--shy-responsive-unit) * 6);
+  column-gap: calc(var(--shy-responsive-unit) * 16);
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  list-style-type: none;
+  font-size: calc(var(--shy-responsive-unit) * 11);
+}
+li {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+  text-align: left;
+}
+strong {
+  color: var(--muvuki-accent-400);
+}
+
+/* Um quadro por grupo, sem dizer qual: a cor entregaria a dificuldade. */
+.found {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: start;
+  column-gap: calc(var(--shy-responsive-unit) * 2);
+}
+i {
+  width: calc(var(--shy-responsive-unit) * 7);
+  height: calc(var(--shy-responsive-unit) * 7);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 2);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 2);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 2);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 2);
+  background-color: var(--shy-neutral-700);
+}
+.done {
+  background-color: var(--muvuki-accent-400);
+}
+
+:host-context(.crowd) ul {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 10);
+  grid-template-columns: repeat(6, auto);
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  column-gap: calc(var(--shy-responsive-unit) * 8);
+  font-size: calc(var(--shy-responsive-unit) * 8);
+}

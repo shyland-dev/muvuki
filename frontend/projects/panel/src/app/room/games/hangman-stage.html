@@ -1,0 +1,30 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.hangman.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">{{ game().category }}</h1>
+  @if (game().word; as word) {
+    <p class="word">{{ word }}</p>
+  } @else {
+    <p class="word">{{ t.hangmanLetters(game().length) }}</p>
+  }
+  <ul class="boards" [class.few]="game().boards.length < 4">
+    @for (board of game().boards; track board.playerId) {
+      <li [class.out]="board.misses === maxMisses">
+        <mv-gallows [misses]="board.misses" [color]="socket.colorOf(board.playerId)" />
+        <div>
+          <mv-player [playerId]="board.playerId" />
+          <strong [class.right]="board.found === game().length">
+            @if (board.points !== null) {
+              +{{ board.points }}
+            } @else {
+              {{ board.found }}/{{ game().length }}
+            }
+          </strong>
+        </div>
+      </li>
+    }
+  </ul>
+</section>

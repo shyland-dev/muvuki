@@ -1,0 +1,125 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import {
+  GameIcon,
+  I18n,
+  LANGUAGE_NAMES,
+  PlayerChip,
+  RoomSocket,
+  SpecialIcon,
+} from '@muvuki/client';
+import { LANGUAGES, LIMITS, type Language, type RoomView } from '@muvuki/shared';
+import { ButtonComponent, InputComponent } from '@shyland-dev/ui';
+
+/** Faixa fina que acompanha a rolagem: código, pessoas, votação, idioma e chat. Cada botão abre um painel. */
+@Component({
+  selector: 'app-top-bar',
+  imports: [ButtonComponent, FormsModule, GameIcon, InputComponent, PlayerChip, SpecialIcon],
+  templateUrl: './top-bar.html',
+  styleUrl: './top-bar.scss',
+  host: { '[class.open]': '!!open()', '(document:keydown.escape)': 'open.set(null)' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class TopBar {
+  readonly room = input.required<RoomView>();
+  protected readonly i18n = inject(I18n);
+  protected readonly socket = inject(RoomSocket);
+  protected readonly languages = LANGUAGES;
+  protected readonly languageNames = LANGUAGE_NAMES;
+  protected readonly maxPlayers = LIMITS.playersPerRoom;
+  protected readonly maxLength = LIMITS.chatLength;
+  protected readonly open = signal<'people' | 'language' | 'chat' | null>(null);
+  protected readonly text = signal('');
+  /** Parte da tela que o teclado deixa livre, em % da altura. */
+  protected readonly visible = signal({ top: 0, height: 100 });
+  private readonly drawer = viewChild<ElementRef<HTMLElement>>('drawer');
+  private readonly list = viewChild<ElementRef<HTMLElement>>('list');
+  private readonly readId = signal(0);
+  protected readonly online = computed(
+    () => this.room().players.filter((player) => player.connected).length,
+  );
+  protected readonly votes = computed(
+    () => this.room().players.filter((player) => player.connected && player.vote).length,
+  );
+  /** Com a etiqueta de quem ainda está na sala, e sem quem este aparelho silenciou. */
+  protected readonly messages = computed(() => {
+    const { players, audience } = this.room();
+    const tags = new Map([...players, ...audience].map(({ id, tag }) => [id, tag]));
+    return this.socket
+      .chat()
+      .filter(({ playerId }) => !this.socket.muted().has(playerId))
+      .map((message) => ({ ...message, tag: tags.get(message.playerId) }));
+  });
+  protected readonly unread = computed(
+    () =>
+      this.messages().filter(
+        ({ id, playerId }) => id > this.readId() && playerId !== this.room().you,
+      ).length,
+  );
+  /** O idioma não muda no meio da partida: as perguntas já foram sorteadas. */
+  protected readonly canTranslate = computed(
+    () => !!this.socket.you()?.host && this.room().phase !== 'playing',
+  );
+
+  constructor() {
+    // Com o chat aberto, tudo está lido, e a lista fica na última mensagem.
+    afterRenderEffect(() => {
+      const last = this.socket.chat().at(-1);
+      const list = this.list()?.nativeElement;
+      // O teclado encurta a lista.
+      this.visible();
+      if (!list) return;
+      list.scrollTop = list.scrollHeight;
+      this.readId.set(last?.id ?? 0);
+    });
+    afterRenderEffect(() => {
+      if (this.drawer()) this.fit();
+    });
+    // O teclado cobre a página sem mudar a altura dela: só a área visível avisa.
+    const viewport = visualViewport;
+    const onChange = () => this.fit();
+    for (const event of ['resize', 'scroll']) viewport?.addEventListener(event, onChange);
+    inject(DestroyRef).onDestroy(() => {
+      for (const event of ['resize', 'scroll']) viewport?.removeEventListener(event, onChange);
+    });
+  }
+
+  private fit(): void {
+    const total = this.drawer()?.nativeElement.clientHeight;
+    if (!total || !visualViewport) return;
+    const { offsetTop, height, scale } = visualViewport;
+    // Com zoom, a área visível também encolhe, e o painel não deve acompanhar.
+    const isZoomed = scale > 1.01;
+    const top = isZoomed ? 0 : (offsetTop / total) * 100;
+    const size = isZoomed ? 100 : Math.min(100, (height / total) * 100);
+    const visible = this.visible();
+    if (visible.top !== top || visible.height !== size) this.visible.set({ top, height: size });
+  }
+
+  protected toggle(panel: 'people' | 'language' | 'chat'): void {
+    this.open.update((open) => (open === panel ? null : panel));
+  }
+
+  protected changeLanguage(language: Language): void {
+    this.socket.send({ type: 'host.language', language });
+    this.open.set(null);
+  }
+
+  protected send(): void {
+    const text = this.text().trim();
+    if (!text) return;
+    this.socket.send({ type: 'chat', text });
+    this.text.set('');
+  }
+}

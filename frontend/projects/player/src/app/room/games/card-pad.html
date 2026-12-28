@@ -1,0 +1,132 @@
+@let t = i18n.text();
+@let view = game();
+<p class="lead">
+  {{ t.games[view.id].name }} {{ view.round }}/{{ view.rounds }} ·
+  <mv-countdown [remainingMs]="view.remainingMs ?? 0" /> s
+</p>
+<h1 class="headline" role="status">
+  @if (view.phase === 'reveal') {
+    {{ ending() }}
+  } @else if (view.phase === 'trick') {
+    <mv-player [playerId]="view.takerId ?? ''" /> {{ t.heartsTakes }}
+  } @else if (view.phase === 'bidding') {
+    {{ bid() === null ? t.bidsAsk : t.bidsWait(bid()!) }}
+  } @else if (view.phase === 'doubting') {
+    @if (view.claim?.playerId === you()) {
+      {{ t.cheatWait }}
+    } @else {
+      <mv-player [playerId]="view.claim?.playerId ?? ''" />
+      {{ t.cheatSaid(view.claim?.count ?? 0, rankName(view.claim?.rank ?? 0)) }}
+    }
+  } @else if (view.phase === 'opened') {
+    <mv-player [playerId]="view.result?.takerId ?? ''" /> {{ t.cheatPile(view.result?.taken ?? 0) }}
+  } @else if (!isYourTurn()) {
+    <mv-player [playerId]="view.turn ?? ''" /> {{ t.dominoTurn }}
+  } @else if (view.id === 'hearts' || view.id === 'bids') {
+    {{ view.trick.length ? t.briscolaReply : t.briscolaLead }}
+  } @else if (view.id === 'cheat') {
+    {{ t.cheatYours(rankName(view.rank)) }}
+  } @else if (view.id === 'oldmaid') {
+    {{ t.oldmaidPick }} <mv-player [playerId]="view.targetId ?? ''" />
+  } @else {
+    {{ view.pick === 'draw' ? t.rummyDraw : t.rummyDrop }}
+  }
+</h1>
+@if (socket.hasScreen()) {
+  @if (view.id === 'bids' && view.phase !== 'reveal') {
+    <p class="lead drawn">{{ t.briscolaTrump }} <mv-suit-card [card]="view.trump" /></p>
+  }
+  <ng-container [ngTemplateOutlet]="own" />
+} @else {
+  <mv-card-table [game]="view"><ng-container [ngTemplateOutlet]="own" /></mv-card-table>
+}
+<ng-template #own>
+  <div class="own">
+    @if (view.phase === 'bidding' && view.participating && bid() === null) {
+      <div class="calls">
+        @for (count of calls(); track count) {
+          <button shyButton type="button" size="lg" (click)="choose(count)">{{ count }}</button>
+        }
+      </div>
+    }
+    @if (view.id === 'cheat' && canJudge()) {
+      <div class="judge">
+        <button shyButton type="button" size="lg" (click)="choose(cheat.doubt)">
+          {{ t.cheatDoubt }}
+        </button>
+        <button shyButton type="button" variant="outline" size="lg" (click)="choose(cheat.believe)">
+          {{ t.cheatBelieve }}
+        </button>
+      </div>
+    }
+    @if (view.id === 'oldmaid' && isYourTurn()) {
+      <div class="hand backs">
+        @for (_ of theirs(); track $index) {
+          <button type="button" (click)="choose($index)"><mv-suit-card [card]="null" /></button>
+        }
+      </div>
+    }
+    @if (view.id === 'oldmaid' && view.drawn?.playerId === you() && view.drawn?.card; as card) {
+      <p class="lead drawn">
+        {{ t.oldmaidGot }} <mv-suit-card [card]="card" />
+        @if (view.drawn?.isPair) {
+          <strong>{{ t.oldmaidPair }}</strong>
+        }
+      </p>
+    }
+    @if (view.id === 'rummy' && isYourTurn() && view.pick === 'draw') {
+      <div class="hand piles">
+        <button type="button" (click)="choose(rummy.stock)">
+          <mv-suit-card [card]="null" /><span>{{ t.rummyStock }}</span>
+        </button>
+        @if (view.discard; as card) {
+          <button type="button" (click)="choose(rummy.discard)">
+            <mv-suit-card [card]="card" /><span>{{ t.rummyDiscard }}</span>
+          </button>
+        }
+      </div>
+    }
+    @if (view.yourHand.length) {
+      <p class="lead">{{ hint() }}</p>
+      <div class="hand own">
+        @for (item of hand(); track $index) {
+          <button
+            type="button"
+            [class.dull]="item.isDull"
+            [class.picked]="item.isPicked"
+            [class.melded]="item.isMelded"
+            [class.fresh]="item.isNew"
+            [attr.aria-pressed]="view.id === 'cheat' ? item.isPicked : null"
+            [disabled]="!item.isOpen"
+            (click)="tap($index)"
+          >
+            <mv-suit-card [card]="item.card" />
+          </button>
+        }
+      </div>
+    }
+    @if ((view.id === 'hearts' || view.id === 'bids') && view.phase === 'playing') {
+      @if (view.lastTrick; as last) {
+        <p class="lead">{{ t.lastTrick }} <mv-player mini [playerId]="last.takerId" /></p>
+        <div class="last">
+          @for (item of last.cards; track item.playerId) {
+            <mv-suit-card [card]="item.card" />
+          }
+        </div>
+      }
+    }
+    @if (view.id === 'cheat' && isYourTurn()) {
+      <button
+        shyButton
+        type="button"
+        size="lg"
+        block
+        class="send"
+        [disabled]="!picked().length"
+        (click)="send()"
+      >
+        {{ t.cheatSend(picked().length, rankName(view.rank)) }}
+      </button>
+    }
+  </div>
+</ng-template>

@@ -1,0 +1,36 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.bomb.name }} {{ game().round }}/{{ game().rounds }}</span>
+</header>
+<section class="stage-center">
+  @if (game().entries; as entries) {
+    <h1 class="huge">{{ t.boom }}</h1>
+    <p class="lead">{{ t.explodedWith }} <mv-player [playerId]="game().holder" /></p>
+    <ol class="board">
+      @for (entry of entries; track entry.playerId) {
+        <li>
+          <span><mv-player [playerId]="entry.playerId" /></span>
+          <span></span>
+          <span class="points">+{{ entry.points }}</span>
+        </li>
+      }
+    </ol>
+  } @else {
+    <mv-bomb />
+    <p class="lead holder">{{ t.bombWith }} <mv-player [playerId]="game().holder" /></p>
+    <h1 class="headline">{{ game().prompt }}</h1>
+    <ul class="people options">
+      @for (option of game().options; track option) {
+        <li>{{ option }}</li>
+      }
+    </ul>
+    <p class="lead">
+      @if (game().last; as last) {
+        <mv-player [playerId]="last.playerId" />
+        {{ last.right ? t.passedBomb : t.missedBomb }}
+      } @else {
+        {{ t.bombHint }}
+      }
+    </p>
+  }
+</section>

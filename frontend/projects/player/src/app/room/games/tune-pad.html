@@ -1,0 +1,72 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.tune.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" (ending)="sendClue()" /> s
+</p>
+@if (game().clue) {
+  <p class="secret">{{ game().clue }}</p>
+}
+@switch (game().phase) {
+  @case ('clue') {
+    @if (isGuide()) {
+      <h1 class="headline">{{ t.tuneYourClue }}</h1>
+      <mv-tune-scale [game]="game()" />
+      <form class="stack" (ngSubmit)="sendClue()">
+        <shy-form-field [label]="t.tuneClueField">
+          <input
+            shyInput
+            name="clue"
+            autocomplete="off"
+            [attr.maxlength]="maxLength"
+            [ngModel]="clue()"
+            (ngModelChange)="clue.set($event)"
+          />
+        </shy-form-field>
+        <button shyButton type="submit" size="lg" block [disabled]="!clue().trim()">
+          {{ t.send }}
+        </button>
+      </form>
+    } @else {
+      <h1 class="headline"><mv-player [playerId]="game().guideId" /> {{ t.tuneThinking }}</h1>
+      <mv-tune-scale [game]="game()" />
+    }
+  }
+  @case ('guessing') {
+    <mv-tune-scale [game]="game()" />
+    @if (isGuide()) {
+      <h1 class="headline">{{ t.tuneWait }}</h1>
+    } @else if (isDone()) {
+      <p class="lead">{{ t.answerSent }}</p>
+    } @else {
+      <label class="lead" for="tune-value">{{ t.tuneMark }}</label>
+      <input
+        id="tune-value"
+        class="slider"
+        type="range"
+        min="0"
+        max="100"
+        [value]="value() ?? 50"
+        (change)="mark($event)"
+      />
+      <button
+        shyButton
+        type="button"
+        size="lg"
+        block
+        [disabled]="value() === null"
+        (click)="confirm()"
+      >
+        {{ t.tuneConfirm }}
+      </button>
+    }
+  }
+  @case ('reveal') {
+    @if (!game().clue) {
+      <h1 class="headline">{{ t.tuneNoClue }}</h1>
+    }
+    <mv-tune-scale [game]="game()" />
+    @if (entry(); as entry) {
+      <p class="secret">{{ t.points(entry.points) }}</p>
+    }
+  }
+}

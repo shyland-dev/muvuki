@@ -1,0 +1,64 @@
+.offline {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  padding-top: calc(var(--shy-responsive-unit) * 3 + var(--shy-safe-area-top));
+  padding-bottom: calc(var(--shy-responsive-unit) * 3);
+  background-color: var(--shy-color-primary);
+  color: var(--shy-color-on-primary);
+  text-align: center;
+}
+
+.error {
+  color: var(--shy-color-danger-text);
+}
+
+.standing {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+  row-gap: calc(var(--shy-responsive-unit) * 2);
+
+  mv-highlights {
+    grid-column-start: 1;
+    grid-column-end: -1;
+  }
+}
+
+.sizes {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  column-gap: calc(var(--shy-responsive-unit) * 3);
+}
+
+.sizes .option {
+  padding-right: calc(var(--shy-responsive-unit) * 2);
+  padding-left: calc(var(--shy-responsive-unit) * 2);
+  text-align: center;
+}
+
+.double {
+  margin-left: calc(var(--shy-responsive-unit) * 4);
+  color: var(--muvuki-accent-400);
+}
+
+.ballot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+
+  .option {
+    display: grid;
+    align-content: start;
+    row-gap: calc(var(--shy-responsive-unit) * 4);
+    min-height: calc(var(--shy-responsive-unit) * 40);
+    text-align: center;
+  }
+}
+
+.lineup mv-game-icon {
+  margin-right: calc(var(--shy-responsive-unit) * 4);
+}

@@ -1,0 +1,18 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>
+    {{ t.games.memory.name }}
+    @if (game().turn; as turn) {
+      · {{ t.turnOf }} <mv-player [playerId]="turn" />
+    }
+  </span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <mv-memory-board [cards]="game().cards" />
+  <ul class="people">
+    @for (entry of game().pairs; track entry.playerId) {
+      <li><mv-player [playerId]="entry.playerId" /> {{ t.pairs(entry.pairs) }}</li>
+    }
+  </ul>
+</section>

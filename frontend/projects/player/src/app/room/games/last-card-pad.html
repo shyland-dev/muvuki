@@ -1,0 +1,91 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.lastcard.name }} · <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (game().winnerId; as winner) {
+  <h1 class="headline">
+    @if (winner === you()) {
+      {{ t.youWon }}
+    } @else {
+      <mv-player [playerId]="winner" /> {{ t.won }}
+    }
+  </h1>
+} @else if (game().turn === you()) {
+  <h1 class="headline yours">{{ t.yourTurn }}</h1>
+} @else if (game().turn; as turn) {
+  <h1 class="headline">{{ t.turnOf }} <mv-player [playerId]="turn" /></h1>
+}
+<div class="table">
+  <mv-color-card [card]="game().top" />
+  <div class="stack">
+    <span><mv-ink [ink]="game().color" /> {{ i18n.inks()[game().color] }}</span>
+    <!-- Com muita gente, só os rostos: a mão precisa caber na tela. -->
+    <div class="seats" [class.crowded]="isCrowded()">
+      @for (seat of game().seats; track seat.playerId) {
+        @if (seat.playerId !== you()) {
+          <span class="seat">
+            <mv-player [mini]="isCrowded()" [playerId]="seat.playerId" /> {{ seat.cards }}
+          </span>
+        }
+      }
+    </div>
+  </div>
+</div>
+@if (!game().winnerId) {
+  @if (wildId() !== null) {
+    <h2 class="headline">{{ t.chooseColor }}</h2>
+    <div class="colors">
+      @for (ink of i18n.inks(); track $index; let index = $index) {
+        <button type="button" class="option" (click)="playWild(index)">
+          <mv-ink [ink]="index" /> {{ ink }}
+        </button>
+      }
+    </div>
+    <button shyButton type="button" variant="ghost" block (click)="wildId.set(null)">
+      {{ t.back }}
+    </button>
+  } @else {
+    <ul class="hand">
+      @for (card of game().hand; track card.id) {
+        <li>
+          <button
+            type="button"
+            class="hand-card"
+            [class.blocked]="game().turn === you() && !card.playable"
+            [disabled]="!card.playable"
+            (click)="play(card)"
+          >
+            <mv-color-card [card]="card" />
+          </button>
+        </li>
+      }
+    </ul>
+    @if (game().canPass) {
+      <button shyButton type="button" variant="outline" size="lg" block (click)="pass()">
+        {{ t.passTurn }}
+      </button>
+    } @else {
+      <button
+        shyButton
+        type="button"
+        variant="outline"
+        size="lg"
+        block
+        [disabled]="!game().canDraw"
+        (click)="draw()"
+      >
+        {{ t.drawCard }}
+      </button>
+    }
+  }
+}
+@if (game().moves.length) {
+  <details>
+    <summary>{{ t.lastMoves }}</summary>
+    <ol class="stack">
+      @for (move of game().moves; track $index) {
+        <li class="lead"><mv-card-move [move]="move" /></li>
+      }
+    </ol>
+  </details>
+}

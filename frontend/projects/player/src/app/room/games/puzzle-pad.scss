@@ -1,0 +1,55 @@
+:host {
+  display: contents;
+}
+mv-puzzle-board {
+  max-width: calc(var(--shy-responsive-unit) * 200);
+  margin-right: auto;
+  margin-left: auto;
+}
+@media (min-aspect-ratio: 18/10) {
+  mv-puzzle-board {
+    max-width: calc(var(--shy-responsive-unit) * 150);
+  }
+}
+.drag {
+  touch-action: none;
+  user-select: none;
+}
+.digits {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  column-gap: calc(var(--shy-responsive-unit) * 3);
+}
+.digits .option {
+  padding-right: 0;
+  padding-left: 0;
+  font-size: calc(var(--shy-responsive-unit) * 13);
+  font-weight: 700;
+  text-align: center;
+}
+
+.digits small {
+  display: block;
+  color: var(--shy-color-text-muted);
+  font-size: calc(var(--shy-responsive-unit) * 7);
+  font-weight: 400;
+}
+
+/* Todos os iguais a este já estão no tabuleiro. */
+.full {
+  opacity: 0.5;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+
+  .option {
+    text-align: center;
+  }
+}
+
+.option:disabled {
+  opacity: 0.4;
+}

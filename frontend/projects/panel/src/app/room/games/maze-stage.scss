@@ -1,0 +1,24 @@
+:host {
+  --muvuki-arrow-size: calc(var(--shy-responsive-unit) * 14);
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 13);
+  display: contents;
+}
+.maze {
+  /* Sem a largura, o desenho encolheria até o tamanho natural dele. */
+  width: 100%;
+  height: calc(var(--shy-responsive-unit) * 222);
+}
+.maze.done {
+  height: calc(var(--shy-responsive-unit) * 186);
+}
+.holders {
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: calc(var(--shy-responsive-unit) * 20);
+}
+.holder {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 3);
+}

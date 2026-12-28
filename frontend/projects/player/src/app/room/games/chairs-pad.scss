@@ -1,0 +1,17 @@
+:host {
+  --muvuki-chair-size: calc(var(--shy-responsive-unit) * 42);
+  --muvuki-chair-columns: 3;
+  display: contents;
+}
+mv-player {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 11);
+}
+.stop {
+  color: var(--shy-color-primary-text);
+}
+@media (min-aspect-ratio: 18/10) {
+  :host {
+    --muvuki-chair-size: calc(var(--shy-responsive-unit) * 36);
+    --muvuki-chair-columns: 6;
+  }
+}

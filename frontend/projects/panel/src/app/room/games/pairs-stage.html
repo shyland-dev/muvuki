@@ -1,0 +1,74 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games[game().id].name }} {{ game().round }}/{{ game().rounds }}</span>
+</header>
+<section class="stage-center">
+  <div
+    class="boards"
+    [class.tall]="!['four', 'mancala', 'briscola', 'escopa'].includes(game().id)"
+    [class.wide]="game().id === 'mancala'"
+    [class.one]="game().boards.length === 1"
+    [class.square]="game().boards.length === 4"
+    [class.many]="game().boards.length > 3"
+  >
+    @for (board of game().boards; track board.players[0]) {
+      <div class="match">
+        <p class="pair">
+          @for (id of board.players; track id) {
+            <span
+              class="side"
+              [class.pending]="
+                board.result === null ? board.turn !== $index : board.result !== $index
+              "
+            >
+              <mv-player [playerId]="id" />
+            </span>
+          }
+        </p>
+        <div class="table" [style.color]="colorOf(board)">
+          @if (isUltimate(board)) {
+            <mv-ultimate-board [board]="board" />
+          } @else if (isTable(board)) {
+            <mv-table-board [game]="table()" [board]="board" />
+          } @else if (isMancala(board)) {
+            <mv-mancala-board [board]="board" />
+          } @else if (isMill(board)) {
+            <mv-mill-board [board]="board" />
+          } @else if (isBriscola(board)) {
+            <mv-briscola-table [board]="board" />
+          } @else if (isEscopa(board)) {
+            <mv-escopa-table [board]="board" />
+          } @else {
+            <mv-four-board [board]="board" />
+          }
+        </div>
+        <p class="state">
+          @if (board.result === null) {
+            <mv-countdown [remainingMs]="board.remainingMs" />
+            @if (isTable(board) && board.alert) {
+              {{ t.tableAlert[table()] }}
+            } @else if (isMill(board)) {
+              · {{ t.millModes[board.mode] }}
+            } @else if (isMancala(board)) {
+              @if (news(board); as text) {
+                · {{ text }}
+              }
+            }
+          } @else {
+            {{ board.result === 'draw' ? t.fourDraw : t.fourWon }}
+            @if (isTable(board)) {
+              {{ t.tableTotals(board.totals[0], board.totals[1]) }}
+            } @else if (isMancala(board)) {
+              {{ t.tableTotals(board.cells[6]!, board.cells[13]!) }}
+            } @else if (isBriscola(board) || isEscopa(board)) {
+              {{ t.tableTotals(board.points[0], board.points[1]) }}
+            }
+          }
+        </p>
+      </div>
+    }
+  </div>
+  @if (game().resting; as id) {
+    <p class="lead"><mv-player [playerId]="id" /> {{ t.fourResting }}</p>
+  }
+</section>

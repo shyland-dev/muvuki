@@ -1,0 +1,44 @@
+:host {
+  display: contents;
+}
+.ship {
+  height: calc(var(--shy-responsive-unit) * 96);
+}
+.ship.hurt {
+  animation-name: ship-shake;
+  animation-duration: 350ms;
+}
+.ship.lost {
+  animation-name: ship-fall;
+  animation-duration: 1500ms;
+  animation-iteration-count: 1;
+  animation-fill-mode: forwards;
+}
+.meters {
+  --muvuki-meter-size: calc(var(--shy-responsive-unit) * 14);
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 6);
+  justify-items: center;
+  width: 70%;
+  font-size: calc(var(--shy-responsive-unit) * 13);
+}
+.hull {
+  --muvuki-meter-color: var(--muvuki-ink-0);
+}
+@keyframes ship-shake {
+  25% {
+    transform: translateX(-4%);
+  }
+  50% {
+    transform: translateX(4%);
+  }
+  75% {
+    transform: translateX(-3%);
+  }
+}
+@keyframes ship-fall {
+  to {
+    transform: rotate(14deg);
+    opacity: 0.4;
+  }
+}

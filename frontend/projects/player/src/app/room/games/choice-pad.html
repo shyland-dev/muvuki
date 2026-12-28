@@ -1,0 +1,72 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games[game().gameId].name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (!game().participating) {
+  <p class="lead">{{ game().gameId === 'house' ? t.housePresenter : t.watchPanel }}</p>
+} @else if (isAuthor()) {
+  <p class="lead">{{ t.yourQuestion }}</p>
+} @else if (game().authorId; as id) {
+  <p class="lead">{{ t.questionFrom }} <mv-player [playerId]="id" /></p>
+}
+@if (game().optionsArePlayers) {
+  <p class="lead">{{ t.likelyLead }}</p>
+}
+<h1
+  [class]="game().ink === null ? 'headline' : 'secret'"
+  [style.color]="game().ink === null ? null : 'var(--muvuki-ink-' + game().ink + ')'"
+>
+  {{ game().prompt }}
+</h1>
+@if (game().gameId === 'truth' && !game().result) {
+  <div class="bets" role="group" [attr.aria-label]="t.betTitle">
+    @for (bet of bets; track $index) {
+      <button
+        type="button"
+        class="option"
+        [attr.aria-pressed]="chosenBet() === $index"
+        (click)="chosenBet.set($index)"
+      >
+        {{ t.bets[$index] }}
+        <small>{{ i18n.signed(bet.right) }} / {{ bet.wrong ? i18n.signed(bet.wrong) : 0 }}</small>
+      </button>
+    }
+  </div>
+}
+<div class="stack choices">
+  @for (option of game().options; track option; let index = $index) {
+    <button
+      type="button"
+      class="option"
+      [disabled]="!game().participating || game().result !== null || isAuthor()"
+      [attr.aria-pressed]="game().yourChoice === index"
+      [class.right]="game().result?.correct?.includes(index)"
+      (click)="choose(index)"
+    >
+      @if (game().optionsArePlayers) {
+        <mv-player [playerId]="option" />
+      } @else {
+        {{ option }}
+      }
+      @for (entry of game().result?.entries; track entry.playerId) {
+        @if (entry.choice === index) {
+          <mv-player mini [playerId]="entry.playerId" />
+        }
+      }
+    </button>
+  }
+</div>
+@if (entry(); as entry) {
+  <p class="secret">{{ t.points(entry.points) }}</p>
+  @if (entry.streak > 1) {
+    <p class="lead streak">{{ t.streak(entry.streak) }}</p>
+  }
+  @if (!isAuthor()) {
+    <p class="lead">
+      {{ entry.timeMs === null ? t.youDidNotAnswer : t.answeredIn(i18n.time(entry.timeMs)) }}
+    </p>
+  }
+} @else if (game().yourChoice !== null) {
+  <p class="lead">{{ t.answerSent }} {{ t.canChange }}</p>
+}

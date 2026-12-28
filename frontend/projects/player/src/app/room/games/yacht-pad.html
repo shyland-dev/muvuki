@@ -1,0 +1,58 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.yacht.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (seat(); as seat) {
+  <h1 class="headline" role="status">
+    @if (canPlay()) {
+      {{ canRoll() ? t.yachtHold : t.yachtPick }}
+    } @else if (game().phase === 'reveal' && game().round === game().rounds) {
+      <mv-player [playerId]="leader()" /> {{ t.yachtWon }}
+    } @else {
+      {{ t.yachtLines[seat.line!] }}: +{{ seat.gained }}
+    }
+  </h1>
+  <div class="dice">
+    @for (die of seat.dice; track $index) {
+      <button
+        type="button"
+        class="die"
+        [disabled]="!canRoll()"
+        [attr.aria-pressed]="isHeld($index)"
+        [attr.aria-label]="t.yachtDie(die)"
+        (click)="hold($index)"
+      >
+        <mv-die [value]="die" [tone]="canRoll() && isHeld($index) ? 'lit' : 'plain'" />
+      </button>
+    }
+  </div>
+  @if (canRoll()) {
+    <button shyButton type="button" size="lg" block [disabled]="held() === 31" (click)="roll()">
+      {{ t.yachtRoll(rolls - seat.rolls) }}
+    </button>
+  }
+  @if (game().yours; as yours) {
+    <div class="lines">
+      @for (line of yours.lines; track $index) {
+        <button
+          type="button"
+          class="line"
+          [class.done]="line !== null"
+          [class.good]="canPlay() && line === null && yours.worth[$index]! > 0"
+          [disabled]="line !== null || !canPlay()"
+          (click)="score($index)"
+        >
+          <span>{{ confirm.armed() === '' + $index ? t.tapAgain : t.yachtLines[$index] }}</span>
+          <strong>{{ line ?? (canPlay() ? yours.worth[$index] : '–') }}</strong>
+        </button>
+      }
+    </div>
+    <p class="lead">
+      {{ t.yachtTotal }} <strong>{{ seat.total }}</strong>
+    </p>
+  }
+}
+@if (!socket.hasScreen()) {
+  <mv-yacht-table [game]="game()" />
+}

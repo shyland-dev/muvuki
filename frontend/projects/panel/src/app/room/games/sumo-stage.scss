@@ -1,0 +1,12 @@
+:host {
+  display: contents;
+}
+.headline {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 20);
+}
+.lead mv-player {
+  margin-right: calc(var(--shy-responsive-unit) * 4);
+}
+.lead {
+  min-height: calc(var(--shy-responsive-unit) * 20);
+}

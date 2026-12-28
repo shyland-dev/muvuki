@@ -1,0 +1,32 @@
+@let t = i18n.text();
+<!-- Os eventos ficam no papel, sem rolar nem dar zoom na página. -->
+<mv-drawing
+  class="paper"
+  [strokes]="strokes()"
+  (pointerdown)="down($event)"
+  (pointermove)="move($event)"
+  (pointerup)="up($event)"
+  (pointercancel)="up($event)"
+/>
+<div class="colors" role="group" [attr.aria-label]="t.colorsLabel">
+  @for (value of colors; track value) {
+    <button
+      type="button"
+      class="color"
+      [attr.aria-label]="$last ? t.eraser : t.colorNumber($index + 1)"
+      [attr.aria-pressed]="color() === $index"
+      (click)="color.set($index)"
+    >
+      <span [class.eraser]="$last" [style.background-color]="value"></span>
+    </button>
+  }
+</div>
+<div class="tools">
+  <button type="button" class="option" [attr.aria-pressed]="wide()" (click)="wide.set(!wide())">
+    {{ t.wideStroke }}
+  </button>
+  <button type="button" class="option" (click)="undo()">{{ t.undo }}</button>
+  <button type="button" class="option" (click)="clear()">
+    {{ confirm.armed() ? t.tapAgain : t.clearAll }}
+  </button>
+</div>

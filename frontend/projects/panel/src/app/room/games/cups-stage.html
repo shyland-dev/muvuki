@@ -1,0 +1,38 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.cups.name }} {{ game().round }}/{{ game().rounds }}</span>
+  @if (game().phase === 'choosing') {
+    <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+  }
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    {{
+      game().phase === 'showing'
+        ? t.cupsStart
+        : game().phase === 'mixing'
+          ? t.cupsWatch
+          : game().phase === 'choosing'
+            ? t.cupsAsk
+            : t.cupsHere
+    }}
+  </h1>
+  <mv-cups-table [game]="game()" />
+  @if (game().phase === 'reveal') {
+    <div class="bets" [style.grid-template-columns]="'repeat(' + game().cups + ', 1fr)'">
+      @for (cup of bets(); track $index) {
+        <div>
+          @for (bet of cup; track bet.playerId) {
+            <mv-player mini [playerId]="bet.playerId" />
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <p class="lead answered">
+      @for (id of game().answered; track id) {
+        <mv-player mini [playerId]="id" />
+      }
+    </p>
+  }
+</section>

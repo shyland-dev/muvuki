@@ -1,0 +1,76 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.groups.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (game().solution; as solution) {
+  <p class="secret">{{ t.points(board()?.points ?? 0) }}</p>
+  <mv-word-groups [groups]="solution" [words]="game().words" />
+} @else {
+  <h1 class="headline" role="status">
+    @if (isPlaying()) {
+      {{
+        game().yourLast === 'near'
+          ? t.groupsNear
+          : game().yourLast === 'wrong'
+            ? t.groupsWrong
+            : t.groupsTitle
+      }}
+    } @else {
+      {{ board()?.found === 4 ? t.groupsWon : t.groupsLost }}
+    }
+  </h1>
+  <mv-word-groups [groups]="game().yourFound" [words]="game().words" />
+  <div class="words">
+    @for (item of left(); track item.cell) {
+      <button
+        type="button"
+        class="option"
+        [disabled]="!isPlaying()"
+        [attr.aria-pressed]="chosen().includes(item.cell)"
+        (click)="toggle(item.cell)"
+      >
+        {{ item.word }}
+      </button>
+    }
+  </div>
+  @if (isPlaying()) {
+    <div class="tools">
+      <button type="button" class="option" (click)="shuffle()">{{ t.groupsShuffle }}</button>
+      <button type="button" class="option" [disabled]="!chosen().length" (click)="chosen.set([])">
+        {{ t.escapeClear }}
+      </button>
+    </div>
+    <div class="sticky">
+      <button
+        shyButton
+        type="button"
+        size="lg"
+        block
+        [disabled]="chosen().length < 4 || wasTried()"
+        (click)="check()"
+      >
+        {{ wasTried() ? t.groupsTried : t.groupsCheck }} · {{ t.silentLives(board()!.lives) }}
+      </button>
+    </div>
+  }
+  @if (tries().length) {
+    <section class="tries">
+      <h2 class="lead">{{ t.groupsTries }}</h2>
+      @for (words of tries(); track words) {
+        <p>{{ words }}</p>
+      }
+    </section>
+  }
+}
+@if (!socket.hasScreen() && game().boards.length > 1) {
+  <ul class="stack">
+    @for (item of game().boards; track item.playerId) {
+      <li class="play">
+        <mv-player [playerId]="item.playerId" />
+        <span>{{ item.found }}/4</span>
+        <strong>{{ item.points !== null ? '+' + item.points : '' }}</strong>
+      </li>
+    }
+  </ul>
+}

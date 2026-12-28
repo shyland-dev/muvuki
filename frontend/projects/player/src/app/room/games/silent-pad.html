@@ -1,0 +1,48 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.silent.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (game().won !== null) {
+  <p class="secret">{{ game().won ? t.silentWon : t.silentLost }}</p>
+} @else if (game().yourCards.length) {
+  <h1 class="headline">{{ t.silentHint }}</h1>
+  @for (value of game().yourCards.slice(0, 1); track value) {
+    <button type="button" class="option play-card" (click)="play(value)">
+      <strong>{{ value }}</strong>
+      <span>{{ t.silentPlay }}</span>
+    </button>
+  }
+  @if (game().yourCards.length > 1) {
+    <p class="lead rest">{{ t.silentNext }} {{ game().yourCards.slice(1).join(' · ') }}</p>
+  }
+} @else {
+  <p class="secret">{{ t.silentDone }}</p>
+  <p class="lead">{{ t.waitingOthers }}</p>
+}
+@if (!socket.hasScreen()) {
+  <div class="pile">
+    @for (card of game().pile.slice(0, 4); track card.value) {
+      <span class="card" [class.top]="$first">
+        <strong>{{ card.value }}</strong>
+        <mv-player mini [playerId]="card.playerId" />
+      </span>
+    } @empty {
+      <span class="lead">{{ t.silentStart }}</span>
+    }
+  </div>
+  @if (game().mistake; as mistake) {
+    <p class="lead">
+      {{ t.silentMistake(mistake.value) }}
+      @for (card of mistake.skipped.slice(0, 3); track card.value) {
+        <mv-player mini [playerId]="card.playerId" /> <strong>{{ card.value }}</strong>
+      }
+    </p>
+  }
+  <p class="lead">
+    @for (hand of game().hands; track hand.playerId) {
+      <span class="count"><mv-player mini [playerId]="hand.playerId" /> {{ hand.count }}</span>
+    }
+  </p>
+}
+<p class="lead">{{ t.silentLives(game().lives) }}</p>

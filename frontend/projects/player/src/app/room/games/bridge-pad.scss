@@ -1,0 +1,20 @@
+:host {
+  --muvuki-bridge-avatar: calc(var(--shy-responsive-unit) * 7);
+  --muvuki-bridge-gap: calc(var(--shy-responsive-unit) * 1);
+  --muvuki-pane-height: calc(var(--shy-responsive-unit) * 34);
+  display: contents;
+}
+.panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+}
+.panes .option {
+  min-height: calc(var(--shy-responsive-unit) * 38);
+  background-color: rgba(143, 227, 255, 0.2);
+  font-size: calc(var(--shy-responsive-unit) * 13);
+  font-weight: 600;
+}
+.option:disabled {
+  opacity: 0.35;
+}

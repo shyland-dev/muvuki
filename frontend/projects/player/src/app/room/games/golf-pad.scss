@@ -1,0 +1,98 @@
+:host {
+  display: contents;
+}
+
+.field {
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 7);
+  box-sizing: border-box;
+  max-width: calc(var(--shy-responsive-unit) * 300);
+  width: 100%;
+  margin-right: auto;
+  margin-left: auto;
+  padding-top: calc(var(--shy-responsive-unit) * 3);
+  padding-right: calc(var(--shy-responsive-unit) * 3);
+  padding-bottom: calc(var(--shy-responsive-unit) * 3);
+  padding-left: calc(var(--shy-responsive-unit) * 3);
+}
+
+/* O dedo mira em vez de rolar a página. */
+.live {
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.power {
+  height: calc(var(--shy-responsive-unit) * 9);
+  overflow-x: hidden;
+  overflow-y: hidden;
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
+  background-color: var(--shy-neutral-800);
+}
+
+.power span {
+  display: block;
+  height: 100%;
+  background-color: var(--muvuki-accent-400);
+}
+
+.tune {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+}
+
+.tune .option {
+  padding-top: calc(var(--shy-responsive-unit) * 3);
+  padding-right: 0;
+  padding-bottom: calc(var(--shy-responsive-unit) * 3);
+  padding-left: 0;
+  font-size: calc(var(--shy-responsive-unit) * 16);
+  line-height: 1.2;
+}
+
+svg {
+  display: block;
+  width: calc(var(--shy-responsive-unit) * 16);
+  height: calc(var(--shy-responsive-unit) * 16);
+  margin-right: auto;
+  margin-left: auto;
+  fill: currentColor;
+}
+
+.mirror {
+  transform: scaleX(-1);
+}
+
+.scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, calc(var(--shy-responsive-unit) * 26));
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+  column-gap: calc(var(--shy-responsive-unit) * 7);
+  justify-content: center;
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  list-style-type: none;
+}
+
+li {
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: calc(var(--shy-responsive-unit) * 2);
+  align-items: center;
+}
+
+@media (min-aspect-ratio: 18/10) {
+  .field {
+    max-width: calc(var(--shy-dynamic-height-unit) * 100);
+  }
+}

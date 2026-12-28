@@ -1,0 +1,9 @@
+:host {
+  --muvuki-animal-text: calc(var(--shy-responsive-unit) * 11);
+  --muvuki-best-width: calc(var(--shy-responsive-unit) * 150);
+  --muvuki-seat-columns: 4;
+  display: contents;
+}
+.headline {
+  font-size: calc(var(--shy-responsive-unit) * 24);
+}

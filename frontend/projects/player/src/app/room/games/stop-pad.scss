@@ -1,0 +1,49 @@
+:host {
+  display: contents;
+}
+.letter {
+  justify-self: center;
+  width: calc(var(--shy-responsive-unit) * 36);
+  height: calc(var(--shy-responsive-unit) * 36);
+  border-top-left-radius: 50%;
+  border-top-right-radius: 50%;
+  border-bottom-right-radius: 50%;
+  border-bottom-left-radius: 50%;
+  background-color: var(--muvuki-accent-400);
+  color: var(--muvuki-on-accent);
+  font-size: calc(var(--shy-responsive-unit) * 24);
+  font-weight: 700;
+  line-height: calc(var(--shy-responsive-unit) * 36);
+  text-align: center;
+}
+.topic {
+  font-size: calc(var(--shy-responsive-unit) * 10);
+  font-weight: 600;
+}
+.option {
+  padding-top: calc(var(--shy-responsive-unit) * 4);
+  padding-right: calc(var(--shy-responsive-unit) * 6);
+  padding-bottom: calc(var(--shy-responsive-unit) * 4);
+  padding-left: calc(var(--shy-responsive-unit) * 6);
+  text-align: left;
+}
+.option[aria-pressed='true'] {
+  border-top-color: var(--muvuki-ink-0);
+  border-right-color: var(--muvuki-ink-0);
+  border-bottom-color: var(--muvuki-ink-0);
+  border-left-color: var(--muvuki-ink-0);
+}
+.option mv-player {
+  margin-right: calc(var(--shy-responsive-unit) * 2);
+}
+.option .text {
+  margin-left: calc(var(--shy-responsive-unit) * 2);
+}
+.out .text {
+  opacity: 0.55;
+  text-decoration-line: line-through;
+}
+b {
+  margin-left: calc(var(--shy-responsive-unit) * 4);
+  color: var(--muvuki-ink-0);
+}

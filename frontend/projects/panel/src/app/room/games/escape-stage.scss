@@ -1,0 +1,83 @@
+:host {
+  --muvuki-glyph-size: calc(var(--shy-responsive-unit) * 50);
+
+  display: contents;
+}
+
+.symbols,
+.slots {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 18);
+  margin-top: 0;
+  margin-bottom: 0;
+  font-size: calc(var(--shy-responsive-unit) * 36);
+  font-weight: 700;
+}
+
+.slot {
+  box-sizing: border-box;
+  width: calc(var(--shy-responsive-unit) * 48);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 8);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 8);
+  background-color: var(--shy-neutral-800);
+  color: var(--shy-color-text-muted);
+}
+
+.doors {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  row-gap: calc(var(--shy-responsive-unit) * 8);
+  column-gap: calc(var(--shy-responsive-unit) * 12);
+  width: 90%;
+}
+
+.door {
+  --muvuki-glyph-size: calc(var(--shy-responsive-unit) * 40);
+
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  justify-content: center;
+  column-gap: calc(var(--shy-responsive-unit) * 10);
+  height: calc(var(--shy-responsive-unit) * 68);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 8);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 8);
+  color: var(--muvuki-on-player);
+  font-size: calc(var(--shy-responsive-unit) * 30);
+  font-weight: 700;
+}
+
+/* A altura não muda quando alguém erra. */
+.last {
+  --muvuki-glyph-size: calc(var(--shy-responsive-unit) * 14);
+
+  min-height: calc(var(--shy-responsive-unit) * 24);
+}
+
+.lights {
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: calc(var(--shy-responsive-unit) * 8);
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.light {
+  width: calc(var(--shy-responsive-unit) * 14);
+  height: calc(var(--shy-responsive-unit) * 14);
+  border-top-left-radius: 50%;
+  border-top-right-radius: 50%;
+  border-bottom-right-radius: 50%;
+  border-bottom-left-radius: 50%;
+  background-color: var(--shy-neutral-700);
+}
+
+.on {
+  background-color: var(--muvuki-accent-400);
+}

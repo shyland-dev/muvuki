@@ -1,0 +1,18 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.race.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    @if (game().phase === 'reveal') {
+      @for (id of game().winners; track id) {
+        <mv-player [mini]="game().winners.length > 2" [playerId]="id" />
+      }
+      {{ t.raceWon }}
+    } @else {
+      {{ game().phase === 'choosing' ? t.raceChoose : t.raceMoving }}
+    }
+  </h1>
+  <mv-race-track [game]="game()" />
+</section>

@@ -1,0 +1,82 @@
+@let t = i18n.text();
+<main class="lobby" data-stage="lobby">
+  <section class="invite">
+    <h1 class="logo"><mv-logo /></h1>
+    <svg class="qr" [attr.viewBox]="qr().viewBox" role="img" [attr.aria-label]="t.qrCode">
+      <path [attr.d]="qr().path" />
+    </svg>
+    <p class="address">{{ address }}</p>
+    <p class="code" data-testid="code">{{ room().code }}</p>
+  </section>
+
+  <section class="content">
+    <h2 class="title">
+      {{ t.players }} {{ online() }}/{{ maxPlayers }}
+      @if (room().audience.length; as count) {
+        <span class="elapsed">{{ t.audience }} {{ count }}</span>
+      }
+      @if (room().elapsedMs; as elapsed) {
+        <span class="elapsed">{{ t.party }} <mv-elapsed [ms]="elapsed" /></span>
+      }
+    </h2>
+    <ul class="players">
+      @for (player of room().players; track player.id) {
+        <li>
+          <mv-player [playerId]="player.id" />
+          <strong class="score">{{ (player.leavesInMs === null && player.score) || '' }}</strong>
+          <span class="status" [class.leaving]="player.leavesInMs !== null">
+            @if (player.leavesInMs !== null) {
+              {{ t.leavesIn }} <mv-elapsed countdown [ms]="player.leavesInMs" />
+            } @else if (player.robot !== null) {
+              {{ t.robotLevels[player.robot] }}
+            } @else {
+              {{ player.ready ? t.readyStatus : '' }}
+            }
+          </span>
+        </li>
+      }
+    </ul>
+
+    <h2 class="title">
+      @if (room().leadingVote) {
+        {{ t.nextGame }}
+      } @else {
+        {{ t.gamesTitle }} <span class="count">{{ gameCount }}</span>
+      }
+    </h2>
+    <div class="games" [class.compact]="compact()">
+      @for (game of showcase(); track game.id) {
+        <shy-card
+          class="game"
+          [class.selected]="game.id === room().leadingVote"
+          [class.unavailable]="!game.available"
+          [class.special]="game.id === 'random' || game.id === 'tournament'"
+        >
+          <mv-game-icon class="backdrop" [game]="game.id" />
+          <div class="info">
+            <h3 class="game-name">
+              <mv-game-icon [game]="game.id" />
+              <span>{{ t.games[game.id].name }}</span>
+            </h3>
+            @if (!compact()) {
+              <p class="game-text">{{ t.games[game.id].description }}</p>
+            }
+            <p class="game-votes">
+              @for (voter of game.voters; track voter.id) {
+                <mv-player mini [playerId]="voter.id" />
+              } @empty {
+                {{ game.minPlayers === 1 ? t.solo : t.minPlayers(game.minPlayers) }}
+              }
+            </p>
+          </div>
+        </shy-card>
+      }
+    </div>
+    <div class="pages" aria-hidden="true">
+      @for (page of pages(); track page) {
+        <span [class.current]="page === current()"></span>
+      }
+    </div>
+    <p class="hint" role="status">{{ hint() }}</p>
+  </section>
+</main>

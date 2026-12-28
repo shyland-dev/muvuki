@@ -1,0 +1,40 @@
+<!-- `pointerdown`, e não `click`: o clique só dispara ao soltar o dedo. `keydown` atende quem usa teclado. -->
+@let t = i18n.text();
+@if (phase() === 'reveal') {
+  <h1 class="headline">{{ t.fastest }}</h1>
+  <ol class="stack">
+    @for (item of game().result; track item.playerId) {
+      <li class="play">
+        <mv-player [playerId]="item.playerId" />
+        <span>{{
+          item.falseStart
+            ? t.falseStart
+            : item.reactionMs === null
+              ? t.didNotTap
+              : item.reactionMs + ' ms'
+        }}</span>
+        <strong>+{{ item.points }}</strong>
+      </li>
+    }
+  </ol>
+} @else {
+  <button
+    type="button"
+    class="pad"
+    [class.go]="phase() === 'go' && !tapped()"
+    (pointerdown)="tap($event)"
+    (keydown.enter)="tap($event)"
+    (keydown.space)="tap($event)"
+  >
+    @if (tapped()) {
+      <strong>{{ phase() === 'waiting' ? t.tooEarly : t.tapped }}</strong>
+      <span>{{ t.waitingOthers }}</span>
+    } @else if (phase() === 'go') {
+      <strong>{{ t.tapNow }}</strong>
+    } @else {
+      <strong>{{ t.wait }}</strong>
+      <span>{{ t.tapWhenGreen }}</span>
+    }
+    <span class="round">{{ t.round(game().round, game().rounds) }}</span>
+  </button>
+}

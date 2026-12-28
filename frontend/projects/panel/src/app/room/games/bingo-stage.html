@@ -1,0 +1,47 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.bingo.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  @if (game().phase === 'reveal') {
+    <ol class="winners">
+      @for (winner of game().winners; track winner.playerId) {
+        <li>
+          <p>
+            <strong>{{ t.place($index + 1) }}</strong> <mv-player [playerId]="winner.playerId" />
+          </p>
+          <mv-bingo-card [card]="winner.card" [marks]="winner.line" [line]="winner.line" />
+        </li>
+      } @empty {
+        <li class="headline">{{ t.bingoNobody }}</li>
+      }
+    </ol>
+  } @else {
+    <div class="draw">
+      <mv-bingo-balls [drawn]="game().balls" />
+      <div class="chart">
+        @for (row of rows; track row.letter) {
+          <strong [style.color]="row.color">{{ row.letter }}</strong>
+          @for (number of row.numbers; track number) {
+            <span
+              [style.background-color]="game().balls.includes(number) ? row.color : null"
+              [class.on]="game().balls.includes(number)"
+              >{{ number }}</span
+            >
+          }
+        }
+      </div>
+    </div>
+  }
+  <ul class="seats">
+    @for (seat of game().seats; track seat.playerId) {
+      <li [class.near]="seat.place === null && seat.missing <= 1">
+        <mv-player [playerId]="seat.playerId" />
+        <strong>{{
+          seat.place === null ? t.bingoMissing(seat.missing) : t.place(seat.place + 1)
+        }}</strong>
+      </li>
+    }
+  </ul>
+</section>

@@ -1,0 +1,140 @@
+:host {
+  display: contents;
+}
+mv-four-board,
+mv-table-board,
+mv-mill-board,
+mv-ultimate-board {
+  max-width: calc(var(--shy-responsive-unit) * 240);
+  margin-right: auto;
+  margin-left: auto;
+}
+mv-briscola-table,
+mv-escopa-table {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 34);
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 9);
+
+  font-size: calc(var(--shy-responsive-unit) * 8.5);
+}
+
+mv-escopa-table {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 27);
+}
+
+.hand {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 44);
+
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: calc(var(--shy-responsive-unit) * 8);
+  justify-content: center;
+  min-height: calc(var(--shy-responsive-unit) * 62);
+}
+
+.hand button {
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  border-top-style: none;
+  border-right-style: none;
+  border-bottom-style: none;
+  border-left-style: none;
+  background-color: transparent;
+  color: inherit;
+  cursor: pointer;
+  line-height: 0;
+}
+
+/* Esta carta leva alguma coisa da mesa. */
+.hand .takes {
+  box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 2) var(--muvuki-accent-400);
+}
+
+.hand .picked {
+  box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 3) var(--shy-primary-500);
+}
+
+.hand .takes,
+.hand .picked {
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
+}
+
+.picks {
+  --muvuki-card-width: calc(var(--shy-responsive-unit) * 20);
+
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+}
+
+.picks button {
+  display: block;
+  min-height: calc(var(--shy-responsive-unit) * 38);
+  padding-top: calc(var(--shy-responsive-unit) * 4);
+  padding-right: calc(var(--shy-responsive-unit) * 4);
+  padding-bottom: calc(var(--shy-responsive-unit) * 4);
+  padding-left: calc(var(--shy-responsive-unit) * 4);
+  border-top-style: none;
+  border-right-style: none;
+  border-bottom-style: none;
+  border-left-style: none;
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
+  background-color: var(--shy-neutral-900);
+  color: inherit;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.picks mv-suit-card + mv-suit-card {
+  margin-left: calc(var(--shy-responsive-unit) * 4);
+}
+
+.hand button:disabled {
+  opacity: 0.6;
+}
+
+@media (min-aspect-ratio: 18/10) {
+  mv-four-board {
+    max-width: calc(var(--shy-responsive-unit) * 120);
+  }
+
+  /* O tabuleiro grande fica ao lado do texto, inteiro na altura da tela: rolar na própria vez atrapalha. */
+  :host(.tall) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: repeat(4, auto) 1fr;
+    row-gap: calc(var(--shy-responsive-unit) * 6);
+    column-gap: calc(var(--shy-responsive-unit) * 10);
+  }
+  :host(.tall) mv-table-board,
+  :host(.tall) mv-mill-board,
+  :host(.tall) mv-ultimate-board {
+    grid-row-start: 1;
+    grid-row-end: 6;
+    grid-column-start: 2;
+    width: calc(var(--shy-dynamic-height-unit) * 86);
+    max-width: none;
+  }
+
+  /* A mão fica embaixo do texto, e a mesa, ao lado. */
+  :host(.cards) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(4, auto) 1fr;
+    row-gap: calc(var(--shy-responsive-unit) * 5);
+    column-gap: calc(var(--shy-responsive-unit) * 10);
+  }
+  :host(.cards) mv-briscola-table,
+  :host(.cards) mv-escopa-table {
+    grid-row-start: 1;
+    grid-row-end: 6;
+    grid-column-start: 2;
+    align-self: start;
+  }
+}

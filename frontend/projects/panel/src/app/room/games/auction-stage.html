@@ -1,0 +1,39 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.auction.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  @if (game().result; as result) {
+    <h1 class="headline">
+      @if (result.winner) {
+        <mv-player [playerId]="result.winner" /> {{ t.auctionTook }}
+      } @else {
+        {{ t.auctionNobody }}
+      }
+    </h1>
+    <div class="lot">
+      <mv-chest open />
+      <span class="huge">{{ result.value }}</span>
+    </div>
+    <p class="lead">{{ result.value ? t.auctionWorth : t.auctionFake }}</p>
+    <ul class="bids">
+      @for (bid of result.bids; track bid.playerId) {
+        <li [class.tied]="bid.tied" [class.won]="bid.playerId === result.winner">
+          <mv-player mini [playerId]="bid.playerId" /> <strong>{{ bid.bid }}</strong>
+        </li>
+      }
+    </ul>
+  } @else {
+    <h1 class="headline">{{ t.auctionAsk }}</h1>
+    <mv-chest class="closed" />
+    <p class="lead">{{ t.auctionRule }}</p>
+    <ul class="bids">
+      @for (purse of game().purses; track purse.playerId) {
+        <li [class.pending]="!game().ready.includes(purse.playerId)">
+          <mv-player mini [playerId]="purse.playerId" /> {{ purse.money }}
+        </li>
+      }
+    </ul>
+  }
+</section>

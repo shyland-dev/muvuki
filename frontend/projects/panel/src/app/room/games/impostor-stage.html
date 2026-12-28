@@ -1,0 +1,81 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.impostor.name }} · {{ game().category }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  @switch (game().phase) {
+    @case ('secret') {
+      <h1 class="headline">{{ t.seeSecret }}</h1>
+      <p class="lead">{{ t.oneImpostor }}</p>
+      <ul class="people">
+        @for (id of game().players; track id) {
+          <li [class.pending]="!game().done.includes(id)"><mv-player [playerId]="id" /></li>
+        }
+      </ul>
+    }
+    @case ('clues') {
+      <h1 class="headline">{{ t.clueTitle }}</h1>
+      @if (game().turn; as turn) {
+        <p class="lead">{{ t.turnOf }} <mv-player [playerId]="turn" /></p>
+      }
+    }
+    @case ('discussion') {
+      <h1 class="headline">{{ t.discussTitle }}</h1>
+      <p class="lead">{{ t.discussHint }}</p>
+    }
+    @case ('voting') {
+      <h1 class="headline">{{ t.accuseTitle }}</h1>
+      <ul class="people">
+        @for (id of game().players; track id) {
+          <li [class.pending]="!game().done.includes(id)"><mv-player [playerId]="id" /></li>
+        }
+      </ul>
+    }
+    @case ('lastChance') {
+      <h1 class="headline">{{ t.impostorFound }}</h1>
+      <p class="lead"><mv-player [playerId]="game().suspect!" /> {{ t.canStillGuess }}</p>
+    }
+    @case ('reveal') {
+      @if (game().result; as result) {
+        <h1 class="headline">
+          {{
+            result.caught
+              ? result.guessedWord
+                ? t.foundButGuessed
+                : t.groupWon
+              : result.guessedWord
+                ? t.guessedInClue
+                : t.impostorEscaped
+          }}
+        </h1>
+        <p class="huge">{{ result.word }}</p>
+        <p class="lead">{{ t.impostorWas }} <mv-player [playerId]="result.impostorId" /></p>
+        <ol class="board">
+          @for (entry of result.entries; track entry.playerId) {
+            <li>
+              <span><mv-player [playerId]="entry.playerId" /></span>
+              <span class="detail">
+                {{ cluesOf(entry.playerId) }}
+                @if (voteOf(entry.playerId); as vote) {
+                  · {{ t.votedFor }} <mv-player mini [playerId]="vote" />
+                }
+              </span>
+              <span class="points">+{{ entry.points }}</span>
+            </li>
+          }
+        </ol>
+      }
+    }
+  }
+  @if (game().clues.length && game().phase !== 'reveal') {
+    <ol class="board">
+      @for (id of cluePlayers(); track id) {
+        <li>
+          <span><mv-player [playerId]="id" /></span>
+          <span>{{ cluesOf(id) }}</span>
+        </li>
+      }
+    </ol>
+  }
+</section>

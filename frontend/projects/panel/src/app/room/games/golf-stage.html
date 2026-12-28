@@ -1,0 +1,20 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.golf.name }} · {{ t.golfHole(game().round, game().rounds) }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <mv-golf-course [game]="game()" />
+  <ul class="scores">
+    @for (ball of game().balls; track ball.playerId) {
+      <li
+        [class.pending]="
+          game().phase === 'aiming' && !ball.isIn && !game().ready.includes(ball.playerId)
+        "
+      >
+        <mv-player mini [playerId]="ball.playerId" />
+        <strong [class.in]="ball.isIn">{{ ball.strokes }}</strong>
+      </li>
+    }
+  </ul>
+</section>

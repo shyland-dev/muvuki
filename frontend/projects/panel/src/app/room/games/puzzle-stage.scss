@@ -1,0 +1,67 @@
+:host {
+  --muvuki-peg: calc(var(--shy-responsive-unit) * 40);
+
+  display: contents;
+}
+.headline {
+  font-size: calc(var(--shy-responsive-unit) * 20);
+}
+.field {
+  display: grid;
+  grid-template-columns: calc(var(--shy-responsive-unit) * 218) 1fr;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 28);
+  width: 100%;
+}
+.side {
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 14);
+}
+.lead {
+  font-size: calc(var(--shy-responsive-unit) * 12);
+}
+ul {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 12);
+  --muvuki-mini-size: calc(var(--shy-responsive-unit) * 38);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: calc(var(--shy-responsive-unit) * 6);
+  column-gap: calc(var(--shy-responsive-unit) * 16);
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  list-style-type: none;
+  font-size: calc(var(--shy-responsive-unit) * 11);
+}
+/* A miniatura à esquerda, e o nome sobre o resultado. */
+li {
+  display: grid;
+  grid-template-columns: var(--muvuki-mini-size) minmax(0, 1fr);
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+  text-align: left;
+}
+mv-puzzle-mini {
+  grid-row-start: 1;
+  grid-row-end: 3;
+}
+mv-player {
+  align-self: end;
+}
+strong,
+li > span {
+  align-self: start;
+}
+.few {
+  --muvuki-mini-size: calc(var(--shy-responsive-unit) * 64);
+}
+.many {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 10);
+  --muvuki-mini-size: calc(var(--shy-responsive-unit) * 34);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: calc(var(--shy-responsive-unit) * 8);
+  font-size: calc(var(--shy-responsive-unit) * 8.5);
+}
+strong {
+  color: var(--muvuki-accent-400);
+}

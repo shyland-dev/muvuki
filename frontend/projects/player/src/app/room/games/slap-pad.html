@@ -1,0 +1,33 @@
+<!-- `pointerdown`, e não `click`: o clique só dispara ao soltar o dedo. -->
+@let t = i18n.text();
+<p class="lead">{{ t.games.slap.name }} {{ game().round }}/{{ game().rounds }}</p>
+@if (game().phase === 'playing') {
+  <button
+    type="button"
+    class="slap"
+    [class.miss]="slapped() && !isMatch()"
+    (pointerdown)="slap($event)"
+    (keydown.enter)="slap($event)"
+    (keydown.space)="slap($event)"
+  >
+    <span class="table">
+      <strong class="count">{{ rankName(game().count) }}</strong>
+      @for (step of [game().step]; track step) {
+        <mv-suit-card [card]="game().card" />
+      }
+    </span>
+    <span>{{ slapped() ? (isMatch() ? t.slapDone : t.slapWrong) : t.slapPad }}</span>
+  </button>
+  <p class="lead">{{ t.slapHint }}</p>
+} @else {
+  <h1 class="headline">{{ game().result?.length ? t.slapFirst : t.slapNobody }}</h1>
+  <ol class="stack">
+    @for (entry of game().result; track entry.playerId) {
+      <li class="play">
+        <mv-player [playerId]="entry.playerId" />
+        <span>{{ entry.reactionMs }} ms</span>
+        <strong>+{{ entry.points }}</strong>
+      </li>
+    }
+  </ol>
+}

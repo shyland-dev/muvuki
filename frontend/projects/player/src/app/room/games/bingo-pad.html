@@ -1,0 +1,48 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.bingo.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (game().phase === 'reveal') {
+  <h1 class="headline">{{ game().winners.length ? t.bingoWinners : t.bingoNobody }}</h1>
+  @for (winner of game().winners; track winner.playerId) {
+    <p class="lead">{{ t.place($index + 1) }} <mv-player [playerId]="winner.playerId" /></p>
+  }
+} @else {
+  <mv-bingo-balls [drawn]="game().balls" />
+}
+@if (seat(); as seat) {
+  <mv-bingo-card
+    [card]="game().yourCard"
+    [marks]="game().yourMarks"
+    [line]="line()"
+    [playable]="game().phase === 'playing' && seat.place === null"
+    (pick)="choose($event)"
+  />
+  @if (seat.place !== null) {
+    <p class="headline">{{ t.bingoPlace(seat.place + 1) }}</p>
+  } @else if (game().phase === 'playing') {
+    <button
+      shyButton
+      type="button"
+      size="lg"
+      block
+      [disabled]="!line().length"
+      (click)="choose(claim)"
+    >
+      {{ line().length ? t.bingoShout : t.bingoMissing(seat.missing) }}
+    </button>
+  }
+}
+@if (!socket.hasScreen() || !seat()) {
+  <ul class="rivals">
+    @for (item of game().seats; track item.playerId) {
+      @if (item.playerId !== you()) {
+        <li>
+          <mv-player [playerId]="item.playerId" />
+          {{ item.place === null ? t.bingoMissing(item.missing) : t.place(item.place + 1) }}
+        </li>
+      }
+    }
+  </ul>
+}

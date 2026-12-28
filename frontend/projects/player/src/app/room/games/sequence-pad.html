@@ -1,0 +1,44 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.sequence.name }} · {{ t.sequenceRound(game().round) }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@switch (game().phase) {
+  @case ('show') {
+    <h1 class="headline">
+      {{ alive() ? t.memorize(game().length) : t.youAreOut }}
+    </h1>
+    <mv-color-pads [sequence]="game().sequence" [remainingMs]="game().remainingMs ?? 0" />
+  }
+  @case ('input') {
+    @if (!alive()) {
+      <h1 class="headline">{{ t.youAreOut }}</h1>
+    } @else if (done()) {
+      <h1 class="headline">{{ t.sentWaiting }}</h1>
+    } @else {
+      <h1 class="headline">{{ t.repeatProgress(values().length, game().length) }}</h1>
+      <mv-color-pads enabled (pressed)="press($event)" />
+      <button
+        shyButton
+        type="button"
+        variant="outline"
+        block
+        [disabled]="!values().length"
+        (click)="undo()"
+      >
+        {{ t.undo }}
+      </button>
+      <button shyButton type="button" variant="ghost" block (click)="values.set([])">
+        {{ t.startOver }}
+      </button>
+    }
+  }
+  @case ('reveal') {
+    <h1 class="headline">{{ alive() ? t.youStay : t.youLeft }}</h1>
+    <p>
+      @for (ink of game().sequence; track $index) {
+        <mv-ink [ink]="ink" />
+      }
+    </p>
+  }
+}

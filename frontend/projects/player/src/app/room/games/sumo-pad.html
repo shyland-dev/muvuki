@@ -1,0 +1,59 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.sumo.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (!socket.hasScreen() && (game().phase !== 'planning' || !isAlive())) {
+  <mv-sumo-ring compact [game]="game()" />
+}
+@if (game().phase === 'reveal') {
+  <p class="secret">{{ game().winners.includes(you()) ? t.fourYouWon : t.fourYouLost }}</p>
+} @else if (!isAlive()) {
+  <p class="secret">{{ t.sumoOut }}</p>
+} @else {
+  <h1 class="headline">
+    <mv-player mini [playerId]="you()" />
+    {{ game().phase === 'running' ? t.sumoRun : isSent() ? t.sumoSent : t.sumoYours }}
+  </h1>
+  <div class="board-field">
+    @if (!socket.hasScreen() && game().phase === 'planning') {
+      <mv-sumo-ring compact [game]="game()" />
+    }
+    <div class="plan" [class.compact]="!socket.hasScreen()">
+      <div class="slots">
+        @for (slot of slots; track slot) {
+          <span class="slot" [class.next]="slot === plan().length">
+            @if (plan()[slot] === 4) {
+              <i class="stay"></i>
+            } @else if (plan()[slot] !== undefined) {
+              <mv-arrow [direction]="plan()[slot]!" />
+            } @else {
+              {{ slot + 1 }}
+            }
+          </span>
+        }
+      </div>
+      @if (game().phase === 'planning' && !isSent()) {
+        <div class="cross">
+          @for (move of moves; track move) {
+            <button
+              type="button"
+              [class]="'option to' + move"
+              [attr.aria-label]="move === 4 ? t.sumoStay : t.mazeDirections[move]"
+              (click)="add(move)"
+            >
+              @if (move === 4) {
+                <i class="stay"></i>
+              } @else {
+                <mv-arrow [direction]="move" />
+              }
+            </button>
+          }
+        </div>
+        <button type="button" class="option" [disabled]="!plan().length" (click)="undo()">
+          {{ t.sumoUndo }}
+        </button>
+      }
+    </div>
+  </div>
+}

@@ -1,0 +1,44 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.bridge.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (walker(); as walker) {
+  @if (walker.place) {
+    <p class="secret">{{ t.bridgeCrossed }} {{ t.place(walker.place) }}</p>
+  } @else if (game().phase === 'reveal') {
+    <p class="secret">{{ t.bridgeOver }}</p>
+  } @else if (game().phase === 'showing') {
+    <p class="secret">
+      {{ walker.fell ? t.bridgeFell : game().yourChoice === 2 ? t.bridgeWaited : t.bridgeSafe }}
+    </p>
+  } @else {
+    <h1 class="headline">{{ game().yourChoice === null ? t.bridgeAsk : t.waitingOthers }}</h1>
+    <p class="lead">{{ t.bridgeRow(walker.row + 1) }}</p>
+    <div class="panes">
+      @for (label of [t.bridgeUp, t.bridgeDown]; track $index) {
+        <button
+          type="button"
+          class="option"
+          [attr.aria-pressed]="game().yourChoice === $index"
+          (click)="choose($index)"
+        >
+          {{ label }}
+        </button>
+      }
+    </div>
+    <button
+      type="button"
+      class="option"
+      [attr.aria-pressed]="game().yourChoice === 2"
+      [disabled]="!walker.waits"
+      (click)="choose(2)"
+    >
+      {{ t.bridgeWait(walker.waits) }}
+    </button>
+    <p class="lead">{{ t.bridgeHint }}</p>
+  }
+}
+@if (!socket.hasScreen()) {
+  <mv-glass-bridge [walkers]="game().walkers" />
+}

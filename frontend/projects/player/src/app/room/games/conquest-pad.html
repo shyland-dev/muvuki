@@ -1,0 +1,29 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.conquest.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+<p class="lead">
+  {{ t.tugYours }}
+  <strong [style.color]="'var(--muvuki-team-' + team() + ')'">{{ t.teams[team()] }}</strong>
+</p>
+@if (game().phase === 'reveal') {
+  <p class="secret">
+    {{
+      game().winner === null
+        ? t.conquestDraw
+        : game().winner === team()
+          ? t.tugWonYou
+          : t.tugLostYou
+    }}
+  </p>
+} @else if (game().targets.length) {
+  <h1 class="headline">{{ t.conquestPick }}</h1>
+  <mv-territory [game]="game()" (pick)="take($event)" />
+} @else {
+  <app-quick-challenge [game]="game()" />
+  @if (!socket.hasScreen()) {
+    <p class="lead">{{ game().totals[0] }} × {{ game().totals[1] }}</p>
+    <mv-territory [game]="game()" />
+  }
+}

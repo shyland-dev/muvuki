@@ -1,0 +1,54 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.guess.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" (ending)="send()" /> s
+</p>
+<h1 class="headline">{{ game().question }}</h1>
+@if (game().result; as result) {
+  <p class="secret">{{ i18n.number(result.answer) }} {{ game().unit }}</p>
+  @if (entry(); as entry) {
+    <p class="lead">
+      {{
+        entry.guess === null
+          ? t.youDidNotAnswer
+          : t.guessResult(
+              i18n.number(entry.guess),
+              i18n.time(entry.timeMs!),
+              t.points(entry.points)
+            )
+      }}
+    </p>
+  }
+  <ol class="stack">
+    @for (item of result.entries; track item.playerId) {
+      <li class="play">
+        <mv-player [playerId]="item.playerId" />
+        <span>{{ item.guess === null ? t.noGuess : i18n.number(item.guess) }}</span>
+        <strong>+{{ item.points }}</strong>
+      </li>
+    }
+  </ol>
+} @else if (game().yourGuess !== null && !editing()) {
+  <p class="secret">{{ i18n.number(game().yourGuess!) }}</p>
+  <p class="lead">{{ t.guessSent }}</p>
+  <button shyButton type="button" variant="outline" size="lg" block (click)="editing.set(true)">
+    {{ t.changeAnswer }}
+  </button>
+} @else {
+  <form class="stack" (ngSubmit)="send()">
+    <shy-form-field [label]="t.guessField">
+      <input
+        shyInput
+        name="guess"
+        inputmode="decimal"
+        autocomplete="off"
+        maxlength="10"
+        [ngModel]="text()"
+        (ngModelChange)="text.set($event)"
+      />
+    </shy-form-field>
+    <button shyButton type="submit" size="lg" block [disabled]="value() === null">
+      {{ t.send }}
+    </button>
+  </form>
+}

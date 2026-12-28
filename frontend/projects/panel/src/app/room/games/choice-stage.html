@@ -1,0 +1,78 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>
+    {{ t.games[game().gameId].name }} {{ game().round }}/{{ game().rounds }}
+    @if (game().authorId; as id) {
+      · {{ t.questionFrom }} <mv-player [playerId]="id" />
+    }
+  </span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  @if (game().gameId === 'truth' && !game().result) {
+    <p class="lead">{{ t.betHint }}</p>
+  }
+  @if (game().optionsArePlayers && !game().result) {
+    <p class="lead">{{ t.likelyLead }}</p>
+  }
+  <h1
+    [class]="game().ink === null ? 'headline' : 'huge'"
+    [style.color]="game().ink === null ? null : 'var(--muvuki-ink-' + game().ink + ')'"
+  >
+    {{ game().prompt }}
+  </h1>
+  <ul class="options" [class.many]="game().optionsArePlayers" [class.three]="game().authorId">
+    @for (option of game().options; track option; let index = $index) {
+      <li
+        [class.right]="game().result?.correct?.includes(index)"
+        [class.wrong]="game().result && !game().result!.correct.includes(index)"
+      >
+        @if (game().optionsArePlayers) {
+          <mv-player [playerId]="option" />
+        } @else {
+          {{ option }}
+        }
+        <span class="voters">
+          @for (entry of game().result?.entries; track entry.playerId) {
+            @if (entry.choice === index) {
+              <mv-player mini [playerId]="entry.playerId" />
+            }
+          }
+        </span>
+      </li>
+    }
+  </ul>
+  @if (game().result; as result) {
+    <ol class="board">
+      @for (entry of result.entries; track entry.playerId) {
+        <li>
+          <span><mv-player [playerId]="entry.playerId" /></span>
+          <span>
+            @if (entry.bet !== null) {
+              {{ t.bets[entry.bet] }} ·
+            }
+            @if (entry.playerId === game().authorId) {
+              {{ t.author }}
+            } @else {
+              {{ entry.timeMs === null ? t.noAnswer : i18n.time(entry.timeMs) }}
+              @if (entry.streak > 1) {
+                · {{ t.streak(entry.streak) }}
+              }
+            }
+          </span>
+          <span class="points">{{ i18n.signed(entry.points) }}</span>
+        </li>
+      }
+    </ol>
+  } @else if (!game().optionsArePlayers) {
+    <ul class="people">
+      @for (id of game().players; track id) {
+        @if (id !== game().authorId) {
+          <li [class.pending]="!game().answered.includes(id)"><mv-player [playerId]="id" /></li>
+        }
+      }
+    </ul>
+  } @else {
+    <p class="lead">{{ t.votedCount(game().answered.length, game().players.length) }}</p>
+  }
+</section>

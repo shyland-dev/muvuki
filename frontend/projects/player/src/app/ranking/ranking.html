@@ -1,0 +1,127 @@
+@let t = i18n.text();
+<main class="sheet wide">
+  <app-site-header active="ranking" />
+  <h2 class="headline">{{ t.ranking }}</h2>
+  @if (isOffline()) {
+    <p class="notice" role="alert">{{ t.errors.unreachable }}</p>
+  }
+  @if (isBadLink()) {
+    <p class="notice" role="alert">{{ t.profileBadLink }}</p>
+  }
+  @if (offer(); as offer) {
+    <section class="card offer" role="alertdialog" [attr.aria-label]="t.profileOffer">
+      <p>
+        {{ t.profileOffer }}
+        <strong>{{ offer.profile.name }}</strong> <span class="tag">#{{ offer.profile.tag }}</span>
+      </p>
+      @if (own(); as own) {
+        <p class="lead">{{ t.profileReplaces(own.name + ' #' + own.tag) }}</p>
+      }
+      <button shyButton type="button" block data-testid="accept" (click)="accept()">
+        {{ t.profileUse }}
+      </button>
+      <button shyButton type="button" variant="outline" block (click)="this.offer.set(null)">
+        {{ t.profileKeep }}
+      </button>
+    </section>
+  }
+  <div class="periods">
+    @for (item of periods; track item) {
+      <button
+        type="button"
+        class="option"
+        [attr.data-testid]="'period-' + item"
+        [attr.aria-pressed]="item === period()"
+        (click)="show(item)"
+      >
+        {{ t.rankingPeriods[item] }}
+      </button>
+    }
+  </div>
+  @if (entries(); as entries) {
+    <ol class="entries">
+      @for (entry of entries; track entry.name + entry.tag) {
+        <li [class.me]="isMe(entry)" [class.top]="entry.position <= 3">
+          <span class="position">{{ entry.position }}</span>
+          <img alt="" [src]="'avatars/' + entry.avatar + '.svg'" />
+          <span class="who">
+            <strong>{{ entry.name }}</strong> <span class="tag">#{{ entry.tag }}</span>
+            <small>{{ t.rankingMatches(entry.matches, entry.wins) }}</small>
+          </span>
+          <span class="points">{{ entry.points }}</span>
+        </li>
+      }
+    </ol>
+    @if (!entries.length) {
+      <p class="lead">{{ t.rankingEmpty }}</p>
+    }
+  }
+  <p class="or">{{ t.rankingHow(rules.beaten, rules.won, rules.perDay) }}</p>
+  @if (own(); as own) {
+    <section class="card" data-testid="own">
+      <h3>{{ t.profileTitle }}</h3>
+      <p class="self">
+        <img alt="" [src]="'avatars/' + own.avatar + '.svg'" />
+        <span class="who">
+          <strong>{{ own.name }}</strong> <span class="tag">#{{ own.tag }}</span>
+          <small>
+            @if (ownEntry(); as entry) {
+              {{ t.rankingPlace(entry.position, entry.points) }}
+            } @else {
+              {{ t.rankingNone }}
+            }
+          </small>
+        </span>
+      </p>
+      <p class="lead">{{ t.profileHint }}</p>
+      @if (isLinkOpen()) {
+        <svg class="qr" [attr.viewBox]="qr().viewBox" role="img" [attr.aria-label]="t.qrCode">
+          <path [attr.d]="qr().path" />
+        </svg>
+        <p class="notice">{{ t.profileSecret }}</p>
+        <button shyButton type="button" block data-testid="copy" (click)="copy()">
+          {{ copied() ? t.inviteCopied : t.profileCopy }}
+        </button>
+      } @else {
+        <button
+          shyButton
+          type="button"
+          variant="outline"
+          block
+          data-testid="move"
+          (click)="isLinkOpen.set(true)"
+        >
+          {{ t.profileMove }}
+        </button>
+      }
+      @if (isDeleting()) {
+        <p class="notice">{{ t.profileDeleteSure }}</p>
+        <button
+          shyButton
+          type="button"
+          intent="danger"
+          block
+          data-testid="delete-sure"
+          (click)="remove()"
+        >
+          {{ t.profileDelete }}
+        </button>
+        <button shyButton type="button" variant="outline" block (click)="isDeleting.set(false)">
+          {{ t.profileKeep }}
+        </button>
+      } @else {
+        <button
+          shyButton
+          type="button"
+          variant="ghost"
+          intent="danger"
+          block
+          data-testid="delete"
+          (click)="isDeleting.set(true)"
+        >
+          {{ t.profileDelete }}
+        </button>
+      }
+    </section>
+  }
+</main>

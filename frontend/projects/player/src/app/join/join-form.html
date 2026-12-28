@@ -1,0 +1,89 @@
+@let t = i18n.text();
+<main class="sheet">
+  <app-site-header [active]="isNew() ? 'new' : 'join'" />
+  @if (notice(); as notice) {
+    <p class="notice" role="alert">{{ notice }}</p>
+  }
+  <form class="stack" (ngSubmit)="isNew() ? create() : join()">
+    @if (!isNew()) {
+      <shy-form-field [label]="t.roomCode" [hint]="t.roomCodeHint">
+        <input
+          shyInput
+          name="code"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          [maxlength]="codeLength"
+          [ngModel]="roomCode()"
+          (ngModelChange)="roomCode.set($event)"
+        />
+      </shy-form-field>
+      @if (isLocked()) {
+        <shy-form-field [label]="t.roomPassword">
+          <input
+            shyInput
+            name="password"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            [maxlength]="passwordLength"
+            [ngModel]="password()"
+            (ngModelChange)="password.set($event)"
+          />
+        </shy-form-field>
+      }
+    }
+    <shy-form-field [label]="t.nickname" [hint]="t.nicknameHint">
+      <input
+        shyInput
+        name="name"
+        autocomplete="off"
+        [maxlength]="nameLength"
+        [ngModel]="name()"
+        (ngModelChange)="name.set($event)"
+      />
+    </shy-form-field>
+    <fieldset class="avatars">
+      <legend>{{ t.avatar }}</legend>
+      @for (option of avatars; track option) {
+        <button
+          type="button"
+          class="avatar"
+          [attr.aria-label]="t.avatars[option]"
+          [attr.aria-pressed]="option === avatar()"
+          (click)="avatar.set(option)"
+        >
+          <img alt="" [src]="'avatars/' + option + '.svg'" />
+        </button>
+      }
+    </fieldset>
+    @if (isNew()) {
+      <app-access-picker [(access)]="access" [(password)]="password" />
+      <button
+        shyButton
+        data-enter
+        type="submit"
+        size="lg"
+        block
+        data-testid="create"
+        [disabled]="!canCreate()"
+        [loading]="socket.status() !== 'idle'"
+      >
+        {{ t.createNew }}
+      </button>
+      <p class="or">{{ t.createHereHint }}</p>
+    } @else {
+      <button
+        shyButton
+        data-enter
+        type="submit"
+        size="lg"
+        block
+        [disabled]="!valid()"
+        [loading]="socket.status() !== 'idle'"
+      >
+        {{ t.join }}
+      </button>
+    }
+  </form>
+</main>

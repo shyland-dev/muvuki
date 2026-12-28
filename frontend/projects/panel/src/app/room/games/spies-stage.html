@@ -1,0 +1,68 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.spies.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  <h1 class="headline">
+    @if (game().winner !== null) {
+      {{ t.tugWon(t.teams[game().winner!]) }}
+    } @else if (game().phase === 'reveal') {
+      {{ t.fourDraw }}
+    } @else if (game().clue; as clue) {
+      {{ clue.text }} · {{ clue.count }}
+    } @else {
+      <mv-player [playerId]="game().captains[game().turn]" /> {{ t.spiesThinking }}
+    }
+  </h1>
+  <div class="field">
+    @for (team of teams; track team) {
+      <div
+        class="team"
+        [class.second]="team === 1"
+        [class.pending]="game().winner === null && game().turn !== team"
+      >
+        <strong [style.color]="'var(--muvuki-team-' + team + ')'">{{ t.teams[team] }}</strong>
+        <span class="huge">{{ game().left[team] }}</span>
+        <mv-player [playerId]="game().captains[team]" />
+        <span class="members">
+          @for (id of game().sides[team]; track id) {
+            @if (id !== game().captains[team]) {
+              <mv-player mini [playerId]="id" />
+            }
+          }
+        </span>
+      </div>
+    }
+    <div class="words">
+      @for (word of game().words; track $index) {
+        <span class="word" [class]="'word owner-' + word.owner" [class.opened]="word.opened">
+          @if (word.owner === 'bomb') {
+            <mv-bomb />
+          }
+          {{ word.text }}
+          @if (voters($index).length) {
+            <span class="votes">
+              @for (id of voters($index).slice(0, 5); track id) {
+                <mv-player mini [playerId]="id" />
+              }
+            </span>
+          }
+        </span>
+      }
+    </div>
+  </div>
+  <p class="lead">
+    @if (game().phase === 'guessing') {
+      {{ t.spiesTries(game().tries) }}
+      @if (voters(stop).length) {
+        · {{ t.spiesStop }}:
+        @for (id of voters(stop); track id) {
+          <mv-player mini [playerId]="id" />
+        }
+      }
+    } @else if (game().phase === 'clue') {
+      {{ t.spiesHint }}
+    }
+  </p>
+</section>

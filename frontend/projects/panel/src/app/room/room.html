@@ -1,0 +1,522 @@
+@let t = i18n.text();
+@if (socket.room(); as room) {
+  @if (room.updating) {
+    <mv-update-notice class="bottom" />
+  } @else if (lightNotice(); as reason) {
+    <p class="bottom hint light" role="status" data-testid="light-notice">
+      {{ t.lightReasons[reason] }} {{ t.lightHint }}
+    </p>
+  } @else if (sound.isBlocked()) {
+    <p class="bottom hint">{{ t.soundHint }}</p>
+  }
+  @if (socket.status() === 'reconnecting' && !room.updating) {
+    <p class="offline" role="status">{{ t.offline }}</p>
+  }
+  <mv-starting-bar class="starting" />
+  @if (room.phase !== 'lobby') {
+    <mv-offline-players />
+  }
+  <mv-reactions />
+  <app-chat-feed [class.playing]="room.phase === 'playing'" />
+  <mv-turn-frame />
+  @if (cheers().length) {
+    <mv-confetti size="round" [colors]="cheers()" />
+  }
+  @if (room.game; as game) {
+    <main
+      class="stage playing"
+      [attr.data-stage]="room.selectedGame + '-' + game.phase"
+      [style.--muvuki-game-icon]="iconOf(room.selectedGame!)"
+    >
+      @switch (game.id) {
+        @case ('guess') {
+          <app-guess-stage [game]="game" />
+        }
+        @case ('impostor') {
+          <app-impostor-stage [game]="game" />
+        }
+        @case ('reflex') {
+          <app-reflex-stage [game]="game" />
+        }
+        @case ('golf') {
+          <app-golf-stage [game]="game" />
+        }
+        @case ('truco') {
+          <app-truco-stage [game]="game" />
+        }
+        @case ('poker') {
+          <app-poker-stage [game]="game" />
+        }
+        @case ('president') {
+          <app-president-stage [game]="game" />
+        }
+        @case ('yacht') {
+          <app-yacht-stage [game]="game" />
+        }
+        @case ('liar') {
+          <app-liar-stage [game]="game" />
+        }
+        @case ('sticks') {
+          <app-sticks-stage [game]="game" />
+        }
+        @case ('ludo') {
+          <app-ludo-stage [game]="game" />
+        }
+        @case ('penalty') {
+          <app-penalty-stage [game]="game" />
+        }
+        @case ('donkey') {
+          <app-donkey-stage [game]="game" />
+        }
+        @case ('bingo') {
+          <app-bingo-stage [game]="game" />
+        }
+        @case ('hangman') {
+          <app-hangman-stage [game]="game" />
+        }
+        @case ('darts') {
+          <app-darts-stage [game]="game" />
+        }
+        @case ('bowling') {
+          <app-bowling-stage [game]="game" />
+        }
+        @case ('pegs') {
+          <app-pegs-stage [game]="game" />
+        }
+        @case ('sevenhalf') {
+          <app-blackjack-stage [game]="game" />
+        }
+        @case ('trumps') {
+          <app-trumps-stage [game]="game" />
+        }
+        @case ('blackjack') {
+          <app-blackjack-stage [game]="game" />
+        }
+        @case ('choice') {
+          <app-choice-stage [game]="game" />
+        }
+        @case ('lastcard') {
+          <app-last-card-stage [game]="game" />
+        }
+        @case ('sequence') {
+          <app-sequence-stage [game]="game" />
+        }
+        @case ('word') {
+          <app-word-stage [game]="game" />
+        }
+        @case ('bluff') {
+          <app-bluff-stage [game]="game" />
+        }
+        @case ('shirts') {
+          <app-shirts-stage [game]="game" />
+        }
+        @case ('tales') {
+          <app-tales-stage [game]="game" />
+        }
+        @case ('quips') {
+          <app-bluff-stage [game]="game" />
+        }
+        @case ('stop') {
+          <app-stop-stage [game]="game" />
+        }
+        @case ('groups') {
+          <app-groups-stage [game]="game" />
+        }
+        @case ('queens') {
+          <app-puzzle-stage [game]="game" />
+        }
+        @case ('suns') {
+          <app-puzzle-stage [game]="game" />
+        }
+        @case ('path') {
+          <app-puzzle-stage [game]="game" />
+        }
+        @case ('sudoku') {
+          <app-puzzle-stage [game]="game" />
+        }
+        @case ('slide') {
+          <app-puzzle-stage [game]="game" />
+        }
+        @case ('pipes') {
+          <app-puzzle-stage [game]="game" />
+        }
+        @case ('flasks') {
+          <app-puzzle-stage [game]="game" />
+        }
+        @case ('code') {
+          <app-puzzle-stage [game]="game" />
+        }
+        @case ('telephone') {
+          <app-telephone-stage [game]="game" />
+        }
+        @case ('taboo') {
+          <app-taboo-stage [game]="game" />
+        }
+        @case ('mimic') {
+          <app-taboo-stage [game]="game" />
+        }
+        @case ('whoami') {
+          <app-taboo-stage [game]="game" />
+        }
+        @case ('memory') {
+          <app-memory-stage [game]="game" />
+        }
+        @case ('taps') {
+          <app-taps-stage [game]="game" />
+        }
+        @case ('draw') {
+          <app-draw-stage [game]="game" />
+        }
+        @case ('friends') {
+          <app-friends-stage [game]="game" />
+        }
+        @case ('defuse') {
+          <app-defuse-stage [game]="game" />
+        }
+        @case ('tune') {
+          <app-tune-stage [game]="game" />
+        }
+        @case ('escape') {
+          <app-escape-stage [game]="game" />
+        }
+        @case ('maze') {
+          <app-maze-stage [game]="game" />
+        }
+        @case ('silent') {
+          <app-silent-stage [game]="game" />
+        }
+        @case ('bids') {
+          <app-card-stage [game]="game" />
+        }
+        @case ('hearts') {
+          <app-card-stage [game]="game" />
+        }
+        @case ('cheat') {
+          <app-card-stage [game]="game" />
+        }
+        @case ('oldmaid') {
+          <app-card-stage [game]="game" />
+        }
+        @case ('rummy') {
+          <app-card-stage [game]="game" />
+        }
+        @case ('escopa') {
+          <app-pairs-stage [game]="game" />
+        }
+        @case ('briscola') {
+          <app-pairs-stage [game]="game" />
+        }
+        @case ('mill') {
+          <app-pairs-stage [game]="game" />
+        }
+        @case ('mancala') {
+          <app-pairs-stage [game]="game" />
+        }
+        @case ('four') {
+          <app-pairs-stage [game]="game" />
+        }
+        @case ('chess') {
+          <app-pairs-stage [game]="game" />
+        }
+        @case ('checkers') {
+          <app-pairs-stage [game]="game" />
+        }
+        @case ('reversi') {
+          <app-pairs-stage [game]="game" />
+        }
+        @case ('ultimate') {
+          <app-pairs-stage [game]="game" />
+        }
+        @case ('conquest') {
+          <app-conquest-stage [game]="game" />
+        }
+        @case ('duel') {
+          <app-duel-stage [game]="game" />
+        }
+        @case ('cave') {
+          <app-cave-stage [game]="game" />
+        }
+        @case ('bridge') {
+          <app-bridge-stage [game]="game" />
+        }
+        @case ('chairs') {
+          <app-chairs-stage [game]="game" />
+        }
+        @case ('statue') {
+          <app-statue-stage [game]="game" />
+        }
+        @case ('cups') {
+          <app-cups-stage [game]="game" />
+        }
+        @case ('slap') {
+          <app-slap-stage [game]="game" />
+        }
+        @case ('mines') {
+          <app-mines-stage [game]="game" />
+        }
+        @case ('dots') {
+          <app-dots-stage [game]="game" />
+        }
+        @case ('snakes') {
+          <app-snakes-stage [game]="game" />
+        }
+        @case ('greed') {
+          <app-greed-stage [game]="game" />
+        }
+        @case ('letters') {
+          <app-letters-stage [game]="game" />
+        }
+        @case ('unique') {
+          <app-unique-stage [game]="game" />
+        }
+        @case ('rps') {
+          <app-rps-stage [game]="game" />
+        }
+        @case ('spies') {
+          <app-spies-stage [game]="game" />
+        }
+        @case ('ship') {
+          <app-ship-stage [game]="game" />
+        }
+        @case ('domino') {
+          <app-domino-stage [game]="game" />
+        }
+        @case ('race') {
+          <app-race-stage [game]="game" />
+        }
+        @case ('sumo') {
+          <app-sumo-stage [game]="game" />
+        }
+        @case ('fleet') {
+          <app-fleet-stage [game]="game" />
+        }
+        @case ('tycoon') {
+          <app-tycoon-stage [game]="game" />
+        }
+        @case ('auction') {
+          <app-auction-stage [game]="game" />
+        }
+        @case ('detective') {
+          <app-detective-stage [game]="game" />
+        }
+        @case ('treasure') {
+          <app-treasure-stage [game]="game" />
+        }
+        @case ('tug') {
+          <app-tug-stage [game]="game" />
+        }
+        @case ('boss') {
+          <app-boss-stage [game]="game" />
+        }
+        @case ('bomb') {
+          <app-bomb-stage [game]="game" />
+        }
+      }
+      <footer class="stage-footer">
+        <span>
+          <mv-logo />
+          @if (room.match; as match) {
+            {{ t.match }} <mv-elapsed [ms]="match.elapsedMs" /> ·
+          }
+          {{ t.party }} <mv-elapsed [ms]="room.elapsedMs ?? 0" />
+          @if (room.tournament; as tournament) {
+            · {{ t.tournamentProgress(tournament.index + 1, tournament.games.length) }}
+          }
+          @if (keepGoing(); as text) {
+            · {{ text }}
+          }
+        </span>
+        <span>
+          @for (total of totals(); track total.playerId) {
+            <mv-player mini [playerId]="total.playerId" />
+            @for (points of [total.points]; track points) {
+              <strong>{{ points }}</strong>
+            }
+          }
+        </span>
+      </footer>
+    </main>
+  } @else if (room.phase === 'lineup' && room.tournament) {
+    <main class="stage" data-stage="lineup">
+      <header class="stage-header">
+        <span>{{ t.games.tournament.name }}</span>
+        <mv-countdown class="clock" [remainingMs]="room.guideMs ?? 0" />
+      </header>
+      <section class="stage-center">
+        <h1 class="headline">{{ t.lineupTitle }}</h1>
+        <ol class="lineup">
+          @for (id of room.tournament.games; track id) {
+            <li [class.last]="$last">
+              <mv-game-icon [game]="id" />
+              <strong>{{ $index + 1 }}. {{ t.games[id].name }}</strong>
+              <span>{{ $last ? t.doublePoints : t.games[id].description }}</span>
+            </li>
+          }
+        </ol>
+        <p class="lead">{{ t.tournamentRule(firstPlace()) }}</p>
+        <ul class="people">
+          @for (player of room.players; track player.id) {
+            <li [class.pending]="!player.ready"><mv-player [playerId]="player.id" /></li>
+          }
+        </ul>
+      </section>
+    </main>
+  } @else if (room.phase === 'guide' && room.selectedGame) {
+    <main class="stage" [attr.data-stage]="'guide'">
+      <header class="stage-header">
+        <span>
+          {{
+            room.tournament
+              ? t.tournamentProgress(room.tournament.index + 1, room.tournament.games.length)
+              : t.howToPlay
+          }}
+          @if (room.audience.length) {
+            · {{ t.audience }}: {{ t.audienceBets(bets(), room.audience.length) }}
+          }
+        </span>
+        <mv-countdown class="clock" [remainingMs]="room.guideMs ?? 0" />
+      </header>
+      <section class="stage-center">
+        <h1 class="headline">
+          <mv-game-icon [game]="room.selectedGame" /> {{ t.games[room.selectedGame].name }}
+        </h1>
+        <mv-guide-steps paged class="guide" [gameId]="room.selectedGame" />
+        <p class="lead">{{ t.guideHint }}</p>
+        <ul class="people">
+          @for (player of room.players; track player.id) {
+            <li [class.pending]="!player.ready"><mv-player [playerId]="player.id" /></li>
+          }
+        </ul>
+      </section>
+    </main>
+  } @else if (room.awards; as awards) {
+    <mv-confetti size="party" />
+    <main class="stage" data-stage="awards">
+      <header class="stage-header">
+        <span>{{ t.awardsHint }}</span>
+        <span>{{ t.party }} <mv-elapsed [ms]="room.elapsedMs ?? 0" /></span>
+      </header>
+      <section class="stage-center">
+        <h1 class="headline">{{ t.awards }}</h1>
+        <ul class="awards">
+          @for (award of awards; track award.playerId) {
+            <li [style.animation-delay.ms]="$index * 500">
+              <mv-player [playerId]="award.playerId" />
+              <strong>{{ t.awardKinds[award.kind].name }}</strong>
+              <span>{{ t.awardKinds[award.kind].description }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+      <footer class="stage-footer">
+        <span><mv-logo /></span>
+      </footer>
+    </main>
+  } @else if (room.results; as results) {
+    @let next = nextTournamentGame(room);
+    @let isOver = room.tournament && !next;
+    <mv-confetti [size]="isOver ? 'party' : 'match'" />
+    <main class="stage" [attr.data-stage]="isOver ? 'champion' : 'results'">
+      <header class="stage-header">
+        <span><mv-game-icon [game]="results.gameId" /> {{ t.games[results.gameId].name }}</span>
+        @if (room.audienceResult; as result) {
+          <span>{{ t.audience }}: {{ t.audienceRight(result.right, result.total) }}</span>
+        } @else {
+          <span>{{ t.room(room.code) }}</span>
+        }
+      </header>
+      <section class="stage-center">
+        <h1 class="headline">
+          {{ isOver ? t.tournamentOver : room.tournament ? t.tournamentScores : t.scoreboard }}
+        </h1>
+        <ol class="board">
+          @for (player of standings(); track player.id) {
+            <li>
+              <span>{{ t.place(player.position) }} <mv-player [playerId]="player.id" /></span>
+              <span>{{ i18n.signed(points(player.id)) }}</span>
+              <span class="points">{{ player.score }}</span>
+              @if (!room.tournament) {
+                <mv-point-parts [playerId]="player.id" [from]="results.points" />
+              }
+              <mv-highlights
+                [playerId]="player.id"
+                [from]="isOver ? room.tournament!.highlights : results.highlights"
+              />
+            </li>
+          }
+        </ol>
+        <mv-team-scores [players]="standings()" />
+        @if (next) {
+          <p class="lead"><mv-game-icon [game]="next" /> {{ t.upNext(t.games[next].name) }}</p>
+        } @else if (hasTeams()) {
+          <!-- O placar dos times já diz quem venceu. -->
+        } @else if (isOver && winners().length) {
+          <p class="lead">
+            {{ t.winner }}
+            @for (winner of winners(); track winner.id) {
+              <mv-player [playerId]="winner.id" />
+            }
+          </p>
+        } @else {
+          <p class="lead">
+            @if (again().length) {
+              {{ t.playAgain }}
+              @for (player of again(); track player.id) {
+                <mv-player mini [playerId]="player.id" />
+              }
+            } @else {
+              {{ t.scoreboardHint }}
+            }
+          </p>
+        }
+      </section>
+      <footer class="stage-footer">
+        <span>
+          <mv-logo />
+          {{ t.match }} {{ formatDuration(results.durationMs) }} · {{ t.party }}
+          <mv-elapsed [ms]="room.elapsedMs ?? 0" />
+        </span>
+        <mv-global-ranking compact />
+      </footer>
+    </main>
+  } @else {
+    <app-lobby [room]="room" />
+  }
+} @else if (!watched) {
+  <main class="welcome" [attr.data-stage]="'home'">
+    <h1 class="logo">
+      <a class="home" href="/" [attr.aria-label]="t.goHome"><mv-logo /></a>
+    </h1>
+    <p class="headline">{{ t.slogan }}</p>
+    @if (notice(); as notice) {
+      <p class="notice" role="status">
+        {{ notice }}
+        @if (socket.error() === 'socket_blocked') {
+          <a href="compat">{{ t.diagnosis }}</a>
+        }
+      </p>
+    }
+    <button
+      shyButton
+      type="button"
+      size="lg"
+      class="create"
+      data-testid="create"
+      autofocus
+      [loading]="socket.status() !== 'idle'"
+      (click)="create()"
+    >
+      {{ t.createRoom }}
+    </button>
+    <app-show-room />
+    <p class="lead">
+      {{ t.onDevice }} <a href="/play/">{{ t.enterRoom }}</a>
+    </p>
+    <button shyButton type="button" variant="ghost" class="effects" (click)="effects.next()">
+      {{ t.effects }}: {{ t.effectChoices[effects.choice()] }}
+    </button>
+    @if (effects.reason(); as reason) {
+      <p class="lead">{{ t.lightReasons[reason] }}</p>
+    }
+  </main>
+}

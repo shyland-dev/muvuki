@@ -1,0 +1,192 @@
+# Changelog
+
+O que mudou em cada versão. O mesmo texto aparece em [muvuki.party/novidades](https://muvuki.party/novidades) e nas [releases](https://github.com/shyland-dev/muvuki/releases).
+
+## v0.50: Todo mundo acompanha
+
+_28/12/2026_
+
+- Prévia ao vivo no painel: nos quebra-cabeças, um tabuleiro em miniatura por jogador. Onde daria para copiar a resposta, aparece só o progresso.
+- Modo espectador: quem foi eliminado ou terminou antes assiste aos outros no próprio aparelho.
+- As reações também aparecem nos aparelhos, pequenas e na beirada. Cada um pode escondê-las na lista de pessoas.
+- Barras, copos, corredores e goleiros se movem com menos esforço da TV e do celular.
+
+## v0.49: Mais fácil de jogar
+
+_27/12/2026_
+
+- Rabisco: quem desenha escolhe entre três palavras e pode pedir outras. Os palpites perto da resposta são avisados, aparecem letras de dica e as palavras anteriores ficam na tela.
+- Dá para trocar a resposta enquanto a rodada não fecha, e o que você estava digitando é enviado quando o tempo acaba.
+- Desfazer em todos os quebra-cabeças, teclado colorido na Palavra Secreta e a última rodada de cartas à vista.
+- Jogadas sem volta, como apostar tudo, pedem um segundo toque.
+- Página de novidades com o histórico de versões.
+
+## v0.48: Animações mais leves
+
+_27/12/2026_
+
+- Animações simplificadas, que pesam bem menos nas TVs.
+- O dono pula a espera entre as rodadas e no fim do jogo.
+- A música acelera quando o tempo está acabando.
+
+## v0.47: Sons de cada jogo
+
+_27/12/2026_
+
+- Efeitos sonoros próprios para cada jogo e mais músicas.
+
+## v0.46: Animações e chat na partida
+
+_27/12/2026_
+
+- Animações nas jogadas, com modo leve automático em telas mais lentas e controle do dono.
+- O chat aparece no painel durante os jogos, com um aviso curto em cada aparelho.
+
+## v0.45: Frascos e ranking no fim
+
+_27/12/2026_
+
+- Jogo novo: separar líquidos coloridos em frascos.
+- Navegação igual em todas as páginas e ranking global no placar final.
+
+## v0.44: Cem jogos
+
+_27/12/2026_
+
+- 17 jogos novos, e o Muvuki chega a cem.
+
+## v0.43: Salas públicas e ranking
+
+_27/12/2026_
+
+- Salas públicas ou com senha, e filtros do salão que ficam guardados.
+- Perfil no aparelho, sem cadastro, e ranking global.
+
+## v0.41: Mais cartas e boliche
+
+_27/12/2026_
+
+- Copas, Duvido, Mico, cartas de combinação, bríscola, boliche e resta um.
+
+## v0.40: Clássicos de mesa
+
+_27/12/2026_
+
+- Truco, pôquer, minigolfe, presidente, dados, porrinha, ludo, mancala, pênaltis, burro, bingo, forca, trilha e dardos.
+
+## v0.36: Xadrez, damas e reversi
+
+_27/12/2026_
+
+- Três tabuleiros clássicos.
+- O chat fica acima do teclado, e TVs pequenas já começam com efeitos leves.
+
+## v0.34: Chat e assistir ao vivo
+
+_27/12/2026_
+
+- Chat da sala, voto para jogar de novo e busca de jogos.
+- Quem chega no meio assiste à partida no próprio aparelho.
+- Jogos novos: Caverna Maldita, Ponte de Vidro e Só Eu!
+
+## v0.32: Histórias e camisetas
+
+_27/12/2026_
+
+- Jogos novos: Mil Histórias e Camiseta Campeã.
+- Painel mais leve para TVs fracas e conexão mais estável.
+
+## v0.30: É a sua vez
+
+_27/12/2026_
+
+- Uma borda colorida mostra quando é a sua vez.
+- Placar que explica cada ponto, tela cheia e o Jogo da Velha Supremo.
+
+## v0.29: Dez jogos de festa
+
+_27/12/2026_
+
+- Dez jogos novos para a festa.
+- Links compartilhados mostram uma prévia do Muvuki.
+
+## v0.28: Jogar sem painel
+
+_27/12/2026_
+
+- Salas só com os aparelhos, sem precisar de uma tela grande.
+- Site público com uma página para cada jogo.
+
+## v0.27: Guias ilustrados
+
+_26/12/2026_
+
+- Um ícone para cada jogo, guias com mais desenhos e um salão que se adapta a qualquer tela.
+
+## v0.26: Tabuleiros
+
+_26/12/2026_
+
+- Magnata, Leilão, Detetive, Caça ao Tesouro, Dominó, Corrida Maluca, Sumô e Batalha Naval.
+- A Palavra Secreta confere se a palavra existe no idioma da sala.
+
+## v0.24: Duelos e cooperação
+
+_26/12/2026_
+
+- Duelo, Pedra Papel Tesoura, Espiões, Nave em Apuros, Labirinto, Sem Palavras, Quatro em Linha e Conquista.
+
+## v0.20: Salas maiores e plateia
+
+_26/12/2026_
+
+- Até 12 jogadores por sala, plateia que reage e aposta, e prêmios da festa.
+- Jogo de fuga, cabo de guerra, jogos de conversa e perguntas da casa.
+
+## v0.18: Times, robôs e chefão
+
+_26/12/2026_
+
+- Times, reações, desenho e perguntas sobre a turma.
+- Robôs completam o grupo, e todos juntos enfrentam um chefão.
+
+## v0.16: Festa sem interrupção
+
+_26/12/2026_
+
+- Uma versão nova entra sem derrubar a festa: a partida termina, e a sala continua de onde estava.
+- As perguntas não se repetem de uma festa para outra.
+
+## v0.13: Música e destaques
+
+_26/12/2026_
+
+- Música e efeitos sonoros no painel, e destaques de cada jogador no placar.
+- O painel mostra quem caiu e quanto tempo a vaga fica guardada.
+
+## v0.11: Torneio
+
+_26/12/2026_
+
+- Torneio com vários jogos em sequência, jogo aleatório e início automático.
+- Logo do Muvuki, e a TV não apaga mais no meio da festa.
+
+## v0.9: Dezenove jogos
+
+_26/12/2026_
+
+- Sete jogos novos, entre eles Blefe, Memória e Bomba-Relógio.
+- Guia ilustrado antes de cada jogo, jogar de novo, ajustes do dono e histórico de partidas.
+
+## v0.6: Três idiomas
+
+_25/12/2026_
+
+- Português, inglês e espanhol, com perguntas e palavras em cada idioma.
+- Nove jogos novos, e quem responde certo primeiro ganha mais pontos.
+
+## v0.1: A primeira festa
+
+_25/12/2026_
+
+- Sala com QR Code, painel na TV, celulares como controle e três jogos: Palpite, Impostor e Reflexo.

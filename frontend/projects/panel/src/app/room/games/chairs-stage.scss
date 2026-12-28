@@ -1,0 +1,19 @@
+:host {
+  --muvuki-chair-size: calc(var(--shy-responsive-unit) * 52);
+  --muvuki-chair-columns: 6;
+  display: contents;
+}
+.stop {
+  color: var(--shy-color-primary-text);
+}
+.dancers {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 18);
+
+  min-height: calc(var(--shy-responsive-unit) * 24);
+}
+/* A fila toda pula junta: uma animação só, em vez de uma por pessoa. */
+.dancing {
+  animation-name: muvuki-pulse;
+  animation-duration: 500ms;
+  animation-iteration-count: infinite;
+}

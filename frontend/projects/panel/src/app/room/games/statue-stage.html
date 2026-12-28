@@ -1,0 +1,32 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>{{ t.games.statue.name }} {{ game().round }}/{{ game().rounds }}</span>
+  <mv-countdown
+    class="clock"
+    [remainingMs]="game().phase === 'reveal' ? (game().remainingMs ?? 0) : game().leftMs"
+  />
+</header>
+<section class="stage-center" [class.over]="game().phase === 'reveal'">
+  @switch (game().phase) {
+    @case ('green') {
+      <h1 class="huge">{{ t.statueGreen }}</h1>
+    }
+    @case ('turning') {
+      <h1 class="huge warning">{{ t.statueTurning }}</h1>
+    }
+    @case ('red') {
+      <h1 class="huge stop">{{ t.statueRed }}</h1>
+    }
+    @case ('reveal') {
+      <h1 class="headline">{{ t.statueOver }}</h1>
+    }
+  }
+  <mv-statue-track [game]="game()" />
+  @if (game().phase === 'reveal') {
+    <p class="lead">
+      @for (runner of arrived(); track runner.playerId) {
+        <mv-player [playerId]="runner.playerId" /> {{ t.place(runner.place!) }}
+      }
+    </p>
+  }
+</section>

@@ -1,0 +1,23 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet],
+  templateUrl: './app.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class App {
+  constructor() {
+    // Teclados com sugestões ignoram o `maxlength`: o que passar é cortado antes de chegar ao campo.
+    document.addEventListener(
+      'input',
+      ({ target }) => {
+        if (!(target instanceof HTMLInputElement) || target.maxLength < 0) return;
+        if (target.value.length > target.maxLength)
+          target.value = target.value.slice(0, target.maxLength);
+      },
+      true,
+    );
+  }
+}

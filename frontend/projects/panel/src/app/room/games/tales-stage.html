@@ -1,0 +1,70 @@
+@let t = i18n.text();
+<header class="stage-header">
+  <span>
+    {{ t.games.tales.name }} {{ game().round }}/{{ game().rounds }}
+    @if (game().clue) {
+      · <mv-player [playerId]="game().tellerId" />
+    }
+  </span>
+  <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  @if (game().phase === 'clue') {
+    <h1 class="headline"><mv-player [playerId]="game().tellerId" /> {{ t.taleThinking }}</h1>
+  } @else {
+    <h1 class="headline clue">“{{ game().clue }}”</h1>
+  }
+  @if (game().table.length) {
+    <ol
+      class="table"
+      [class.two-rows]="game().table.length > 6"
+      [style.grid-template-columns]="'repeat(' + columns() + ', auto)'"
+    >
+      @for (card of game().table; track card; let index = $index) {
+        <li
+          [class.right]="game().result?.right === index"
+          [class.wrong]="game().result && game().result!.right !== index"
+        >
+          <mv-tale-card [card]="card" />
+          @if (game().result; as result) {
+            <span class="author">
+              @if (result.authors[index]; as author) {
+                <mv-player mini [playerId]="author" />
+              } @else {
+                {{ t.taleDeck }}
+              }
+            </span>
+            <span class="voters">
+              @for (entry of result.entries; track entry.playerId) {
+                @if (entry.choice === index) {
+                  <mv-player mini [playerId]="entry.playerId" />
+                }
+              }
+            </span>
+          } @else {
+            <span class="author">{{ index + 1 }}</span>
+          }
+        </li>
+      }
+    </ol>
+  }
+  @if (game().result; as result) {
+    <p class="lead">{{ verdict() }}</p>
+    <ul class="people">
+      @for (entry of result.entries; track entry.playerId) {
+        <li>
+          <!-- Com muita gente, só os avatares: com os nomes, a lista passaria de duas linhas. -->
+          <mv-player [mini]="game().players.length > 8" [playerId]="entry.playerId" />
+          <strong class="points">+{{ entry.points }}</strong>
+        </li>
+      }
+    </ul>
+  } @else if (game().phase !== 'clue') {
+    <p class="lead">{{ game().phase === 'picking' ? t.talePick : t.taleVote }}</p>
+    <ul class="people">
+      @for (id of others(); track id) {
+        <li [class.pending]="!game().done.includes(id)"><mv-player [playerId]="id" /></li>
+      }
+    </ul>
+  }
+</section>

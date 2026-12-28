@@ -1,0 +1,17 @@
+:host {
+  --muvuki-bomb-size: calc(var(--shy-responsive-unit) * 84);
+
+  display: contents;
+}
+
+.holder {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 24);
+
+  font-size: calc(var(--shy-responsive-unit) * 18);
+}
+
+.options {
+  column-gap: calc(var(--shy-responsive-unit) * 24);
+  font-size: calc(var(--shy-responsive-unit) * 14);
+  font-weight: 600;
+}

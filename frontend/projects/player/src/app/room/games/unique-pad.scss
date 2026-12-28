@@ -1,0 +1,20 @@
+:host {
+  display: contents;
+}
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--shy-responsive-unit) * 36), 1fr));
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+}
+.option {
+  min-height: calc(var(--shy-responsive-unit) * 34);
+  font-size: calc(var(--shy-responsive-unit) * 15);
+  font-weight: 700;
+}
+.option:disabled {
+  opacity: 0.35;
+}
+.repeated {
+  opacity: 0.45;
+}

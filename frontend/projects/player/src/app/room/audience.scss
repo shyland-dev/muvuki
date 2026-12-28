@@ -1,0 +1,19 @@
+.bets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+
+  .option {
+    min-width: 0;
+    padding-right: calc(var(--shy-responsive-unit) * 4);
+    padding-left: calc(var(--shy-responsive-unit) * 4);
+    text-align: center;
+  }
+}
+
+@media (min-aspect-ratio: 18/10) {
+  .bets {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
+}

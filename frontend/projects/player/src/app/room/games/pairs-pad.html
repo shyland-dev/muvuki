@@ -1,0 +1,119 @@
+@let t = i18n.text();
+<p class="lead">{{ t.games[game().id].name }} {{ game().round }}/{{ game().rounds }}</p>
+@if (board(); as board) {
+  <p class="lead">{{ t.fourAgainst }} <mv-player [playerId]="rival()" /></p>
+  <h1 class="headline" role="status">
+    @if (board.result === 'draw') {
+      {{ t.fourDraw }}
+    } @else if (board.result !== null) {
+      {{ board.players[board.result] === you() ? t.fourYouWon : t.fourYouLost }}
+    } @else {
+      {{ isYourTurn() ? t.fourYourTurn : t.fourTheirTurn }}
+      <mv-countdown [remainingMs]="board.remainingMs" /> s
+    }
+  </h1>
+  @if (isUltimate(board)) {
+    @if (isYourTurn()) {
+      <p class="lead">{{ board.target === null ? t.ultimateFree : t.ultimateTarget }}</p>
+    }
+    <mv-ultimate-board [board]="board" [playable]="isYourTurn()" (pick)="play($event)" />
+  } @else if (isTable(board)) {
+    <p class="lead" role="status">
+      @if (board.result !== null) {
+        {{ t.tableTotals(board.totals[0], board.totals[1]) }}
+      } @else if (board.alert && isYourTurn()) {
+        <strong>{{ t.tableAlert[table()] }}</strong>
+      } @else {
+        {{ t.tableMove(board.moves + 1) }}
+      }
+    </p>
+    <mv-table-board
+      [game]="table()"
+      [board]="board"
+      [playable]="isYourTurn()"
+      (pick)="play($event)"
+    />
+  } @else if (isMancala(board)) {
+    <p class="lead" role="status">
+      {{ news(board) || (isYourTurn() ? t.mancalaPick : t.mancalaScore) }}
+    </p>
+    <mv-mancala-board [board]="board" [playable]="isYourTurn()" (pick)="play($event)" />
+  } @else if (isMill(board)) {
+    <p class="lead" role="status">
+      @if (isYourTurn()) {
+        <strong>{{ t.millModes[board.mode] }}</strong>
+      }
+      @if (board.hands[0] || board.hands[1]) {
+        {{ t.millHands(board.hands[board.players[0] === you() ? 0 : 1]) }}
+      }
+    </p>
+    <mv-mill-board [board]="board" [playable]="isYourTurn()" (pick)="play($event)" />
+  } @else if (isBriscola(board)) {
+    <mv-briscola-table [board]="board" names />
+    <p class="lead" role="status">
+      @if (isYourTurn()) {
+        <strong>{{ board.trick ? t.briscolaReply : t.briscolaLead }}</strong>
+      } @else {
+        {{ t.briscolaHand }}
+      }
+    </p>
+    <div class="hand">
+      @for (card of hand(); track card.suit * 20 + card.rank) {
+        <button type="button" [disabled]="!isYourTurn()" (click)="play($index)">
+          <mv-suit-card [card]="card" />
+        </button>
+      }
+    </div>
+  } @else if (isEscopa(board)) {
+    <mv-escopa-table [board]="board" names />
+    <p class="lead" role="status">{{ picked() === null ? t.escopaHint : t.escopaPick }}</p>
+    @if (picked() !== null && isYourTurn()) {
+      <div class="picks">
+        @for (item of takes()[picked()!]; track item.option) {
+          <button type="button" (click)="play(item.option)">
+            @for (card of item.cards; track $index) {
+              <mv-suit-card [card]="card" />
+            }
+          </button>
+        }
+      </div>
+    }
+    <div class="hand">
+      @for (card of hand(); track card.suit * 20 + card.rank) {
+        <button
+          type="button"
+          [class.takes]="isYourTurn() && takes()[$index]![0]?.cards?.length"
+          [class.picked]="picked() === $index"
+          [disabled]="!isYourTurn()"
+          (click)="playCard($index)"
+        >
+          <mv-suit-card [card]="card" />
+        </button>
+      }
+    </div>
+  } @else {
+    <mv-four-board [board]="board" [playable]="isYourTurn()" (pick)="play($event)" />
+  }
+} @else {
+  <p class="secret">{{ t.fourYouRest }}</p>
+  @for (board of game().boards; track board.players[0]) {
+    <p class="lead">
+      <mv-player [playerId]="board.players[0]" /> × <mv-player [playerId]="board.players[1]" />
+    </p>
+    @if (isUltimate(board)) {
+      <mv-ultimate-board [board]="board" />
+    } @else if (isTable(board)) {
+      <mv-table-board [game]="table()" [board]="board" />
+    } @else if (isMancala(board)) {
+      <mv-mancala-board [board]="board" />
+    } @else if (isMill(board)) {
+      <mv-mill-board [board]="board" />
+    } @else if (isBriscola(board)) {
+      <mv-briscola-table [board]="board" names />
+    } @else if (isEscopa(board)) {
+      <mv-escopa-table [board]="board" names />
+    } @else {
+      <mv-four-board [board]="board" />
+    }
+  }
+}

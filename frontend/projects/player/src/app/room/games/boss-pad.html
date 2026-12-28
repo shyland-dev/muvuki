@@ -1,0 +1,39 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.boss.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (!socket.hasScreen()) {
+  @for (life of [game().life]; track life) {
+    <mv-boss
+      class="boss"
+      [round]="game().round"
+      [attack]="game().attackColor"
+      [beaten]="game().won === true"
+    />
+  }
+}
+<mv-meter class="life" [label]="t.bossLife" [value]="game().life" [max]="game().maxLife" />
+<mv-meter [label]="t.bossEnergy" [value]="game().energy" />
+@switch (game().phase) {
+  @case ('fighting') {
+    <app-quick-challenge [game]="game()" />
+  }
+  @case ('defending') {
+    <h1 class="headline">{{ defended() ? t.bossBlocked : t.bossLook }}</h1>
+    @if (!defended()) {
+      @if (game().attackColor !== null) {
+        <p class="attack" [style.background-color]="'var(--muvuki-ink-' + game().attackColor + ')'">
+          <mv-ink dark [ink]="game().attackColor!" /> {{ i18n.inks()[game().attackColor!] }}
+        </p>
+      }
+      <mv-color-pads enabled (pressed)="choose($event)" />
+    }
+  }
+  @case ('reveal') {
+    <p class="secret">{{ game().won ? t.bossWon : t.bossLost }}</p>
+    @if (fighter(); as fighter) {
+      <p class="lead">{{ t.bossHits(fighter.hits) }} · {{ t.points(fighter.points) }}</p>
+    }
+  }
+}

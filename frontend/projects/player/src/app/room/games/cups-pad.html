@@ -1,0 +1,23 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.cups.name }} {{ game().round }}/{{ game().rounds }}
+  @if (game().phase === 'choosing') {
+    · <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+  }
+</p>
+@if (game().phase === 'reveal') {
+  <p class="secret">{{ points() ? '+' + points() : t.cupsHere }}</p>
+} @else {
+  <h1 class="headline">
+    {{
+      game().phase === 'showing'
+        ? t.cupsStart
+        : game().phase === 'mixing'
+          ? t.cupsWatch
+          : game().yourChoice === null
+            ? t.cupsAsk
+            : t.waitingOthers + ' ' + t.canChange
+    }}
+  </h1>
+}
+<mv-cups-table [game]="game()" [pickable]="game().phase === 'choosing'" (pick)="choose($event)" />

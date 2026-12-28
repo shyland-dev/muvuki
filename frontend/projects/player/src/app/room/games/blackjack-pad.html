@@ -1,0 +1,54 @@
+@let t = i18n.text();
+@let view = game();
+<p class="lead">
+  {{ t.games[view.id].name }} {{ view.round }}/{{ view.rounds }} ·
+  <mv-countdown [remainingMs]="view.remainingMs ?? 0" /> s
+</p>
+@if (view.id === 'blackjack') {
+  <h2 class="lead">{{ t.dealer }} {{ view.dealerTotal }}</h2>
+  <div class="cards small">
+    @for (card of view.dealer; track $index) {
+      <mv-suit-card [card]="card" />
+    }
+    @if (view.phase === 'playing') {
+      <mv-suit-card [card]="null" />
+    }
+  </div>
+}
+<h1 class="headline">{{ t.you }} {{ halfText(hand().total) }}</h1>
+<div class="cards">
+  @for (card of hand().cards; track $index) {
+    <mv-suit-card [card]="card" />
+  }
+</div>
+@if (view.id === 'sevenhalf') {
+  <p class="lead">{{ t.sevenHidden }}. {{ t.sevenHint }}.</p>
+}
+@if (hand().points !== null) {
+  <p class="secret">{{ t.points(hand().points!) }}</p>
+} @else if (hand().status === 'playing') {
+  <button shyButton type="button" size="lg" block (click)="hit()">{{ t.hit }}</button>
+  <button shyButton type="button" variant="outline" size="lg" block (click)="stand()">
+    {{ t.stand }}
+  </button>
+} @else {
+  <p class="lead">
+    {{ hand().status === 'bust' ? t.overLimit : t.youStood }}
+  </p>
+}
+@if (!socket.hasScreen() && view.hands.length > 1) {
+  <ol class="stack">
+    @for (item of view.hands; track item.playerId) {
+      @if (item.playerId !== you()) {
+        <li class="play">
+          <mv-player [playerId]="item.playerId" />
+          <span>
+            {{ item.status === 'bust' ? t.bust : halfText(item.total) }}
+            {{ item.status === 'stand' && item.points === null ? t.stood : '' }}
+          </span>
+          <strong>{{ item.points === null ? '' : '+' + item.points }}</strong>
+        </li>
+      }
+    }
+  </ol>
+}

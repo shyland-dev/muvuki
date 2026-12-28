@@ -1,0 +1,69 @@
+:host {
+  --muvuki-arrow-size: calc(var(--shy-responsive-unit) * 30);
+  display: contents;
+}
+.cross {
+  display: grid;
+  grid-template-columns: repeat(3, calc(var(--shy-responsive-unit) * 52));
+  grid-template-rows: repeat(3, calc(var(--shy-responsive-unit) * 52));
+  justify-content: center;
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+}
+.option {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  background-color: var(--muvuki-accent-400);
+  color: var(--muvuki-on-player);
+  touch-action: manipulation;
+}
+.empty {
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 8);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 8);
+  background-color: var(--shy-neutral-900);
+}
+.to0 {
+  grid-row-start: 1;
+  grid-column-start: 2;
+}
+.to1 {
+  grid-row-start: 2;
+  grid-column-start: 3;
+}
+.to2 {
+  grid-row-start: 3;
+  grid-column-start: 2;
+}
+.to3 {
+  grid-row-start: 2;
+  grid-column-start: 1;
+}
+@media (min-aspect-ratio: 18/10) {
+  .cross {
+    grid-template-columns: repeat(3, calc(var(--shy-responsive-unit) * 38));
+    grid-template-rows: repeat(3, calc(var(--shy-responsive-unit) * 30));
+  }
+  :host {
+    --muvuki-arrow-size: calc(var(--shy-responsive-unit) * 20);
+  }
+}
+/* Com o mapa na mesma tela, as setas ficam menores e o lugar das outras mostra de quem são. */
+.cross.compact {
+  --muvuki-arrow-size: calc(var(--shy-responsive-unit) * 20);
+  grid-template-columns: repeat(3, calc(var(--shy-responsive-unit) * 48));
+  grid-template-rows: repeat(3, calc(var(--shy-responsive-unit) * 38));
+}
+.empty {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 10);
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  align-content: center;
+  justify-content: center;
+}

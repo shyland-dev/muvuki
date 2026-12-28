@@ -1,0 +1,119 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.tales.name }} {{ game().round }}/{{ game().rounds }} ·
+  <mv-countdown [remainingMs]="game().remainingMs ?? 0" (ending)="send()" /> s
+</p>
+@if (game().clue) {
+  <p class="lead"><mv-player [playerId]="game().tellerId" /></p>
+  <h1 class="headline clue">“{{ game().clue }}”</h1>
+} @else if (isTeller()) {
+  <h1 class="headline">{{ t.taleTell }}</h1>
+} @else {
+  <h1 class="headline"><mv-player [playerId]="game().tellerId" /> {{ t.taleThinking }}</h1>
+}
+@if (game().table.length) {
+  @if (game().result) {
+    @if (entry(); as entry) {
+      <p class="secret">{{ t.points(entry.points) }}</p>
+    }
+    <p class="lead">{{ verdict() }}</p>
+  } @else {
+    <p class="lead">
+      {{ isTeller() ? t.taleTold : game().yourChoice === null ? t.taleVote : t.answerSent }}
+    </p>
+  }
+  <div class="cards">
+    @for (card of game().table; track card; let index = $index) {
+      <button
+        type="button"
+        class="card"
+        [attr.aria-pressed]="game().yourChoice === index"
+        [class.right]="game().result?.right === index"
+        [disabled]="
+          !game().participating ||
+          isTeller() ||
+          game().result !== null ||
+          game().yourOption === index
+        "
+        (click)="choose(index)"
+      >
+        <mv-tale-card [card]="card" />
+        <span class="tag">
+          @if (game().result; as result) {
+            @if (result.authors[index]; as author) {
+              <mv-player mini [playerId]="author" />
+            } @else {
+              {{ t.taleDeck }}
+            }
+          } @else {
+            {{ game().yourOption === index ? t.taleYours : index + 1 }}
+          }
+        </span>
+        @if (game().result; as result) {
+          <span class="tag voters">
+            @for (vote of result.entries; track vote.playerId) {
+              @if (vote.choice === index) {
+                <mv-player mini [playerId]="vote.playerId" />
+              }
+            }
+          </span>
+        }
+      </button>
+    }
+  </div>
+} @else {
+  @if (picks()) {
+    <p class="lead">{{ isTeller() ? t.taleTellHint : t.talePick }}</p>
+  } @else if (game().yourCard !== null) {
+    <p class="lead">{{ isTeller() ? t.taleTold : t.waitingOthers }}</p>
+  }
+  <div class="cards">
+    @for (
+      option of picks() || game().yourCard === null ? game().hand : [game().yourCard!];
+      track option
+    ) {
+      <button
+        type="button"
+        class="card"
+        [disabled]="!picks()"
+        [attr.aria-pressed]="card() === option"
+        (click)="card.set(option)"
+      >
+        <mv-tale-card [card]="option" />
+      </button>
+    }
+  </div>
+  @if (picks()) {
+    <form class="stack" (ngSubmit)="send()">
+      @if (isTeller()) {
+        <shy-form-field [label]="t.taleClue">
+          <input
+            shyInput
+            name="clue"
+            autocomplete="off"
+            [maxlength]="maxLength"
+            [ngModel]="clue()"
+            (ngModelChange)="clue.set($event)"
+          />
+        </shy-form-field>
+        <p class="lead">{{ t.taleIdeas }}</p>
+        <div class="ideas">
+          @for (idea of game().ideas; track idea) {
+            <button shyButton type="button" size="sm" variant="soft" (click)="clue.set(idea)">
+              {{ idea }}
+            </button>
+          }
+        </div>
+      }
+      <button
+        shyButton
+        type="submit"
+        size="lg"
+        block
+        [disabled]="card() < 0 || (isTeller() && !clue().trim())"
+      >
+        {{ t.send }}
+      </button>
+    </form>
+  }
+}

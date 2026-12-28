@@ -1,0 +1,279 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm"
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "panel": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss",
+          "skipTests": true
+        },
+        "@schematics/angular:class": {
+          "skipTests": true
+        },
+        "@schematics/angular:directive": {
+          "skipTests": true
+        },
+        "@schematics/angular:guard": {
+          "skipTests": true
+        },
+        "@schematics/angular:interceptor": {
+          "skipTests": true
+        },
+        "@schematics/angular:pipe": {
+          "skipTests": true
+        },
+        "@schematics/angular:resolver": {
+          "skipTests": true
+        },
+        "@schematics/angular:service": {
+          "skipTests": true
+        }
+      },
+      "root": "projects/panel",
+      "sourceRoot": "projects/panel/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/panel/src/main.ts",
+            "tsConfig": "projects/panel/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/brand/icons"
+              },
+              {
+                "glob": "*.svg",
+                "input": "projects/client/avatars",
+                "output": "avatars"
+              },
+              {
+                "glob": "*.svg",
+                "input": "projects/client/reactions",
+                "output": "reactions"
+              },
+              {
+                "glob": "*.svg",
+                "input": "projects/client/games",
+                "output": "games"
+              },
+              {
+                "glob": "*.svg",
+                "input": "projects/client/tales",
+                "output": "tales"
+              },
+              {
+                "glob": "awake.*",
+                "input": "projects/client/media",
+                "output": "media"
+              }
+            ],
+            "styles": [
+              "@shyland-dev/ui/styles/index.css",
+              "projects/brand/theme.css",
+              "projects/brand/motion.scss",
+              "projects/panel/src/styles.scss"
+            ],
+            "polyfills": ["projects/panel/src/polyfills.ts"],
+            "outputPath": {
+              "base": "../dist/panel",
+              "browser": ""
+            },
+            "baseHref": "/panel/"
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1550kB",
+                  "maximumError": "1650kB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "7kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "none",
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": false
+              }
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "panel:build:production"
+            },
+            "development": {
+              "buildTarget": "panel:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          }
+        }
+      }
+    },
+    "player": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss",
+          "skipTests": true
+        },
+        "@schematics/angular:class": {
+          "skipTests": true
+        },
+        "@schematics/angular:directive": {
+          "skipTests": true
+        },
+        "@schematics/angular:guard": {
+          "skipTests": true
+        },
+        "@schematics/angular:interceptor": {
+          "skipTests": true
+        },
+        "@schematics/angular:pipe": {
+          "skipTests": true
+        },
+        "@schematics/angular:resolver": {
+          "skipTests": true
+        },
+        "@schematics/angular:service": {
+          "skipTests": true
+        }
+      },
+      "root": "projects/player",
+      "sourceRoot": "projects/player/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/player/src/main.ts",
+            "tsConfig": "projects/player/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/brand/icons"
+              },
+              {
+                "glob": "*.svg",
+                "input": "projects/client/avatars",
+                "output": "avatars"
+              },
+              {
+                "glob": "*.svg",
+                "input": "projects/client/reactions",
+                "output": "reactions"
+              },
+              {
+                "glob": "*.svg",
+                "input": "projects/client/games",
+                "output": "games"
+              },
+              {
+                "glob": "*.svg",
+                "input": "projects/client/tales",
+                "output": "tales"
+              },
+              {
+                "glob": "*.svg",
+                "input": "projects/client/flags",
+                "output": "flags"
+              },
+              {
+                "glob": "awake.*",
+                "input": "projects/client/media",
+                "output": "media"
+              }
+            ],
+            "styles": [
+              "@shyland-dev/ui/styles/index.css",
+              "projects/brand/theme.css",
+              "projects/brand/motion.scss",
+              "projects/player/src/styles.scss"
+            ],
+            "outputPath": {
+              "base": "../dist/player",
+              "browser": ""
+            },
+            "baseHref": "/play/"
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1400kB",
+                  "maximumError": "1500kB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "7kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all",
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": false
+              }
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "player:build:production"
+            },
+            "development": {
+              "buildTarget": "player:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "proxyConfig": "proxy.conf.json",
+            "port": 4201
+          }
+        }
+      }
+    }
+  }
+}

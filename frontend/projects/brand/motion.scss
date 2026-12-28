@@ -1,0 +1,354 @@
+/*
+ * O movimento das peças de cada jogo, no painel e nos aparelhos. Tudo aqui some nas animações leves (`EffectsMode`).
+ * Só `transform` e `opacity`, sempre curto e nunca sem fim: o que se move sem parar trava as TVs. Tudo dispara quando a peça entra na tela: o Angular cria o elemento a cada lance.
+ */
+
+/* Carta ou peça jogada na mesa. */
+@keyframes motion-throw {
+  from {
+    opacity: 0;
+    transform: translateY(60%) rotate(-25deg) scale(1.3);
+  }
+}
+
+@keyframes motion-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-70%);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(6%);
+  }
+}
+
+@keyframes motion-land {
+  from {
+    opacity: 0;
+    transform: scale(3);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes motion-fall {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5) rotate(50deg);
+  }
+}
+
+@keyframes motion-roll {
+  from {
+    opacity: 0.4;
+    transform: rotate(-270deg) scale(0.5);
+  }
+}
+
+/* Da casa de origem até a de chegada. */
+@keyframes motion-slide {
+  from {
+    transform: translate(var(--muvuki-from-x), var(--muvuki-from-y));
+  }
+}
+
+/* O líquido sobe do fundo. */
+@keyframes motion-pour {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes motion-cheer {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  25% {
+    transform: rotate(-4deg) scale(1.08);
+  }
+  75% {
+    transform: rotate(4deg) scale(1.08);
+  }
+}
+
+@keyframes motion-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4%);
+  }
+  75% {
+    transform: translateX(4%);
+  }
+}
+
+@keyframes motion-shimmer {
+  to {
+    opacity: 0.6;
+  }
+}
+
+:root:not([data-light]) {
+  /* Quem acabou de responder. */
+  .people li:not(.pending) mv-player {
+    animation-name: muvuki-pop;
+    animation-duration: 400ms;
+    animation-fill-mode: backwards;
+  }
+
+  /* Vez de jogar e quem venceu, nas mesas. */
+  .seats .turn mv-player {
+    animation-name: motion-cheer;
+    animation-duration: 500ms;
+    animation-fill-mode: backwards;
+    animation-iteration-count: 2;
+  }
+
+  .seats .won mv-player,
+  .side.won mv-player {
+    animation-name: motion-cheer;
+    animation-duration: 600ms;
+    animation-fill-mode: backwards;
+    animation-iteration-count: 2;
+  }
+
+  .seats .out mv-player {
+    animation-name: motion-shake;
+    animation-duration: 300ms;
+    animation-fill-mode: backwards;
+    animation-iteration-count: 2;
+  }
+
+  /* Perguntas: a certa comemora e as erradas tremem. */
+  .options li.right {
+    animation-name: motion-cheer;
+    animation-duration: 500ms;
+    animation-fill-mode: backwards;
+    animation-iteration-count: 2;
+  }
+
+  .options li.wrong {
+    animation-name: motion-shake;
+    animation-duration: 300ms;
+    animation-fill-mode: backwards;
+  }
+
+  .options li mv-player {
+    animation-name: muvuki-pop;
+    animation-duration: 400ms;
+    animation-fill-mode: backwards;
+  }
+
+  /* Cartas de baralho. */
+  mv-card-table .played,
+  mv-truco-table .thrown,
+  mv-briscola-table .slot mv-suit-card {
+    animation-name: motion-throw;
+    animation-duration: 380ms;
+    animation-fill-mode: backwards;
+    animation-timing-function: ease-out;
+  }
+
+  mv-president-table .felt mv-suit-card,
+  mv-poker-table .cards mv-suit-card,
+  mv-escopa-table .cards mv-suit-card,
+  app-blackjack-stage mv-suit-card,
+  app-slap-stage mv-suit-card,
+  app-last-card-stage .table mv-color-card {
+    animation-name: motion-throw;
+    animation-duration: 420ms;
+    animation-fill-mode: backwards;
+    animation-timing-function: ease-out;
+  }
+
+  mv-poker-table .pot strong,
+  mv-truco-table .news,
+  mv-truco-table .score strong,
+  mv-escopa-table .last strong {
+    animation-name: muvuki-pop;
+    animation-duration: 400ms;
+    animation-fill-mode: backwards;
+  }
+
+  /* Dados. */
+  mv-die svg {
+    animation-name: motion-roll;
+    animation-duration: 500ms;
+    animation-fill-mode: backwards;
+    animation-timing-function: ease-out;
+  }
+
+  /* Xadrez e Damas: a peça desliza de onde saiu. */
+  mv-table-board .moved {
+    animation-name: motion-slide;
+    animation-duration: 420ms;
+    animation-fill-mode: backwards;
+    animation-timing-function: ease-in-out;
+  }
+
+  /* Trilha, Resta Um e Reversi. */
+  mv-mill-board circle[stroke-width='0.8'],
+  mv-pegs-board .peg {
+    animation-name: muvuki-pop;
+    animation-duration: 350ms;
+    animation-fill-mode: backwards;
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+
+  /* Dardos, boliche e golfe. */
+  mv-dartboard .dart {
+    animation-name: motion-land;
+    animation-duration: 350ms;
+    animation-fill-mode: backwards;
+    animation-timing-function: ease-in;
+  }
+
+  mv-bowling-pins .fallen {
+    animation-name: motion-fall;
+    animation-duration: 700ms;
+    animation-fill-mode: both;
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+
+  /* Forca: cada parte do corpo aparece. */
+  mv-gallows g > * {
+    animation-name: motion-land;
+    animation-duration: 450ms;
+    animation-fill-mode: backwards;
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+
+  /* Quebra-cabeças. */
+  mv-queens-board svg,
+  mv-suns-board .piece,
+  mv-slide-board .placed svg,
+  mv-code-row .peg:not(.empty),
+  mv-code-row .mark,
+  mv-flasks-board .cap {
+    animation-name: muvuki-pop;
+    animation-duration: 350ms;
+    animation-fill-mode: backwards;
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+
+  mv-pipes-board .wet .water {
+    animation-name: motion-shimmer;
+    animation-duration: 600ms;
+    animation-fill-mode: backwards;
+    animation-direction: reverse;
+  }
+
+  mv-flasks-board svg > path[fill] {
+    animation-name: motion-pour;
+    animation-duration: 350ms;
+    animation-fill-mode: backwards;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  mv-puzzle-board .wrong {
+    animation-name: motion-shake;
+    animation-duration: 300ms;
+    animation-fill-mode: backwards;
+  }
+
+  /* Bingo. */
+  mv-bingo-card circle {
+    animation-name: motion-land;
+    animation-duration: 350ms;
+    animation-fill-mode: backwards;
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+
+  /* Palavras: as casas viram conforme o resultado. */
+  app-word-stage .tile.right,
+  app-word-stage .tile.near,
+  app-word-stage .tile.miss {
+    animation-name: muvuki-flip;
+    animation-duration: 450ms;
+    animation-fill-mode: backwards;
+  }
+
+  app-stop-stage .topics li,
+  app-stop-stage .entry,
+  app-hangman-stage .word,
+  app-letters-stage .word {
+    animation-name: motion-drop;
+    animation-duration: 450ms;
+    animation-fill-mode: backwards;
+  }
+
+  /* Mãos, robô, bomba e baú. */
+  mv-hand svg,
+  mv-stick-hand svg,
+  mv-chest svg,
+  mv-tale-card img {
+    animation-name: muvuki-pop;
+    animation-duration: 450ms;
+    animation-fill-mode: backwards;
+  }
+
+  app-defuse-stage mv-glyph,
+  app-escape-stage mv-glyph,
+  app-silent-stage mv-glyph,
+  app-defuse-stage .light.on,
+  app-escape-stage .light.on {
+    animation-name: muvuki-pop;
+    animation-duration: 400ms;
+    animation-fill-mode: backwards;
+  }
+
+  app-sequence-stage .pad:not(.dim) {
+    animation-name: motion-cheer;
+    animation-duration: 350ms;
+    animation-fill-mode: backwards;
+  }
+
+  /* Listas das telas de texto. */
+  app-unique-stage .picks li,
+  app-taboo-stage .card,
+  app-spies-stage .card,
+  app-groups-stage .words li {
+    animation-name: motion-drop;
+    animation-duration: 400ms;
+    animation-fill-mode: backwards;
+  }
+
+  /* Peças do dominó, do território e das casas. */
+  mv-tycoon-city .houses i,
+  mv-tycoon-city .fortunes li {
+    animation-name: muvuki-pop;
+    animation-duration: 400ms;
+    animation-fill-mode: backwards;
+  }
+
+  /* Fim de jogo: pontos e primeiro lugar. */
+  .board .points {
+    animation-name: muvuki-pop;
+    animation-duration: 500ms;
+    animation-fill-mode: backwards;
+    animation-delay: 500ms;
+  }
+
+  .board li:first-child mv-player {
+    animation-name: motion-cheer;
+    animation-duration: 700ms;
+    animation-fill-mode: backwards;
+    animation-iteration-count: 2;
+    animation-delay: 700ms;
+  }
+}

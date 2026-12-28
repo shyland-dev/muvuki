@@ -1,0 +1,134 @@
+import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
+import { BOWLING, BOWLING_PINS, type BowlingBall } from '@muvuki/shared';
+
+/** As marcas do placar: X no strike, / no spare e - na bola que não derrubou nada. */
+export function bowlingMarks(frame: readonly number[]): string {
+  const [first, second] = frame;
+  const mark = (pins: number) => (pins ? String(pins) : '-');
+  if (first === undefined) return '';
+  if (first === 10) return 'X';
+  if (second === undefined) return mark(first);
+  return `${mark(first)} ${first + second === 10 ? '/' : mark(second)}`;
+}
+
+/** Quanto a bola leva até o fundo da pista. */
+export const ROLL_MS = 1_000;
+const START = 112;
+const HEAD = 46;
+
+/** A pista de quem joga, com a mira e a última bola rolando até os pinos. */
+@Component({
+  selector: 'mv-bowling-lane',
+  template: `
+    <svg viewBox="-30 0 60 124" aria-hidden="true">
+      <rect x="-30" width="60" height="124" rx="3" fill="#120a18" />
+      <rect x="-27" y="2" width="54" height="120" fill="#3a2b41" />
+      <rect [attr.x]="-edge" y="2" [attr.width]="edge * 2" height="120" fill="#e2b679" />
+      <path d="M-14 2V122M-7 2V122M0 2V122M7 2V122M14 2V122" stroke="#c9995a" stroke-width="0.5" />
+      <path
+        d="M-14 82L-12.500 78L-11 82ZM-1.500 76L0 72L1.500 76ZM11 82L12.500 78L14 82Z"
+        fill="#8a5a33"
+      />
+      <path [attr.d]="'M' + -edge + ' 104H' + edge" stroke="#8a5a33" stroke-width="1" />
+      @if (aim(); as aim) {
+        <path
+          [attr.d]="'M' + aim.from + ' ' + start + 'L' + (aim.to ?? aim.from) + ' ' + head"
+          stroke="#1c1220"
+          stroke-width="1.6"
+          stroke-dasharray="4 3"
+          [attr.stroke-opacity]="aim.to === null ? 0.25 : 1"
+        />
+        <circle
+          [attr.cx]="aim.from"
+          [attr.cy]="start"
+          r="5"
+          [attr.fill]="color()"
+          stroke="#1c1220"
+        />
+      }
+      @for (pin of pins(); track pin.index) {
+        <circle
+          [attr.cx]="pin.x"
+          [attr.cy]="pin.y"
+          r="2.8"
+          [attr.fill]="pin.isUp ? '#ffffff' : 'none'"
+          [attr.stroke]="pin.isUp ? '#1c1220' : '#b98a4e'"
+          stroke-width="0.8"
+        />
+        @if (pin.isUp) {
+          <circle [attr.cx]="pin.x" [attr.cy]="pin.y" r="1.2" fill="#d92b45" />
+        }
+      }
+      @if (place(); as place) {
+        <circle
+          [attr.cx]="place.x"
+          [attr.cy]="place.y"
+          r="5"
+          [attr.fill]="color()"
+          stroke="#1c1220"
+        />
+        <circle [attr.cx]="place.x - 1.5" [attr.cy]="place.y - 1.5" r="0.8" fill="#1c1220" />
+        <circle [attr.cx]="place.x + 1" [attr.cy]="place.y - 2" r="0.8" fill="#1c1220" />
+      }
+    </svg>
+  `,
+  styles: `
+    :host {
+      display: block;
+      width: 100%;
+    }
+    svg {
+      display: block;
+      width: 100%;
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class BowlingLane {
+  readonly balls = input.required<readonly BowlingBall[]>();
+  readonly color = input('#ff5fa8');
+  /** Onde a bola sai e, com o lado travado, para onde vai. */
+  readonly aim = input<{ readonly from: number; readonly to: number | null } | null>(null);
+  protected readonly edge = BOWLING.edge;
+  protected readonly start = START;
+  protected readonly head = HEAD;
+  /** De 0 a 1 enquanto a bola rola. */
+  private readonly progress = signal(1);
+  private readonly count = computed(() => this.balls().length);
+  protected readonly pins = computed(() => {
+    const landed = this.progress() < 0.65 ? this.balls().slice(0, -1) : this.balls();
+    const fallen = landed.flatMap((ball) => ball.fallen);
+    return BOWLING_PINS.map(([x, y], index) => ({
+      index,
+      x,
+      y: HEAD - y,
+      isUp: !fallen.includes(index),
+    }));
+  });
+  protected readonly place = computed(() => {
+    const ball = this.balls().at(-1);
+    const progress = this.progress();
+    if (!ball || progress >= 1) return null;
+    const y = START - progress * START;
+    const way = (START - y) / (START - HEAD);
+    // Fora da pista, a bola segue pela canaleta.
+    const x = ball.from + (ball.to - ball.from) * way;
+    return { y, x: Math.max(-24, Math.min(24, x)) };
+  });
+
+  constructor() {
+    effect((onCleanup) => {
+      if (!this.count()) return;
+      let frame = 0;
+      let began: number | null = null;
+      const roll = (time: number) => {
+        began ??= time;
+        const progress = Math.min(1, (time - began) / ROLL_MS);
+        this.progress.set(progress);
+        if (progress < 1) frame = requestAnimationFrame(roll);
+      };
+      frame = requestAnimationFrame(roll);
+      onCleanup(() => cancelAnimationFrame(frame));
+    });
+  }
+}

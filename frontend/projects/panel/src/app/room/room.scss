@@ -1,0 +1,221 @@
+.welcome {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  row-gap: calc(var(--shy-responsive-unit) * 12);
+  box-sizing: border-box;
+  min-height: calc(var(--shy-dynamic-height-unit) * 100);
+  padding-right: calc(var(--shy-responsive-unit) * 10);
+  padding-left: calc(var(--shy-responsive-unit) * 10);
+  text-align: center;
+}
+
+.logo {
+  --muvuki-logo-size: calc(var(--shy-responsive-unit) * 50);
+  --muvuki-release-size: calc(var(--shy-responsive-unit) * 14);
+}
+
+.create {
+  font-size: calc(var(--shy-responsive-unit) * 14);
+}
+
+.effects {
+  font-size: calc(var(--shy-responsive-unit) * 9);
+}
+
+.notice {
+  color: var(--muvuki-accent-400);
+  font-size: calc(var(--shy-responsive-unit) * 12);
+}
+
+.offline {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  padding-top: calc(var(--shy-responsive-unit) * 4);
+  padding-bottom: calc(var(--shy-responsive-unit) * 4);
+  background-color: var(--shy-color-primary);
+  color: var(--shy-color-on-primary);
+  text-align: center;
+}
+
+/* Na borda de baixo, fora do conteúdo e do rodapé. */
+.bottom {
+  --muvuki-notice-padding: calc(var(--shy-responsive-unit) * 0.4);
+
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  font-size: calc(var(--shy-responsive-unit) * 6.5);
+  line-height: 1.2;
+}
+
+.hint {
+  margin-top: 0;
+  margin-bottom: 0;
+  color: var(--muvuki-accent-400);
+  font-size: calc(var(--shy-responsive-unit) * 9);
+  text-align: center;
+}
+
+/* Lido do sofá, e por cima do rodapé: dura só alguns segundos. */
+.light {
+  padding-top: calc(var(--shy-responsive-unit) * 3);
+  padding-bottom: calc(var(--shy-responsive-unit) * 3);
+  background-color: var(--shy-neutral-900);
+  font-size: calc(var(--shy-responsive-unit) * 11);
+}
+
+.starting {
+  font-size: calc(var(--shy-responsive-unit) * 12);
+}
+
+/* Sete jogos em duas linhas. */
+.lineup {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, calc(var(--shy-responsive-unit) * 135));
+  justify-content: center;
+  row-gap: calc(var(--shy-responsive-unit) * 6);
+  column-gap: calc(var(--shy-responsive-unit) * 8);
+  width: 100%;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  font-size: calc(var(--shy-responsive-unit) * 9);
+  /* Cabe até com nome em duas linhas e descrição em três, nas duas fileiras. */
+  line-height: 1.25;
+  list-style-type: none;
+}
+
+.lineup li {
+  --muvuki-icon-size: calc(var(--shy-responsive-unit) * 24);
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  row-gap: calc(var(--shy-responsive-unit) * 1);
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+  text-align: left;
+  animation-name: muvuki-rise;
+  animation-duration: 400ms;
+  animation-fill-mode: backwards;
+  padding-top: calc(var(--shy-responsive-unit) * 6);
+  padding-right: calc(var(--shy-responsive-unit) * 6);
+  padding-bottom: calc(var(--shy-responsive-unit) * 6);
+  padding-left: calc(var(--shy-responsive-unit) * 6);
+  border-top-width: calc(var(--shy-responsive-unit) * 1);
+  border-right-width: calc(var(--shy-responsive-unit) * 1);
+  border-bottom-width: calc(var(--shy-responsive-unit) * 1);
+  border-left-width: calc(var(--shy-responsive-unit) * 1);
+  border-top-style: solid;
+  border-right-style: solid;
+  border-bottom-style: solid;
+  border-left-style: solid;
+  border-top-color: var(--shy-color-border);
+  border-right-color: var(--shy-color-border);
+  border-bottom-color: var(--shy-color-border);
+  border-left-color: var(--shy-color-border);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 6);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
+  background-color: var(--shy-color-surface);
+  color: var(--shy-color-text-muted);
+}
+
+.lineup mv-game-icon {
+  grid-row-start: 1;
+  grid-row-end: 3;
+}
+
+.lineup strong {
+  display: block;
+  color: var(--shy-color-text);
+  font-size: calc(var(--shy-responsive-unit) * 11);
+}
+
+.lineup .last {
+  border-top-color: var(--muvuki-accent-400);
+  border-right-color: var(--muvuki-accent-400);
+  border-bottom-color: var(--muvuki-accent-400);
+  border-left-color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-400);
+}
+
+/* Oito prêmios em duas linhas. Aparecem um de cada vez. */
+.awards {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 20);
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, calc(var(--shy-responsive-unit) * 138));
+  justify-content: center;
+  row-gap: calc(var(--shy-responsive-unit) * 8);
+  column-gap: calc(var(--shy-responsive-unit) * 8);
+  width: 100%;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  font-size: calc(var(--shy-responsive-unit) * 10);
+  list-style-type: none;
+}
+
+.awards li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  min-width: 0;
+  animation-name: muvuki-pop;
+  animation-duration: 500ms;
+  animation-fill-mode: backwards;
+  padding-top: calc(var(--shy-responsive-unit) * 8);
+  padding-right: calc(var(--shy-responsive-unit) * 4);
+  padding-bottom: calc(var(--shy-responsive-unit) * 8);
+  padding-left: calc(var(--shy-responsive-unit) * 4);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 8);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 8);
+  background-color: var(--shy-color-surface);
+  color: var(--shy-color-text-muted);
+}
+
+.awards mv-player {
+  max-width: 100%;
+  font-size: calc(var(--shy-responsive-unit) * 12);
+}
+
+.awards strong {
+  color: var(--muvuki-accent-400);
+  font-size: calc(var(--shy-responsive-unit) * 13);
+}
+
+:host(.crowd) .awards {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 14);
+
+  row-gap: calc(var(--shy-responsive-unit) * 5);
+  font-size: calc(var(--shy-responsive-unit) * 8);
+
+  li {
+    row-gap: calc(var(--shy-responsive-unit) * 2);
+    padding-top: calc(var(--shy-responsive-unit) * 5);
+    padding-bottom: calc(var(--shy-responsive-unit) * 5);
+  }
+
+  mv-player {
+    font-size: calc(var(--shy-responsive-unit) * 10);
+  }
+
+  strong {
+    font-size: calc(var(--shy-responsive-unit) * 11);
+  }
+}
+
+.home {
+  text-decoration-line: none;
+}

@@ -1,0 +1,42 @@
+@let t = i18n.text();
+@let view = game();
+<header class="stage-header">
+  <span>{{ t.games[view.id].name }} {{ view.round }}/{{ view.rounds }}</span>
+  <mv-countdown class="clock" [remainingMs]="view.remainingMs ?? 0" />
+</header>
+<section class="stage-center">
+  @if (view.id === 'blackjack') {
+    <h1 class="headline">{{ t.dealer }} {{ view.dealerTotal }}</h1>
+    <div class="dealer">
+      @for (card of view.dealer; track $index) {
+        <mv-suit-card [card]="card" />
+      }
+      @if (view.phase === 'playing') {
+        <mv-suit-card [card]="null" />
+      }
+    </div>
+  } @else {
+    <h1 class="headline">{{ view.phase === 'reveal' ? t.sevenOver : t.sevenAsk }}</h1>
+    <p class="lead">{{ t.sevenHint }}</p>
+  }
+  <ol class="board">
+    @for (hand of view.hands; track hand.playerId) {
+      <li>
+        <span><mv-player [playerId]="hand.playerId" /></span>
+        <span class="hand">
+          @for (card of hand.cards; track $index) {
+            <mv-suit-card [card]="card" />
+          }
+        </span>
+        <span class="points">
+          @if (hand.points !== null) {
+            {{ hand.status === 'bust' ? t.bust : halfText(hand.total) }} · +{{ hand.points }}
+          } @else {
+            {{ hand.status === 'bust' ? t.bust : halfText(hand.total) }}
+            {{ hand.status === 'stand' ? t.stood : '' }}
+          }
+        </span>
+      </li>
+    }
+  </ol>
+</section>

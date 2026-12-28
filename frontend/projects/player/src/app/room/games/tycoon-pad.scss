@@ -1,0 +1,64 @@
+:host {
+  display: contents;
+}
+.purse {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: calc(var(--shy-responsive-unit) * 6);
+  padding-right: calc(var(--shy-responsive-unit) * 8);
+  padding-bottom: calc(var(--shy-responsive-unit) * 6);
+  padding-left: calc(var(--shy-responsive-unit) * 8);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 8);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 8);
+  background-color: var(--shy-neutral-800);
+  font-size: calc(var(--shy-responsive-unit) * 9);
+}
+.purse span:last-child {
+  grid-column-start: 4;
+}
+.purse strong {
+  color: var(--muvuki-accent-400);
+  font-size: calc(var(--shy-responsive-unit) * 20);
+}
+.purse em {
+  color: var(--muvuki-ink-2);
+  font-size: calc(var(--shy-responsive-unit) * 12);
+  font-style: normal;
+  font-weight: 700;
+}
+.purse .loss {
+  color: var(--muvuki-ink-0);
+}
+.steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+}
+.option {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  row-gap: calc(var(--shy-responsive-unit) * 3);
+  min-height: calc(var(--shy-responsive-unit) * 52);
+  padding-top: calc(var(--shy-responsive-unit) * 6);
+  padding-right: calc(var(--shy-responsive-unit) * 3);
+  padding-bottom: calc(var(--shy-responsive-unit) * 6);
+  padding-left: calc(var(--shy-responsive-unit) * 3);
+}
+.option strong {
+  font-size: calc(var(--shy-responsive-unit) * 28);
+  line-height: 1;
+}
+.option:disabled {
+  opacity: 0.35;
+}
+.choice {
+  display: grid;
+  row-gap: var(--muvuki-sheet-gap, calc(var(--shy-responsive-unit) * 10));
+}

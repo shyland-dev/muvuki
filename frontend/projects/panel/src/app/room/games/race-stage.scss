@@ -1,0 +1,7 @@
+:host {
+  display: contents;
+}
+.headline {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 20);
+  font-size: calc(var(--shy-responsive-unit) * 23);
+}

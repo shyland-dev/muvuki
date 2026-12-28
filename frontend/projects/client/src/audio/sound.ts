@@ -1,0 +1,327 @@
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { CLIENT_ROLE, RoomSocket } from '../room-socket';
+import { REACTIONS, type RoomView } from '@muvuki/shared';
+import { cuesBetween, hurryMs, sceneOf, type Cue } from './cues';
+import { GAME_SOUNDS, voicesFor } from './game-sounds';
+import { renderTune, type RenderedTune } from './render';
+import { playVoice } from './synth';
+import { SCENES, STYLES, TUNES, type Scene } from './tunes';
+
+const STORAGE_KEY = 'muvuki.sound';
+const MUSIC_VOLUME = 0.4;
+const EFFECTS_VOLUME = 0.8;
+const FADE = 1.2;
+/** Sem música em seguida, ela para de uma vez. */
+const STOP = 0.15;
+/** Tempo com a mesma música antes de passar para a próxima do cenário. */
+const TUNE_MS = 150_000;
+/** Quanto a música acelera até o tempo acabar. O primeiro salto já se percebe, e o resto vem aos poucos. */
+const TOP_SPEED = 1.4;
+const FIRST_LEAP = 0.35;
+const LEAP_SECONDS = 0.4;
+/** A tensão começa nos últimos segundos, sem passar desta parte do tempo total. */
+const TENSION_MS = 15_000;
+const TENSION_SHARE = 0.5;
+/** O relógio bate uma vez por segundo e, no fim, duas. */
+const TICKS = [6, 5, 4, 3, 2.5, 2, 1.5, 1, 0.5].map((seconds) => seconds * 1_000);
+/** Em etapas mais curtas não há aviso nem relógio. */
+const TICKING_MS = 10_000;
+/** Na Bomba-Relógio o tempo é segredo: a tensão é a mesma do começo ao fim. */
+const BOMB_TENSION = 0.6;
+/** Folga para reconhecer que a etapa acabou por tempo. */
+const EXPIRY_MS = 200;
+/** O navegador leva um instante para liberar o som quando ele é permitido. */
+const UNLOCK_MS = 1_500;
+/** Entre dois sons do mesmo instante. */
+const CUE_GAP = 0.5;
+/** Entre os sons de duas reações. */
+const REACTION_GAP = 250;
+/** Músicas prontas na memória, com uns 4 MB cada: as TVs têm pouca. */
+const MAX_TUNES = 6;
+/** Quanto a altura de uma jogada varia, em semitons. */
+const CUE_SHIFT = 1.5;
+
+function readChoice(): boolean | null {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved === null ? null : saved === 'true';
+  } catch {
+    return null;
+  }
+}
+
+interface Track {
+  readonly scene: Scene;
+  readonly sources: readonly AudioBufferSourceNode[];
+  readonly volume: GainNode;
+  readonly tension: GainNode;
+}
+
+/**
+ * Músicas e efeitos da sala. Só um aparelho toca, para vários não soarem fora de sincronia: o painel ou, sem ele, o
+ * aparelho do dono. Quem joga à distância pode ligar o som do próprio.
+ * Tudo é gerado aqui, sem arquivos para baixar nem direitos autorais, com Web Audio: um segundo elemento de
+ * mídia poderia parar o vídeo do `KeepAwake` nas TVs.
+ * No <html>, `data-music` mostra o cenário que está tocando e `data-sound`, o último efeito.
+ */
+@Injectable({ providedIn: 'root' })
+export class Sound {
+  private readonly socket = inject(RoomSocket);
+  private readonly role = inject(CLIENT_ROLE);
+  /** Escolha feita neste aparelho. Nulo: nenhuma. */
+  private readonly choice = signal(readChoice());
+  readonly isOn = computed(
+    () =>
+      !this.socket.watched &&
+      (this.role === 'screen' ||
+        (!this.socket.hasScreen() && (this.choice() ?? this.socket.you()?.host ?? false))),
+  );
+  private readonly tunes = new Map<number, Promise<RenderedTune>>();
+  /** Próxima música de cada lista. Começa em um ponto sorteado, para as festas não abrirem iguais. */
+  private readonly turns = new Map<readonly number[], number>();
+  private context: AudioContext | null = null;
+  private output: AudioNode | null = null;
+  private track: Track | null = null;
+  private scene: Scene | null = null;
+  private tuneTimer: ReturnType<typeof setTimeout> | undefined;
+  private room: RoomView | null = null;
+  /** Fim do tempo dos jogadores, no relógio desta página. */
+  private deadline: number | null = null;
+  private stageMs = 0;
+  private ticks: ReturnType<typeof setTimeout>[] = [];
+  private lastReaction = 0;
+  private chatCount = 0;
+  private quietUntil = 0;
+  private readonly isSuspended = signal(false);
+  /** O navegador espera um toque para tocar, por exemplo depois de recarregar a página. */
+  readonly isBlocked = computed(() => {
+    const options = this.socket.room()?.settings.options;
+    return this.isSuspended() && !!options && (options.music || options.sounds);
+  });
+
+  constructor() {
+    effect(() => this.update(this.isOn() ? this.socket.room() : null));
+    // As mensagens e reações vêm fora do estado da sala.
+    effect(() => {
+      const last = this.socket.reactions().at(-1);
+      if (last && last.id !== this.lastReaction)
+        this.react('react', REACTIONS.length - REACTIONS.indexOf(last.reaction));
+      this.lastReaction = last?.id ?? this.lastReaction;
+    });
+    effect(() => {
+      const count = this.socket.chat().length;
+      if (count === this.chatCount + 1) this.react('chat');
+      this.chatCount = count;
+    });
+    // O navegador só libera o som depois de um toque ou tecla.
+    for (const event of ['click', 'keydown'])
+      document.addEventListener(event, () => void this.context?.resume());
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') void this.context?.resume();
+      else void this.context?.suspend();
+    });
+  }
+
+  /** Liga ou desliga o som deste aparelho. É em um toque que o navegador libera o som. */
+  toggle(): void {
+    const value = !this.isOn();
+    this.choice.set(value);
+    try {
+      localStorage.setItem(STORAGE_KEY, String(value));
+    } catch {
+      // Armazenamento bloqueado: vale até a página fechar.
+    }
+    if (!value) return;
+    if (!this.context) this.open();
+    void this.context?.resume();
+  }
+
+  private update(room: RoomView | null): void {
+    const before = this.room;
+    this.room = room;
+    if (room && !this.context) this.open();
+    const expired = this.deadline !== null && performance.now() >= this.deadline - EXPIRY_MS;
+    if (room && before?.code === room.code && room.settings.options.sounds)
+      cuesBetween(before, room, expired).forEach((cue, index) => this.play(cue, index * CUE_GAP));
+    const scene = room?.settings.options.music ? sceneOf(room) : null;
+    if (scene !== this.scene) {
+      this.scene = scene;
+      void this.changeTune().then(() => this.prepare());
+    }
+    this.followTime(room);
+  }
+
+  private open(): void {
+    // Sem Web Audio, a festa segue sem som.
+    if (!('AudioContext' in window)) return;
+    this.context = new AudioContext();
+    this.context.onstatechange = () => {
+      if (this.context?.state === 'running') this.isSuspended.set(false);
+      this.show();
+    };
+    const limiter = this.context.createDynamicsCompressor();
+    limiter.connect(this.context.destination);
+    this.output = limiter;
+    setTimeout(() => this.isSuspended.set(this.context?.state === 'suspended'), UNLOCK_MS);
+  }
+
+  /** A lista de músicas do momento: dentro do jogo, a do clima dele. */
+  private listOf(scene: Scene): readonly number[] {
+    if (scene !== 'game') return SCENES[scene];
+    const id = this.room?.selectedGame;
+    return STYLES[id ? GAME_SOUNDS[id].style : 'party'];
+  }
+
+  private nextOf(list: readonly number[]): number {
+    let turn = this.turns.get(list);
+    if (turn === undefined) this.turns.set(list, (turn = Math.floor(Math.random() * list.length)));
+    return list[turn % list.length]!;
+  }
+
+  /** Gera a música antes da hora, para ela não travar o começo do jogo. */
+  private async prepare(): Promise<void> {
+    const { context, room } = this;
+    if (!context || !room?.settings.options.music || room.phase === 'playing') return;
+    const scene = room.phase === 'guide' || room.phase === 'lineup' ? 'game' : 'guide';
+    await this.tune(this.nextOf(this.listOf(scene)));
+  }
+
+  private tune(index: number): Promise<RenderedTune> {
+    const tune = this.tunes.get(index) ?? renderTune(TUNES[index]!);
+    // No fim da fila fica a usada por último; a primeira é a que sai.
+    this.tunes.delete(index);
+    this.tunes.set(index, tune);
+    if (this.tunes.size > MAX_TUNES) this.tunes.delete(this.tunes.keys().next().value!);
+    return tune;
+  }
+
+  // ---------- Efeitos ----------
+
+  /** O som de uma reação ou mensagem. Várias no mesmo instante soam como uma só. */
+  private react(cue: Cue, shift = 0): void {
+    const now = performance.now();
+    if (!this.room?.settings.options.sounds || now < this.quietUntil) return;
+    this.quietUntil = now + REACTION_GAP;
+    this.play(cue, 0, shift);
+  }
+
+  private play(cue: Cue, delay = 0, extraShift = 0): void {
+    const { context, output } = this;
+    if (!context || !output || context.state !== 'running') return;
+    const volume = context.createGain();
+    volume.gain.value = EFFECTS_VOLUME;
+    volume.connect(output);
+    const room = this.room;
+    const id = room?.phase === 'playing' ? room.selectedGame : null;
+    const isAction = id && (cue === 'flip' || cue === 'answer');
+    const shift = isAction ? (Math.random() * 2 - 1) * CUE_SHIFT : extraShift;
+    for (const voice of voicesFor(cue, id))
+      playVoice(context, volume, voice, context.currentTime + delay, shift);
+    document.documentElement.dataset['sound'] = cue;
+  }
+
+  // ---------- Música ----------
+
+  /** Troca a música com uma passagem suave. */
+  private async changeTune(): Promise<void> {
+    const { context, output, scene } = this;
+    clearTimeout(this.tuneTimer);
+    this.fadeOut(scene ? FADE : STOP);
+    if (!context || !output || !scene) return;
+    const list = this.listOf(scene);
+    const index = this.nextOf(list);
+    this.turns.set(list, this.turns.get(list)! + 1);
+    const { main, tension } = await this.tune(index);
+    // O cenário pode ter mudado enquanto a música era gerada.
+    if (this.scene !== scene || this.track || this.listOf(scene) !== list) return;
+    const start = context.currentTime;
+    const volume = context.createGain();
+    const tensionVolume = context.createGain();
+    volume.gain.setValueAtTime(0, start);
+    volume.gain.linearRampToValueAtTime(MUSIC_VOLUME, start + FADE);
+    volume.connect(output);
+    tensionVolume.gain.value = 0;
+    tensionVolume.connect(volume);
+    const sources = [main, tension].map((buffer, index) => {
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      source.connect(index ? tensionVolume : volume);
+      source.start(start);
+      return source;
+    });
+    this.track = { scene, sources, volume, tension: tensionVolume };
+    if (list.length > 1) this.tuneTimer = setTimeout(() => void this.changeTune(), TUNE_MS);
+    this.followTension();
+    this.show();
+  }
+
+  private fadeOut(seconds: number): void {
+    const { context, track } = this;
+    this.track = null;
+    this.show();
+    if (!context || !track) return;
+    const now = context.currentTime;
+    const { gain } = track.volume;
+    const { value } = gain;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(value, now);
+    gain.linearRampToValueAtTime(0, now + seconds);
+    for (const source of track.sources) source.stop(now + seconds);
+  }
+
+  // ---------- Tensão ----------
+
+  /** Acompanha o tempo dos jogadores. Os estados que chegam no meio da etapa não mudam nada. */
+  private followTime(room: RoomView | null): void {
+    const remaining = room && hurryMs(room);
+    const deadline = remaining === null ? null : performance.now() + remaining;
+    const isSame =
+      deadline === this.deadline ||
+      (deadline !== null && this.deadline !== null && Math.abs(deadline - this.deadline) < 400);
+    if (isSame && deadline !== null) return;
+    this.deadline = deadline;
+    this.stageMs = remaining ?? 0;
+    this.followTension();
+    for (const timer of this.ticks) clearTimeout(timer);
+    this.ticks = [];
+    if (remaining === null || remaining < TICKING_MS) return;
+    const plan = (cue: Cue, left: number) =>
+      setTimeout(() => {
+        if (this.room?.settings.options.sounds) this.play(cue);
+      }, remaining - left);
+    this.ticks = TICKS.map((left) => plan('tick', left));
+    const tension = Math.min(TENSION_MS, remaining * TENSION_SHARE);
+    if (tension > TICKS[0]!) this.ticks.push(plan('hurry', tension));
+  }
+
+  /** Agenda a aceleração até o fim do tempo ou volta ao normal, sempre aos poucos. */
+  private followTension(): void {
+    const { context, track, deadline } = this;
+    if (!context || !track) return;
+    const now = context.currentTime;
+    const isBomb = this.room?.game?.id === 'bomb' && this.room.game.phase === 'playing';
+    const rest = isBomb ? BOMB_TENSION : 0;
+    const left = deadline === null ? null : Math.max(0, deadline - performance.now());
+    const lasts = Math.min(TENSION_MS, this.stageMs * TENSION_SHARE, left ?? 0);
+    const ramp = (param: AudioParam, from: number, to: number) => {
+      const { value } = param;
+      param.cancelScheduledValues(now);
+      param.setValueAtTime(value, now);
+      param.linearRampToValueAtTime(from + (to - from) * rest, now + 0.8);
+      if (left === null || lasts <= 0) return;
+      const start = now + Math.max(0.8, (left - lasts) / 1_000);
+      param.setValueAtTime(from, start);
+      param.linearRampToValueAtTime(from + (to - from) * FIRST_LEAP, start + LEAP_SECONDS);
+      param.linearRampToValueAtTime(to, Math.max(start + LEAP_SECONDS + 0.1, now + left / 1_000));
+    };
+    for (const source of track.sources) ramp(source.playbackRate, 1, TOP_SPEED);
+    ramp(track.tension.gain, 0, 1);
+  }
+
+  private show(): void {
+    const { dataset } = document.documentElement;
+    if (this.track && this.context?.state === 'running') dataset['music'] = this.track.scene;
+    else delete dataset['music'];
+  }
+}

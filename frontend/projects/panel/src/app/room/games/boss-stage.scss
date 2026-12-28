@@ -1,0 +1,77 @@
+:host {
+  --muvuki-boss-size: calc(var(--shy-responsive-unit) * 150);
+
+  display: contents;
+}
+
+.arena {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 24);
+  width: 100%;
+}
+
+/* A cada golpe o elemento é recriado, e a animação recomeça. */
+.hit {
+  animation-name: muvuki-pop;
+  animation-duration: 250ms;
+}
+
+.info {
+  --muvuki-meter-size: calc(var(--shy-responsive-unit) * 14);
+
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 10);
+  justify-items: center;
+  font-size: calc(var(--shy-responsive-unit) * 13);
+}
+
+.life {
+  --muvuki-meter-color: var(--muvuki-ink-0);
+}
+
+.attack {
+  --muvuki-ink-size: calc(var(--shy-responsive-unit) * 26);
+
+  /* O nome da cor pulsa só na largura dele: em linha inteira, passaria da tela. */
+  display: grid;
+  justify-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: calc(var(--shy-responsive-unit) * 8);
+  padding-right: calc(var(--shy-responsive-unit) * 8);
+  padding-bottom: calc(var(--shy-responsive-unit) * 8);
+  padding-left: calc(var(--shy-responsive-unit) * 8);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 10);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 10);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 10);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 10);
+  color: var(--muvuki-on-player);
+  font-size: calc(var(--shy-responsive-unit) * 16);
+
+  strong {
+    animation-name: muvuki-pulse;
+    animation-duration: 700ms;
+    animation-iteration-count: 6;
+    font-size: calc(var(--shy-responsive-unit) * 30);
+  }
+}
+
+/* O nome e os acertos ficam na mesma linha, mesmo com nome comprido. */
+.people li {
+  white-space: nowrap;
+}
+
+/* Quatro por linha mesmo com a sala cheia: o texto ao lado do nome ocupa espaço. */
+ul.people {
+  grid-template-columns: repeat(4, auto);
+}
+
+@media (max-aspect-ratio: 4/5) {
+  ul.people {
+    grid-template-columns: repeat(3, auto);
+  }
+}

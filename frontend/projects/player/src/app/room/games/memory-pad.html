@@ -1,0 +1,25 @@
+@let t = i18n.text();
+<p class="lead">
+  {{ t.games.memory.name }} · <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
+</p>
+@if (game().phase === 'reveal') {
+  <p class="secret">{{ t.points(entry().points) }}</p>
+} @else if (yourTurn()) {
+  <h1 class="headline">{{ t.yourTurn }} {{ t.flipTwo }}</h1>
+} @else if (game().turn; as turn) {
+  <h1 class="headline">{{ t.turnOf }} <mv-player [playerId]="turn" /></h1>
+}
+<mv-memory-board
+  [cards]="game().cards"
+  [active]="yourTurn() && game().phase === 'playing'"
+  (flip)="flip($event)"
+/>
+<ul class="stack">
+  @for (item of game().pairs; track item.playerId) {
+    <li class="play">
+      <mv-player [playerId]="item.playerId" />
+      <span>{{ t.pairs(item.pairs) }}</span>
+      <strong>+{{ item.points }}</strong>
+    </li>
+  }
+</ul>

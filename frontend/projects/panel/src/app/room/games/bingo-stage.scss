@@ -1,0 +1,99 @@
+:host {
+  --muvuki-ball-size: calc(var(--shy-responsive-unit) * 70);
+
+  display: contents;
+}
+
+.draw {
+  display: grid;
+  row-gap: calc(var(--shy-responsive-unit) * 10);
+  justify-items: center;
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: repeat(16, calc(var(--shy-responsive-unit) * 22));
+  grid-auto-rows: calc(var(--shy-responsive-unit) * 18);
+  row-gap: calc(var(--shy-responsive-unit) * 3);
+  column-gap: calc(var(--shy-responsive-unit) * 3);
+  align-items: center;
+  font-size: calc(var(--shy-responsive-unit) * 10);
+  text-align: center;
+}
+
+.chart strong {
+  font-size: calc(var(--shy-responsive-unit) * 15);
+}
+
+.chart span {
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
+  background-color: var(--shy-neutral-900);
+  color: var(--shy-color-text-muted);
+  line-height: calc(var(--shy-responsive-unit) * 18);
+}
+
+.chart .on {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.winners {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(var(--shy-responsive-unit) * 130);
+  column-gap: calc(var(--shy-responsive-unit) * 16);
+  justify-content: center;
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  font-size: calc(var(--shy-responsive-unit) * 12);
+  list-style-type: none;
+}
+
+.winners p {
+  margin-top: 0;
+  margin-bottom: calc(var(--shy-responsive-unit) * 4);
+  text-align: center;
+}
+
+.winners p strong {
+  margin-right: calc(var(--shy-responsive-unit) * 4);
+}
+
+.seats {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 9);
+
+  display: grid;
+  grid-template-columns: repeat(4, calc(var(--shy-responsive-unit) * 118));
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+  justify-content: center;
+  margin-top: calc(var(--shy-responsive-unit) * 8);
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  font-size: calc(var(--shy-responsive-unit) * 8);
+  list-style-type: none;
+}
+
+.seats li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: start;
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+}
+
+.near strong {
+  color: var(--muvuki-accent-400);
+}
