@@ -73,6 +73,14 @@
           </small>
         </span>
       </p>
+      @if (own.favorites.length) {
+        <h3>{{ t.profileFavorites }}</h3>
+        <ul class="favorites" data-testid="favorites">
+          @for (game of own.favorites; track game) {
+            <li><mv-game-icon [game]="game" /> {{ t.games[game].name }}</li>
+          }
+        </ul>
+      }
       <p class="lead">{{ t.profileHint }}</p>
       @if (isLinkOpen()) {
         <svg class="qr" [attr.viewBox]="qr().viewBox" role="img" [attr.aria-label]="t.qrCode">

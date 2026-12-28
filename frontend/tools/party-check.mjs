@@ -472,12 +472,12 @@ try {
     // Times: o dono liga, cada um escolhe o seu, e as cores aparecem nas duas telas
     const teams = `[...document.querySelectorAll('.switch')].find((item) => item.textContent.includes(${JSON.stringify(t.options.teams)}))`;
     await device.evaluate(`${teams}.click()`);
-    await device.waitFor(`document.querySelectorAll('.team mv-player').length === ${PLAYERS}`);
+    await device.waitFor(`document.querySelectorAll('.teams mv-player').length === ${PLAYERS}`);
     await device.evaluate(
-      `[...document.querySelectorAll('.game.team')].find((item) => item.getAttribute('aria-pressed') === 'false').click()`,
+      `[...document.querySelectorAll('.teams .option')].find((item) => item.getAttribute('aria-pressed') === 'false').click()`,
     );
     await device.waitFor(
-      `document.querySelectorAll('.game.team')[1].querySelectorAll('mv-player').length === ${PLAYERS / 2 + 1}`,
+      `document.querySelectorAll('.teams .option')[1].querySelectorAll('mv-player').length === ${PLAYERS / 2 + 1}`,
     );
     await panel.waitFor(`document.querySelectorAll('.chip.team').length >= ${PLAYERS}`);
     await stage('lobby');

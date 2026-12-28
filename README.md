@@ -207,7 +207,7 @@ Com uma sala aberta, o painel e os aparelhos não apagam a tela, e o painel tamb
 - **Guia:** antes do jogo, o painel e os aparelhos mostram três passos ilustrados (`client/src/guide-art.ts`). Começa quando todos tocam em "Entendi!", quando o dono começa ou em 90 s. O dono pode desligar.
 - **Sala sem painel:** em `/play/`, qualquer pessoa cria a sala e convida pelo link ou pelo QR Code. Sem uma tela na sala (`hasScreen`), cada aparelho mostra também o que ficaria no painel. Os tabuleiros são os mesmos do painel (`client/src/boards`), com `compact` nas telas pequenas. Um painel pode entrar depois, com o código da sala.
 - **Votação:** os jogos com voto ficam fixos no painel, com o avatar de quem votou. Os outros passam nos lugares que sobram.
-- **Escolha do jogo:** o salão filtra por categoria (`TAGS_OF`) e por número de jogadores, e a busca aceita os nomes em português, inglês e espanhol ao mesmo tempo, com ou sem acento.
+- **Escolha do jogo:** o salão filtra por favoritos, pelo que dá para jogar agora, pelo que ainda não foi jogado na festa, por categoria (`TAGS_OF`) e por número de jogadores. A busca (`client/src/game-search.ts`) aceita os nomes em português, inglês e espanhol ao mesmo tempo, com ou sem acento, outros nomes conhecidos de cada jogo e pequenos erros de digitação.
 - **Faixa do topo:** no aparelho, código, pessoas, votação, idioma e chat ficam à vista durante a rolagem (`top-bar.ts`). A coroa marca o dono.
 - **Chat:** as últimas 40 mensagens ficam na sala, para quem chega depois. O painel mostra as novas por alguns segundos, também durante as partidas, e cada aparelho dá um aviso curto que não recebe toques. O dono pode desligar.
 - **Robôs:** o dono completa a sala com robôs fáceis, médios ou difíceis. Cada jogo diz o que eles fazem em `robotMove`, e `humansOnly` (`GAMES`) marca os jogos de conversa, que eles não jogam.
@@ -290,7 +290,7 @@ Português, inglês e espanhol. O idioma é da sala: o dono troca no salão, pel
 - `/panel/`: painel. O endereço antigo, `/tv/`, redireciona para ele.
 - `/play/` e `/play/<código>`: aparelho de quem joga.
 - `/play/rooms`: salas abertas, que a página busca em `/api/rooms`.
-- `/play/ranking`: ranking (`/api/ranking`) e perfil do aparelho (`/api/profile/own` e `/api/profile/delete`, com a chave no corpo).
+- `/play/ranking`: ranking (`/api/ranking`) e perfil do aparelho (`/api/profile/own` e `/api/profile/delete`, com a chave no corpo). Os jogos favoritos também são do perfil: a estrela do salão vai pela conexão da sala, sem mandar a chave de novo.
 - Só `muvuki.party` pode aparecer nas buscas: qualquer outro endereço, o painel e as salas respondem com `X-Robots-Tag: noindex`.
 
 ## Desenvolvimento

@@ -124,6 +124,7 @@ export const es: Messages = {
   startNow: 'Empezar sin esperar',
   remove: 'Quitar',
   leaveRoom: 'Salir de la sala',
+  leaveSure: 'Toca otra vez para salir',
   games: {
     random: { name: 'Juego al Azar', description: 'Muvuki sortea un juego para ustedes.' },
     tournament: {
@@ -348,7 +349,7 @@ export const es: Messages = {
   tournamentProgress: (game: number, games: number) => `Torneo · juego ${game} de ${games}`,
   doublePoints: 'vale el doble',
   redraw: 'Sortear otros juegos',
-  gameCount: (count: number) => `${count} juegos`,
+  gameCount: (count: number) => plural(count, 'juego', 'juegos'),
   lineupSize: 'Cantidad de juegos',
   tournamentScores: 'Marcador del torneo',
   tournamentOver: '¡Fin del torneo!',
@@ -638,6 +639,17 @@ export const es: Messages = {
   all: 'Todos',
   fitsNow: 'Se puede jugar ahora',
   noGames: 'Ningún juego con esos filtros.',
+  clearSearch: 'Borrar búsqueda',
+  favorites: 'Favoritos',
+  favorite: (game) => `Favorito: ${game}`,
+  favoritesHint: 'Toca la estrella de un juego para guardarlo aquí.',
+  freshGames: 'Aún sin jugar',
+  order: 'Orden',
+  orders: { suggested: 'Sugerido', name: 'De la A a la Z' },
+  seeGames: (count) => `Ver ${plural(count, 'juego', 'juegos')}`,
+  hiddenByFilters: (count) =>
+    `${plural(count, 'juego coincide', 'juegos coinciden')} con la búsqueda, pero los filtros los ocultan.`,
+  searchAll: 'Buscar en todos los juegos',
   watching: 'Estás mirando',
   spectating: 'Mira a los que siguen jugando',
   hideReactions: 'Ocultar las reacciones en este dispositivo',
@@ -689,6 +701,7 @@ export const es: Messages = {
   rankingPlace: (position, points) => `${position}.º lugar, con ${points} puntos`,
   rankingNone: 'Todavía sin puntos en este período',
   profileTitle: 'Tu perfil',
+  profileFavorites: 'Juegos favoritos',
   profileHint:
     'No tiene contraseña: el perfil vive en este navegador. Guarda su enlace para usarlo en otro dispositivo o recuperarlo si borras los datos.',
   profileMove: 'Mostrar el enlace del perfil',

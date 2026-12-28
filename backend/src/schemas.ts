@@ -223,6 +223,11 @@ const message = z.discriminatedUnion('type', [
   z.object({ type: z.literal('player.leave') }),
   z.object({ type: z.literal('vote'), choice: z.enum([...SPECIAL_VOTES, ...GAME_IDS]) }),
   z.object({
+    type: z.literal('favorite'),
+    gameId: z.enum(GAME_IDS),
+    isFavorite: z.boolean(),
+  }),
+  z.object({
     type: z.literal('ready'),
     ready: z.boolean(),
     again: z.boolean().optional(),

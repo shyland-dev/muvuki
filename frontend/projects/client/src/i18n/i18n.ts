@@ -1,12 +1,6 @@
 import { Injectable, computed, effect, inject, linkedSignal } from '@angular/core';
-import {
-  INKS,
-  LANGUAGES,
-  TAGS_OF,
-  type GameId,
-  type Language,
-  type Localized,
-} from '@muvuki/shared';
+import { INKS, LANGUAGES, type Language, type Localized } from '@muvuki/shared';
+import { createGameSearch } from '../game-search';
 import { RoomSocket } from '../room-socket';
 import { en } from './en';
 import { es } from './es';
@@ -22,19 +16,7 @@ export const LANGUAGE_NAMES: Localized<string> = {
   es: 'Español',
 };
 
-const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-
-/** Busca em todos os idiomas ao mesmo tempo, sem acentos. 2: o nome bate. 1: a descrição ou a categoria. 0: nada. */
-export function matchGame(id: GameId, search: string): 0 | 1 | 2 {
-  const words = plain(search).split(/\s+/);
-  const has = (text: string) => words.every((word) => plain(text).includes(word));
-  const messages = Object.values(MESSAGES);
-  if (messages.some(({ games }) => has(games[id].name))) return 2;
-  const about = messages.map(({ games, tags }) =>
-    [games[id].name, games[id].description, ...TAGS_OF[id].map((tag) => tags[tag])].join(' '),
-  );
-  return about.some(has) ? 1 : 0;
-}
+export const searchGames = createGameSearch(Object.values(MESSAGES));
 
 /** Último idioma usado neste aparelho ou, na primeira visita, o do navegador. */
 export function savedLanguage(): Language {

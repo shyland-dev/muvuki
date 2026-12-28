@@ -149,6 +149,7 @@ export const pt = {
   startNow: 'Começar sem esperar',
   remove: 'Remover',
   leaveRoom: 'Sair da sala',
+  leaveSure: 'Toque de novo para sair',
   games: {
     random: { name: 'Jogo Aleatório', description: 'O Muvuki sorteia um jogo para vocês.' },
     tournament: {
@@ -350,7 +351,7 @@ export const pt = {
   tournamentProgress: (game: number, games: number) => `Torneio · jogo ${game} de ${games}`,
   doublePoints: 'vale o dobro',
   redraw: 'Sortear outros jogos',
-  gameCount: (count: number) => `${count} jogos`,
+  gameCount: (count: number) => plural(count, 'jogo', 'jogos'),
   lineupSize: 'Quantidade de jogos',
   tournamentScores: 'Placar do torneio',
   tournamentOver: 'Fim do torneio!',
@@ -652,6 +653,17 @@ export const pt = {
   all: 'Todos',
   fitsNow: 'Dá para jogar agora',
   noGames: 'Nenhum jogo com esses filtros.',
+  clearSearch: 'Limpar busca',
+  favorites: 'Favoritos',
+  favorite: (game: string) => `Favorito: ${game}`,
+  favoritesHint: 'Toque na estrela de um jogo para guardar ele aqui.',
+  freshGames: 'Ainda não jogados',
+  order: 'Ordem',
+  orders: { suggested: 'Sugerida', name: 'A a Z' },
+  seeGames: (count: number) => `Ver ${plural(count, 'jogo', 'jogos')}`,
+  hiddenByFilters: (count: number) =>
+    `${plural(count, 'jogo bate', 'jogos batem')} com a busca, mas os filtros escondem.`,
+  searchAll: 'Buscar em todos os jogos',
   watching: 'Você está assistindo',
   spectating: 'Acompanhe quem ainda joga',
   hideReactions: 'Esconder as reações neste aparelho',
@@ -703,6 +715,7 @@ export const pt = {
   rankingPlace: (position: number, points: number) => `${position}º lugar, com ${points} pontos`,
   rankingNone: 'Ainda sem pontos neste período',
   profileTitle: 'Seu perfil',
+  profileFavorites: 'Jogos favoritos',
   profileHint:
     'Não tem senha: o perfil mora neste navegador. Guarde o link dele para usar em outro aparelho ou recuperar se limpar os dados.',
   profileMove: 'Mostrar o link do perfil',

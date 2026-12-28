@@ -1,5 +1,5 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
-import { LIMITS } from '@muvuki/shared';
+import { LIMITS, type GameId } from '@muvuki/shared';
 import { addStroke } from './drawing';
 import type {
   ChatMessage,
@@ -77,6 +77,8 @@ export class RoomSocket {
     readonly { readonly id: number; readonly playerId: string; readonly reaction: Reaction }[]
   >([]);
   private reactionCount = 0;
+  /** Do perfil, em qualquer aparelho dele. Nulo para quem joga sem perfil. */
+  readonly favorites = signal<readonly GameId[] | null>(null);
   readonly chat = signal<readonly ChatMessage[]>([]);
   /** As que acabaram de chegar, para o painel e o aviso do aparelho mostrarem por um instante. */
   readonly recentChat = signal<readonly ChatMessage[]>([]);
@@ -172,6 +174,17 @@ export class RoomSocket {
     this.socket.send(JSON.stringify(message));
   }
 
+  toggleFavorite(gameId: GameId): void {
+    const favorites = this.favorites();
+    if (!favorites) return;
+    const isFavorite = !favorites.includes(gameId);
+    // A estrela muda na hora; a resposta do servidor confirma ou desfaz.
+    this.favorites.set(
+      isFavorite ? [...favorites, gameId] : favorites.filter((id) => id !== gameId),
+    );
+    this.send({ type: 'favorite', gameId, isFavorite });
+  }
+
   act(action: GameAction): void {
     this.send({ type: 'game.action', action });
   }
@@ -243,6 +256,7 @@ export class RoomSocket {
         this.retries = 0;
         if (!this.watched) this.store({ code: message.code, token: message.token });
         this.chat.set([]);
+        this.favorites.set(null);
         this.reloadIfOutdated(message.version);
         break;
       case 'state':
@@ -270,6 +284,9 @@ export class RoomSocket {
         );
         break;
       }
+      case 'favorites':
+        this.favorites.set(message.gameIds);
+        break;
       case 'chats':
         this.chat.set(message.messages);
         break;
