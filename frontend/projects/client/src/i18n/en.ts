@@ -123,6 +123,7 @@ export const en: Messages = {
   startNow: 'Start without waiting',
   remove: 'Remove',
   leaveRoom: 'Leave room',
+  leaveSure: 'Tap again to leave',
   games: {
     random: { name: 'Random Game', description: 'Muvuki picks a game for you.' },
     tournament: {
@@ -320,7 +321,7 @@ export const en: Messages = {
   tournamentProgress: (game: number, games: number) => `Tournament · game ${game} of ${games}`,
   doublePoints: 'counts double',
   redraw: 'Draw other games',
-  gameCount: (count: number) => `${count} games`,
+  gameCount: (count: number) => plural(count, 'game', 'games'),
   lineupSize: 'Number of games',
   tournamentScores: 'Tournament scores',
   tournamentOver: 'The tournament is over!',
@@ -610,6 +611,17 @@ export const en: Messages = {
   all: 'All',
   fitsNow: 'Playable now',
   noGames: 'No games match these filters.',
+  clearSearch: 'Clear search',
+  favorites: 'Favorites',
+  favorite: (game) => `Favorite: ${game}`,
+  favoritesHint: 'Tap the star on a game to keep it here.',
+  freshGames: 'Not played yet',
+  order: 'Order',
+  orders: { suggested: 'Suggested', name: 'A to Z' },
+  seeGames: (count) => `See ${plural(count, 'game', 'games')}`,
+  hiddenByFilters: (count) =>
+    `${plural(count, 'game matches', 'games match')} your search, but the filters hide them.`,
+  searchAll: 'Search every game',
   watching: 'You are watching',
   spectating: 'Watch the others play',
   hideReactions: 'Hide reactions on this device',
@@ -662,6 +674,7 @@ export const en: Messages = {
   rankingPlace: (position, points) => `#${position}, with ${points} points`,
   rankingNone: 'No points in this period yet',
   profileTitle: 'Your profile',
+  profileFavorites: 'Favorite games',
   profileHint:
     'There is no password: the profile lives in this browser. Keep its link to use it on another device, or to get it back if you clear your data.',
   profileMove: 'Show the profile link',
