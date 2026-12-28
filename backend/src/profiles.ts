@@ -3,9 +3,11 @@ import { chmodSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import {
   CODE_ALPHABET,
+  GAMES,
   RANKING,
   RANKING_PERIODS,
   type Avatar,
+  type GameId,
   type OwnProfile,
   type RankingEntry,
   type RankingPeriod,
@@ -82,6 +84,11 @@ export class Profiles {
         wins INTEGER NOT NULL,
         matches INTEGER NOT NULL,
         PRIMARY KEY (profile_id, day)
+      ) STRICT, WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS favorites (
+        profile_id INTEGER NOT NULL REFERENCES profiles (id) ON DELETE CASCADE,
+        game TEXT NOT NULL,
+        PRIMARY KEY (profile_id, game)
       ) STRICT, WITHOUT ROWID;
     `);
     this.prune();
@@ -189,7 +196,27 @@ export class Profiles {
     const ranking = Object.fromEntries(
       RANKING_PERIODS.map((period) => [period, entryOf(period)]),
     ) as OwnProfile['ranking'];
-    return { name, tag, avatar, ranking };
+    return { name, tag, avatar, ranking, favorites: this.favorites(id) };
+  }
+
+  /** Na ordem do catálogo. Um jogo que saiu dele fica de fora. */
+  favorites(profileId: number): readonly GameId[] {
+    const rows = this.db
+      .prepare('SELECT game FROM favorites WHERE profile_id = ?')
+      .all(profileId) as unknown as readonly { readonly game: string }[];
+    const saved = new Set(rows.map(({ game }) => game));
+    return GAMES.filter(({ id }) => saved.has(id)).map(({ id }) => id);
+  }
+
+  setFavorite(profileId: number, game: GameId, isFavorite: boolean): void {
+    this.db
+      .prepare(
+        // O perfil pode ter sido apagado com a pessoa ainda na sala.
+        isFavorite
+          ? 'INSERT OR IGNORE INTO favorites (profile_id, game) SELECT id, ? FROM profiles WHERE id = ?'
+          : 'DELETE FROM favorites WHERE game = ? AND profile_id = ?',
+      )
+      .run(game, profileId);
   }
 
   /** Apaga o perfil e os pontos dele. */

@@ -125,6 +125,26 @@
   column-gap: calc(var(--shy-responsive-unit) * 5);
 }
 
+.favorites {
+  --muvuki-icon-size: calc(var(--shy-responsive-unit) * 16);
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+  list-style-type: none;
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: calc(var(--shy-responsive-unit) * 4);
+  }
+}
+
 .qr {
   justify-self: center;
   width: calc(var(--shy-responsive-unit) * 90);

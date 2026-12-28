@@ -3,6 +3,38 @@
 // Versão nova: some uma entrada no topo e rode `npm run build:changelog -w frontend`.
 export const CHANGELOG = [
   {
+    version: 'v0.51',
+    date: '2026-12-28',
+    title: ['Jogos favoritos', 'Favorite games', 'Juegos favoritos'],
+    changes: [
+      [
+        'Toque na estrela de um jogo para guardá-lo nos favoritos. Eles ficam no seu perfil e aparecem em qualquer sala.',
+        'Tap the star on a game to add it to your favorites. They stay in your profile and show up in any room.',
+        'Toca la estrella de un juego para guardarlo en favoritos. Se quedan en tu perfil y aparecen en cualquier sala.',
+      ],
+      [
+        'A busca acompanha a rolagem, perdoa erros de digitação e conhece outros nomes dos jogos.',
+        'The search bar follows you as you scroll, forgives typos and knows other names for the games.',
+        'La búsqueda te sigue al desplazarte, perdona errores al escribir y conoce otros nombres de los juegos.',
+      ],
+      [
+        'Filtros rápidos à vista: favoritos, dá para jogar agora e ainda não jogados. A lista também pode ficar de A a Z.',
+        'Quick filters in view: favorites, playable now and not played yet. The list can also go from A to Z.',
+        'Filtros rápidos a la vista: favoritos, se puede jugar ahora y aún sin jugar. La lista también puede ir de la A a la Z.',
+      ],
+      [
+        'Guia, partida e placar começam sempre no topo da tela, e o salão volta para onde você estava na lista.',
+        'Guides, matches and scoreboards always start at the top of the screen, and the lobby returns to where you were in the list.',
+        'La guía, la partida y el marcador empiezan siempre arriba, y la sala vuelve a donde estabas en la lista.',
+      ],
+      [
+        'Cabeçalho do salão alinhado e botão de sair da sala em vermelho, com um segundo toque para confirmar.',
+        'A tidier lobby header and a red leave button that asks for a second tap.',
+        'Cabecera de la sala alineada y botón de salir en rojo, con un segundo toque para confirmar.',
+      ],
+    ],
+  },
+  {
     version: 'v0.50',
     date: '2026-12-28',
     title: ['Todo mundo acompanha', 'Everyone can follow', 'Todos siguen la partida'],

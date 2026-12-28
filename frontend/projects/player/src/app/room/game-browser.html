@@ -1,0 +1,214 @@
+@let t = i18n.text();
+<h1 class="headline">
+  {{ t.voteTitle }}
+  <span class="votes" role="status">{{ t.gameCount(games().length) }}</span>
+</h1>
+<!-- A busca acompanha a rolagem até o fim da lista. -->
+<section class="browser" #browser>
+  <div class="tools">
+    <div class="field">
+      <input
+        shyInput
+        type="search"
+        autocomplete="off"
+        enterkeyhint="search"
+        [attr.aria-label]="t.searchGames"
+        [placeholder]="t.searchGames"
+        [ngModel]="search()"
+        (ngModelChange)="find($event)"
+        (keydown.enter)="$any($event.target).blur()"
+      />
+      @if (search()) {
+        <button
+          type="button"
+          class="clear"
+          data-testid="clear-search"
+          [attr.aria-label]="t.clearSearch"
+          (click)="find('')"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      }
+    </div>
+    <button
+      type="button"
+      class="toggle"
+      data-testid="filters"
+      [attr.aria-expanded]="isFiltersOpen()"
+      (click)="toggleFilters()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4" /></svg>
+      {{ t.filters }}
+      @if (filters.panelCount(); as count) {
+        <span class="badge">{{ count }}</span>
+      }
+    </button>
+    <!-- Os filtros voltam sozinhos de outra visita: precisam estar à vista, e sair com um toque. -->
+    <div class="chips quick" role="group" [attr.aria-label]="t.filters">
+      @if (filters.count()) {
+        <button
+          type="button"
+          class="active"
+          data-testid="clear-filters"
+          [attr.aria-label]="t.clearFilters"
+          (click)="clearFilters()"
+        >
+          <span aria-hidden="true">✕</span>
+        </button>
+      }
+      @for (item of quick(); track item.filter) {
+        <button
+          type="button"
+          [attr.aria-pressed]="item.isActive"
+          (click)="toggleQuick(item.filter)"
+        >
+          {{ quickName(item.filter) }} <span class="amount">{{ item.count }}</span>
+        </button>
+      }
+      @for (tag of filters.tags(); track tag) {
+        <button type="button" class="active" (click)="toggleTag(tag)">
+          {{ t.tags[tag] }} <span aria-hidden="true">✕</span>
+        </button>
+      }
+      @if (filters.size() !== 'all') {
+        <button type="button" class="active" (click)="setSize('all')">
+          {{ sizeName(filters.size()) }} <span aria-hidden="true">✕</span>
+        </button>
+      }
+    </div>
+  </div>
+  @if (isFiltersOpen()) {
+    <div class="filters">
+      <strong id="filter-tag">{{ t.filterTag }}</strong>
+      <div class="chips" role="group" aria-labelledby="filter-tag">
+        @for (item of tags(); track item.tag) {
+          <button
+            type="button"
+            [disabled]="!item.count && !item.isActive"
+            [attr.aria-pressed]="item.isActive"
+            (click)="toggleTag(item.tag)"
+          >
+            {{ t.tags[item.tag] }} <span class="amount">{{ item.count }}</span>
+          </button>
+        }
+      </div>
+      <strong id="filter-size">{{ t.filterPlayers }}</strong>
+      <div class="chips" role="group" aria-labelledby="filter-size">
+        @for (item of sizes(); track item.size) {
+          <button
+            type="button"
+            [disabled]="!item.count && !item.isActive"
+            [attr.aria-pressed]="item.isActive"
+            (click)="setSize(item.size)"
+          >
+            {{ sizeName(item.size) }} <span class="amount">{{ item.count }}</span>
+          </button>
+        }
+      </div>
+      <strong id="filter-order">{{ t.order }}</strong>
+      <div class="chips" role="group" aria-labelledby="filter-order">
+        @for (order of orders; track order) {
+          <button
+            type="button"
+            [attr.aria-pressed]="filters.order() === order"
+            (click)="setOrder(order)"
+          >
+            {{ t.orders[order] }}
+          </button>
+        }
+      </div>
+      <button shyButton type="button" variant="outline" block (click)="toggleFilters()">
+        {{ t.seeGames(games().length) }}
+      </button>
+    </div>
+  }
+  @if (!search().trim()) {
+    <div class="specials">
+      @for (choice of specials(); track choice.id) {
+        <button
+          type="button"
+          class="game special"
+          [disabled]="choice.missing > 0"
+          [attr.aria-pressed]="you().vote === choice.id"
+          (click)="vote(choice.id)"
+        >
+          <mv-special-icon [kind]="choice.id" />
+          <span class="votes">{{ choice.votes }}</span>
+          <strong class="text">{{ t.games[choice.id].name }}</strong>
+          <span class="lead text">
+            {{ choice.missing ? t.missingPlayers(choice.missing) : t.games[choice.id].description }}
+          </span>
+        </button>
+      }
+    </div>
+  }
+  <div class="catalog">
+    @for (game of games(); track game.id) {
+      <div class="card">
+        <button
+          type="button"
+          class="game playable"
+          [disabled]="!game.now"
+          [attr.aria-pressed]="you().vote === game.id"
+          (click)="vote(game.id)"
+        >
+          <mv-game-icon [game]="game.id" />
+          <span class="votes">{{ game.votes || '' }}</span>
+          <strong class="text">{{ t.games[game.id].name }}</strong>
+          <span class="lead text">
+            {{
+              game.missing
+                ? t.missingPlayers(game.missing)
+                : game.questions
+                  ? t.houseNeeds(game.questions)
+                  : t.games[game.id].description
+            }}
+          </span>
+          <span class="needs text">
+            {{ game.minPlayers === 1 ? t.solo : t.minPlayers(game.minPlayers) }}
+          </span>
+        </button>
+        @if (socket.favorites()) {
+          <button
+            type="button"
+            class="star"
+            [attr.aria-label]="t.favorite(t.games[game.id].name)"
+            [attr.aria-pressed]="game.favorites"
+            (click)="socket.toggleFavorite(game.id)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.600l6.300-.8z"
+              />
+            </svg>
+          </button>
+        }
+      </div>
+    } @empty {
+      <div class="none">
+        @if (hidden(); as count) {
+          <p class="lead">{{ t.hiddenByFilters(count) }}</p>
+          <button shyButton type="button" variant="outline" (click)="clearFilters()">
+            {{ t.searchAll }}
+          </button>
+        } @else if (search().trim()) {
+          <p class="lead">{{ t.noGames }}</p>
+          <button shyButton type="button" variant="outline" (click)="find('')">
+            {{ t.clearSearch }}
+          </button>
+        } @else {
+          <p class="lead">
+            {{
+              filters.quick().includes('favorites') && !socket.favorites()?.length
+                ? t.favoritesHint
+                : t.noGames
+            }}
+          </p>
+          <button shyButton type="button" variant="outline" (click)="clearFilters()">
+            {{ t.clearFilters }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+</section>

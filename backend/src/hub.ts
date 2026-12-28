@@ -7,6 +7,7 @@ import {
   type ClientMessage,
   type CloseReason,
   type ErrorCode,
+  type GameId,
   type Language,
   type RoomAccess,
   type RoomListing,
@@ -94,6 +95,10 @@ export class Hub {
   handle(peer: Peer, ip: string, message: ClientMessage): ErrorCode | null {
     const current = this.membership.get(peer);
     if (current) {
+      if (message.type === 'favorite') {
+        this.setFavorite(peer, current, message.gameId, message.isFavorite);
+        return null;
+      }
       const error =
         message.type === 'host.access'
           ? this.mayList(message.access, message.password, ip, current)
@@ -227,8 +232,32 @@ export class Hub {
   ): ErrorCode | null {
     if (!room) return 'room_not_found';
     const error = join(room);
-    if (!error) this.membership.set(peer, room);
-    return error;
+    if (error) return error;
+    this.membership.set(peer, room);
+    this.sendFavorites(peer, room);
+    return null;
+  }
+
+  private setFavorite(peer: Peer, room: Room, gameId: GameId, isFavorite: boolean): void {
+    const profile = room.profileOf(peer);
+    if (!profile) return;
+    try {
+      this.profiles.setFavorite(profile.id, gameId, isFavorite);
+    } catch (error) {
+      console.error('Could not save the favorite:', error);
+    }
+    // Vai sempre a lista do banco: se não gravou, a estrela volta ao que era.
+    this.sendFavorites(peer, room);
+  }
+
+  private sendFavorites(peer: Peer, room: Room): void {
+    const profile = room.profileOf(peer);
+    if (!profile) return;
+    try {
+      peer.send({ type: 'favorites', gameIds: this.profiles.favorites(profile.id) });
+    } catch (error) {
+      console.error('Could not read the favorites:', error);
+    }
   }
 
   private create(ip: string, language: Language): Room | ErrorCode {

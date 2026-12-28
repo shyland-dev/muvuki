@@ -186,17 +186,60 @@ async function playRoom(index) {
         );
       const games = (count) =>
         page.waitFor(`document.querySelectorAll('.catalog .game').length === ${count}`);
-      await page.evaluate(`document.querySelector('details.filters summary').click()`);
+      const openFilters = () =>
+        page.evaluate(`document.querySelector('[data-testid="filters"]').click()`);
+      const clearFilters = () =>
+        page.evaluate(`document.querySelector('[data-testid="clear-filters"]').click()`);
+      await openFilters();
       await press(t.tags.coop);
       await press(t.solo);
       await games(matches);
       await check('lobby-filtered');
+      await page.evaluate(`scrollTo(0, document.body.scrollHeight)`);
+      await check('lobby-end');
       await page.evaluate('window.lastRoom = null');
       await page.send('Page.reload');
       await page.waitFor('!!window.lastRoom');
       await games(matches);
-      await page.evaluate(`document.querySelector('details.filters summary').click()`);
-      await press(t.clearFilters);
+      await clearFilters();
+      await games(GAMES.length);
+
+      // Favoritos: a estrela fica no perfil e volta depois de recarregar a página.
+      const stars = `document.querySelectorAll('.star[aria-pressed="true"]').length`;
+      await page.evaluate(`document.querySelectorAll('.star')[3].click()`);
+      await page.evaluate(`document.querySelectorAll('.star')[5].click()`);
+      await page.waitFor(`${stars} === 2`);
+      await press(t.favorites);
+      await games(2);
+      await check('lobby-favorites');
+      await page.evaluate('window.lastRoom = null');
+      await page.send('Page.reload');
+      await page.waitFor('!!window.lastRoom');
+      await games(2);
+      await clearFilters();
+      await games(GAMES.length);
+
+      // No meio da lista, a busca continua à vista e volta para o primeiro resultado.
+      await page.evaluate(`scrollTo(0, document.body.scrollHeight / 2)`);
+      await page.waitFor('scrollY > 500');
+      const isInView = `(() => {
+        const bar = document.querySelector('app-top-bar').getBoundingClientRect();
+        const tools = document.querySelector('.tools').getBoundingClientRect();
+        return Math.abs(tools.top - bar.bottom) < 2;
+      })()`;
+      // Deitado falta altura, e ela rola junto com a página.
+      if (height > width) await page.waitFor(isInView);
+      await check('lobby-scrolled');
+      await page.evaluate(`(() => {
+        const input = document.querySelector('input[type="search"]');
+        input.value = 'uno';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      })()`);
+      await page.waitFor(
+        `document.querySelector('.catalog .game strong')?.innerText === ${JSON.stringify(t.games.lastcard.name)}`,
+      );
+      await check('lobby-search');
+      await page.evaluate(`document.querySelector('[data-testid="clear-search"]').click()`);
       await games(GAMES.length);
     }
     // O som sai do aparelho do dono depois de um toque de verdade, e ele pode desligar.
@@ -236,8 +279,11 @@ async function playRoom(index) {
     for (const id of games.filter((_, position) => position % ROOMS === index)) {
       await send({ type: 'vote', choice: id });
       await page.waitFor(`window.lastRoom.leadingVote === '${id}'`);
+      // Quem estava no fim da lista começa a partida no topo.
+      await page.evaluate(`scrollTo(0, document.body.scrollHeight)`);
       await send({ type: 'host.start' });
       await page.waitFor(`window.lastRoom.phase === 'playing'`);
+      await page.waitFor('scrollY === 0');
       const deadline = Date.now() + (id === 'telephone' || id === 'shirts' ? ALBUM_MS : GAME_MS);
       let isOver = false;
       while (!isOver && Date.now() < deadline) {
@@ -262,6 +308,8 @@ async function playRoom(index) {
       }
       await send({ type: 'host.lobby' });
       await page.waitFor(`window.lastRoom.phase === 'lobby'`);
+      // De volta ao salão, a lista está onde ficou.
+      await page.waitFor('scrollY > 0');
     }
     if (index === 0) {
       await watchMatch(code, page, send);

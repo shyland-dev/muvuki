@@ -1,6 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -118,6 +120,29 @@ import { Progress } from './progress';
 import { ReactionBar } from './reaction-bar';
 import { TopBar } from './top-bar';
 import { Watch } from './watch';
+
+/** Etapas que trocam o que há para ler ou responder. As outras são lances de uma mesma tela. */
+const NEW_PAGE: ReadonlySet<string> = new Set([
+  'reveal',
+  'over',
+  'secret',
+  'clues',
+  'discussion',
+  'voting',
+  'lastChance',
+  'writing',
+  'reviewing',
+  'answering',
+  'pairing',
+  'duel',
+  'verdict',
+  'album',
+  'clue',
+  'guessing',
+  'drawing',
+  'picking',
+  'hiding',
+]);
 
 @Component({
   selector: 'app-room',
@@ -289,6 +314,7 @@ export class RoomPage {
     };
     document.addEventListener('click', onClick);
     inject(DestroyRef).onDestroy(() => document.removeEventListener('click', onClick));
+    this.followScreens();
     const router = inject(Router);
     // O código digitado pode ser outro que o do QR Code: a URL acompanha a sala em que se entrou.
     effect(() => {
@@ -300,6 +326,29 @@ export class RoomPage {
       untracked(() => {
         if (this.socket.status() === 'idle' && this.socket.session(code)) this.socket.connect();
       });
+    });
+  }
+
+  /** Cada tela nova começa do topo. No salão, a pessoa volta para onde estava na lista. */
+  private followScreens(): void {
+    const injector = inject(Injector);
+    const screen = computed(() => {
+      const room = this.socket.room();
+      const game = room?.game;
+      if (!room || !game) return room?.phase ?? null;
+      const step = NEW_PAGE.has(game.phase) ? game.phase : '';
+      return [game.id, 'round' in game ? game.round : '', step].join(' ');
+    });
+    let shown = untracked(screen);
+    let lobbyTop = 0;
+    effect(() => {
+      const next = screen();
+      if (next === shown) return;
+      // Aqui a página ainda mostra a tela anterior.
+      if (shown === 'lobby') lobbyTop = next ? scrollY : 0;
+      shown = next;
+      const top = next === 'lobby' ? lobbyTop : 0;
+      afterNextRender(() => scrollTo({ top, behavior: 'instant' }), { injector });
     });
   }
 

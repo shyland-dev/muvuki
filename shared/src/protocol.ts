@@ -84,6 +84,7 @@ export interface OwnProfile {
   readonly tag: string;
   readonly avatar: Avatar;
   readonly ranking: Readonly<Record<RankingPeriod, RankingEntry | null>>;
+  readonly favorites: readonly GameId[];
 }
 
 /** Vaga guardada para quem caiu ou bloqueou o aparelho. */
@@ -900,6 +901,8 @@ export type ClientMessage =
   | { readonly type: 'screen.light'; readonly reason: LightReason | null }
   | { readonly type: 'player.leave' }
   | { readonly type: 'vote'; readonly choice: Vote }
+  /** Guarda ou tira um jogo dos favoritos do perfil. */
+  | { readonly type: 'favorite'; readonly gameId: GameId; readonly isFavorite: boolean }
   /**
    * `again`: no placar, o voto para jogar o mesmo jogo de novo. Sem ele, vale o anterior.
    * Na revelação de uma rodada, todos prontos pulam o resto da espera.
@@ -995,6 +998,8 @@ export type ServerMessage =
     }
   /** Só para as telas, ou para os aparelhos de uma sala sem elas. Não muda o estado da sala. */
   | { readonly type: 'reaction'; readonly playerId: string; readonly reaction: Reaction }
+  /** Os favoritos de quem recebe, ao entrar ou voltar e a cada mudança. Só para quem tem perfil. */
+  | { readonly type: 'favorites'; readonly gameIds: readonly GameId[] }
   /** As últimas mensagens, ao entrar ou voltar. */
   | { readonly type: 'chats'; readonly messages: readonly ChatMessage[] }
   | { readonly type: 'chat'; readonly message: ChatMessage }

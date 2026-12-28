@@ -1,5 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Countdown, GameIcon, I18n, Logo, PlayerChip, RoomSocket } from '@muvuki/client';
+import {
+  ConfirmTap,
+  Countdown,
+  GameIcon,
+  I18n,
+  Logo,
+  PlayerChip,
+  RoomSocket,
+} from '@muvuki/client';
 import { LIMITS, type AudienceView, type RoomView } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 import { ReactionBar } from './reaction-bar';
@@ -32,6 +40,8 @@ export class Audience {
   protected takeSeat(): void {
     this.socket.send({ type: 'audience.seat' });
   }
+
+  protected readonly confirm = new ConfirmTap();
 
   protected leave(): void {
     this.socket.send({ type: 'player.leave' });
