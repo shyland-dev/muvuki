@@ -1482,7 +1482,7 @@ test('teams: balanced when turned on, changed only in the lobby and kept in an u
   assert.deepEqual(teams(), [1, 1, 0, 1, 0]);
 });
 
-test('reactions go only to the screens, at a limited pace', () => {
+test('reactions go to the screens and to every device, at a limited pace', () => {
   const [ana, bia] = [join('Ana'), join('Bia')];
   const sent = () => screen.log.filter((message) => message.type === 'reaction');
   const states = ana.log.length;
@@ -1493,7 +1493,8 @@ test('reactions go only to the screens, at a limited pace', () => {
     { type: 'reaction', playerId: ana.room.you, reaction: 'fire' },
     { type: 'reaction', playerId: bia.room.you, reaction: 'wow' },
   ]);
-  assert.equal(ana.log.length, states);
+  assert.deepEqual(ana.log.slice(states), sent());
+  assert.deepEqual(bia.log.slice(-2), sent());
   mock.timers.tick(400);
   ana.say({ type: 'react', reaction: 'love' });
   assert.equal(sent().length, 3);

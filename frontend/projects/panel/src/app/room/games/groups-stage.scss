@@ -52,6 +52,26 @@ strong {
   color: var(--muvuki-accent-400);
 }
 
+/* Um quadro por grupo, sem dizer qual: a cor entregaria a dificuldade. */
+.found {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: start;
+  column-gap: calc(var(--shy-responsive-unit) * 2);
+}
+i {
+  width: calc(var(--shy-responsive-unit) * 7);
+  height: calc(var(--shy-responsive-unit) * 7);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 2);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 2);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 2);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 2);
+  background-color: var(--shy-neutral-700);
+}
+.done {
+  background-color: var(--muvuki-accent-400);
+}
+
 :host-context(.crowd) ul {
   --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 10);
   grid-template-columns: repeat(6, auto);

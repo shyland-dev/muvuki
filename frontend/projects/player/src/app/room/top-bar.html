@@ -70,6 +70,15 @@
       </header>
       @switch (panel) {
         @case ('people') {
+          <button
+            type="button"
+            class="option"
+            data-testid="reactions"
+            [attr.aria-pressed]="socket.showsReactions()"
+            (click)="socket.toggleReactions()"
+          >
+            {{ socket.showsReactions() ? t.hideReactions : t.showReactions }}
+          </button>
           <ul>
             @for (player of room().players; track player.id) {
               <li>

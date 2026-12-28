@@ -1,6 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { PenaltyResult } from '@muvuki/shared';
 
+/** Larguras em % do gol, que tem 60 por 38. */
+const KEEPER_WIDTH = 24;
+const BALL_WIDTH = 11;
+const BALL_HEIGHT = (BALL_WIDTH * 60) / 38;
+/** `translate` conta em % da própria bola. */
+const moveBall = (left: number, top: number) =>
+  `translate(${(left / BALL_WIDTH) * 100}%, ${(top / BALL_HEIGHT) * 100}%)`;
+
 /** O gol, com a bola e o goleiro. Com `mode`, cada canto é um botão: seis para o chute e três para o pulo. */
 @Component({
   selector: 'mv-goal',
@@ -21,7 +29,7 @@ import type { PenaltyResult } from '@muvuki/shared';
         stroke-linejoin="round"
       />
     </svg>
-    <span class="keeper" [style.left.%]="keeper().left" [style.color]="color()">
+    <span class="keeper" [style.transform]="keeper().move" [style.color]="color()">
       <svg viewBox="0 0 20 24" [style.transform]="'rotate(' + keeper().tilt + 'deg)'">
         <path
           d="M5 10L1.500 3M15 10L18.500 3"
@@ -45,8 +53,7 @@ import type { PenaltyResult } from '@muvuki/shared';
       class="ball"
       viewBox="0 0 10 10"
       [class.flying]="kick() !== null"
-      [style.left.%]="ball().left"
-      [style.top.%]="ball().top"
+      [style.transform]="ball()"
       aria-hidden="true"
     >
       <circle cx="5" cy="5" r="4.700" fill="#ffffff" stroke="#1c1220" stroke-width="0.600" />
@@ -78,9 +85,10 @@ import type { PenaltyResult } from '@muvuki/shared';
     .keeper {
       position: absolute;
       top: 27%;
+      left: 0;
       width: 24%;
       margin-left: -12%;
-      transition-property: left;
+      transition-property: transform;
       transition-duration: 450ms;
       transition-delay: 500ms;
       transition-timing-function: ease-out;
@@ -92,12 +100,14 @@ import type { PenaltyResult } from '@muvuki/shared';
     }
     .ball {
       position: absolute;
+      top: 0;
+      left: 0;
       width: 11%;
       margin-top: -5.5%;
       margin-left: -5.5%;
     }
     .flying {
-      transition-property: left, top;
+      transition-property: transform;
       transition-duration: 450ms;
       transition-delay: 500ms;
       transition-timing-function: ease-out;
@@ -157,14 +167,15 @@ export class Goal {
   protected readonly picked = computed(() => (this.mode() === 'kick' ? this.kick() : this.dive()));
   protected readonly keeper = computed(() => {
     const dive = this.dive() ?? 1;
-    return { left: [24, 50, 76][dive]!, tilt: (dive - 1) * 38 };
+    const left = [24, 50, 76][dive]!;
+    return { move: `translateX(${(left / KEEPER_WIDTH) * 100}%)`, tilt: (dive - 1) * 38 };
   });
   protected readonly ball = computed(() => {
     const kick = this.kick();
-    if (kick === null) return { left: 50, top: 88 };
+    if (kick === null) return moveBall(50, 88);
     const left = [21, 50, 79][kick % 3]!;
-    if (this.result() === 'missed') return { left, top: 3 };
-    if (this.result() === 'saved') return { left, top: 50 };
-    return { left, top: kick < 3 ? 27 : 66 };
+    if (this.result() === 'missed') return moveBall(left, 3);
+    if (this.result() === 'saved') return moveBall(left, 50);
+    return moveBall(left, kick < 3 ? 27 : 66);
   });
 }

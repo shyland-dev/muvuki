@@ -29,6 +29,7 @@ const SEEN_KEY = 'muvuki.seen';
 const HOUSE_KEY = 'muvuki.house';
 /** Quanto uma reação fica no painel, e quantas cabem ao mesmo tempo. */
 export const REACTION_MS = 3_500;
+const REACTIONS_KEY = 'muvuki.reactions';
 const REACTIONS_SHOWN = 16;
 /** Quanto uma mensagem do chat fica à vista. No aparelho é só um aviso. */
 const CHAT_MS = { screen: 9_000, player: 4_000 };
@@ -41,6 +42,14 @@ const CONNECT_TIMEOUT_MS = 8_000;
 const UPDATE_RETRY_MS = 1_500;
 /** Sem resposta nesse tempo, a rede caiu em silêncio e a conexão é refeita. */
 const RESUME_CHECK_MS = 3_000;
+
+function readShowsReactions(): boolean {
+  try {
+    return localStorage.getItem(REACTIONS_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
 
 /** Conexão com a sala. O servidor manda o estado inteiro a cada mudança; aqui só se guarda o último. */
 @Injectable({ providedIn: 'root' })
@@ -73,6 +82,8 @@ export class RoomSocket {
   readonly recentChat = signal<readonly ChatMessage[]>([]);
   /** Pessoas que este aparelho silenciou no chat, enquanto durar a sala. */
   readonly muted = signal<ReadonlySet<string>>(new Set());
+  /** Escolha deste aparelho: ver ou não as reações dos outros. */
+  readonly showsReactions = signal(readShowsReactions());
   /** Sala que esta página só assiste, sem sessão guardada. */
   watched: string | null = null;
   readonly you = computed(
@@ -200,6 +211,15 @@ export class RoomSocket {
       return session?.code === code ? session.token : undefined;
     } catch {
       return undefined;
+    }
+  }
+
+  toggleReactions(): void {
+    this.showsReactions.update((shows) => !shows);
+    try {
+      localStorage.setItem(REACTIONS_KEY, this.showsReactions() ? 'on' : 'off');
+    } catch {
+      // Armazenamento bloqueado: vale até a página fechar.
     }
   }
 

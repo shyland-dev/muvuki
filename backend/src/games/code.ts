@@ -78,6 +78,12 @@ export class CodeGame extends PuzzleGame<{ readonly solution: readonly number[] 
     return this.triesOf(playerId).length;
   }
 
+  protected override filled(_values: readonly number[], playerId: string): readonly number[] {
+    return this.triesOf(playerId).flatMap(({ exact, near }) =>
+      Array.from({ length: SLOTS }, (_, slot) => (slot < exact ? 1 : slot < exact + near ? 2 : 0)),
+    );
+  }
+
   protected override unfinished(): readonly number[] {
     return [];
   }

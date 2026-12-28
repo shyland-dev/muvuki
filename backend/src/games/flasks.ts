@@ -90,6 +90,10 @@ export class FlasksGame extends PuzzleGame<FlasksPuzzle> {
     return flasksOf(values).filter(isFlaskDone).length;
   }
 
+  protected override isPublic(): boolean {
+    return true;
+  }
+
   protected override unfinished(): readonly number[] {
     return this.puzzle.given;
   }

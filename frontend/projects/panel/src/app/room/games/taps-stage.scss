@@ -39,12 +39,14 @@
 }
 
 .track {
+  overflow-x: hidden;
+  overflow-y: hidden;
   background-color: var(--shy-neutral-800);
 }
 
 .bar {
   background-color: var(--muvuki-accent-400);
-  transition-property: width;
+  transition-property: transform;
   transition-duration: 500ms;
   transition-timing-function: linear;
 }

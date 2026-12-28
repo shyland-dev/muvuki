@@ -484,12 +484,20 @@ try {
     await device.evaluate(`${teams}.click()`);
     await panel.waitFor(`!document.querySelector('.chip.team')`);
 
-    // Reações: aparecem só no painel e somem sozinhas
+    // Reações: por todo o painel, poucas na beirada do aparelho, que pode escondê-las, e somem sozinhas
     await press('app-reaction-bar button');
     for (const bot of bots) bot.send({ type: 'react', reaction: REACTIONS[bot.index % 6] });
     await panel.waitFor(`document.querySelectorAll('mv-reactions img').length === ${PLAYERS} * 2`);
     await stage('lobby');
     await panel.waitFor(`!document.querySelector('mv-reactions div')`);
+    const edge = `document.querySelectorAll('mv-reactions.edge > div').length`;
+    for (const bot of bots) bot.send({ type: 'react', reaction: 'love' });
+    await device.waitFor(`${edge} === 4`);
+    await press('[data-testid="people"]');
+    await press('[data-testid="reactions"]');
+    await device.waitFor(`${edge} === 0`);
+    await press('[data-testid="reactions"]');
+    await press('[data-testid="close"]');
 
     // Chat: a mensagem mais longa cabe nas duas telas, e o contador some ao abrir
     for (const bot of bots.slice(0, 3)) bot.send({ type: 'chat', text: LONG_MESSAGE });
@@ -2266,6 +2274,11 @@ try {
     for (const bot of bots) bot.waits = true;
     const finishPuzzle = async (id) => {
       await device.waitFor(`!${button(t.clearAll)}`);
+      // Quem termina antes assiste aos outros no próprio aparelho.
+      await device.waitFor(
+        `!!document.querySelector('.spectate iframe')?.contentDocument?.querySelector('mv-puzzle-mini')`,
+      );
+      if (id === 'suns') await stage('suns-playing', undefined, 'suns-spectating');
       for (const bot of bots) {
         bot.waits = false;
         bot.play(bot.room.game);

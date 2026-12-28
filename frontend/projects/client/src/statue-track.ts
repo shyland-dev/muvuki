@@ -59,12 +59,13 @@ export class Doll {
       @for (runner of runners(); track runner.playerId) {
         <div class="lane">
           <div class="way">
-            <mv-player
-              mini
+            <div
+              class="runner"
               [class.caught]="runner.caught"
-              [playerId]="runner.playerId"
-              [style.left.%]="runner.at"
-            />
+              [style.transform]="'translateX(' + (runner.at - 100) + '%)'"
+            >
+              <mv-player mini [playerId]="runner.playerId" />
+            </div>
           </div>
         </div>
       }
@@ -104,15 +105,21 @@ export class Doll {
       height: 100%;
     }
 
+    /* Na ponta direita da raia, que desliza vinda da esquerda: pela direita, a página ganharia rolagem. */
     mv-player {
       position: absolute;
+      left: 100%;
       top: 0;
       bottom: 0;
       display: grid;
       /* No fim da pista não sobra largura, e o avatar encolheria. */
       width: var(--muvuki-avatar-size);
       align-items: center;
-      transition-property: left;
+    }
+
+    .runner {
+      height: 100%;
+      transition-property: transform;
       transition-duration: 110ms;
       transition-timing-function: linear;
     }
