@@ -29,6 +29,14 @@ export abstract class PuzzleGame<
   protected abstract isSolved(values: readonly number[]): boolean;
   /** Quanto já foi preenchido, para os outros acompanharem. */
   protected abstract count(values: readonly number[], playerId: string): number;
+  /** Ver o tabuleiro dos outros no meio da rodada não ajuda a resolver o próprio. */
+  protected isPublic(): boolean {
+    return false;
+  }
+  /** As casas já preenchidas, sem entregar com o quê. Nulo quando até o lugar é segredo. */
+  protected filled(_values: readonly number[], _playerId: string): readonly number[] | null {
+    return null;
+  }
   /** Um robô que ainda não terminou manda isto. */
   protected abstract unfinished(): readonly number[];
 
@@ -101,6 +109,9 @@ export abstract class PuzzleGame<
       boards: this.context.players.map((playerId) => ({
         playerId,
         count: this.count(this.placed.get(playerId) ?? [], playerId),
+        cells:
+          this.phase === 'reveal' || this.isPublic() ? (this.placed.get(playerId) ?? []) : null,
+        filled: this.filled(this.placed.get(playerId) ?? [], playerId),
         timeMs: this.timeOf(playerId),
         points: this.phase === 'reveal' ? (this.earned.get(playerId) ?? 0) : null,
       })),

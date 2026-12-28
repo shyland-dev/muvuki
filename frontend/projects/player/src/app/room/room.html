@@ -10,8 +10,8 @@
   <mv-starting-bar />
   <mv-turn-frame />
   <app-chat-notice />
+  <mv-reactions edge />
   @if (!room.hasScreen) {
-    <mv-reactions />
     @if (cheers().length) {
       <mv-confetti size="round" [colors]="cheers()" />
     }
@@ -210,6 +210,12 @@
           <app-boss-pad [game]="game" />
         } @else if (game.id === 'bomb') {
           <app-bomb-pad [game]="game" />
+        }
+        @if (game.participating && isSpectating(game, room.you ?? '', room.hasScreen)) {
+          <details class="spectate" open>
+            <summary>{{ t.spectating }}</summary>
+            <app-watch [code]="room.code" />
+          </details>
         }
         @if (error(); as error) {
           <p class="error" role="alert">{{ error }}</p>

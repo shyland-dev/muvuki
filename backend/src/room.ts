@@ -895,7 +895,11 @@ export class Room {
     const now = Date.now();
     if (now - person.reactedAt < REACTION_GAP_MS) return;
     person.reactedAt = now;
-    this.toViewers({ type: 'reaction', playerId: person.id, reaction });
+    const message = { type: 'reaction', playerId: person.id, reaction } as const;
+    this.toViewers(message);
+    // Com um painel, `toViewers` não chega aos aparelhos.
+    if (this.hasScreen)
+      for (const { peer } of [...this.players, ...this.audience]) peer?.send(message);
   }
 
   private say(person: Player | Watcher, text: string): void {

@@ -639,6 +639,9 @@ export const es: Messages = {
   fitsNow: 'Se puede jugar ahora',
   noGames: 'Ningún juego con esos filtros.',
   watching: 'Estás mirando',
+  spectating: 'Mira a los que siguen jugando',
+  hideReactions: 'Ocultar las reacciones en este dispositivo',
+  showReactions: 'Mostrar las reacciones en este dispositivo',
   tags: {
     party: 'Fiesta',
     casual: 'Casuales',

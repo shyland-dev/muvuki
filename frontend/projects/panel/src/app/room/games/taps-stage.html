@@ -12,7 +12,9 @@
       @for (racer of game().racers; track racer.playerId) {
         <li>
           <span class="name"><mv-player [playerId]="racer.playerId" /></span>
-          <span class="track"><span class="bar" [style.width]="width(racer.count)"></span></span>
+          <span class="track"
+            ><span class="bar" [style.transform]="shift(racer.count)"></span
+          ></span>
           <strong>{{ racer.count }}</strong>
           <span class="points">{{ racer.points === null ? '' : '+' + racer.points }}</span>
         </li>

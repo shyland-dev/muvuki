@@ -3428,6 +3428,10 @@ export interface PuzzleBase extends GameViewBase {
     readonly playerId: string;
     /** Quanto já preencheu, certo ou não. */
     readonly count: number;
+    /** O tabuleiro como está. Nulo enquanto daria para copiar a resposta. */
+    readonly cells: readonly number[] | null;
+    /** No lugar de `cells`: 1 nas casas preenchidas, sem dizer com o quê. Na Senha, uma linha por tentativa, com 1 para cada acerto e 2 para cada símbolo fora do lugar. */
+    readonly filled: readonly number[] | null;
     readonly timeMs: number | null;
     readonly points: number | null;
   }[];

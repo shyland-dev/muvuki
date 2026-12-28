@@ -2,6 +2,15 @@
 
 O que mudou em cada versão. O mesmo texto aparece em [muvuki.party/novidades](https://muvuki.party/novidades) e nas [releases](https://github.com/shyland-dev/muvuki/releases).
 
+## v0.50: Todo mundo acompanha
+
+_28/12/2026_
+
+- Prévia ao vivo no painel: nos quebra-cabeças, um tabuleiro em miniatura por jogador. Onde daria para copiar a resposta, aparece só o progresso.
+- Modo espectador: quem foi eliminado ou terminou antes assiste aos outros no próprio aparelho.
+- As reações também aparecem nos aparelhos, pequenas e na beirada. Cada um pode escondê-las na lista de pessoas.
+- Barras, copos, corredores e goleiros se movem com menos esforço da TV e do celular.
+
 ## v0.49: Mais fácil de jogar
 
 _27/12/2026_

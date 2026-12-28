@@ -611,6 +611,9 @@ export const en: Messages = {
   fitsNow: 'Playable now',
   noGames: 'No games match these filters.',
   watching: 'You are watching',
+  spectating: 'Watch the others play',
+  hideReactions: 'Hide reactions on this device',
+  showReactions: 'Show reactions on this device',
   tags: {
     party: 'Party',
     casual: 'Casual',

@@ -5,7 +5,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   selector: 'mv-meter',
   template: `
     <span class="label">{{ label() }}</span>
-    <span class="track"><span class="bar" [style.width]="width()"></span></span>
+    <span class="track"><span class="bar" [style.transform]="shift()"></span></span>
     <strong>{{ value() }}</strong>
   `,
   styles: `
@@ -28,12 +28,14 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
     }
 
     .track {
+      overflow-x: hidden;
+      overflow-y: hidden;
       background-color: var(--shy-neutral-800);
     }
 
     .bar {
       background-color: var(--muvuki-meter-color, var(--muvuki-accent-400));
-      transition-property: width;
+      transition-property: transform;
       transition-duration: 300ms;
     }
   `,
@@ -43,5 +45,8 @@ export class Meter {
   readonly label = input.required<string>();
   readonly value = input.required<number>();
   readonly max = input(100);
-  protected readonly width = computed(() => `${(100 * this.value()) / this.max()}%`);
+  /** A barra inteira desliza por baixo do trilho: mudar a largura refaria a página a cada quadro. */
+  protected readonly shift = computed(
+    () => `translateX(${(100 * this.value()) / this.max() - 100}%)`,
+  );
 }

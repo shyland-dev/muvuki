@@ -21,7 +21,11 @@
         @if (board.points !== null) {
           <strong>+{{ board.points }}</strong>
         } @else {
-          <span [class.pending]="!board.lives">{{ board.found }}/4</span>
+          <span class="found" [class.pending]="!board.lives">
+            @for (group of [0, 1, 2, 3]; track group) {
+              <i [class.done]="group < board.found"></i>
+            }
+          </span>
         }
       </li>
     }

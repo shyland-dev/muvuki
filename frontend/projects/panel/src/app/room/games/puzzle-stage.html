@@ -9,9 +9,10 @@
     <mv-puzzle-board [game]="game()" [cells]="game().solution ?? []" />
     <div class="side">
       <p class="lead">{{ t.puzzles[game().id].hint }}</p>
-      <ul>
+      <ul [class.few]="game().boards.length < 5" [class.many]="game().boards.length > 8">
         @for (board of game().boards; track board.playerId) {
           <li>
+            <mv-puzzle-mini [game]="game()" [board]="board" />
             <mv-player [playerId]="board.playerId" />
             @if (board.points !== null) {
               <strong>+{{ board.points }}</strong>

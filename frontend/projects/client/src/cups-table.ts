@@ -74,7 +74,7 @@ export class Cup {
         [class.under]="cup.lane === 2"
         [attr.aria-label]="i18n.text().cupsCup(cup.place + 1)"
         [attr.aria-pressed]="game().yourChoice === cup.place"
-        [style.left.%]="(cup.place * 100) / game().cups"
+        [style.transform]="'translateX(' + cup.place * 100 + '%)'"
         [style.width.%]="100 / game().cups"
         [style.transition-duration.ms]="isMixing() ? game().stepMs * 0.85 : 0"
         (click)="pick.emit(cup.place)"
@@ -107,7 +107,8 @@ export class Cup {
       border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
       border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
       background-color: transparent;
-      transition-property: left;
+      left: 0;
+      transition-property: transform;
       transition-timing-function: ease-in-out;
       -webkit-tap-highlight-color: transparent;
     }

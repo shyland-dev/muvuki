@@ -96,6 +96,11 @@ export class PipesGame extends PuzzleGame<PipesPuzzle> {
     return wetPipes(this.puzzle.size, this.turned(values)).length;
   }
 
+  protected override filled(values: readonly number[]): readonly number[] {
+    const wet = new Set(wetPipes(this.puzzle.size, this.turned(values)));
+    return this.puzzle.pipes.map((_, cell) => +wet.has(cell));
+  }
+
   protected override unfinished(): readonly number[] {
     return this.puzzle.solution.map((turns, cell) => (cell ? turns : (turns + 1) % 4));
   }
