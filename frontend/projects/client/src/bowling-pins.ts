@@ -15,6 +15,8 @@ import { BOWLING_PINS } from '@muvuki/shared';
         />
         @if (!fallen().includes($index)) {
           <circle [attr.cx]="pin[0]" [attr.cy]="-pin[1]" r="2" fill="#d92b45" />
+        } @else {
+          <circle class="fallen" [attr.cx]="pin[0]" [attr.cy]="-pin[1]" r="4.4" fill="#ffffff" />
         }
       }
     </svg>

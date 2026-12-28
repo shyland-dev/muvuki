@@ -166,6 +166,29 @@ async function run() {
     await panel.page.send('Page.reload');
     await panel.page.waitFor(`window.lastRoom?.code === '${secret}'`);
 
+    // O painel desliga as animações sozinho e avisa; o dono liga à força e desliga pelo aparelho.
+    const isLight = `document.documentElement.dataset.light !== undefined`;
+    if (await panel.page.evaluate(isLight)) problems.push('a good panel should have animations');
+    const features = [{ name: 'prefers-reduced-motion', value: 'reduce' }];
+    await panel.page.send('Emulation.setEmulatedMedia', { features });
+    await panel.page.send('Page.reload');
+    await panel.shows(t.lightReasons.calm);
+    await panel.check('panel-light');
+    await locked.shows(t.lightReasons.calm);
+    await locked.check('light');
+    await locked.click('app-light-notice button');
+    await panel.page.waitFor(
+      `!(${isLight}) && !document.querySelector('[data-testid="light-notice"]')`,
+    );
+    await locked.page.waitFor(`!document.querySelector('app-light-notice')`);
+    await panel.check('panel-forced');
+    await locked.page.evaluate(
+      `document.querySelectorAll('details').forEach((item) => (item.open = true))`,
+    );
+    await locked.check('panel-effects');
+    await locked.click('.effects button:last-child');
+    await panel.page.waitFor(isLight);
+
     // Mesmo apelido em outra sala: a etiqueta é a do aparelho, e é diferente da outra pessoa.
     await guest.page.evaluate(`localStorage.removeItem('muvuki.player')`);
     await guest.page.goto(`${ORIGIN}/play/${open}`);

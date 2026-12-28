@@ -30,8 +30,8 @@ const HOUSE_KEY = 'muvuki.house';
 /** Quanto uma reação fica no painel, e quantas cabem ao mesmo tempo. */
 export const REACTION_MS = 3_500;
 const REACTIONS_SHOWN = 16;
-/** Quanto uma mensagem do chat fica no painel. */
-const CHAT_MS = 9_000;
+/** Quanto uma mensagem do chat fica à vista. No aparelho é só um aviso. */
+const CHAT_MS = { screen: 9_000, player: 4_000 };
 const RETRY_MS = [500, 1_000, 2_000, 4_000, 8_000];
 /** Tentativas da primeira conexão antes de avisar que ela não abre. */
 const FIRST_RETRIES = 3;
@@ -69,7 +69,7 @@ export class RoomSocket {
   >([]);
   private reactionCount = 0;
   readonly chat = signal<readonly ChatMessage[]>([]);
-  /** As que acabaram de chegar, para o painel mostrar por um instante. */
+  /** As que acabaram de chegar, para o painel e o aviso do aparelho mostrarem por um instante. */
   readonly recentChat = signal<readonly ChatMessage[]>([]);
   /** Pessoas que este aparelho silenciou no chat, enquanto durar a sala. */
   readonly muted = signal<ReadonlySet<string>>(new Set());
@@ -259,7 +259,7 @@ export class RoomSocket {
         this.recentChat.update((list) => [...list.slice(-1), message.message]);
         setTimeout(
           () => this.recentChat.update((list) => list.filter((item) => item.id !== id)),
-          CHAT_MS,
+          CHAT_MS[this.role],
         );
         break;
       }

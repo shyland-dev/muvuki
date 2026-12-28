@@ -79,6 +79,7 @@
             "styles": [
               "@shyland-dev/ui/styles/index.css",
               "projects/brand/theme.css",
+              "projects/brand/motion.scss",
               "projects/panel/src/styles.scss"
             ],
             "polyfills": ["projects/panel/src/polyfills.ts"],
@@ -215,6 +216,7 @@
             "styles": [
               "@shyland-dev/ui/styles/index.css",
               "projects/brand/theme.css",
+              "projects/brand/motion.scss",
               "projects/player/src/styles.scss"
             ],
             "outputPath": {
@@ -228,8 +230,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "1300kB",
-                  "maximumError": "1400kB"
+                  "maximumWarning": "1330kB",
+                  "maximumError": "1430kB"
                 },
                 {
                   "type": "anyComponentStyle",

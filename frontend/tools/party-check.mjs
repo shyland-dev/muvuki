@@ -28,6 +28,13 @@ if (!t) throw new Error(`Unknown CHECK_LANGUAGE: ${language}`);
 const part = Number(process.env.CHECK_PART ?? 0);
 const isPart = (number) => !part || part === number;
 const PORT = 4390 + LANGUAGES.indexOf(language) + part * 10;
+/** O painel sem a lista de cartas já resolvidas: a atual entra nela se alguém acertar durante a conferência. */
+const WITHOUT_LOG = `(() => {
+  const page = document.documentElement.cloneNode(true);
+  for (const log of page.querySelectorAll('.log')) log.remove();
+  return page.outerHTML;
+})()`;
+const LONG_MESSAGE = 'mensagem bem comprida '.repeat(6).slice(0, 119);
 const DEVICE = { width: 360, height: 740, deviceScaleFactor: 2, mobile: true };
 const PANEL = { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false };
 /** Com e sem a barra do navegador, HD, 4K e 4:3. A última é a das capturas. */
@@ -120,6 +127,10 @@ try {
   });
   pages.push(panel);
   await panel.send('Emulation.setDeviceMetricsOverride', PANEL);
+  // Sem placa de vídeo, o automático desligaria as animações: aqui elas também são conferidas.
+  await panel.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `localStorage.setItem('muvuki.effects', 'full');`,
+  });
   const device = await openBrowser({
     name: 'device',
     binary: deviceBinary,
@@ -133,9 +144,17 @@ try {
   const seen = [];
   const checkedPanels = new Set();
   const checkedControls = new Set();
+  let isChatChecked = false;
   /** Espera a etapa no painel e confere se tudo cabe nas duas telas. */
   const stage = async (name, timeout, deviceName = name) => {
     await panel.waitFor(`!!document.querySelector('[data-stage="${name}"]')`, timeout);
+    // Durante as partidas, o chat também aparece no painel e avisa em cada aparelho.
+    if (name.includes('-') && !isChatChecked) {
+      isChatChecked = true;
+      for (const bot of bots.slice(0, 2)) bot.send({ type: 'chat', text: LONG_MESSAGE });
+      await panel.waitFor(`document.querySelectorAll('app-chat-feed p').length === 2`);
+      await device.waitFor(`document.querySelectorAll('app-chat-notice p').length === 1`);
+    }
     // Nas capturas, espera as animações de entrada.
     await sleep(shots ? 900 : 150);
     const label = `${String(seen.length + 1).padStart(2, '0')}-${name}`;
@@ -465,8 +484,7 @@ try {
     await panel.waitFor(`!document.querySelector('mv-reactions div')`);
 
     // Chat: a mensagem mais longa cabe nas duas telas, e o contador some ao abrir
-    const longest = 'mensagem bem comprida '.repeat(6).slice(0, 119);
-    for (const bot of bots.slice(0, 3)) bot.send({ type: 'chat', text: longest });
+    for (const bot of bots.slice(0, 3)) bot.send({ type: 'chat', text: LONG_MESSAGE });
     await device.waitFor(`document.querySelector('[data-testid="chat"] b')?.innerText === '3'`);
     await panel.waitFor(`document.querySelectorAll('app-chat-feed p').length === 2`);
     await device.evaluate(`document.querySelector('[data-testid="chat"]').click()`);
@@ -1199,8 +1217,12 @@ try {
     await device.waitFor(`!!document.querySelector('mv-territory .target')`, 60_000);
     await device.evaluate('clearInterval(window.autoplay)');
     await stage('conquest-playing', undefined, 'conquest-map');
-    await device.evaluate(`document.querySelector('mv-territory .target').click()`);
+    // Um robô pode tomar a casa no mesmo instante: insiste até o mapa fechar.
+    await device.evaluate(
+      `window.autoplay = setInterval(() => document.querySelector('mv-territory .target')?.click(), 300)`,
+    );
     await device.waitFor(`!document.querySelector('mv-territory')`);
+    await device.evaluate('clearInterval(window.autoplay)');
     // Ninguém mais joga: a última jogada a caminho não pode trocar o estado montado.
     for (const bot of bots) bot.waits = true;
     await sleep(500 + Math.max(...bots.map((bot) => bot.room.game.lockedMs)));
@@ -2200,7 +2222,7 @@ try {
     const card = cards.find(Boolean);
     assert(card && cards.some((item) => !item), 'only the rivals and the speaker see the card');
     assert(
-      !(await panel.evaluate('document.documentElement.outerHTML')).includes(`>${card.word}<`),
+      !(await panel.evaluate(WITHOUT_LOG)).includes(`>${card.word}<`),
       'the card leaked to the panel',
     );
     await endGame();
@@ -2217,7 +2239,7 @@ try {
       const speaker = bots.find((bot) => bot.room.you === bot.room.game.speakerId);
       if (speaker && id === 'whoami') assert(!speaker.room.game.card, 'the guesser saw the name');
       assert(
-        !(await panel.evaluate('document.documentElement.outerHTML')).includes(`>${word}<`),
+        !(await panel.evaluate(WITHOUT_LOG)).includes(`>${word}<`),
         `the card of ${id} leaked to the panel`,
       );
       await endGame();

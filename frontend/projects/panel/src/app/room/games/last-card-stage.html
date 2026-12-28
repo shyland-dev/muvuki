@@ -5,7 +5,6 @@
 </header>
 <section class="stage-center">
   @if (game().winnerId; as winner) {
-    <mv-confetti />
     <h1 class="headline"><mv-player [playerId]="winner" /> {{ t.won }}</h1>
   } @else if (game().turn; as turn) {
     <h1 class="headline">{{ t.turnOf }} <mv-player [playerId]="turn" /></h1>

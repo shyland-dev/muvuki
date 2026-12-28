@@ -45,6 +45,7 @@ const percent = (x: number, y: number) =>
           [attr.y]="rect[1]"
           [attr.width]="rect[2]"
           [attr.height]="rect[3]"
+          class="water"
           rx="4"
           fill="#3d9be9"
           stroke="#d8f0ff"
@@ -89,7 +90,7 @@ const percent = (x: number, y: number) =>
           fill="none"
         />
       }
-      <path [attr.d]="flag()" fill="#ffd23f" />
+      <path class="flag" [attr.d]="flag()" fill="#ffd23f" />
       <path [attr.d]="pole()" stroke="#ffffff" stroke-width="0.9" />
     </svg>
     @for (ball of game().balls; track ball.playerId) {
