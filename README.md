@@ -247,15 +247,15 @@ Nas salas da lista, quem o dono remove não volta. Nas públicas, o servidor tam
 
 ## Perfis
 
-Sem cadastro, senha ou e-mail. O aparelho cria uma chave secreta (`muvuki.key`, no `localStorage`), e o servidor dá ao apelido uma etiqueta que não se repete: `Ana #K7F2`. Outra pessoa pode usar o mesmo apelido, mas nunca com a mesma etiqueta.
+Sem cadastro, senha ou e-mail. O perfil é do aparelho, não do nome: trocar de nome ou de avatar mantém os pontos. O aparelho cria uma chave secreta (`muvuki.key`, no `localStorage`), com uma cópia em um cookie do servidor, que a devolve se o navegador apagar a primeira, e o servidor dá ao apelido uma etiqueta que não se repete: `Ana #K7F2`. Outra pessoa pode usar o mesmo apelido, mas nunca com a mesma etiqueta.
 
 O banco é um arquivo SQLite (`DATA_FILE`, por padrão `muvuki.db` ao lado do `STATE_FILE`) com o resumo da chave, o apelido, a etiqueta, o avatar e a data do último uso. Um perfil parado há um ano é apagado. Sem o arquivo, os perfis duram até o servidor reiniciar.
 
-Em `/play/ranking`, cada pessoa pode levar o próprio perfil para outro aparelho, por um link ou QR Code com a chave, e pode apagá-lo. A chave vai depois do `#`: o navegador não a envia ao servidor ao abrir o link.
+Em `/play/ranking`, cada pessoa pode levar o próprio perfil para outro aparelho, por um link ou QR Code com a chave, e pode apagá-lo. Se o outro aparelho já tinha um perfil, os pontos e os favoritos dos dois se juntam. Navegadores diferentes no mesmo celular contam como aparelhos diferentes. A chave vai depois do `#`: o navegador não a envia ao servidor ao abrir o link.
 
 ## Ranking
 
-Reúne as partidas de todas as salas, por mês e desde sempre. Os pontos não são os do jogo, que mudam muito de um para outro (`RANKING`, em `shared`): 2 por terminar com pontos, 3 por pessoa que ficou atrás e 5 pela vitória. Nos jogos cooperativos, todos ganham o mesmo.
+Reúne as partidas de todas as salas e recomeça todo dia 1º, no horário de Brasília. O mês anterior continua à vista. Os pontos não são os do jogo, que mudam muito de um para outro (`RANKING`, em `shared`): 2 por terminar com pontos, 3 por pessoa que ficou atrás e 5 pela vitória. Nos jogos cooperativos, todos ganham o mesmo.
 
 Só contam partidas com dois perfis diferentes e pelo menos 20 segundos. Robôs não contam, e ninguém passa de 200 pontos por dia. É um ranking entre amigos: quem insistir em jogar contra si mesmo com dois aparelhos ainda consegue pontos, até esse teto.
 
@@ -319,6 +319,8 @@ npm run typecheck && npm test
 npm run build && npm run check:party
 node backend/tools/load.ts         # carga no limite de conexões; servidor com TRUST_PROXY=1
 ```
+
+O `check:crowd` põe o painel no pior caso: sala cheia, nomes compridos e um jogo diferente em cada voto. Falha se algo passar da tela, se tudo precisar encolher demais para caber ou se a música parar entre duas telas. `CHECK_PLAYERS` muda quantas pessoas entram.
 
 O `check:no-panel` joga em salas sem painel, com um aparelho em um Chromium atual, todos os jogos (cerca de 1 minuto).
 

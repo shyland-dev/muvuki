@@ -706,24 +706,24 @@ export const pt = {
   invitePassword: 'Quem entrar precisa também da senha.',
   // Ranking e perfil
   ranking: 'Ranking',
-  rankingPeriods: { month: 'Este mês', all: 'Sempre' } as Record<RankingPeriod, string>,
+  rankingPeriods: { month: 'Este mês', last: 'Mês passado' } as Record<RankingPeriod, string>,
   rankingEmpty: 'Ninguém pontuou ainda. Joguem uma partida com pelo menos duas pessoas!',
   rankingMatches: (matches: number, wins: number) =>
     `${matches} ${matches === 1 ? 'partida' : 'partidas'}, ${wins} ${wins === 1 ? 'vitória' : 'vitórias'}`,
   rankingHow: (beaten: number, won: number, perDay: number) =>
-    `Cada partida entre pessoas dá ${beaten} pontos por quem ficou atrás de você e mais ${won} pela vitória, até ${perDay} por dia. Robôs não contam.`,
+    `Cada partida entre pessoas dá ${beaten} pontos por quem ficou atrás de você e mais ${won} pela vitória, até ${perDay} por dia. Robôs não contam. O ranking recomeça todo dia 1º.`,
   rankingPlace: (position: number, points: number) => `${position}º lugar, com ${points} pontos`,
   rankingNone: 'Ainda sem pontos neste período',
   profileTitle: 'Seu perfil',
   profileFavorites: 'Jogos favoritos',
   profileHint:
-    'Não tem senha: o perfil mora neste navegador. Guarde o link dele para usar em outro aparelho ou recuperar se limpar os dados.',
+    'O perfil é deste navegador, não do nome: troque de nome ou avatar quando quiser, e os pontos continuam. Para usá-lo em outro aparelho ou navegador, abra lá o link do perfil.',
   profileMove: 'Mostrar o link do perfil',
   profileSecret: 'Quem tiver este link joga como você. Não mostre nem envie a ninguém.',
   profileCopy: 'Copiar o link',
   profileOffer: 'Usar este perfil aqui?',
   profileReplaces: (name: string) =>
-    `Ele fica no lugar de ${name}. Sem o link, não dá para voltar a esse.`,
+    `Os pontos e favoritos de ${name}, o perfil daqui, vão para ele, e os dois viram um só. Não dá para desfazer.`,
   profileUse: 'Usar este perfil',
   profileKeep: 'Deixar como está',
   profileBadLink: 'Este link de perfil não vale mais.',

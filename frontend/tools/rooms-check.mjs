@@ -242,8 +242,8 @@ async function checkRanking(guest, other) {
   await guest.page.goto(`${ORIGIN}/play/ranking`);
   await guest.page.waitFor(`document.querySelectorAll('.entries li').length === 12`);
   await guest.check('ranking');
-  await guest.click('[data-testid="period-all"]');
-  await guest.page.waitFor(`document.querySelectorAll('.entries li').length === 13`);
+  await guest.click('[data-testid="period-last"]');
+  await guest.page.waitFor(`document.querySelectorAll('.entries li').length === 1`);
   await guest.click('[data-testid="move"]');
   await guest.check('profile-link');
   const tag = await guest.page.waitFor(ownTag);

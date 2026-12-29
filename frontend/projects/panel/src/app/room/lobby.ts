@@ -57,10 +57,10 @@ export class Lobby {
   private readonly free = computed(() => Math.max(0, PAGE_SIZE - this.voted().length));
   protected readonly pages = computed(() => {
     const others = CHOICES.length - this.voted().length;
-    return Array.from({ length: this.free() && Math.ceil(others / this.free()) }, (_, i) => i);
+    return this.free() && Math.ceil(others / this.free());
   });
   private readonly turn = signal(0);
-  protected readonly current = computed(() => this.turn() % (this.pages().length || 1));
+  protected readonly current = computed(() => this.turn() % (this.pages() || 1));
   protected readonly showcase = computed(() => {
     const start = this.current() * this.free();
     const others = this.games().filter((game) => !game.voters.length);

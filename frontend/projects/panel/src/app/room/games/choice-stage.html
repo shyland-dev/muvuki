@@ -15,10 +15,7 @@
   @if (game().optionsArePlayers && !game().result) {
     <p class="lead">{{ t.likelyLead }}</p>
   }
-  <h1
-    [class]="game().ink === null ? 'headline' : 'huge'"
-    [style.color]="game().ink === null ? null : 'var(--muvuki-ink-' + game().ink + ')'"
-  >
+  <h1 [class]="game().ink === null ? 'headline' : 'huge'" [style.color]="inkOf(game())">
     {{ game().prompt }}
   </h1>
   <ul class="options" [class.many]="game().optionsArePlayers" [class.three]="game().authorId">
