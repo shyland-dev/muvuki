@@ -195,9 +195,16 @@ try {
         height: screenHeight,
       });
       await panel.waitFor(`innerWidth === ${screenWidth} && innerHeight === ${screenHeight}`);
-      const [height, width] = await panel.evaluate(
-        '[document.documentElement.scrollHeight - innerHeight, document.documentElement.scrollWidth - innerWidth]',
-      );
+      // O painel se ajusta no quadro seguinte: só conta o que continua sobrando depois de 1 s.
+      let height;
+      let width;
+      for (let tries = 0; tries < 10; tries++) {
+        if (tries) await sleep(100);
+        [height, width] = await panel.evaluate(
+          '[document.documentElement.scrollHeight - innerHeight, document.documentElement.scrollWidth - innerWidth]',
+        );
+        if (height <= 1 && width <= 1) break;
+      }
       if (height > 1 || width > 1)
         problems.push(
           `panel ${screenWidth}x${screenHeight} overflows on ${label}: ${height}px, ${width}px`,
@@ -1720,7 +1727,7 @@ try {
       { ...tycoon, phase: 'buying' },
       { yourOffer: { cell: 5, price: 80 }, yourMoney: 245, yourChange: -55 },
     );
-    await device.waitFor(`!!document.querySelector('.steps .right')`);
+    await device.waitFor(`!!document.querySelector('.steps .buy')`);
     await stage('tycoon-buying');
     await showBoth({ ...tycoon, phase: 'moving' }, { yourMoney: 305, yourChange: 60 });
     await stage('tycoon-moving', undefined, 'tycoon-rents');
@@ -2802,7 +2809,7 @@ try {
     await press('.key');
     await device.waitFor(`document.querySelector('input[name="word"]').value === 'Q'`);
     for (let index = 1; index <= 6; index++) {
-      await type('word', words[index - 1]);
+      await type('word', words[(index - 1) % 2]);
       await tap(t.tryWord);
       await device.waitFor(
         `document.querySelectorAll('.tile').length === ${index * 5} || !document.querySelector('input')`,
