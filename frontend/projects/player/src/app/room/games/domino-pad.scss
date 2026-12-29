@@ -51,7 +51,7 @@
   .hand {
     --muvuki-domino-size: min(
       calc(var(--shy-responsive-unit) * 28),
-      calc(var(--shy-dynamic-height-unit) * 13)
+      calc(var(--shy-dynamic-height-unit) * 11.5)
     );
 
     grid-template-columns: repeat(auto-fit, var(--muvuki-domino-size));

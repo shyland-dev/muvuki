@@ -5,7 +5,7 @@
   <h1 class="headline">{{ t.explodedWith }} <mv-player [playerId]="game().holder" /></h1>
   <p class="secret">{{ t.points(entry.points) }}</p>
 } @else {
-  <div class="icon"><mv-bomb /></div>
+  <div class="icon aside"><mv-bomb /></div>
   @if (holding()) {
     <p class="secret">{{ locked() ? t.bombWait : t.bombYours }}</p>
     <h1 class="headline">{{ game().prompt }}</h1>

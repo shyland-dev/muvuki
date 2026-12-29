@@ -8,3 +8,9 @@
   display: grid;
   justify-content: center;
 }
+
+@media (min-aspect-ratio: 4/3) {
+  :host {
+    --muvuki-aside: auto;
+  }
+}
