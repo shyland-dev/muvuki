@@ -63,7 +63,7 @@ import { ButtonComponent } from '@shyland-dev/ui';
     }
 
     .code {
-      color: var(--muvuki-accent-400);
+      color: var(--muvuki-accent-text);
       font-size: calc(var(--shy-responsive-unit) * 18);
       letter-spacing: calc(var(--shy-responsive-unit) * 1.5);
       line-height: 1.1;

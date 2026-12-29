@@ -37,7 +37,7 @@ import { RoomSocket } from './room-socket';
       border-top-right-radius: calc(var(--shy-responsive-unit) * 12);
       border-bottom-right-radius: calc(var(--shy-responsive-unit) * 12);
       border-bottom-left-radius: calc(var(--shy-responsive-unit) * 12);
-      background-color: var(--shy-neutral-800);
+      background-color: var(--shy-color-track);
       font-size: calc(var(--shy-responsive-unit) * 10);
       white-space: nowrap;
       transform: translateX(-50%);

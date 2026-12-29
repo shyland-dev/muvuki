@@ -3,7 +3,7 @@
 }
 
 .clue {
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
 }
 
 .cards {
@@ -63,7 +63,7 @@
   border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
   border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
-  background-color: var(--shy-neutral-950);
+  background-color: var(--shy-color-bg);
   font-size: calc(var(--shy-responsive-unit) * 8);
   font-weight: 700;
 }
@@ -83,4 +83,27 @@
   grid-template-columns: repeat(auto-fit, minmax(calc(var(--shy-responsive-unit) * 70), 1fr));
   row-gap: calc(var(--shy-responsive-unit) * 4);
   column-gap: calc(var(--shy-responsive-unit) * 4);
+}
+
+@media (min-aspect-ratio: 4/3) {
+  /* Quem conta a história também escreve, e as cartas dividem a altura com a pista. As da mesa cabem em uma linha. */
+  .table {
+    grid-template-columns: repeat(6, minmax(0, calc(var(--shy-responsive-unit) * 78)));
+  }
+
+  .telling {
+    grid-template-columns: repeat(
+      5,
+      minmax(
+        0,
+        min(
+          max(
+            calc((var(--shy-dynamic-height-unit) * 100 - var(--shy-responsive-unit) * 212) * 0.71),
+            calc(var(--shy-responsive-unit) * 50)
+          ),
+          calc(var(--shy-responsive-unit) * 78)
+        )
+      )
+    );
+  }
 }

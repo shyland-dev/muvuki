@@ -97,7 +97,7 @@ export function updateKind(room: RoomView | null, isStale: boolean): UpdateKind 
 
     mv-elapsed {
       margin-left: calc(var(--shy-responsive-unit) * 2);
-      color: var(--muvuki-accent-400);
+      color: var(--muvuki-accent-text);
       font-weight: 700;
     }
 

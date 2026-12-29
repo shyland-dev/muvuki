@@ -102,7 +102,7 @@ const COLUMNS = 5;
     }
 
     .best {
-      color: var(--muvuki-accent-400);
+      color: var(--muvuki-accent-text);
     }
 
     .total {

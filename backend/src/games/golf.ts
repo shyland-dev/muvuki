@@ -174,16 +174,15 @@ export class GolfGame extends Game {
 
   override settle(now: number): void {
     if (this.phase !== 'aiming') return;
-    const waiting = this.context.players.filter(
-      (id) => this.isWaiting(id) && this.context.isActive(id),
-    );
-    if (waiting.length && waiting.every((id) => this.putts.has(id))) this.advance(now);
+    const active = this.context.players.filter((id) => this.context.isActive(id));
+    if (active.length && active.every((id) => !this.isWaiting(id) || this.putts.has(id)))
+      this.advance(now);
   }
 
   override advance(now: number): void {
     if (this.phase === 'aiming') this.putt(now);
     else if (this.phase === 'rolling') {
-      if (this.context.players.some((id) => this.isWaiting(id))) this.open(now);
+      if (this.canGoOn) this.open(now);
       else this.close(now);
     } else if (this.round + 1 === this.rounds) this.finished = true;
     else {
@@ -219,6 +218,13 @@ export class GolfGame extends Game {
   private isWaiting(id: string): boolean {
     const ball = this.balls.get(id);
     return !!ball && !ball.isIn && ball.strokes < GOLF.strokes;
+  }
+
+  /** Quem caiu não segura o buraco dos que já terminaram. */
+  private get canGoOn(): boolean {
+    const { players, isActive } = this.context;
+    const isEmpty = !players.some((id) => isActive(id));
+    return players.some((id) => this.isWaiting(id) && (isEmpty || isActive(id)));
   }
 
   /** Quem não tacou a tempo gasta a tacada. */

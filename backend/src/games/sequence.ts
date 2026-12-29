@@ -13,6 +13,7 @@ export class SequenceGame extends Game {
   private readonly sequence: number[] = [];
   private alive: Set<string>;
   private readonly done = new Map<string, boolean>();
+  private readonly counts = new Map<string, number>();
 
   constructor(context: GameContext, now: number) {
     super(context);
@@ -22,8 +23,12 @@ export class SequenceGame extends Game {
   }
 
   override act(playerId: string, action: GameAction, now: number): void {
-    if (action.type !== 'sequence' || this.phase !== 'input') return;
-    if (!this.alive.has(playerId) || this.done.has(playerId)) return;
+    if (this.phase !== 'input' || !this.alive.has(playerId) || this.done.has(playerId)) return;
+    // Só o avanço, para os outros acompanharem: as cores vêm todas juntas no fim.
+    if (action.type === 'choose' && action.round === this.round + 1)
+      this.counts.set(playerId, Math.min(action.option, this.sequence.length));
+    if (action.type !== 'sequence') return;
+    this.counts.set(playerId, this.sequence.length);
     const right =
       action.values.length === this.sequence.length &&
       action.values.every((value, index) => value === this.sequence[index]);
@@ -96,6 +101,7 @@ export class SequenceGame extends Game {
       sequence: this.phase === 'input' ? null : this.sequence,
       alive: [...this.alive],
       done: [...this.done.keys()],
+      counts: this.context.players.map((id) => this.counts.get(id) ?? 0),
     };
   }
 
@@ -106,6 +112,7 @@ export class SequenceGame extends Game {
   private show(now: number): void {
     this.phase = 'show';
     this.done.clear();
+    this.counts.clear();
     this.deadline = now + 1_000 + this.sequence.length * SEQUENCE_STEP_MS;
   }
 }

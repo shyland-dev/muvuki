@@ -88,12 +88,27 @@
 
 .seats li {
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  justify-content: start;
+  justify-items: start;
   column-gap: calc(var(--shy-responsive-unit) * 4);
+}
+
+.mini {
+  display: block;
+  grid-row-start: 1;
+  grid-row-end: 3;
+  width: calc(var(--shy-responsive-unit) * 24);
+  height: calc(var(--shy-responsive-unit) * 24);
 }
 
 .near strong {
   color: var(--muvuki-accent-400);
+}
+
+/* Painel em pé: menos colunas. */
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) {
+  .seats {
+    grid-template-columns: repeat(3, calc(var(--shy-responsive-unit) * 112));
+  }
 }

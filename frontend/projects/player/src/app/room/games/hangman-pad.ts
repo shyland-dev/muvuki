@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Countdown, Gallows, I18n, PlayerChip, RoomSocket } from '@muvuki/client';
+import { Countdown, Gallows, I18n, PlayerChip, RoomSocket, isTyping } from '@muvuki/client';
 import { HANGMAN, type HangmanView } from '@muvuki/shared';
 
 @Component({
@@ -7,6 +7,7 @@ import { HANGMAN, type HangmanView } from '@muvuki/shared';
   imports: [Countdown, Gallows, PlayerChip],
   templateUrl: './hangman-pad.html',
   styleUrl: './hangman-pad.scss',
+  host: { '(window:keydown)': 'type($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HangmanPad {
@@ -30,6 +31,13 @@ export class HangmanPad {
       .normalize('NFD')
       .replace(/[^A-Z]/g, ''),
   );
+
+  protected type(event: KeyboardEvent): void {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || isTyping(event)) return;
+    const option = event.key.length === 1 ? this.letters.indexOf(event.key.toUpperCase()) : -1;
+    const isOpen = this.game().phase === 'answering' && !this.isDone();
+    if (option >= 0 && isOpen && !this.game().yourLetters.includes(option)) this.choose(option);
+  }
 
   protected choose(option: number): void {
     this.socket.act({ type: 'choose', round: this.game().round, option });

@@ -4,45 +4,51 @@
   <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
 </p>
 @if (game().yours; as yours) {
-  @if (kicking(); as shot) {
-    <h1 class="headline">
-      @if (shot.result) {
-        {{ t.penaltyResults[shot.result] }}
-      } @else {
-        {{ t.penaltyKick }}
-      }
-    </h1>
-    <p class="lead">{{ t.penaltyKeeper }} <mv-player [playerId]="shot.keeperId" /></p>
-    <mv-goal
-      [mode]="game().phase === 'choosing' ? 'kick' : null"
-      [kick]="yours.kick"
-      [dive]="shot.dive"
-      [result]="shot.result"
-      [labels]="t.penaltyZones"
-      [color]="socket.colorOf(shot.keeperId)"
-      (pick)="choose($event)"
-    />
-    <p class="hint">{{ t.penaltyHint }}</p>
-  }
-  @if (keeping(); as shot) {
-    <h2 class="headline">
-      @if (shot.result) {
-        {{ t.penaltyYou }} {{ t.penaltyResults[shot.result] }}
-      } @else {
-        {{ t.penaltyDive }}
-      }
-    </h2>
-    <p class="lead">{{ t.penaltyKicker }} <mv-player [playerId]="shot.kickerId" /></p>
-    <mv-goal
-      [mode]="game().phase === 'choosing' ? 'dive' : null"
-      [kick]="shot.kick"
-      [dive]="yours.dive"
-      [result]="shot.result"
-      [labels]="t.penaltySides"
-      [color]="socket.colorOf(you())"
-      (pick)="choose(dives + $event)"
-    />
-  }
+  <div class="shots">
+    @if (kicking(); as shot) {
+      <section>
+        <h1 class="headline">
+          @if (shot.result) {
+            {{ t.penaltyResults[shot.result] }}
+          } @else {
+            {{ t.penaltyKick }}
+          }
+        </h1>
+        <p class="lead">{{ t.penaltyKeeper }} <mv-player [playerId]="shot.keeperId" /></p>
+        <mv-goal
+          [mode]="game().phase === 'choosing' ? 'kick' : null"
+          [kick]="yours.kick"
+          [dive]="shot.dive"
+          [result]="shot.result"
+          [labels]="t.penaltyZones"
+          [color]="socket.colorOf(shot.keeperId)"
+          (pick)="choose($event)"
+        />
+        <p class="hint">{{ t.penaltyHint }}</p>
+      </section>
+    }
+    @if (keeping(); as shot) {
+      <section>
+        <h2 class="headline">
+          @if (shot.result) {
+            {{ t.penaltyYou }} {{ t.penaltyResults[shot.result] }}
+          } @else {
+            {{ t.penaltyDive }}
+          }
+        </h2>
+        <p class="lead">{{ t.penaltyKicker }} <mv-player [playerId]="shot.kickerId" /></p>
+        <mv-goal
+          [mode]="game().phase === 'choosing' ? 'dive' : null"
+          [kick]="shot.kick"
+          [dive]="yours.dive"
+          [result]="shot.result"
+          [labels]="t.penaltySides"
+          [color]="socket.colorOf(you())"
+          (pick)="choose(dives + $event)"
+        />
+      </section>
+    }
+  </div>
   @if (total(); as total) {
     <p class="lead">{{ t.penaltyTotals(total.goals, total.saves) }}</p>
   }

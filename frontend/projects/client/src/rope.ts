@@ -14,7 +14,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       position: relative;
       width: 100%;
       height: calc(var(--shy-responsive-unit) * 10);
-      background-color: var(--shy-neutral-800);
+      background-color: var(--shy-color-track);
       border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
       border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
       border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);

@@ -1,7 +1,7 @@
 .notice {
   margin-top: 0;
   margin-bottom: 0;
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
 }
 
 .periods {
@@ -58,7 +58,7 @@
 }
 
 .top .position {
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
   font-size: calc(var(--shy-responsive-unit) * 14);
 }
 
@@ -84,7 +84,7 @@
 }
 
 .points {
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
   font-size: calc(var(--shy-responsive-unit) * 12);
   font-weight: 700;
 }

@@ -8,14 +8,14 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { Countdown, I18n, PlayerChip, RoomSocket } from '@muvuki/client';
+import { Countdown, I18n, PlayerChip, RoomSocket, AutoFocus } from '@muvuki/client';
 import type { TapsView } from '@muvuki/shared';
 
 const SEND_MS = 500;
 
 @Component({
   selector: 'app-taps-pad',
-  imports: [Countdown, PlayerChip],
+  imports: [AutoFocus, Countdown, PlayerChip],
   templateUrl: './taps-pad.html',
   styleUrl: './reflex-pad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

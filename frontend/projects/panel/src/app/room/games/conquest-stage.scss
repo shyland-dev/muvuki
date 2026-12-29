@@ -32,3 +32,22 @@ mv-territory {
   row-gap: calc(var(--shy-responsive-unit) * 4);
   column-gap: calc(var(--shy-responsive-unit) * 4);
 }
+
+/* Painel em pé: os times embaixo do mapa. */
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) {
+  .field {
+    grid-template-columns: 1fr 1fr;
+    row-gap: calc(var(--shy-responsive-unit) * 14);
+  }
+  .team {
+    grid-row-start: 2;
+  }
+  .team.second {
+    grid-column-start: 2;
+  }
+  mv-territory {
+    grid-column-start: 1;
+    grid-column-end: -1;
+    justify-self: center;
+  }
+}

@@ -30,7 +30,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
     .track {
       overflow-x: hidden;
       overflow-y: hidden;
-      background-color: var(--shy-neutral-800);
+      background-color: var(--shy-color-track);
     }
 
     .bar {

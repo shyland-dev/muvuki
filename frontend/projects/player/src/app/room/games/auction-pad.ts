@@ -34,6 +34,12 @@ export class AuctionPad {
     this.bid.update((bid) => Math.min(this.money(), Math.max(0, bid + amount)));
   }
 
+  /** O tempo acaba com um lance montado e não enviado. */
+  protected sendUnsent(): void {
+    const isOpen = this.game().yourBid === null || this.editing();
+    if (this.bid() && isOpen && !this.game().result) this.send();
+  }
+
   protected send(): void {
     this.socket.act({ type: 'choose', round: this.game().round, option: this.bid() });
     this.editing.set(false);

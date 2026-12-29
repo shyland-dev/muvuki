@@ -1838,7 +1838,7 @@ try {
     const bingo = bots[0].room.game;
     const line = [10, 11, 12, 13, 14];
     const drawn = Array.from({ length: 40 }, (_, index) => ((index * 7) % 75) + 1);
-    const standing = bingo.seats.map((seat, index) => ({ ...seat, missing: index % 5, place: index % 5 ? null : 0 })); // prettier-ignore
+    const standing = bingo.seats.map((seat, index) => ({ ...seat, marks: [12, ...line.filter((cell) => cell !== 12).slice(index % 5), 3, 7], missing: index % 5, place: index % 5 ? null : 0 })); // prettier-ignore
     await showBoth({ ...bingo, balls: drawn, seats: standing.map((seat) => (seat.playerId === 'p1' ? { ...seat, place: null, missing: 0 } : seat)) }, { yourMarks: [...line, 3, 7] }); // prettier-ignore
     await device.waitFor(`document.querySelectorAll('.cells button').length === 25`);
     await stage('bingo-playing', undefined, 'bingo-line');

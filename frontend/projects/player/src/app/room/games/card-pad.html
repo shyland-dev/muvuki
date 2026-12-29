@@ -98,7 +98,7 @@
             [class.fresh]="item.isNew"
             [attr.aria-pressed]="view.id === 'cheat' ? item.isPicked : null"
             [disabled]="!item.isOpen"
-            (click)="tap($index)"
+            (click)="(view.id !== 'rummy' || $event.detail < 2) && tap($index)"
           >
             <mv-suit-card [card]="item.card" />
           </button>

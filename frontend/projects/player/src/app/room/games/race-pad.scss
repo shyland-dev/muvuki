@@ -35,7 +35,7 @@
   font-size: calc(var(--shy-responsive-unit) * 8);
   list-style-type: none;
 }
-@media (min-aspect-ratio: 18/10) {
+@media (min-aspect-ratio: 4/3) {
   .numbers {
     grid-template-columns: repeat(6, 1fr);
   }
@@ -51,7 +51,7 @@
     padding-left: 0;
   }
 }
-@media (min-aspect-ratio: 18/10) {
+@media (min-aspect-ratio: 4/3) {
   .numbers.row {
     grid-template-columns: repeat(3, 1fr);
   }

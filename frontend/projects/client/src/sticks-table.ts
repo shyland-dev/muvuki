@@ -12,7 +12,7 @@ import { SEATS } from './seat-styles';
   imports: [PlayerChip, StickHand],
   template: `
     @let t = i18n.text();
-    <ol class="seats">
+    <ol class="seats" [class.tall]="socket.hasLongName(game().seats)">
       @for (seat of game().seats; track seat.playerId) {
         <li
           [class.turn]="seat.playerId === game().turn"
@@ -38,6 +38,10 @@ import { SEATS } from './seat-styles';
       grid-row-start: 1;
       grid-row-end: 3;
       grid-column-start: 2;
+    }
+
+    .tall .fist {
+      grid-row-start: 2;
     }
 
     .guess {

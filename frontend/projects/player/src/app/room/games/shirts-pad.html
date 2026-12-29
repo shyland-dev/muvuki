@@ -67,6 +67,7 @@
     <shy-form-field [label]="t.yourQuip" [hint]="t.shirtsWriteHint">
       <input
         shyInput
+        mvFocus
         name="line"
         autocomplete="off"
         [maxlength]="maxLength"
@@ -89,7 +90,7 @@
 } @else if (game().hand; as hand) {
   <h1 class="headline">{{ t.shirtsPair }}</h1>
   @if (preview(); as preview) {
-    <mv-shirt [shirt]="preview" />
+    <mv-shirt class="choosing" [shirt]="preview" />
   }
   <div class="drawings">
     @for (strokes of hand.drawings; track $index) {
@@ -104,7 +105,7 @@
       </button>
     }
   </div>
-  <div class="stack">
+  <div class="stack phrases">
     @for (text of hand.phrases; track $index) {
       <button
         type="button"

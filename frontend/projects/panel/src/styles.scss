@@ -310,10 +310,34 @@ mv-turn-frame {
   }
 }
 
+/* Painel em pé: menos colunas e mais linhas, porque o que sobra é altura. */
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) {
+  .people {
+    grid-template-columns: repeat(3, auto);
+  }
+
+  .crowd .people {
+    grid-template-columns: repeat(4, auto);
+  }
+
+  .board {
+    grid-template-rows: none;
+    grid-template-columns: repeat(2, auto);
+    grid-auto-flow: row;
+  }
+
+  .stage-footer {
+    grid-template-columns: 1fr;
+    row-gap: calc(var(--shy-responsive-unit) * 4);
+  }
+}
+
 /* Rosa e limão, as cores da marca. */
 :root {
   --muvuki-team-0: var(--shy-color-primary-text);
   --muvuki-team-1: var(--muvuki-accent-400);
+  --muvuki-team-text-0: var(--shy-color-primary-text);
+  --muvuki-team-text-1: var(--muvuki-accent-text);
 }
 
 /* Efeitos leves: a TV já mal dá conta de trocar de tela, e os textos aparecem prontos. */

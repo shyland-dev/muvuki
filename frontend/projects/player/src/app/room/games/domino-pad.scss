@@ -28,7 +28,6 @@
 .fits {
   opacity: 1;
   box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 2) var(--muvuki-accent-400);
-  cursor: pointer;
 }
 .tile[aria-pressed='true'] {
   transform: translateY(-8%);
@@ -40,7 +39,7 @@
 }
 .sides strong,
 .ends strong {
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
   font-size: calc(var(--shy-responsive-unit) * 16);
 }
 .ends strong {

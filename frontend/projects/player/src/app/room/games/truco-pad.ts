@@ -16,6 +16,7 @@ import { ButtonComponent } from '@shyland-dev/ui';
   imports: [Countdown, PlayerChip, SuitCardFace, TrucoTableView, ButtonComponent],
   templateUrl: './truco-pad.html',
   styleUrl: './truco-pad.scss',
+  host: { '[class.beside]': '!!table()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TrucoPad {

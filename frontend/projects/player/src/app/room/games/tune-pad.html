@@ -15,6 +15,7 @@
         <shy-form-field [label]="t.tuneClueField">
           <input
             shyInput
+            mvFocus
             name="clue"
             autocomplete="off"
             [attr.maxlength]="maxLength"
@@ -46,16 +47,9 @@
         min="0"
         max="100"
         [value]="value() ?? 50"
-        (change)="mark($event)"
+        (input)="mark($event)"
       />
-      <button
-        shyButton
-        type="button"
-        size="lg"
-        block
-        [disabled]="value() === null"
-        (click)="confirm()"
-      >
+      <button shyButton type="button" size="lg" block (click)="confirm()">
         {{ t.tuneConfirm }}
       </button>
     }

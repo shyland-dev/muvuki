@@ -94,6 +94,12 @@ li::marker {
   font-weight: 700;
   text-decoration-line: none;
 }
+.logo {
+  transition-property: opacity;
+}
+.logo:hover {
+  opacity: 0.8;
+}
 .logo small {
   color: var(--shy-color-text-muted);
   font-size: calc(var(--shy-responsive-unit) * 7);
@@ -120,6 +126,41 @@ li::marker {
   padding-right: calc(var(--shy-responsive-unit) * 0);
   padding-bottom: calc(var(--shy-responsive-unit) * 4);
   padding-left: calc(var(--shy-responsive-unit) * 0);
+  transition-property: color;
+}
+/* O traço cresce do meio, sem pressa. */
+.sections a::after {
+  content: '';
+  display: block;
+  height: calc(var(--shy-responsive-unit) * 1);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 1);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 1);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 1);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 1);
+  background-color: var(--muvuki-accent-400);
+  opacity: 0;
+  transform: scaleX(0.2);
+  transition-property: opacity, transform;
+}
+.sections a:hover,
+.sections a:focus {
+  color: var(--shy-color-text);
+}
+.sections a:hover::after,
+.sections a:focus::after {
+  opacity: 1;
+  transform: none;
+}
+/* O mesmo tempo em todos os links e botões. */
+.logo,
+.menu a,
+.languages a,
+.sections a,
+.sections a::after,
+.button,
+.cards a {
+  transition-duration: 450ms;
+  transition-timing-function: ease;
 }
 /* O mesmo menu das páginas de fora das salas. */
 .menu {
@@ -159,7 +200,12 @@ li::marker {
   font-weight: 600;
   text-decoration-line: none;
 }
-.menu a:hover {
+.menu a {
+  transition-property: color, background-color;
+}
+.menu a:hover,
+.menu a:focus {
+  background-color: var(--shy-color-primary-soft);
   color: var(--shy-color-text);
 }
 .menu svg {
@@ -198,6 +244,7 @@ li::marker {
   border-bottom-right-radius: 50%;
   border-bottom-left-radius: 50%;
   opacity: 0.6;
+  transition-property: opacity, border-color;
 }
 .languages a:hover,
 .languages a:focus,

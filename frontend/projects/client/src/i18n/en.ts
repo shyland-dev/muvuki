@@ -53,6 +53,7 @@ export const en: Messages = {
   showRoomNow: 'Show it here',
   fullscreen: 'Full screen',
   diagnosis: 'See diagnosis',
+  theme: { group: 'Theme', light: 'Light', system: 'System', dark: 'Dark' },
   effects: 'Animations',
   effectChoices: { auto: 'automatic', full: 'on', light: 'off' },
   panelEffects: 'Big screen animations',

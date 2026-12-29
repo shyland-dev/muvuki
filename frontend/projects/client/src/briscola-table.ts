@@ -66,6 +66,8 @@ export const isBriscola = (board: PairBoard): board is BriscolaBoard => 'trump' 
       min-width: 0;
     }
     .side mv-player {
+      --muvuki-long-name: 70%;
+
       max-width: 100%;
     }
     .slot {

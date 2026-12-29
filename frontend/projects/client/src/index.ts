@@ -1,4 +1,7 @@
 export * from './arrow';
+export * from './auto-focus';
+export * from './on-frames';
+export * from './typing';
 export * from './bomb-icon';
 export * from './boss-face';
 export * from './card-move';

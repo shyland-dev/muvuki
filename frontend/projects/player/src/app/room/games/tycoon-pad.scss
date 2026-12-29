@@ -16,24 +16,24 @@
   border-top-right-radius: calc(var(--shy-responsive-unit) * 8);
   border-bottom-right-radius: calc(var(--shy-responsive-unit) * 8);
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 8);
-  background-color: var(--shy-neutral-800);
+  background-color: var(--shy-color-track);
   font-size: calc(var(--shy-responsive-unit) * 9);
 }
 .purse span:last-child {
   grid-column-start: 4;
 }
 .purse strong {
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
   font-size: calc(var(--shy-responsive-unit) * 20);
 }
 .purse em {
-  color: var(--muvuki-ink-2);
+  color: var(--muvuki-ink-text-2);
   font-size: calc(var(--shy-responsive-unit) * 12);
   font-style: normal;
   font-weight: 700;
 }
 .purse .loss {
-  color: var(--muvuki-ink-0);
+  color: var(--muvuki-ink-text-0);
 }
 .steps {
   display: grid;

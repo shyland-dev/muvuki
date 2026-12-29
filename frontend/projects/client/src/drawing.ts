@@ -39,6 +39,7 @@ export function addStroke(
       border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
       border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
       background-color: white;
+      box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 0.7) var(--muvuki-paper-edge);
       overflow-x: hidden;
       overflow-y: hidden;
     }

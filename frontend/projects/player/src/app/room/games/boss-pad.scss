@@ -37,3 +37,13 @@ mv-color-pads {
   font-weight: 700;
   text-align: center;
 }
+
+@media (min-aspect-ratio: 4/3) {
+  mv-color-pads {
+    --muvuki-pad-size: calc(var(--shy-responsive-unit) * 58);
+  }
+
+  .boss {
+    --muvuki-boss-size: calc(var(--shy-responsive-unit) * 46);
+  }
+}

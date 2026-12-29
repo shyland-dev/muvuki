@@ -119,13 +119,6 @@ const moveBall = (left: number, top: number) =>
       transition-delay: 500ms;
       transition-timing-function: ease-out;
     }
-    /* Escolhendo, a resposta ao toque é na hora. */
-    :host(.live) .keeper,
-    :host(.live) .keeper svg,
-    :host(.live) .ball {
-      transition-duration: 200ms;
-      transition-delay: 0ms;
-    }
     .zones {
       display: grid;
       position: absolute;
@@ -153,13 +146,11 @@ const moveBall = (left: number, top: number) =>
       border-bottom-color: rgba(255, 255, 255, 0.4);
       border-left-color: rgba(255, 255, 255, 0.4);
       background-color: transparent;
-      cursor: pointer;
     }
     button[aria-pressed='true'] {
       background-color: rgba(255, 210, 63, 0.4);
     }
   `,
-  host: { '[class.live]': '!!mode()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Goal {
@@ -173,13 +164,14 @@ export class Goal {
   readonly pick = output<number>();
   protected readonly picked = computed(() => (this.mode() === 'kick' ? this.kick() : this.dive()));
   protected readonly keeper = computed(() => {
-    const dive = this.dive() ?? 1;
+    // Escolhendo, o canto marcado já diz tudo: o goleiro só pula na cobrança.
+    const dive = (this.mode() ? null : this.dive()) ?? 1;
     const left = [24, 50, 76][dive]!;
     return { move: `translateX(${(left / KEEPER_WIDTH) * 100}%)`, tilt: (dive - 1) * 38 };
   });
   protected readonly ball = computed(() => {
     const kick = this.kick();
-    if (kick === null) return moveBall(50, 88);
+    if (kick === null || this.mode()) return moveBall(50, 88);
     const left = [21, 50, 79][kick % 3]!;
     if (this.result() === 'missed') return moveBall(left, 3);
     if (this.result() === 'saved') return moveBall(left, 50);

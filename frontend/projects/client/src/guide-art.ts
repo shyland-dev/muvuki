@@ -926,7 +926,7 @@ const ROOM = 108;
       } @else if ('screen' in art) {
         <span class="device" [class.go]="art.screen === 'go'"></span>
       } @else if ('word' in art) {
-        <strong class="text" [style.color]="'var(--muvuki-ink-' + art.ink + ')'">
+        <strong class="text inked" [style.color]="'var(--muvuki-ink-' + art.ink + ')'">
           {{ i18n.inks()[art.word] }}
         </strong>
       } @else if ('faces' in art) {
@@ -1196,7 +1196,7 @@ const ROOM = 108;
     }
 
     .sign {
-      color: var(--muvuki-accent-400);
+      color: var(--muvuki-accent-text);
       font-size: calc(var(--muvuki-piece) * 15);
       line-height: 1;
       white-space: nowrap;
@@ -1226,7 +1226,7 @@ const ROOM = 108;
       border-top-right-radius: calc(var(--muvuki-piece) * 2.5);
       border-bottom-right-radius: calc(var(--muvuki-piece) * 2.5);
       border-bottom-left-radius: calc(var(--muvuki-piece) * 2.5);
-      background-color: var(--shy-neutral-700);
+      background-color: var(--shy-color-neutral-soft);
       font-size: calc(var(--muvuki-piece) * 8);
       line-height: 1;
 
@@ -1267,16 +1267,16 @@ const ROOM = 108;
 
     .cell[data-cell='*'],
     .cell[data-cell='$'] {
-      color: var(--muvuki-ink-3);
+      color: var(--muvuki-ink-text-3);
     }
 
     .cell[data-cell='+'] {
-      color: var(--muvuki-ink-2);
+      color: var(--muvuki-ink-text-2);
     }
 
     .cell[data-cell='-'],
     .cell[data-cell='X'] {
-      color: var(--muvuki-ink-0);
+      color: var(--muvuki-ink-text-0);
     }
 
     .cell[data-cell='0'] {
@@ -1296,7 +1296,7 @@ const ROOM = 108;
     }
 
     .text {
-      color: var(--muvuki-accent-400);
+      color: var(--muvuki-accent-text);
       font-size: calc(var(--muvuki-piece) * 26);
       line-height: 1;
     }
@@ -1324,7 +1324,7 @@ const ROOM = 108;
       border-top-right-radius: calc(var(--muvuki-piece) * 4);
       border-bottom-right-radius: calc(var(--muvuki-piece) * 4);
       border-bottom-left-radius: calc(var(--muvuki-piece) * 4);
-      background-color: var(--shy-neutral-700);
+      background-color: var(--shy-color-neutral-soft);
       white-space: nowrap;
     }
 
@@ -1360,6 +1360,7 @@ const ROOM = 108;
       border-bottom-right-radius: calc(var(--muvuki-piece) * 3);
       border-bottom-left-radius: calc(var(--muvuki-piece) * 3);
       background-color: var(--shy-neutral-600);
+      color: var(--shy-neutral-50);
       font-size: calc(var(--muvuki-piece) * 11);
     }
 

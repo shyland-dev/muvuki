@@ -30,7 +30,7 @@
   border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
   border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
-  background-color: var(--shy-neutral-800);
+  background-color: var(--shy-color-track);
 }
 
 .power span {
@@ -91,8 +91,12 @@ li {
   align-items: center;
 }
 
-@media (min-aspect-ratio: 18/10) {
+@media (min-aspect-ratio: 4/3) {
+  /* Em um monitor, a barra de força e os botões aparecem junto com o campo. */
   .field {
-    max-width: calc(var(--shy-dynamic-height-unit) * 100);
+    max-width: max(
+      calc((var(--shy-dynamic-height-unit) * 100 - var(--shy-responsive-unit) * 185) * 1.75),
+      calc(var(--shy-responsive-unit) * 184)
+    );
   }
 }

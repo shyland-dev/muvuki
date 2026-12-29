@@ -32,3 +32,16 @@ mv-bingo-card {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
 }
+
+@media (min-aspect-ratio: 4/3) {
+  /* A cartela inteira e o botão aparecem sem rolar. */
+  mv-bingo-card {
+    max-width: min(
+      max(
+        calc((var(--shy-dynamic-height-unit) * 100 - var(--shy-responsive-unit) * 155) * 0.86),
+        calc(var(--shy-responsive-unit) * 105)
+      ),
+      calc(var(--shy-responsive-unit) * 170)
+    );
+  }
+}

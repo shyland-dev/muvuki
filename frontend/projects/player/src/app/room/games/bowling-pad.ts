@@ -16,6 +16,7 @@ import {
   RoomSocket,
   bowlingMarks,
   resetOn,
+  onFrames,
 } from '@muvuki/client';
 import { BOWLING, type BowlingView } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
@@ -66,13 +67,9 @@ export class BowlingPad {
     effect((onCleanup) => {
       if (!this.isAiming()) return;
       const period = this.count() ? 2_000 : 2_300;
-      let frame = 0;
-      const swing = (time: number) => {
-        this.sway.set(Math.round(Math.sin((time / period) * 2 * Math.PI) * 100));
-        frame = requestAnimationFrame(swing);
-      };
-      frame = requestAnimationFrame(swing);
-      onCleanup(() => cancelAnimationFrame(frame));
+      onCleanup(
+        onFrames((now) => this.sway.set(Math.round(Math.sin((now / period) * 2 * Math.PI) * 100))),
+      );
     });
     // A mira e o resultado esperam a bola chegar.
     effect((onCleanup) => {
@@ -88,8 +85,8 @@ export class BowlingPad {
     const side = this.locked();
     if (side === null) this.locked.set(this.sway());
     else {
-      this.isSent.set(true);
-      this.socket.act({ type: 'dart', round: this.game().round, x: side, y: this.sway() });
+      const { round } = this.game();
+      this.isSent.set(this.socket.act({ type: 'dart', round, x: side, y: this.sway() }));
     }
   }
 

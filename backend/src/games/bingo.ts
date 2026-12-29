@@ -82,6 +82,7 @@ export class BingoGame extends Game {
       seats: this.seats.map((seat) => ({
         playerId: seat.id,
         missing: this.missingOf(seat),
+        marks: [...seat.marks],
         place: this.placeOf(seat.id),
       })),
       winners: this.winners.map(({ playerId, line }) => ({

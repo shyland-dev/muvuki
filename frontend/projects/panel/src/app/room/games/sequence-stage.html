@@ -30,6 +30,9 @@
         <strong>
           {{ !game().alive.includes(id) ? t.out : game().done.includes(id) ? t.sent : '' }}
         </strong>
+        <span class="bar" [class.idle]="game().phase !== 'input'">
+          <i [style.transform]="'scaleX(' + game().counts[$index]! / game().length + ')'"></i>
+        </span>
       </li>
     }
   </ul>

@@ -80,3 +80,21 @@
   row-gap: calc(var(--shy-responsive-unit) * 2);
   font-size: calc(var(--shy-responsive-unit) * 8.5);
 }
+
+/* Painel em pé: o papel em cima, e a palavra e os palpites embaixo. */
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) {
+  .table {
+    grid-template-columns: 1fr;
+    align-content: center;
+    justify-items: center;
+    row-gap: calc(var(--shy-responsive-unit) * 14);
+    /* O que sobra do cabeçalho, do rodapé e das margens: o Chromium 68 não estica esta linha sozinho. */
+    min-height: calc(var(--shy-dynamic-height-unit) * 100 - var(--shy-responsive-unit) * 78);
+  }
+
+  .side {
+    justify-items: center;
+    max-width: 100%;
+    text-align: center;
+  }
+}

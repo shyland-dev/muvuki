@@ -7,10 +7,12 @@ import {
   signal,
 } from '@angular/core';
 import { ConfirmTap, Drawing, I18n, RoomSocket, addStroke, resetOn } from '@muvuki/client';
-import { DRAW_COLORS, LIMITS, PAPER, type Stroke } from '@muvuki/shared';
+import { DRAW_COLORS, LIMITS, PAPER, type GameAction, type Stroke } from '@muvuki/shared';
 
 /** De quanto em quanto o traço vai para o servidor: menos que isso passaria do limite de mensagens. */
 const SEND_MS = 180;
+/** Depois de uma queda, o que ficou na fila sai aos poucos, pelo mesmo motivo. */
+const MAX_BATCH = 6;
 /** Movimentos menores que isto, no papel, não mudam o desenho. */
 const MIN_STEP = 5;
 
@@ -39,6 +41,8 @@ export class SketchPad {
   );
   private pointerId: number | null = null;
   private pending: number[] = [];
+  /** O que ainda não saiu, na ordem: sem conexão, o desenho espera a volta. */
+  private readonly queue: GameAction[] = [];
   private isNew = true;
   private last: readonly [number, number] = [0, 0];
 
@@ -49,11 +53,20 @@ export class SketchPad {
 
   /** Manda o que falta. */
   flush(): void {
-    if (!this.pending.length) return;
-    const stroke = this.strokeOf(this.pending);
-    this.socket.act({ type: 'stroke', round: this.round(), isNew: this.isNew, stroke });
-    this.pending = [];
-    this.isNew = false;
+    if (this.pending.length) {
+      const stroke = this.strokeOf(this.pending);
+      this.queue.push({ type: 'stroke', round: this.round(), isNew: this.isNew, stroke });
+      this.pending = [];
+      this.isNew = false;
+    }
+    this.drain();
+  }
+
+  private drain(): void {
+    for (let sent = 0; sent < MAX_BATCH && this.queue.length; sent++) {
+      if (!this.socket.act(this.queue[0]!)) return;
+      this.queue.shift();
+    }
   }
 
   protected down(event: PointerEvent): void {
@@ -80,14 +93,16 @@ export class SketchPad {
   protected undo(): void {
     this.flush();
     this.strokes.update((strokes) => strokes.slice(0, -1));
-    this.socket.act({ type: 'stroke.undo' });
+    this.queue.push({ type: 'stroke.undo' });
+    this.drain();
   }
 
   protected clear(): void {
     if (this.strokes().length && !this.confirm.tap('clear')) return;
     this.flush();
     this.strokes.set([]);
-    this.socket.act({ type: 'stroke.clear' });
+    this.queue.push({ type: 'stroke.clear' });
+    this.drain();
   }
 
   private add(event: PointerEvent, isNew: boolean): void {

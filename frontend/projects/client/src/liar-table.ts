@@ -25,7 +25,7 @@ import { SEATS } from './seat-styles';
         <span>{{ t.liarOpen(game().total) }}</span>
       }
     </div>
-    <ol class="seats">
+    <ol class="seats" [class.tall]="socket.hasLongName(game().seats)">
       @for (seat of game().seats; track seat.playerId) {
         <li
           [class.turn]="seat.playerId === game().turn"
@@ -62,6 +62,11 @@ import { SEATS } from './seat-styles';
 
     .small {
       --muvuki-die-size: calc(var(--shy-responsive-unit) * 10);
+    }
+
+    .tall .side {
+      grid-column-start: 1;
+      min-height: calc(var(--shy-responsive-unit) * 11);
     }
 
     .dice {

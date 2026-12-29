@@ -161,9 +161,11 @@ export class Sound {
     for (const event of ['click', 'keydown'])
       document.addEventListener(event, () => void this.context?.resume());
     addEventListener('pageshow', () => void this.context?.resume());
+    // No computador, a música continua com outra aba na frente. No toque, a tela bloqueada cala o jogo.
+    const isTouch = matchMedia('(pointer: coarse)').matches;
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') void this.context?.resume();
-      else void this.context?.suspend();
+      else if (isTouch) void this.context?.suspend();
     });
   }
 
