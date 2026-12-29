@@ -96,7 +96,7 @@ export const isBriscola = (board: PairBoard): board is BriscolaBoard => 'trump' 
     }
     /* O trunfo já foi comprado, mas o naipe continua valendo. */
     .gone mv-suit-card {
-      opacity: 0.5;
+      opacity: 0.7;
     }
     .stock {
       color: rgba(255, 255, 255, 0.75);

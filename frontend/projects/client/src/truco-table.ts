@@ -104,7 +104,7 @@ import { RoomSocket } from './room-socket';
     }
 
     .quiet {
-      opacity: 0.5;
+      opacity: 0.7;
     }
 
     .felt {

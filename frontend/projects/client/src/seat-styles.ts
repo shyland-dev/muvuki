@@ -81,7 +81,7 @@ border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
   }
 
   .out {
-    opacity: 0.45;
+    opacity: 0.7;
   }
 
   .side {

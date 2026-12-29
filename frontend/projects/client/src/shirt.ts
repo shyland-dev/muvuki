@@ -62,16 +62,16 @@ const FABRICS = [
     mv-drawing {
       display: block;
       width: 100%;
-      height: calc(var(--muvuki-shirt) * 0.35);
+      height: calc(var(--muvuki-shirt) * 0.32);
     }
 
     p {
-      margin-top: calc(var(--muvuki-shirt) * 0.02);
-      margin-right: 0;
+      margin-top: calc(var(--muvuki-shirt) * 0.015);
+      margin-right: -7%;
       margin-bottom: 0;
-      margin-left: 0;
-      color: white;
-      font-size: calc(var(--muvuki-shirt) * 0.062);
+      margin-left: -7%;
+      color: var(--muvuki-on-player);
+      font-size: calc(var(--muvuki-shirt) * 0.073);
       font-weight: 700;
       line-height: 1.15;
       text-align: center;
