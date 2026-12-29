@@ -19,6 +19,8 @@ const KEY_SECONDS = 400 * 86_400;
 const MAX_BUFFERED_BYTES = 1_000_000;
 /** Rajada permitida além da média por segundo. */
 const BURST = 20;
+/** O nome muda com o conteúdo. No painel não vale: o pós-build altera os arquivos sem mudar o nome. */
+const HASHED_FILE = /^[\w-]+-[A-Z\d]{8}\.(js|css)$/;
 /** Só este endereço entra nas buscas: o de teste mostra o mesmo site. */
 const PUBLIC_HOST = 'muvuki.party';
 /** Entre dois registros de conexão recusada: basta um exemplo, e ninguém enche o log de propósito. */
@@ -193,8 +195,17 @@ export async function createServer({
 
   if (clientDir && pages) {
     const site = await loadSite(join(clientDir, 'site'));
+    // Só os que existem: um 404 não pode ficar guardado no aparelho.
+    const lasting = new Set(
+      (await readdir(join(clientDir, 'player'))).filter((file) => HASHED_FILE.test(file)),
+    );
     // `no-cache` ainda guarda o arquivo, mas confere o ETag: um deploy nunca deixa o painel com versão antiga.
-    await app.register(fastifyStatic, { root: clientDir, serve: false, cacheControl: false });
+    await app.register(fastifyStatic, {
+      root: clientDir,
+      serve: false,
+      cacheControl: false,
+      preCompressed: true,
+    });
     for (const name of ['panel', 'player'] as const) {
       const base = name === 'panel' ? '/panel' : '/play';
       app.get(base, (_request, reply) => reply.redirect(`${base}/`));
@@ -204,6 +215,8 @@ export async function createServer({
         reply.headers({ 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' });
         if (!path.includes('.'))
           return reply.type('text/html').send(withHost(pages[name], request.host));
+        if (name === 'player' && lasting.has(path))
+          reply.header('Cache-Control', 'public, max-age=31536000, immutable');
         return reply.sendFile(path, join(clientDir, name));
       });
     }

@@ -109,6 +109,8 @@ test('serves the site, the panel and the player app', async () => {
     'panel/index.html': 'panel app',
     'panel/main.js': 'panel code',
     'player/index.html': 'player app',
+    'player/main-ABCD1234.js': 'player code',
+    'player/main-ABCD1234.js.br': 'small code',
     'site/index.html': 'home',
     'site/404.html': 'not found',
     'site/share.html': '<meta property="og:image" content="https://muvuki.party/a.jpg" />',
@@ -156,6 +158,23 @@ test('serves the site, the panel and the player app', async () => {
     assert.deepEqual(await get('/panel/main.js'), [200, 'panel code', 'noindex']);
     assert.deepEqual(await get('/play/ABCDE'), [200, 'player app', 'noindex']);
     assert.deepEqual(await get('/', { host: 'staging.muvuki.party' }), [200, 'home', 'noindex']);
+    // O arquivo com hash no nome fica guardado, e quem aceita recebe a versão comprimida.
+    const code = async (file: string, encoding = '') => {
+      const { headers, body, statusCode } = await server.app.inject({
+        url: `/play/${file}`,
+        headers: { 'accept-encoding': encoding },
+      });
+      return [statusCode, headers['cache-control'], headers['content-encoding'], body];
+    };
+    const forever = 'public, max-age=31536000, immutable';
+    assert.deepEqual(await code('main-ABCD1234.js'), [200, forever, undefined, 'player code']);
+    assert.deepEqual(await code('main-ABCD1234.js', 'gzip, br'), [
+      200,
+      forever,
+      'br',
+      'small code',
+    ]);
+    assert.deepEqual((await code('main-ZZZZ9999.js')).slice(0, 2), [404, 'no-cache']);
     // A prévia do link usa a imagem do endereço compartilhado, e nada além de um endereço entra no HTML.
     const image = async (host: string) => String((await get('/share', { host }))[1]);
     assert.match(await image('staging.muvuki.party'), /"https:\/\/staging\.muvuki\.party\/a\.jpg"/);
