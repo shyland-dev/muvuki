@@ -126,6 +126,25 @@ export class TrucoGame extends Game {
       );
   }
 
+  /** A dupla que saiu inteira perde a mesa. Com só um fora, as cartas dele saem sozinhas. */
+  override hurry(now: number): void {
+    if (this.phase !== 'playing') return;
+    for (const table of this.tables) {
+      if (table.phase === 'over') continue;
+      const { seats, waiting, turn } = table;
+      const isEmpty = (team: Team) =>
+        seats.every((id, seat) => teamAt(seat) !== team || this.context.hasLeft(id));
+      if (isEmpty(0) || isEmpty(1)) {
+        this.finish(table, isEmpty(0) ? 1 : 0);
+        continue;
+      }
+      // Na resposta a um pedido, quem ficou na dupla decide.
+      if (table.phase === 'playing' && waiting === null)
+        table.deadline = this.awayDeadline(seats[turn]!, table.deadline, now);
+    }
+    this.settle(now);
+  }
+
   override advance(now: number): void {
     if (this.phase === 'playing') {
       for (const table of this.tables)
@@ -331,9 +350,11 @@ export class TrucoGame extends Game {
 
   /** Mesas de quatro, com uma de dois se sobrar um par. Com número ímpar, alguém descansa. */
   private start(now: number): void {
-    const count = this.order.length;
+    const present = this.order.filter((id) => !this.context.hasLeft(id));
+    const order = present.length > 1 ? present : this.order;
+    const count = order.length;
     const turns = this.round % count;
-    const waiting = [...this.order.slice(turns), ...this.order.slice(0, turns)];
+    const waiting = [...order.slice(turns), ...order.slice(0, turns)];
     this.resting = count % 2 ? waiting.pop()! : null;
     this.tables = [];
     while (waiting.length) {

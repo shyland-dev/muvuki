@@ -10,11 +10,18 @@ export abstract class TurnGame extends Game {
   /** Muda a cada jogada: a que chega atrasada não vale para a vez seguinte. */
   protected step = 0;
   private readonly misses = new Map<string, number>();
+  private opened = { playerId: '', deadline: 0 };
 
   protected openTurn(playerId: string, now: number): void {
     this.step++;
     const isIdle = (this.misses.get(playerId) ?? 0) >= IDLE_MISSES;
     this.deadline = now + (isIdle ? IDLE_MS : this.answerMs);
+    this.opened = { playerId, deadline: this.deadline };
+  }
+
+  /** Outra etapa (uma vaza à vista, a revelação) tem outro prazo, e não espera ninguém. */
+  protected override get awaited(): string | null {
+    return this.deadline === this.opened.deadline ? this.opened.playerId : null;
   }
 
   protected noteMove(playerId: string): void {

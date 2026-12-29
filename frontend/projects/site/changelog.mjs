@@ -3,6 +3,33 @@
 // Versão nova: some uma entrada no topo e rode `npm run build:changelog -w frontend`.
 export const CHANGELOG = [
   {
+    version: 'v0.53',
+    date: '2026-12-28',
+    title: ['Sair e voltar', 'Leave and come back', 'Salir y volver'],
+    changes: [
+      [
+        'Não gostou do jogo? O botão de sair, no topo do aparelho, tira você só daquela partida: dá para assistir e voltar quando quiser.',
+        'Not into the game? The leave button, at the top of your device, takes you out of that match only: you can watch and come back whenever you like.',
+        '¿No te gustó el juego? El botón de salir, arriba en tu dispositivo, te saca solo de esa partida: puedes mirar y volver cuando quieras.',
+      ],
+      [
+        'Também dá para sair da sala no meio do jogo. A partida se adapta a quem ficou e não espera a vez de quem saiu.',
+        'You can also leave the room in the middle of a game. The match adapts to who stayed and never waits for the turn of who left.',
+        'También puedes salir de la sala en medio del juego. La partida se adapta a quienes quedaron y no espera el turno de quien salió.',
+      ],
+      [
+        'Os pontos de quem sai ficam guardados. Entrando de novo no mesmo aparelho, até com outro nome, a pessoa retoma a vaga e o placar.',
+        'The points of who leaves are kept. Joining again on the same device, even with another name, brings back the seat and the score.',
+        'Los puntos de quien sale quedan guardados. Al entrar de nuevo en el mismo dispositivo, incluso con otro nombre, recupera su lugar y sus puntos.',
+      ],
+      [
+        'Se faltar gente para o jogo, a partida termina com os pontos feitos até ali, e a tela explica o motivo.',
+        'If the game runs short of players, the match ends with the points so far, and the screen explains why.',
+        'Si falta gente para el juego, la partida termina con los puntos hechos hasta ahí, y la pantalla explica el motivo.',
+      ],
+    ],
+  },
+  {
     version: 'v0.52',
     date: '2026-12-28',
     title: ['Jogadas firmes', 'Steady play', 'Jugadas firmes'],

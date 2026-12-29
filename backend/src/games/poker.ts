@@ -158,6 +158,10 @@ export class PokerGame extends Game {
 
   override settle(): void {}
 
+  protected override get awaited(): string | null {
+    return this.phase === 'playing' ? this.current.id : null;
+  }
+
   override advance(now: number): void {
     if (this.phase === 'playing') {
       this.current.misses++;

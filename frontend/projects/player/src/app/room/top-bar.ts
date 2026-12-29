@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
+  ConfirmTap,
   GameIcon,
   I18n,
   LANGUAGE_NAMES,
@@ -21,6 +22,8 @@ import {
 } from '@muvuki/client';
 import { LANGUAGES, LIMITS, type Language, type RoomView } from '@muvuki/shared';
 import { ButtonComponent, InputComponent } from '@shyland-dev/ui';
+
+type Panel = 'people' | 'language' | 'chat' | 'leave';
 
 /** Faixa fina que acompanha a rolagem: código, pessoas, votação, idioma e chat. Cada botão abre um painel. */
 @Component({
@@ -39,8 +42,13 @@ export class TopBar {
   protected readonly languageNames = LANGUAGE_NAMES;
   protected readonly maxPlayers = LIMITS.playersPerRoom;
   protected readonly maxLength = LIMITS.chatLength;
-  protected readonly open = signal<'people' | 'language' | 'chat' | null>(null);
+  protected readonly open = signal<Panel | null>(null);
   protected readonly text = signal('');
+  protected readonly confirm = new ConfirmTap();
+  /** Quem só assiste não tem partida de onde sair. */
+  protected readonly canLeaveMatch = computed(
+    () => !!this.room().game?.participating && this.socket.you()?.sitsOut === false,
+  );
   /** Parte da tela que o teclado deixa livre, em % da altura. */
   protected readonly visible = signal({ top: 0, height: 100 });
   private readonly drawer = viewChild<ElementRef<HTMLElement>>('drawer');
@@ -107,13 +115,23 @@ export class TopBar {
     if (visible.top !== top || visible.height !== size) this.visible.set({ top, height: size });
   }
 
-  protected toggle(panel: 'people' | 'language' | 'chat'): void {
+  protected toggle(panel: Panel): void {
+    this.confirm.armed.set(null);
     this.open.update((open) => (open === panel ? null : panel));
   }
 
   protected changeLanguage(language: Language): void {
     this.socket.send({ type: 'host.language', language });
     this.open.set(null);
+  }
+
+  protected leaveMatch(): void {
+    this.socket.send({ type: 'match.sit', isOut: true });
+    this.open.set(null);
+  }
+
+  protected leaveRoom(): void {
+    this.socket.send({ type: 'player.leave' });
   }
 
   protected send(): void {

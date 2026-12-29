@@ -1,5 +1,5 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
-import { LIMITS, type GameId } from '@muvuki/shared';
+import { type FormerPlayer, LIMITS, type GameId } from '@muvuki/shared';
 import { addStroke } from './drawing';
 import type {
   ChatMessage,
@@ -111,16 +111,22 @@ export class RoomSocket {
     addEventListener('online', wake);
   }
 
-  /** Cinza para os robôs do jogo solo e para quem saiu. */
+  /** Cinza para os robôs do jogo solo e para quem foi expulso. */
   colorOf(id: string): string {
-    const player = this.room()?.players.find((item) => item.id === id);
+    const player = this.personOf(id);
     return `var(--muvuki-player-${player?.color ?? 0})`;
   }
 
   nameOf(id: string, bot: (index: string) => string): string {
     // Adversários do jogo solo.
     if (id.startsWith('bot')) return bot(id.slice(3));
-    return this.room()?.players.find((item) => item.id === id)?.name ?? '';
+    return this.personOf(id)?.name ?? '';
+  }
+
+  /** Quem joga ou quem já saiu da sala, mas ainda aparece nos placares. */
+  private personOf(id: string): FormerPlayer | undefined {
+    const room = this.room();
+    return [...(room?.players ?? []), ...(room?.former ?? [])].find((item) => item.id === id);
   }
 
   /** Sessão guardada, se for da sala pedida (ou de qualquer uma, sem código). */

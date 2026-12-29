@@ -156,7 +156,7 @@ export class TurnFrame {
   private readonly i18n = inject(I18n);
   private readonly isYours = computed(() => {
     const room = this.socket.room();
-    if (!room?.game || room.you === null) return false;
+    if (!room?.game || room.you === null || this.socket.you()?.sitsOut) return false;
     return !!turnOf(room.game, room.you)?.players.includes(room.you);
   });
 
