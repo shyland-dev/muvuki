@@ -628,6 +628,8 @@ export const pt = {
   drawGuess: 'O que é o desenho?',
   drawGuessHint: 'Pode tentar quantas vezes quiser.',
   questionFrom: 'Pergunta de',
+  clueFrom: 'Pista de',
+  roomControls: 'Controles da sala',
   author: 'escreveu',
   yourQuestion: 'Esta é a sua pergunta. Espere os outros responderem.',
   friendsWrite: 'Escreva uma pergunta sobre você',

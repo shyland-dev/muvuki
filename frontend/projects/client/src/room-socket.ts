@@ -38,6 +38,7 @@ const RETRY_MS = [500, 1_000, 2_000, 4_000, 8_000];
 /** Tentativas da primeira conexão antes de avisar que ela não abre. */
 const FIRST_RETRIES = 3;
 /** Sem resposta nesse tempo, a conexão ficou presa e começa de novo. */
+export const DOUBLE_TAP_MS = 350;
 const CONNECT_TIMEOUT_MS = 8_000;
 /** Durante a troca de versão o servidor volta em segundos. */
 const UPDATE_RETRY_MS = 1_500;
@@ -101,6 +102,8 @@ export class RoomSocket {
   readonly watcher = computed(
     () => this.room()?.audience.find((person) => person.id === this.room()?.you) ?? null,
   );
+
+  private lastOnce = { key: '', at: 0 };
 
   constructor() {
     // Aparelho desbloqueado ou rede de volta: tenta na hora, sem esperar o intervalo.
@@ -176,10 +179,20 @@ export class RoomSocket {
     this.connect();
   }
 
-  send(message: ClientMessage): void {
-    if (this.socket?.readyState !== WebSocket.OPEN) return;
+  /** Se a mensagem saiu: sem conexão, ela se perde. */
+  send(message: ClientMessage): boolean {
+    if (this.socket?.readyState !== WebSocket.OPEN) return false;
     this.error.set(null);
     this.socket.send(JSON.stringify(message));
+    return true;
+  }
+
+  /** Um toque duplo vale um só, mesmo quando o botão da tela seguinte aparece no mesmo lugar. */
+  sendOnce(message: ClientMessage): void {
+    const key = message.type === 'game.action' ? JSON.stringify(message) : message.type;
+    const now = performance.now();
+    const isRepeat = key === this.lastOnce.key && now - this.lastOnce.at < DOUBLE_TAP_MS;
+    if (!isRepeat && this.send(message)) this.lastOnce = { key, at: now };
   }
 
   toggleFavorite(gameId: GameId): void {
@@ -195,6 +208,11 @@ export class RoomSocket {
 
   act(action: GameAction): void {
     this.send({ type: 'game.action', action });
+  }
+
+  /** Para o que custa caro repetir, como comprar uma carta. */
+  actOnce(action: GameAction): void {
+    this.sendOnce({ type: 'game.action', action });
   }
 
   private open(): void {

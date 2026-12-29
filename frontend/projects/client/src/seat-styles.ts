@@ -86,16 +86,18 @@ border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
 
   .side {
     color: var(--shy-color-text);
+    font-size: var(--muvuki-note-size, inherit);
     font-weight: 700;
   }
 
   .note {
     grid-column-start: 1;
     grid-column-end: 3;
-    min-height: calc(var(--shy-responsive-unit) * 11);
+    min-height: calc(var(--muvuki-note-size, calc(var(--shy-responsive-unit) * 8.5)) * 1.3);
     overflow-x: hidden;
     overflow-y: hidden;
-    color: var(--shy-color-text-muted);
+    color: var(--shy-color-text);
+    font-size: var(--muvuki-note-size, inherit);
     line-height: 1.3;
     text-overflow: ellipsis;
     white-space: nowrap;

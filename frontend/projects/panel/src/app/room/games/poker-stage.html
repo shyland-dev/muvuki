@@ -7,5 +7,10 @@
   <mv-countdown class="clock" [remainingMs]="game().remainingMs ?? 0" />
 </header>
 <section class="stage-center">
+  @if (game().phase === 'reveal') {
+    <h1 class="headline">{{ t.roundOver }}</h1>
+  } @else if (game().turn; as turn) {
+    <h1 class="headline"><mv-player [playerId]="turn" /> {{ t.dominoTurn }}</h1>
+  }
   <mv-poker-table [game]="game()" />
 </section>

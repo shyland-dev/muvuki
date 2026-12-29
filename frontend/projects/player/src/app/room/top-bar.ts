@@ -172,7 +172,6 @@ export class TopBar {
   protected send(): void {
     const text = this.text().trim();
     if (!text) return;
-    this.socket.send({ type: 'chat', text });
-    this.text.set('');
+    if (this.socket.send({ type: 'chat', text })) this.text.set('');
   }
 }

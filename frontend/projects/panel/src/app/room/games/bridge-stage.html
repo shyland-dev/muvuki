@@ -18,7 +18,9 @@
     <p class="lead">
       @for (walker of game().walkers; track walker.playerId) {
         @if (walker.place) {
-          <mv-player [playerId]="walker.playerId" /> {{ t.place(walker.place) }}
+          <span class="placed">
+            {{ t.place(walker.place) }} <mv-player [playerId]="walker.playerId" />
+          </span>
         }
       }
     </p>

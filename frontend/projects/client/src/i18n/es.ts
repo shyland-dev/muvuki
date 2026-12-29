@@ -614,6 +614,8 @@ export const es: Messages = {
   drawGuess: '¿Qué es el dibujo?',
   drawGuessHint: 'Puedes intentar cuantas veces quieras.',
   questionFrom: 'Pregunta de',
+  clueFrom: 'Pista de',
+  roomControls: 'Controles de la sala',
   author: 'la escribió',
   yourQuestion: 'Esta es tu pregunta. Espera a que los demás respondan.',
   friendsWrite: 'Escribe una pregunta sobre ti',

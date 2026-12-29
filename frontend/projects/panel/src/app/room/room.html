@@ -20,7 +20,7 @@
     <mv-offline-players />
   }
   <mv-reactions />
-  <app-chat-feed [class.playing]="room.phase === 'playing'" />
+  <app-chat-feed [class.offline]="hasOffline()" />
   <mv-turn-frame />
   @if (cheers().length) {
     <mv-confetti size="round" [colors]="cheers()" />

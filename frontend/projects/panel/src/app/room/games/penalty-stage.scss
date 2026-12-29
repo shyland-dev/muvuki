@@ -53,6 +53,28 @@ li {
   margin-left: 0;
 }
 
+.pair svg {
+  width: calc(var(--muvuki-avatar-size) * 2.7);
+  height: var(--muvuki-avatar-size);
+}
+
+.kicker,
+.keeper {
+  min-width: 0;
+
+  mv-player {
+    max-width: 100%;
+  }
+}
+
+.kicker {
+  text-align: right;
+}
+
+.keeper {
+  text-align: left;
+}
+
 /* O veredito espera a bola chegar. */
 .result {
   position: absolute;

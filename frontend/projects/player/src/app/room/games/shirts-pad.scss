@@ -64,7 +64,7 @@ mv-shirt {
 .choice[aria-pressed='true'] {
   outline-width: calc(var(--shy-responsive-unit) * 2);
   outline-style: solid;
-  outline-color: var(--muvuki-accent-400);
+  outline-color: var(--shy-color-primary-text);
 }
 
 .lost {

@@ -100,6 +100,8 @@ const { Bot, Guest, secrets, secretWord, impostorId, words } = createBots({
 const stateFolder = await mkdtemp(join(tmpdir(), 'muvuki-state-'));
 fillRanking(join(stateFolder, 'muvuki.db'));
 const RELEASE = 'v0.123-rc.10';
+/** O aparelho ignora um segundo toque antes disto: o do guia não pode vir colado no do salão. */
+const DOUBLE_TAP_MS = 400;
 const startServer = async () => {
   const child = spawn(process.execPath, ['../backend/src/main.ts'], {
     env: {
@@ -283,6 +285,7 @@ try {
     await tap(t.ready);
     for (const bot of bots) bot.send({ type: 'ready', ready: true });
     await stage('guide');
+    await sleep(DOUBLE_TAP_MS);
     await tap(t.gotIt);
     for (const bot of bots) bot.send({ type: 'ready', ready: true });
   };
@@ -722,6 +725,7 @@ try {
       await stage('guide', undefined, 'audience-bets');
       await restoreDevice();
     }
+    await sleep(DOUBLE_TAP_MS);
     await tap(t.gotIt);
     for (const bot of bots) bot.send({ type: 'ready', ready: true });
     await stage('tug-pulling');

@@ -40,7 +40,7 @@ export class DrawPad {
   protected readonly wordLength = LIMITS.lieLength;
 
   protected choose(option: number): void {
-    this.socket.act({ type: 'choose', round: this.game().round, option });
+    this.socket.actOnce({ type: 'choose', round: this.game().round, option });
   }
 
   protected send(): void {

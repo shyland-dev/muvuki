@@ -274,42 +274,50 @@
           </p>
         }
         @if (socket.you()?.host) {
-          @for (key of room.hasScreen ? audioOptions : []; track key) {
-            <button
-              shyButton
-              type="button"
-              variant="ghost"
-              intent="neutral"
-              size="sm"
-              (click)="toggle(key)"
-            >
-              {{ room.settings.options[key] ? t.turnOff[key] : t.turnOn[key] }}
-            </button>
-          }
           @if (room.lightReason) {
             <app-light-notice [room]="room" />
-          } @else if (room.hasScreen) {
-            <button
-              shyButton
-              type="button"
-              variant="ghost"
-              intent="neutral"
-              size="sm"
-              (click)="setEffects(room.settings.effects === 'light' ? 'full' : 'light')"
-            >
-              {{ room.settings.effects === 'light' ? t.turnOnEffects : t.turnOffEffects }}
-            </button>
           }
-          <button
-            shyButton
-            type="button"
-            variant="ghost"
-            intent="danger"
-            size="sm"
-            (click)="endGame()"
-          >
-            {{ confirmingEnd() ? t.endGameConfirm : room.tournament ? t.endTournament : t.endGame }}
-          </button>
+          <details>
+            <summary>{{ t.roomControls }}</summary>
+            <div class="stack">
+              @for (key of room.hasScreen ? audioOptions : []; track key) {
+                <button
+                  shyButton
+                  type="button"
+                  variant="ghost"
+                  intent="neutral"
+                  size="sm"
+                  (click)="toggle(key)"
+                >
+                  {{ room.settings.options[key] ? t.turnOff[key] : t.turnOn[key] }}
+                </button>
+              }
+              @if (room.hasScreen && !room.lightReason) {
+                <button
+                  shyButton
+                  type="button"
+                  variant="ghost"
+                  intent="neutral"
+                  size="sm"
+                  (click)="setEffects(room.settings.effects === 'light' ? 'full' : 'light')"
+                >
+                  {{ room.settings.effects === 'light' ? t.turnOnEffects : t.turnOffEffects }}
+                </button>
+              }
+              <button
+                shyButton
+                type="button"
+                variant="ghost"
+                intent="danger"
+                size="sm"
+                (click)="endGame()"
+              >
+                {{
+                  confirmingEnd() ? t.endGameConfirm : room.tournament ? t.endTournament : t.endGame
+                }}
+              </button>
+            </div>
+          </details>
         }
       </main>
     }

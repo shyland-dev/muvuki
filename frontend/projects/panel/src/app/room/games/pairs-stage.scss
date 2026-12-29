@@ -38,6 +38,8 @@
   grid-template-columns: repeat(3, calc(var(--shy-responsive-unit) * 88));
 }
 .boards.tall.square {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 11);
+  font-size: calc(var(--shy-responsive-unit) * 10);
   grid-template-columns: repeat(4, calc(var(--shy-responsive-unit) * 124));
   column-gap: calc(var(--shy-responsive-unit) * 14);
 }
@@ -85,4 +87,7 @@
   margin-bottom: 0;
   color: var(--muvuki-accent-400);
   font-weight: 700;
+}
+.many .state {
+  font-size: calc(var(--shy-responsive-unit) * 10);
 }

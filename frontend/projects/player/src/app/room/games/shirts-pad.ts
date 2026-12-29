@@ -63,7 +63,7 @@ export class ShirtsPad {
 
   protected send(): void {
     const text = this.line().trim();
-    if (text) this.socket.act({ type: 'lie', text });
+    if (text) this.socket.actOnce({ type: 'lie', text });
   }
 
   protected finish(): void {

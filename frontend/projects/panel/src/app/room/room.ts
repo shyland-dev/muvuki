@@ -263,6 +263,9 @@ export class RoomPage {
   protected readonly again = computed(
     () => this.socket.room()?.players.filter((player) => player.again) ?? [],
   );
+  protected readonly hasOffline = computed(
+    () => !!this.socket.room()?.players.some(({ connected }) => !connected),
+  );
   protected readonly firstPlace = computed(() => this.i18n.number(TOURNAMENT.firstPlace));
   protected readonly nextTournamentGame = nextTournamentGame;
   /** Quem está em primeiro no torneio. */

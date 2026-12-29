@@ -353,11 +353,11 @@ export class RoomPage {
 
   /** `again`: no placar, o voto para repetir o jogo. */
   protected toggleReady(ready: boolean, again?: boolean): void {
-    this.socket.send({ type: 'ready', ready, again });
+    this.socket.sendOnce({ type: 'ready', ready, again });
   }
 
   protected startNow(): void {
-    this.socket.send({ type: 'host.start' });
+    this.socket.sendOnce({ type: 'host.start' });
   }
 
   protected backToMatch(): void {

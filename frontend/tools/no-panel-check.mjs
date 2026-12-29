@@ -232,7 +232,7 @@ async function playRoom(index) {
       await check('lobby-scrolled');
       await page.evaluate(`(() => {
         const input = document.querySelector('input[type="search"]');
-        input.value = 'uno';
+        input.value = 'mau mau';
         input.dispatchEvent(new Event('input', { bubbles: true }));
       })()`);
       await page.waitFor(

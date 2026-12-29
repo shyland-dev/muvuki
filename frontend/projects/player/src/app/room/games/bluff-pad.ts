@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Countdown, I18n, PlayerChip, RoomSocket, resetOn } from '@muvuki/client';
 import { LIMITS, type BluffView } from '@muvuki/shared';
@@ -48,17 +48,16 @@ export class BluffPad {
         };
   });
   private readonly socket = inject(RoomSocket);
-  protected readonly lie = signal('');
   protected readonly entry = computed(() => {
     const you = this.socket.room()?.you;
     return this.game().result?.entries.find((entry) => entry.playerId === you) ?? null;
   });
 
+  private readonly sent = computed(() => `${this.game().round}-${this.game().yourLie}`);
+  /** Só esvazia depois que o servidor aceita: um texto recusado continua no campo. */
+  protected readonly lie = resetOn(this.sent, () => '');
   /** Trocando um texto já enviado. */
-  protected readonly editing = resetOn(
-    () => `${this.game().round}-${this.game().yourLie}`,
-    () => false,
-  );
+  protected readonly editing = resetOn(this.sent, () => false);
 
   protected edit(): void {
     this.lie.set(this.game().yourLie ?? '');
@@ -69,9 +68,8 @@ export class BluffPad {
     if (this.game().phase !== 'writing') return;
     const text = this.lie().trim();
     if (!text) return;
-    this.socket.act({ type: 'lie', text });
-    this.editing.set(false);
-    this.lie.set('');
+    if (text === this.game().yourLie) this.editing.set(false);
+    else this.socket.act({ type: 'lie', text });
   }
 
   protected choose(option: number): void {

@@ -24,6 +24,13 @@ export class ChoicePad {
   /** Fica na última certeza escolhida. */
   protected readonly chosenBet = signal(0);
 
+  /** Quem já respondeu também muda a certeza. */
+  protected chooseBet(bet: number): void {
+    this.chosenBet.set(bet);
+    const { yourChoice } = this.game();
+    if (yourChoice !== null) this.choose(yourChoice);
+  }
+
   protected choose(option: number): void {
     const { round, gameId } = this.game();
     const bet = gameId === 'truth' ? this.chosenBet() : undefined;

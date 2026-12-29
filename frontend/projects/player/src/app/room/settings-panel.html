@@ -15,6 +15,9 @@
         {{ t.save }}
       </button>
     }
+    @if (error(); as error) {
+      <p class="error" role="alert">{{ error }}</p>
+    }
     @if (game(); as game) {
       <h2 class="lead">{{ t.rulesOf(t.games[game.id].name) }}</h2>
       @for (rule of rules(); track rule.key) {

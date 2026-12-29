@@ -586,6 +586,8 @@ export const en: Messages = {
   drawGuess: 'What is the drawing?',
   drawGuessHint: 'Try as many times as you want.',
   questionFrom: 'A question from',
+  clueFrom: 'Clue from',
+  roomControls: 'Room controls',
   author: 'wrote it',
   yourQuestion: 'This is your question. Wait for the others to answer.',
   friendsWrite: 'Write a question about yourself',

@@ -71,7 +71,12 @@
   color: var(--muvuki-on-player);
 }
 
+/* Redonda, e não só de outra cor: quem não distingue verde de amarelo vê a forma. */
 .near {
+  border-top-left-radius: 50%;
+  border-top-right-radius: 50%;
+  border-bottom-right-radius: 50%;
+  border-bottom-left-radius: 50%;
   background-color: var(--muvuki-ink-3);
 }
 

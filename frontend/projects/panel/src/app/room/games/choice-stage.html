@@ -57,7 +57,9 @@
               }
             }
           </span>
-          <span class="points">{{ i18n.signed(entry.points) }}</span>
+          <span class="points" [class.loss]="entry.points < 0">{{
+            i18n.signed(entry.points)
+          }}</span>
         </li>
       }
     </ol>

@@ -228,16 +228,16 @@ import { RoomSocket } from './room-socket';
       border-bottom-left-radius: calc(var(--shy-responsive-unit) * 3);
       background-color: #ffffff;
       color: #1c1220;
-      font-size: calc(var(--shy-responsive-unit) * 6);
+      font-size: calc(var(--shy-responsive-unit) * 8);
     }
 
     .move {
       grid-column-start: 1;
       grid-column-end: 3;
-      min-height: calc(var(--shy-responsive-unit) * 9);
+      min-height: calc(var(--muvuki-note-size, calc(var(--shy-responsive-unit) * 8)) * 1.15);
       overflow-x: hidden;
       overflow-y: hidden;
-      color: var(--shy-color-text-muted);
+      font-size: var(--muvuki-note-size, inherit);
       line-height: 1.15;
       text-overflow: ellipsis;
       white-space: nowrap;

@@ -47,6 +47,16 @@ export const CHANGELOG = [
         'Easier to read and tap: small buttons grew, and faded names and words are clearer in many games.',
         'Más fácil de leer y de tocar: los botones pequeños crecieron, y los nombres y palabras apagados se ven mejor en varios juegos.',
       ],
+      [
+        'Toque duplo sem querer não custa mais nada: não compra duas cartas, não gasta duas tentativas nem pula o guia do jogo.',
+        'An accidental double tap no longer costs you: it does not draw two cards, use up two tries or skip the game guide.',
+        'Un doble toque sin querer ya no cuesta nada: no pide dos cartas, no gasta dos intentos ni salta la guía del juego.',
+      ],
+      [
+        'Em Verdade ou Mentira, mudar a certeza depois de responder agora vale. E um texto recusado continua no campo, para você só ajustar.',
+        'In True or False, changing how sure you are after answering now counts. And a text that is refused stays in the field, so you only have to fix it.',
+        'En Verdadero o Falso, cambiar la seguridad después de responder ahora vale. Y un texto rechazado queda en el campo, para que solo lo ajustes.',
+      ],
     ],
   },
   {
