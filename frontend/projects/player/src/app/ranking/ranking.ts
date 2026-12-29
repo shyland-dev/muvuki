@@ -85,10 +85,17 @@ export class RankingPage {
 
   protected async accept(): Promise<void> {
     const { key, profile } = this.offer()!;
+    const old = deviceKey();
+    try {
+      if (this.own()) await askApi('profile/merge', { from: old, to: key });
+    } catch {
+      this.isOffline.set(true);
+      return;
+    }
     adoptKey(key);
     savePerson(profile);
     this.offer.set(null);
-    await this.loadOwn();
+    await Promise.all([this.loadOwn(), this.load()]);
   }
 
   protected async remove(): Promise<void> {

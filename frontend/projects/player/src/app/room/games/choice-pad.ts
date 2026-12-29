@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { Countdown, I18n, PlayerChip, RoomSocket } from '@muvuki/client';
+import { Countdown, I18n, PlayerChip, RoomSocket, inkOf } from '@muvuki/client';
 import { TRUTH_BETS, type ChoiceView } from '@muvuki/shared';
 
 @Component({
@@ -20,6 +20,7 @@ export class ChoicePad {
 
   protected readonly isAuthor = computed(() => this.game().authorId === this.you());
   protected readonly bets = TRUTH_BETS;
+  protected readonly inkOf = inkOf;
   /** Fica na última certeza escolhida. */
   protected readonly chosenBet = signal(0);
 

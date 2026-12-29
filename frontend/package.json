@@ -13,6 +13,7 @@
     "build:tales": "node tools/tale-cards.mjs",
     "build:showcase": "node tools/showcase.mjs",
     "check:party": "node tools/party-check.mjs",
+    "check:crowd": "node tools/crowd-check.mjs",
     "check:no-panel": "node tools/no-panel-check.mjs",
     "check:rooms": "node tools/rooms-check.mjs",
     "check:site": "node tools/site-check.mjs",

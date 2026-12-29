@@ -692,23 +692,24 @@ export const es: Messages = {
   invitePassword: 'Quien entre también necesita la contraseña.',
   // Ranking e perfil
   ranking: 'Ranking',
-  rankingPeriods: { month: 'Este mes', all: 'Siempre' },
+  rankingPeriods: { month: 'Este mes', last: 'Mes pasado' },
   rankingEmpty: 'Nadie ha puntuado todavía. ¡Jueguen una partida con al menos dos personas!',
   rankingMatches: (matches, wins) =>
     `${matches} ${matches === 1 ? 'partida' : 'partidas'}, ${wins} ${wins === 1 ? 'victoria' : 'victorias'}`,
   rankingHow: (beaten, won, perDay) =>
-    `Cada partida entre personas da ${beaten} puntos por cada una que quede detrás de ti y ${won} más por ganar, hasta ${perDay} al día. Los robots no cuentan.`,
+    `Cada partida entre personas da ${beaten} puntos por cada una que quede detrás de ti y ${won} más por ganar, hasta ${perDay} al día. Los robots no cuentan. El ranking empieza de nuevo cada día 1.`,
   rankingPlace: (position, points) => `${position}.º lugar, con ${points} puntos`,
   rankingNone: 'Todavía sin puntos en este período',
   profileTitle: 'Tu perfil',
   profileFavorites: 'Juegos favoritos',
   profileHint:
-    'No tiene contraseña: el perfil vive en este navegador. Guarda su enlace para usarlo en otro dispositivo o recuperarlo si borras los datos.',
+    'El perfil es de este navegador, no del nombre: cambia de nombre o avatar cuando quieras y conserva tus puntos. Para usarlo en otro dispositivo o navegador, abre allí el enlace del perfil.',
   profileMove: 'Mostrar el enlace del perfil',
   profileSecret: 'Quien tenga este enlace juega como tú. No lo muestres ni lo envíes a nadie.',
   profileCopy: 'Copiar el enlace',
   profileOffer: '¿Usar este perfil aquí?',
-  profileReplaces: (name) => `Reemplaza a ${name}. Sin su enlace, no podrás recuperarlo.`,
+  profileReplaces: (name) =>
+    `Los puntos y favoritos de ${name}, el perfil de aquí, pasan a él y los dos se vuelven uno. No se puede deshacer.`,
   profileUse: 'Usar este perfil',
   profileKeep: 'Dejarlo como está',
   profileBadLink: 'Este enlace de perfil ya no vale.',

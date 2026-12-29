@@ -51,7 +51,8 @@ export interface RoomListing {
 }
 
 /** Ranking do mês ou de todos os tempos. */
-export const RANKING_PERIODS = ['month', 'all'] as const;
+/** O ranking recomeça todo dia 1º. O do mês anterior continua à vista. */
+export const RANKING_PERIODS = ['month', 'last'] as const;
 export type RankingPeriod = (typeof RANKING_PERIODS)[number];
 
 /** Os pontos do ranking não são os do jogo: valem quantas pessoas ficaram para trás. */

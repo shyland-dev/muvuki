@@ -13,6 +13,9 @@ import type { Peer } from './room.ts';
 import { key as keySchema, parseMessage } from './schemas.ts';
 
 const HEARTBEAT_MS = 15_000;
+const KEY_COOKIE = /(?:^|; )muvuki_key=([^;]+)/;
+/** O máximo que os navegadores aceitam. Cada visita renova. */
+const KEY_SECONDS = 400 * 86_400;
 const MAX_BUFFERED_BYTES = 1_000_000;
 /** Rajada permitida além da média por segundo. */
 const BURST = 20;
@@ -158,6 +161,35 @@ export async function createServer({
         return { deleted: profiles.remove(key) };
       },
     );
+
+  // A segunda cópia da chave: o Safari apaga em poucos dias o que a página guarda, mas não um cookie do servidor.
+  app.post<{ Body: { key?: unknown } | null }>(
+    '/api/profile/device',
+    { bodyLimit: 1_000 },
+    async ({ body, headers, protocol }, reply) => {
+      reply.header('Cache-Control', 'no-store');
+      const saved = KEY_COOKIE.exec(headers.cookie ?? '')?.[1];
+      const { data: key } = keySchema.safeParse(body?.key ?? saved);
+      if (!key) return { key: null };
+      const secure = protocol === 'https' ? '; Secure' : '';
+      reply.header(
+        'Set-Cookie',
+        `muvuki_key=${key}; Path=/api/profile; Max-Age=${KEY_SECONDS}; HttpOnly; SameSite=Strict${secure}`,
+      );
+      return { key };
+    },
+  );
+
+  app.post<{ Body: { from?: unknown; to?: unknown } | null }>(
+    '/api/profile/merge',
+    { bodyLimit: 1_000 },
+    async ({ body }, reply) => {
+      reply.header('Cache-Control', 'no-store');
+      const [from, to] = [keySchema.safeParse(body?.from), keySchema.safeParse(body?.to)];
+      if (!from.data || !to.data) return reply.code(400).send({ error: 'invalid_key' });
+      return { merged: profiles.merge(from.data, to.data) };
+    },
+  );
 
   if (clientDir && pages) {
     const site = await loadSite(join(clientDir, 'site'));
