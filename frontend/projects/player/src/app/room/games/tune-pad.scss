@@ -22,6 +22,12 @@
 }
 
 @media (min-aspect-ratio: 4/3) {
+  form {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    align-items: end;
+    column-gap: calc(var(--shy-responsive-unit) * 10);
+  }
+
   .answer {
     grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
   }
