@@ -22,13 +22,22 @@ import {
 } from '@muvuki/client';
 import { LANGUAGES, LIMITS, type Language, type RoomView } from '@muvuki/shared';
 import { ButtonComponent, InputComponent } from '@shyland-dev/ui';
+import { DevicePanel } from './device-panel';
 
-type Panel = 'people' | 'language' | 'chat' | 'leave';
+type Panel = 'people' | 'language' | 'chat' | 'device' | 'leave';
 
-/** Faixa fina que acompanha a rolagem: código, pessoas, votação, idioma e chat. Cada botão abre um painel. */
+/** Faixa fina que acompanha a rolagem: código, pessoas, votação, idioma, chat e ajustes do aparelho. Cada botão abre um painel. */
 @Component({
   selector: 'app-top-bar',
-  imports: [ButtonComponent, FormsModule, GameIcon, InputComponent, PlayerChip, SpecialIcon],
+  imports: [
+    ButtonComponent,
+    DevicePanel,
+    FormsModule,
+    GameIcon,
+    InputComponent,
+    PlayerChip,
+    SpecialIcon,
+  ],
   templateUrl: './top-bar.html',
   styleUrl: './top-bar.scss',
   host: { '[class.open]': '!!open()', '(document:keydown.escape)': 'open.set(null)' },

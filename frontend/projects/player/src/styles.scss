@@ -248,3 +248,60 @@ button:active:not(:disabled) {
   --muvuki-team-0: var(--shy-color-primary-text);
   --muvuki-team-1: var(--muvuki-accent-400);
 }
+
+/* Interruptores e escolhas dos ajustes, da sala e do aparelho. */
+.option.switch {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+  text-align: left;
+}
+
+.switch .track {
+  width: calc(var(--shy-responsive-unit) * 20);
+  height: calc(var(--shy-responsive-unit) * 12);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 6);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
+  background-color: var(--shy-color-track);
+}
+
+.switch .track::before {
+  content: '';
+  display: block;
+  width: calc(var(--shy-responsive-unit) * 8);
+  height: calc(var(--shy-responsive-unit) * 8);
+  margin-top: calc(var(--shy-responsive-unit) * 2);
+  margin-left: calc(var(--shy-responsive-unit) * 2);
+  border-top-left-radius: 50%;
+  border-top-right-radius: 50%;
+  border-bottom-right-radius: 50%;
+  border-bottom-left-radius: 50%;
+  background-color: var(--shy-neutral-50);
+  transition-property: transform;
+  transition-duration: 200ms;
+}
+
+.switch .track.on {
+  background-color: var(--muvuki-accent-400);
+}
+
+.switch .track.on::before {
+  background-color: var(--muvuki-on-accent);
+  transform: translateX(calc(var(--shy-responsive-unit) * 8));
+}
+
+.effect-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--shy-responsive-unit) * 48), 1fr));
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+
+  .option {
+    padding-right: calc(var(--shy-responsive-unit) * 2);
+    padding-left: calc(var(--shy-responsive-unit) * 2);
+    text-align: center;
+  }
+}

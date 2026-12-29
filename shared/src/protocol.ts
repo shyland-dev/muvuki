@@ -684,12 +684,13 @@ export type Team = (typeof TEAMS)[number];
 export const ROBOT_LEVELS = [0, 1, 2] as const;
 export type RobotLevel = (typeof ROBOT_LEVELS)[number];
 
-/** Ajustes da sala. `teams`: dois times, com a média dos pontos. `guide`: explica cada jogo antes de começar. `music` e `sounds`: música e efeitos no painel. `resetScores`: placar novo quando alguém entra ou sai. `chat`: conversa por texto. */
+/** Ajustes da sala. `teams`: dois times, com a média dos pontos. `guide`: explica cada jogo antes de começar. `music` e `sounds`: música e efeitos no painel. `background`: o fundo do painel se move. `resetScores`: placar novo quando alguém entra ou sai. `chat`: conversa por texto. */
 export const OPTION_KEYS = [
   'teams',
   'guide',
   'music',
   'sounds',
+  'background',
   'speedBonus',
   'resetScores',
   'chat',

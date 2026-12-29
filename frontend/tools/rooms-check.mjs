@@ -189,7 +189,7 @@ async function run() {
       `document.querySelectorAll('details').forEach((item) => (item.open = true))`,
     );
     await locked.check('panel-effects');
-    await locked.click('.effects button:last-child');
+    await locked.click('.effect-choices button:last-child');
     await panel.page.waitFor(isLight);
 
     // Mesmo apelido em outra sala: a etiqueta é a do aparelho, e é diferente da outra pessoa.

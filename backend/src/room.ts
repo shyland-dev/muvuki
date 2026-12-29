@@ -265,6 +265,7 @@ const defaultSettings = (): RoomSettings => ({
     guide: true,
     music: true,
     sounds: true,
+    background: true,
     speedBonus: true,
     resetScores: true,
     chat: true,

@@ -508,7 +508,8 @@ try {
     const edge = `document.querySelectorAll('mv-reactions.edge > div').length`;
     for (const bot of bots) bot.send({ type: 'react', reaction: 'love' });
     await device.waitFor(`${edge} === 4`);
-    await press('[data-testid="people"]');
+    await press('[data-testid="device"]');
+    await stage('lobby');
     await press('[data-testid="reactions"]');
     await device.waitFor(`${edge} === 0`);
     await press('[data-testid="reactions"]');

@@ -3,6 +3,33 @@
 // Versão nova: some uma entrada no topo e rode `npm run build:changelog -w frontend`.
 export const CHANGELOG = [
   {
+    version: 'v0.54',
+    date: '2026-12-28',
+    title: ['Mais leve', 'Lighter', 'Más ligero'],
+    changes: [
+      [
+        'O painel trava bem menos: ele mede a tela no máximo uma vez por quadro, e a música é preparada aos poucos.',
+        'The big screen stutters much less: it measures the page at most once per frame, and music is prepared little by little.',
+        'El panel se traba mucho menos: mide la pantalla como máximo una vez por cuadro, y la música se prepara poco a poco.',
+      ],
+      [
+        'Botão novo no topo do aparelho: cada pessoa escolhe as animações, as reações e, sem painel, a música e os efeitos do próprio aparelho.',
+        'New button at the top of your device: everyone picks the animations, the reactions and, without a big screen, the music and sound effects of their own device.',
+        'Botón nuevo arriba en tu dispositivo: cada persona elige las animaciones, las reacciones y, sin panel, la música y los efectos de su propio dispositivo.',
+      ],
+      [
+        'O fundo do painel ficou mais leve e ganhou um ajuste só dele: dá para deixá-lo parado e manter as outras animações.',
+        'The big screen background is lighter and has its own setting: keep it still and leave the other animations on.',
+        'El fondo del panel es más ligero y tiene su propio ajuste: puedes dejarlo quieto y mantener las demás animaciones.',
+      ],
+      [
+        'Prévias ao vivo mais fluidas: as peças do Deslize escorregam, e as casas das miniaturas acendem aos poucos.',
+        'Smoother live previews: the tiles of the sliding puzzle glide, and the cells of the miniatures light up gradually.',
+        'Vistas previas en vivo más fluidas: las piezas del juego de deslizar se mueven con suavidad, y las casillas de las miniaturas se encienden poco a poco.',
+      ],
+    ],
+  },
+  {
     version: 'v0.53',
     date: '2026-12-28',
     title: ['Sair e voltar', 'Leave and come back', 'Salir y volver'],

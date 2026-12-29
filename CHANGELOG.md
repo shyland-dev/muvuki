@@ -2,6 +2,15 @@
 
 O que mudou em cada versão. O mesmo texto aparece em [muvuki.party/novidades](https://muvuki.party/novidades) e nas [releases](https://github.com/shyland-dev/muvuki/releases).
 
+## v0.54: Mais leve
+
+_28/12/2026_
+
+- O painel trava bem menos: ele mede a tela no máximo uma vez por quadro, e a música é preparada aos poucos.
+- Botão novo no topo do aparelho: cada pessoa escolhe as animações, as reações e, sem painel, a música e os efeitos do próprio aparelho.
+- O fundo do painel ficou mais leve e ganhou um ajuste só dele: dá para deixá-lo parado e manter as outras animações.
+- Prévias ao vivo mais fluidas: as peças do Deslize escorregam, e as casas das miniaturas acendem aos poucos.
+
 ## v0.53: Sair e voltar
 
 _28/12/2026_

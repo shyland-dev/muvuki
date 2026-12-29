@@ -5,6 +5,7 @@ import {
   computed,
   inject,
   input,
+  linkedSignal,
   output,
 } from '@angular/core';
 import { I18n } from '../i18n/i18n';
@@ -20,6 +21,7 @@ import { I18n } from '../i18n/i18n';
             type="button"
             [class.hole]="!tile.value"
             [class.placed]="tile.isPlaced"
+            [class.moved]="tile.index === lastHole()"
             [disabled]="!playable() || !tile.value"
             [attr.aria-label]="tile.value || i18n.text().queensCell(y + 1, x + 1)"
             (click)="pick.emit(tile.index)"
@@ -35,6 +37,7 @@ import { I18n } from '../i18n/i18n';
       </div>
     }
   `,
+  host: { '[style.--muvuki-from-x]': 'from().x', '[style.--muvuki-from-y]': 'from().y' },
   styles: `
     :host {
       display: block;
@@ -99,6 +102,21 @@ export class SlideBoard {
   readonly tiles = input.required<readonly number[]>();
   readonly playable = input(false, { transform: booleanAttribute });
   readonly pick = output<number>();
+  private readonly hole = computed(() => this.tiles().indexOf(0));
+  /** Onde estava o buraco antes do lance: a peça que está ali agora acabou de chegar. */
+  protected readonly lastHole = linkedSignal<number, number>({
+    source: this.hole,
+    computation: (_, previous) => previous?.source ?? -1,
+  });
+  /** De que lado ela veio: do lado em que o buraco ficou. */
+  protected readonly from = computed(() => {
+    const [size, hole, last] = [this.size(), this.hole(), this.lastHole()];
+    const side = (now: number, before: number) => `${Math.sign(now - before) * 100}%`;
+    return {
+      x: side(hole % size, last % size),
+      y: side(Math.floor(hole / size), Math.floor(last / size)),
+    };
+  });
   protected readonly i18n = inject(I18n);
   protected readonly rows = computed(() => {
     const [size, tiles] = [this.size(), this.tiles()];

@@ -8,6 +8,10 @@ import { playVoice } from './synth';
 import { SCENES, STYLES, TUNES, type Scene } from './tunes';
 
 const STORAGE_KEY = 'muvuki.sound';
+/** Em aparelhos com som, o que cada um quer ouvir. */
+export const SOUND_PARTS = ['music', 'sounds'] as const;
+export type SoundPart = (typeof SOUND_PARTS)[number];
+const partKey = (part: SoundPart) => `${STORAGE_KEY}.${part}`;
 const MUSIC_VOLUME = 0.4;
 const EFFECTS_VOLUME = 0.8;
 const FADE = 1.2;
@@ -45,12 +49,20 @@ const MAX_TUNES = 6;
 /** Quanto a altura de uma jogada varia, em semitons. */
 const CUE_SHIFT = 1.5;
 
-function readChoice(): boolean | null {
+function readChoice(key: string): boolean | null {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(key);
     return saved === null ? null : saved === 'true';
   } catch {
     return null;
+  }
+}
+
+function saveChoice(key: string, value: boolean): void {
+  try {
+    localStorage.setItem(key, String(value));
+  } catch {
+    // Armazenamento bloqueado: vale até a página fechar.
   }
 }
 
@@ -73,13 +85,36 @@ export class Sound {
   private readonly socket = inject(RoomSocket);
   private readonly role = inject(CLIENT_ROLE);
   /** Escolha feita neste aparelho. Nulo: nenhuma. */
-  private readonly choice = signal(readChoice());
+  private readonly choice = signal(readChoice(STORAGE_KEY));
   readonly isOn = computed(
     () =>
       !this.socket.watched &&
       (this.role === 'screen' ||
         (!this.socket.hasScreen() && (this.choice() ?? this.socket.you()?.host ?? false))),
   );
+  /** Música e efeitos deste aparelho. O que o dono desliga na sala fica desligado em todos. */
+  readonly parts = signal<Readonly<Record<SoundPart, boolean>>>({
+    music: readChoice(partKey('music')) ?? true,
+    sounds: readChoice(partKey('sounds')) ?? true,
+  });
+  /** A sala como este aparelho a ouve, ou `null` se ele está sem som. */
+  private readonly heard = computed((): RoomView | null => {
+    const room = this.isOn() ? this.socket.room() : null;
+    const { music, sounds } = this.parts();
+    if (!room || (music && sounds)) return room;
+    const { options } = room.settings;
+    return {
+      ...room,
+      settings: {
+        ...room.settings,
+        options: {
+          ...options,
+          music: options.music && music,
+          sounds: options.sounds && sounds,
+        },
+      },
+    };
+  });
   private readonly tunes = new Map<number, Promise<RenderedTune>>();
   /** Próxima música de cada lista. Começa em um ponto sorteado, para as festas não abrirem iguais. */
   private readonly turns = new Map<readonly number[], number>();
@@ -104,12 +139,12 @@ export class Sound {
   private readonly isSuspended = signal(false);
   /** O navegador espera um toque para tocar, por exemplo depois de recarregar a página. */
   readonly isBlocked = computed(() => {
-    const options = this.socket.room()?.settings.options;
+    const options = this.heard()?.settings.options;
     return this.isSuspended() && !!options && (options.music || options.sounds);
   });
 
   constructor() {
-    effect(() => this.update(this.isOn() ? this.socket.room() : null));
+    effect(() => this.update(this.heard()));
     // As mensagens e reações vêm fora do estado da sala.
     effect(() => {
       const last = this.socket.reactions().at(-1);
@@ -136,14 +171,16 @@ export class Sound {
   toggle(): void {
     const value = !this.isOn();
     this.choice.set(value);
-    try {
-      localStorage.setItem(STORAGE_KEY, String(value));
-    } catch {
-      // Armazenamento bloqueado: vale até a página fechar.
-    }
+    saveChoice(STORAGE_KEY, value);
     if (!value) return;
     if (!this.context) this.open();
     void this.context?.resume();
+  }
+
+  togglePart(part: SoundPart): void {
+    const value = !this.parts()[part];
+    this.parts.update((parts) => ({ ...parts, [part]: value }));
+    saveChoice(partKey(part), value);
   }
 
   private update(room: RoomView | null): void {

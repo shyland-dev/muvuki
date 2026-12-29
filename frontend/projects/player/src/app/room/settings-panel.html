@@ -58,7 +58,7 @@
     }
     @if (room().hasScreen) {
       <strong id="panel-effects">{{ t.panelEffects }}</strong>
-      <div class="effects" role="group" aria-labelledby="panel-effects">
+      <div class="effect-choices" role="group" aria-labelledby="panel-effects">
         @for (choice of effectChoices; track choice) {
           <button
             type="button"

@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { EffectsMode } from '@muvuki/client';
 
 @Component({
   selector: 'app-root',
@@ -9,6 +10,8 @@ import { RouterOutlet } from '@angular/router';
 })
 export class App {
   constructor() {
+    // Desde a primeira tela, para as animações já começarem como a pessoa escolheu.
+    inject(EffectsMode);
     // O Safari do iPhone às vezes ignora o `touch-action` e dá zoom em toques seguidos.
     document.addEventListener('dblclick', (event) => event.preventDefault());
     // Teclados com sugestões ignoram o `maxlength`: o que passar é cortado antes de chegar ao campo.
