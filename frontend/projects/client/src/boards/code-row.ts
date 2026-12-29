@@ -25,11 +25,7 @@ export const CODE_COLORS = ['#ff6b6b', '#4b9bff', '#5bd37a', '#ffd65c', '#ff9ec7
           [style.background-color]="symbol === null ? null : colors[symbol]"
         >
           @if (symbol !== null) {
-            <mv-glyph
-              [symbol]="symbol"
-              role="img"
-              [attr.aria-label]="i18n.text().codeSymbols[symbol]"
-            />
+            <mv-glyph [symbol]="symbol" role="img" [attr.aria-label]="i18n.text().glyphs[symbol]" />
           } @else {
             ?
           }

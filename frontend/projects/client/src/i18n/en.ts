@@ -1191,7 +1191,7 @@ export const en: Messages = {
   },
   erase: 'Erase',
   codeSlot: (slot) => `Slot ${slot}`,
-  codeSymbols: ['Circle', 'Square', 'Triangle', 'Star', 'Heart', 'Moon'],
+  glyphs: ['Circle', 'Square', 'Triangle', 'Star', 'Heart', 'Moon', 'Cross', 'Bolt'],
   codeMark: (exact, near) => `${exact} in the right place, ${near} misplaced`,
   codeTry: 'Try it',
   codeOver: 'Out of tries',

@@ -1250,7 +1250,8 @@ export const pt = {
   },
   erase: 'Apagar',
   codeSlot: (slot: number) => `Casa ${slot}`,
-  codeSymbols: ['Círculo', 'Quadrado', 'Triângulo', 'Estrela', 'Coração', 'Lua'],
+  /** As formas de `mv-glyph`, na mesma ordem. */
+  glyphs: ['Círculo', 'Quadrado', 'Triângulo', 'Estrela', 'Coração', 'Lua', 'Cruz', 'Raio'],
   codeMark: (exact: number, near: number) => `${exact} no lugar certo, ${near} fora do lugar`,
   codeTry: 'Testar',
   codeOver: 'Acabaram as tentativas',

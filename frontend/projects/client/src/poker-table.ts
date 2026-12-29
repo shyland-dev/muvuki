@@ -169,7 +169,7 @@ import { RoomSocket } from './room-socket';
     }
 
     .out {
-      opacity: 0.45;
+      opacity: 0.65;
     }
 
     .hand {

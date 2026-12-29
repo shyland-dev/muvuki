@@ -1229,7 +1229,7 @@ export const es: Messages = {
   },
   erase: 'Borrar',
   codeSlot: (slot) => `Casilla ${slot}`,
-  codeSymbols: ['Círculo', 'Cuadrado', 'Triángulo', 'Estrella', 'Corazón', 'Luna'],
+  glyphs: ['Círculo', 'Cuadrado', 'Triángulo', 'Estrella', 'Corazón', 'Luna', 'Cruz', 'Rayo'],
   codeMark: (exact, near) => `${exact} en su lugar, ${near} fuera de lugar`,
   codeTry: 'Probar',
   codeOver: 'Se acabaron los intentos',

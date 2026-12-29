@@ -134,7 +134,7 @@ export class FlasksBoard {
     return Array.from({ length: cells.length / FLASK_LEVELS }, (_, index) => {
       const levels = cells.slice(index * FLASK_LEVELS, (index + 1) * FLASK_LEVELS);
       const liquids = levels.filter(Boolean);
-      const names = liquids.map((color) => t.codeSymbols[color - 1]!);
+      const names = liquids.map((color) => t.glyphs[color - 1]!);
       return {
         index,
         liquids,

@@ -60,7 +60,7 @@ function audit({ minTarget, minText }) {
       if (color[3] === 1) break;
       if (style.position === 'absolute' || style.position === 'fixed') return null;
     }
-    return layers.reduceRight(over, [13, 6, 16, 1]);
+    return layers.reduceRight((below, top) => over(top, below), [13, 6, 16, 1]);
   };
 
   const controls = [
