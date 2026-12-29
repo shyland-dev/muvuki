@@ -558,7 +558,7 @@ try {
       `the keyboard covers the chat: ${JSON.stringify(keyboard)}`,
     );
     await press('[data-testid="people"]');
-    await device.waitFor(`document.querySelectorAll('.drawer li').length === ${PLAYERS}`);
+    await device.waitFor(`document.querySelectorAll('.drawer li mv-player').length === ${PLAYERS}`);
     await stage('lobby');
     await press('[data-testid="close"]');
 
