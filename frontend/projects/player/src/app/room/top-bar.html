@@ -82,7 +82,16 @@
   }
 </nav>
 @if (open(); as panel) {
-  <section #drawer class="drawer" role="dialog" [attr.aria-label]="t[panel]">
+  <section
+    #drawer
+    class="drawer"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    [attr.aria-label]="t[panel]"
+    (keydown.tab)="keepFocus($event)"
+    (keydown.shift.tab)="keepFocus($event)"
+  >
     <div class="visible" [style.top.%]="visible().top" [style.height.%]="visible().height">
       <header>
         <strong>{{ t[panel] }}</strong>

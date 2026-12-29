@@ -101,9 +101,14 @@ const REACH = 20;
       -webkit-tap-highlight-color: transparent;
     }
 
-    .target:hover,
     .target:active {
       fill: rgba(255, 255, 255, 0.2);
+    }
+
+    @media (hover: hover) {
+      .target:hover {
+        fill: rgba(255, 255, 255, 0.2);
+      }
     }
 
     @keyframes appear {
