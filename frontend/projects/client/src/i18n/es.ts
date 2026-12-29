@@ -125,6 +125,17 @@ export const es: Messages = {
   remove: 'Quitar',
   leaveRoom: 'Salir de la sala',
   leaveSure: 'Toca otra vez para salir',
+  leave: 'Salir',
+  leaveMatch: 'Salir solo de esta partida',
+  leaveMatchText:
+    'Sigues en la sala, miras y vuelves cuando quieras. Si falta gente para el juego, la partida termina con los puntos hechos.',
+  leaveRoomText:
+    'La fiesta sigue sin ti y tus puntos quedan guardados: entra de nuevo en este dispositivo, incluso con otro nombre, para continuar.',
+  matchLeft: 'Saliste de esta partida',
+  matchLeftText: 'En la próxima juegas de nuevo.',
+  backToMatch: 'Volver al juego',
+  watchingStatus: 'mirando',
+  endedEarly: 'Partida terminada: faltó gente',
   games: {
     random: { name: 'Juego al Azar', description: 'Muvuki sortea un juego para ustedes.' },
     tournament: {

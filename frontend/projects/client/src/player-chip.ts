@@ -18,7 +18,7 @@ import { RoomSocket } from './room-socket';
         class="chip"
         [class.mini]="mini()"
         [class.robot]="player.avatar === 'bot'"
-        [class.offline]="!player.connected"
+        [class.offline]="!player.connected || player.sitsOut"
         [class.team]="player.team !== null"
         [style.background-color]="'var(--muvuki-player-' + player.color + ')'"
         [style.--muvuki-chip-team]="'var(--muvuki-team-' + player.team + ')'"
@@ -144,13 +144,17 @@ export class PlayerChip {
         avatar: 'bot',
         color: 0,
         connected: true,
+        sitsOut: false,
         host: false,
         team: null,
       };
     const room = this.socket.room();
     const guest = room?.audience.find((person) => person.id === id);
-    return guest
-      ? { ...guest, color: 0, host: false, team: null }
-      : room?.players.find((player) => player.id === id);
+    if (guest) return { ...guest, sitsOut: false, color: 0, host: false, team: null };
+    const player = room?.players.find((item) => item.id === id);
+    const former = room?.former.find((item) => item.id === id);
+    return (
+      player ?? (former && { ...former, connected: false, sitsOut: true, host: false, team: null })
+    );
   });
 }

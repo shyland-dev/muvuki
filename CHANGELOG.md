@@ -2,6 +2,15 @@
 
 O que mudou em cada versão. O mesmo texto aparece em [muvuki.party/novidades](https://muvuki.party/novidades) e nas [releases](https://github.com/shyland-dev/muvuki/releases).
 
+## v0.53: Sair e voltar
+
+_28/12/2026_
+
+- Não gostou do jogo? O botão de sair, no topo do aparelho, tira você só daquela partida: dá para assistir e voltar quando quiser.
+- Também dá para sair da sala no meio do jogo. A partida se adapta a quem ficou e não espera a vez de quem saiu.
+- Os pontos de quem sai ficam guardados. Entrando de novo no mesmo aparelho, até com outro nome, a pessoa retoma a vaga e o placar.
+- Se faltar gente para o jogo, a partida termina com os pontos feitos até ali, e a tela explica o motivo.
+
 ## v0.52: Jogadas firmes
 
 _28/12/2026_

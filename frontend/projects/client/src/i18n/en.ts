@@ -124,6 +124,17 @@ export const en: Messages = {
   remove: 'Remove',
   leaveRoom: 'Leave room',
   leaveSure: 'Tap again to leave',
+  leave: 'Leave',
+  leaveMatch: 'Leave this match only',
+  leaveMatchText:
+    'You stay in the room, watch, and come back whenever you like. If the game runs short of players, the match ends with the points so far.',
+  leaveRoomText:
+    'The party goes on without you, and your points are kept: join again on this device, even with another name, to continue.',
+  matchLeft: 'You left this match',
+  matchLeftText: 'You play again in the next one.',
+  backToMatch: 'Back to the game',
+  watchingStatus: 'watching',
+  endedEarly: 'Match over: not enough players',
   games: {
     random: { name: 'Random Game', description: 'Muvuki picks a game for you.' },
     tournament: {

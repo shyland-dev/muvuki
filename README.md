@@ -219,6 +219,7 @@ Com uma sala aberta, o painel e os aparelhos não apagam a tela, e o painel tamb
 - **Aleatório e Torneio:** não são jogos, mas também recebem votos. O Aleatório sorteia um jogo. O Torneio sorteia 3, 5 ou 7 que cabem no número de jogadores e joga todos em sequência: cada um vale até 1000 pontos, pela posição, e o último vale o dobro.
 - **Início automático:** com mais de 75% prontos, a sala segue em 5 segundos sem esperar os outros. Com todos prontos, segue na hora.
 - **Queda de conexão:** a vaga fica guardada por 2 minutos, e o painel e o aparelho mostram quanto falta.
+- **Sair no meio:** dá para sair só da partida, assistir e voltar, ou sair da sala. O jogo segue com quem ficou, e os pontos de quem saiu ficam guardados: o mesmo aparelho retoma a vaga, até com outro nome. Abaixo do mínimo de jogadores, a partida termina com os pontos feitos.
 - **Tempo da festa:** conta a partir da primeira partida.
 - **Tela acesa:** o painel toca um vídeo discreto atrás da página, em tela cheia depois do primeiro toque ou tecla. É a única situação em que a LG diz segurar o protetor de tela. No aparelho vale o Wake Lock.
 - **Ajustes:** o dono muda tempos e rodadas de cada jogo, com os limites em `GAMES` (shared), e as opções da sala (`OPTION_KEYS`).
@@ -324,7 +325,7 @@ O `check:crowd` põe o painel no pior caso: sala cheia, nomes compridos e um jog
 
 O `check:no-panel` joga em salas sem painel, com um aparelho em um Chromium atual, todos os jogos (cerca de 1 minuto).
 
-O `check:rooms` cria salas públicas e com senha, e confere a lista, a senha, o painel, as etiquetas, o silenciar, o ranking e o perfil levado para outro aparelho.
+O `check:rooms` cria salas públicas e com senha, e confere a lista, a senha, o painel, as etiquetas, o silenciar, a saída e a volta no meio de uma partida, o ranking e o perfil levado para outro aparelho.
 
 **Regra:** o site e o README mostram sempre todos os jogos. O site sai da lista `GAMES`, e um teste falha se faltar algum no README ou se o nome mudar: rode o `build:showcase` a cada jogo novo.
 

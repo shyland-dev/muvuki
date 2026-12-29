@@ -913,6 +913,8 @@ export type ClientMessage =
   | { readonly type: 'react'; readonly reaction: Reaction }
   /** Troca o próprio time, no salão. */
   | { readonly type: 'team'; readonly team: Team }
+  /** Sai só da partida, ou volta para ela, sem deixar a sala. */
+  | { readonly type: 'match.sit'; readonly isOut: boolean }
   /** Segue sem esperar ninguém. Também pula a revelação de uma rodada. */
   | { readonly type: 'host.start' }
   /** Sorteia de novo os jogos do torneio, com `size` jogos. */
@@ -1020,6 +1022,8 @@ export interface PlayerView {
   /** De 1 a 8, igual a `--muvuki-player-N`. */
   readonly color: number;
   readonly connected: boolean;
+  /** Saiu desta partida e continua na sala: o jogo segue sem esperar por ele. */
+  readonly sitsOut: boolean;
   /** Tempo até perder a vaga. Nulo com o jogador conectado. */
   readonly leavesInMs: number | null;
   readonly ready: boolean;
@@ -1033,6 +1037,9 @@ export interface PlayerView {
   /** Nulo em pessoas. */
   readonly robot: RobotLevel | null;
 }
+
+/** Quem saiu da sala no meio da festa: os placares ainda mostram o nome. */
+export type FormerPlayer = Pick<PlayerView, 'id' | 'name' | 'avatar' | 'color'>;
 
 /** Quem assiste pelo aparelho: reage e aposta em quem ganha. */
 export interface AudienceView {
@@ -1100,6 +1107,7 @@ export interface RoomView {
   /** Tempo até a partida começar sozinha. Nulo fora do guia e da lista do torneio. */
   readonly guideMs: number | null;
   readonly players: readonly PlayerView[];
+  readonly former: readonly FormerPlayer[];
   /** Nulo no painel. */
   readonly you: string | null;
   /** A escolha que está ganhando a votação. Nula fora do salão. */
@@ -1126,6 +1134,8 @@ export interface RoomView {
     readonly rounds: MatchRounds;
     readonly points: readonly PlayerPoints[];
     readonly highlights: readonly PlayerHighlights[];
+    /** Saiu gente demais, e a partida terminou com os pontos feitos até ali. */
+    readonly endedEarly: boolean;
   } | null;
   /** Partidas anteriores, da mais recente para a mais antiga. Vazio durante o jogo. */
   readonly history: readonly MatchRecord[];

@@ -18,6 +18,8 @@ export interface GameContext {
   readonly language: Language;
   /** Quem caiu não trava a etapa: o jogo segue sem esperar por ele. */
   readonly isActive: (playerId: string) => boolean;
+  /** Quem saiu da sala ou da partida, e não só caiu: o tempo dele não corre inteiro. */
+  readonly hasLeft: (playerId: string) => boolean;
   readonly rules: Readonly<Record<RuleKey, number>>;
   readonly speedBonus: boolean;
   /** Sorteia do banco sem repetir o que a sala já viu, até o banco acabar. */
@@ -45,6 +47,8 @@ export class ActionError extends Error {
 }
 
 const FIRST_BONUS = 50;
+/** O tempo da vez de quem saiu: dá para ver a jogada automática acontecer. */
+const AWAY_MS = 1_000;
 
 /** Só letras e números, sem acento: para comparar o que as pessoas digitam. */
 export const plain = (text: string) =>
@@ -133,6 +137,21 @@ export abstract class Game {
   abstract advance(now: number): void;
   /** Encerra a etapa antes do prazo se ninguém mais falta. Chamado também quando alguém cai. */
   abstract settle(now: number): void;
+  /** De quem a partida espera uma jogada, nos jogos de uma pessoa por vez que jogam por quem sumiu. */
+  protected get awaited(): string | null {
+    return null;
+  }
+
+  /** Encurta a vez de quem saiu. A sala chama depois de cada mudança. */
+  hurry(now: number): void {
+    const id = this.awaited;
+    if (id !== null) this.deadline = this.awayDeadline(id, this.deadline, now);
+  }
+
+  protected awayDeadline(playerId: string, deadline: number, now: number): number {
+    return this.context.hasLeft(playerId) ? Math.min(deadline, now + AWAY_MS) : deadline;
+  }
+
   /** Visão de um jogador ou, com `viewer` nulo, do painel. Segredos só podem sair para o próprio dono. */
   abstract view(viewer: string | null, now: number): GameView;
 

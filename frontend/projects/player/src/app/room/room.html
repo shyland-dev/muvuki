@@ -26,6 +26,24 @@
   }
   @if (socket.watcher(); as watcher) {
     <app-audience [room]="room" [you]="watcher" />
+  } @else if (room.game && socket.you()?.sitsOut) {
+    <main class="sheet">
+      <h1 class="headline">{{ t.matchLeft }}</h1>
+      <app-watch [code]="room.code" />
+      <p class="lead">{{ t.matchLeftText }}</p>
+      <div class="sticky">
+        <button
+          shyButton
+          type="button"
+          size="lg"
+          block
+          data-testid="back-to-match"
+          (click)="backToMatch()"
+        >
+          {{ t.backToMatch }}
+        </button>
+      </div>
+    </main>
   } @else if (room.game; as game) {
     @let isPresenting = !room.hasScreen && game.id === 'choice';
     @if (game.id === 'reflex' && game.participating && game.phase !== 'reveal') {
@@ -437,6 +455,9 @@
       <h1 class="headline">
         {{ !room.tournament ? t.scoreboard : next ? t.tournamentScores : t.tournamentOver }}
       </h1>
+      @if (results.endedEarly) {
+        <p class="lead">{{ t.endedEarly }}</p>
+      }
       @if (next) {
         <p class="lead"><mv-game-icon [game]="next" /> {{ t.upNext(t.games[next].name) }}</p>
       }

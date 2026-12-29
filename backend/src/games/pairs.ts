@@ -76,6 +76,19 @@ export abstract class PairsGame<Board extends PairBoard> extends Game {
     else this.updateDeadline();
   }
 
+  /** Quem saiu perde a partida em andamento. */
+  override hurry(now: number): void {
+    if (this.phase !== 'playing') return;
+    for (const match of this.matches) {
+      if (match.board.result !== null) continue;
+      const left = match.board.players.map((id) => this.context.hasLeft(id));
+      if (!left.includes(true)) continue;
+      match.board = { ...match.board, result: left[0] && left[1] ? 'draw' : left[0] ? 1 : 0 };
+      this.note(match.board);
+    }
+    this.settle(now);
+  }
+
   override advance(now: number): void {
     if (this.phase === 'playing') {
       for (const match of this.matches)
@@ -117,12 +130,15 @@ export abstract class PairsGame<Board extends PairBoard> extends Game {
   }
 
   private move(match: Match<Board>, option: number, now: number): void {
-    const { players, turn, moves } = match.board;
+    const { turn, moves } = match.board;
     const played = this.play(match.board, option);
     const next = this.nextTurn(played, turn);
     match.board = { ...played, turn: next, moves: moves + 1 };
     match.deadline = now + (match.misses[next] < IDLE_MISSES ? this.answerMs : IDLE_MS);
-    const { result } = match.board;
+    if (match.board.result !== null) this.note(match.board);
+  }
+
+  private note({ players, result }: Board): void {
     if (result === null) return;
     if (result === 'draw') for (const id of players) this.award(id, DRAW, 'draw');
     else this.award(players[result], WIN, 'win');
@@ -144,7 +160,8 @@ export abstract class PairsGame<Board extends PairBoard> extends Game {
 
   /** Rodízio: o primeiro fica parado e os outros giram, para ninguém repetir o adversário tão cedo. */
   private start(now: number): void {
-    const seats: (string | null)[] = [...this.order];
+    const present = this.order.filter((id) => !this.context.hasLeft(id));
+    const seats: (string | null)[] = present.length > 1 ? present : [...this.order];
     if (seats.length % 2) seats.push(null);
     const [first, ...others] = seats;
     const turns = this.round % others.length;

@@ -53,6 +53,20 @@
       }
     </button>
   }
+  <!-- No salão, o botão de sair fica no fim da página. -->
+  @if (room().phase !== 'lobby') {
+    <button
+      type="button"
+      data-testid="leave-menu"
+      [attr.aria-label]="t.leave"
+      [attr.aria-expanded]="open() === 'leave'"
+      (click)="toggle('leave')"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M13 4H5v16h8M10 12h11M17 8l4 4-4 4" />
+      </svg>
+    </button>
+  }
 </nav>
 @if (open(); as panel) {
   <section #drawer class="drawer" role="dialog" [attr.aria-label]="t[panel]">
@@ -70,16 +84,18 @@
       </header>
       @switch (panel) {
         @case ('people') {
-          <button
-            type="button"
-            class="option"
-            data-testid="reactions"
-            [attr.aria-pressed]="socket.showsReactions()"
-            (click)="socket.toggleReactions()"
-          >
-            {{ socket.showsReactions() ? t.hideReactions : t.showReactions }}
-          </button>
           <ul>
+            <li>
+              <button
+                type="button"
+                class="option"
+                data-testid="reactions"
+                [attr.aria-pressed]="socket.showsReactions()"
+                (click)="socket.toggleReactions()"
+              >
+                {{ socket.showsReactions() ? t.hideReactions : t.showReactions }}
+              </button>
+            </li>
             @for (player of room().players; track player.id) {
               <li>
                 <span>
@@ -92,9 +108,11 @@
                   {{
                     player.robot !== null
                       ? t.robotLevels[player.robot]
-                      : player.ready
-                        ? t.ready
-                        : ''
+                      : player.sitsOut
+                        ? t.watchingStatus
+                        : player.ready
+                          ? t.ready
+                          : ''
                   }}
                 </span>
                 <strong>{{ player.score || '' }}</strong>
@@ -131,6 +149,38 @@
                 }
               </li>
             }
+          </ul>
+        }
+        @case ('leave') {
+          <ul>
+            @if (canLeaveMatch()) {
+              <li class="exit">
+                <button
+                  shyButton
+                  type="button"
+                  variant="soft"
+                  block
+                  data-testid="leave-match"
+                  (click)="confirm.tap('match') && leaveMatch()"
+                >
+                  {{ confirm.armed() === 'match' ? t.leaveSure : t.leaveMatch }}
+                </button>
+                <p>{{ t.leaveMatchText }}</p>
+              </li>
+            }
+            <li class="exit">
+              <button
+                shyButton
+                type="button"
+                intent="danger"
+                block
+                data-testid="leave-room"
+                (click)="confirm.tap('room') && leaveRoom()"
+              >
+                {{ confirm.armed() === 'room' ? t.leaveSure : t.leaveRoom }}
+              </button>
+              <p>{{ t.leaveRoomText }}</p>
+            </li>
           </ul>
         }
         @case ('language') {
