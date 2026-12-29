@@ -1,6 +1,7 @@
 .lobby {
   display: grid;
-  grid-template-columns: auto 1fr;
+  /* `minmax`: nada na coluna do conteúdo consegue alargar a página. */
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   column-gap: calc(var(--shy-responsive-unit) * 24);
   box-sizing: border-box;
@@ -144,87 +145,22 @@
 
 /* Com todos os votados na tela, não há páginas. */
 .compact + .pages {
-  display: none;
-}
-
-/* O jogo também aparece grande e apagado no fundo do cartão. */
-.backdrop {
-  --muvuki-icon-size: calc(var(--shy-responsive-unit) * 76);
-
-  position: absolute;
-  right: calc(var(--shy-responsive-unit) * -16);
-  bottom: calc(var(--shy-responsive-unit) * -16);
-  opacity: 0.2;
-  transform: rotate(-12deg);
-}
-
-.game {
-  position: relative;
+  width: 30%;
+  height: calc(var(--shy-responsive-unit) * 2);
+  margin-right: auto;
+  margin-left: auto;
   overflow-x: hidden;
   overflow-y: hidden;
-  animation-name: appear;
-  animation-duration: 400ms;
-  border-top-color: var(--shy-color-border);
-  border-right-color: var(--shy-color-border);
-  border-bottom-color: var(--shy-color-border);
-  border-left-color: var(--shy-color-border);
-}
-
-/* Aleatório e Torneio não são jogos: cartão rosa, com ícone. */
-.special {
-  background-color: var(--shy-primary-950);
-  border-top-color: var(--shy-primary-600);
-  border-right-color: var(--shy-primary-600);
-  border-bottom-color: var(--shy-primary-600);
-  border-left-color: var(--shy-primary-600);
-}
-
-.selected {
-  border-top-color: var(--muvuki-accent-400);
-  border-right-color: var(--muvuki-accent-400);
-  border-bottom-color: var(--muvuki-accent-400);
-  border-left-color: var(--muvuki-accent-400);
-}
-
-.unavailable {
-  opacity: 0.55;
-}
-
-.game-name {
-  --muvuki-icon-size: calc(var(--shy-responsive-unit) * 26);
-
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: calc(var(--shy-responsive-unit) * 5);
-  font-size: calc(var(--shy-responsive-unit) * 9.5);
-  line-height: 1.2;
-}
-
-.game-text {
-  color: var(--shy-color-text-muted);
-  font-size: calc(var(--shy-responsive-unit) * 9);
-  line-height: 1.35;
-}
-
-.pages {
-  min-height: calc(var(--shy-responsive-unit) * 4);
-  display: grid;
-  grid-auto-flow: column;
-  justify-content: center;
-  column-gap: calc(var(--shy-responsive-unit) * 4);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 1);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 1);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 1);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 1);
+  background-color: var(--shy-color-border);
 
   span {
-    width: calc(var(--shy-responsive-unit) * 4);
-    height: calc(var(--shy-responsive-unit) * 4);
-    border-top-left-radius: 50%;
-    border-top-right-radius: 50%;
-    border-bottom-right-radius: 50%;
-    border-bottom-left-radius: 50%;
-    background-color: var(--shy-color-border-strong);
-  }
-
-  .current {
+    display: block;
+    min-width: calc(var(--shy-responsive-unit) * 3);
+    height: 100%;
     background-color: var(--muvuki-accent-400);
   }
 }
@@ -298,6 +234,13 @@
 
 :host-context(.crowd) .compact {
   row-gap: calc(var(--shy-responsive-unit) * 3);
+}
+
+/* Com muitos jogos votados, a dica fica em uma linha menor. */
+.compact ~ .hint {
+  min-height: 0;
+  font-size: calc(var(--shy-responsive-unit) * 9);
+  line-height: 1.2;
 }
 
 /* De nove a doze jogadores: três colunas, na mesma altura das duas. */

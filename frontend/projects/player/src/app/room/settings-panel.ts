@@ -1,13 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  linkedSignal,
-  signal,
-} from '@angular/core';
-import { I18n, RoomSocket } from '@muvuki/client';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { I18n, RoomSocket, resetOn } from '@muvuki/client';
 import {
   GAMES,
   EFFECT_CHOICES,
@@ -60,7 +52,10 @@ export class SettingsPanel {
     });
   });
 
-  protected readonly access = linkedSignal<RoomAccess>(() => this.room().access);
+  protected readonly access = resetOn<RoomAccess>(
+    () => this.room().access,
+    () => this.room().access,
+  );
   protected readonly password = signal('');
   /** Trocar a senha também conta como mudança. */
   protected readonly canSaveAccess = computed(

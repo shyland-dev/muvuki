@@ -30,14 +30,18 @@ const CACHE_MS = 15_000;
 /** O dia no horário de Brasília, como `2026-12-27`. */
 const dayOf = (now: number) => new Date(now - 3 * HOUR_MS).toISOString().slice(0, 10);
 
-const startOf = (period: RankingPeriod, now: number) =>
-  period === 'month' ? dayOf(now).slice(0, 8) : '';
+/** O mês do período, como `2026-12-`. */
+function monthOf(period: RankingPeriod, now: number): string {
+  const month = new Date(`${dayOf(now).slice(0, 8)}01`);
+  if (period === 'last') month.setUTCMonth(month.getUTCMonth() - 1);
+  return month.toISOString().slice(0, 8);
+}
 
-/** Empatados dividem a posição. `>=` com o começo do mês serve porque os dias são texto. */
+/** Empatados dividem a posição. O parâmetro é o mês, que é o começo do texto de cada dia dele. */
 const TOTALS = `
   SELECT profile_id, SUM(points) AS points, SUM(wins) AS wins, SUM(matches) AS matches,
     RANK() OVER (ORDER BY SUM(points) DESC) AS position
-  FROM ranking WHERE day >= ? GROUP BY profile_id HAVING SUM(points) > 0
+  FROM ranking WHERE substr(day, 1, 8) = ? GROUP BY profile_id HAVING SUM(points) > 0
 `;
 
 const hashKey = (key: string) => createHash('sha256').update(key).digest('base64url');
@@ -166,7 +170,7 @@ export class Profiles {
          FROM (${TOTALS}) JOIN profiles ON id = profile_id
          ORDER BY position, seen_at DESC LIMIT ${TOP}`,
       )
-      .all(startOf(period, now)) as unknown as RankingEntry[];
+      .all(monthOf(period, now)) as unknown as RankingEntry[];
     const entries = rows.map((row) => ({ ...row, name: maskText(row.name) }));
     this.cache.set(period, { until: now + CACHE_MS, entries });
     return entries;
@@ -189,7 +193,7 @@ export class Profiles {
     const entryOf = (period: RankingPeriod): RankingEntry | null => {
       const row = this.db
         .prepare(`SELECT position, points, wins, matches FROM (${TOTALS}) WHERE profile_id = ?`)
-        .get(startOf(period, now), id) as
+        .get(monthOf(period, now), id) as
         Pick<RankingEntry, 'position' | 'points' | 'wins' | 'matches'> | undefined;
       return row ? { ...row, name, tag, avatar } : null;
     };
@@ -217,6 +221,41 @@ export class Profiles {
           : 'DELETE FROM favorites WHERE game = ? AND profile_id = ?',
       )
       .run(game, profileId);
+  }
+
+  /** Junta dois perfis da mesma pessoa: pontos e favoritos de `from` passam para `to`, e `from` some. */
+  merge(from: string, to: string): boolean {
+    const idOf = (key: string) =>
+      this.db.prepare('SELECT id FROM profiles WHERE key_hash = ?').get(hashKey(key))?.['id'] as
+        number | undefined;
+    const [old, kept] = [idOf(from), idOf(to)];
+    if (old === undefined || kept === undefined || old === kept) return false;
+    this.db.exec('BEGIN');
+    try {
+      // O `WHERE` separa o `ON CONFLICT` do `SELECT`. O teto do dia vale para a soma.
+      this.db
+        .prepare(
+          `INSERT INTO ranking (day, profile_id, points, wins, matches)
+           SELECT day, ?, points, wins, matches FROM ranking WHERE profile_id = ?
+           ON CONFLICT (profile_id, day) DO UPDATE SET
+             points = MIN(points + excluded.points, ${RANKING.perDay}),
+             wins = wins + excluded.wins,
+             matches = matches + excluded.matches`,
+        )
+        .run(kept, old);
+      this.db
+        .prepare(
+          'INSERT OR IGNORE INTO favorites (profile_id, game) SELECT ?, game FROM favorites WHERE profile_id = ?',
+        )
+        .run(kept, old);
+      this.db.prepare('DELETE FROM profiles WHERE id = ?').run(old);
+      this.db.exec('COMMIT');
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
+    this.cache.clear();
+    return true;
   }
 
   /** Apaga o perfil e os pontos dele. */

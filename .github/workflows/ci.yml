@@ -63,13 +63,21 @@ jobs:
           key: chromium-68-${{ runner.os }}-${{ hashFiles('frontend/tools/legacy-chromium.sh') }}
       - run: ./frontend/tools/legacy-chromium.sh
       - run: npm run build
-      - run: npm run check:party
+      # Com janela: sem ela, o Chromium 68 sobrepõe as letras e os textos ocupam menos do que na TV.
+      - run: xvfb-run -a npm run check:party
         env:
           CHECK_LANGUAGE: ${{ matrix.language }}
           CHECK_PLAYERS: ${{ matrix.players }}
           CHECK_PART: ${{ matrix.part }}
       - run: npm run check:weak-tv
         if: matrix.language == 'en' && matrix.part == 1
+      # A sala cheia de votos, nos dois desenhos do painel.
+      - if: matrix.part == 2
+        run: |
+          CHECK_PLAYERS=5 xvfb-run -a npm run check:crowd
+          CHECK_PLAYERS=12 xvfb-run -a npm run check:crowd
+        env:
+          CHECK_LANGUAGE: ${{ matrix.language }}
 
   # Salas sem painel: cada jogo que cabe em um celular, em um Chromium atual.
   no-panel:

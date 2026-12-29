@@ -34,6 +34,7 @@ export * from './tune-scale';
 export * from './update-notice';
 export * from './word-groups';
 export * from './reset-on';
+export * from './ink-of';
 export * from './four-board';
 export * from './ultimate-board';
 export * from './turn-frame';

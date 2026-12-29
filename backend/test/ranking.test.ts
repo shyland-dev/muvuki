@@ -61,7 +61,7 @@ test('a tie has no winner, and a team effort rewards everyone alike', () => {
   );
 });
 
-test('the ranking has a daily limit, a month and all time', () => {
+test('the ranking has a daily limit and starts again every month', () => {
   const profiles = new Profiles();
   const now = Date.UTC(2026, 5, 20, 15);
   const [ana, bia, caio] = ['Ana', 'Bia', 'Caio'].map(
@@ -72,9 +72,10 @@ test('the ranking has a daily limit, a month and all time', () => {
   for (let index = 0; index < 30; index++) add(ana!, 10, now);
   add(bia!, 150, now - 40 * DAY);
   add(bia!, 150, now - 41 * DAY);
+  add(bia!, 150, now - 80 * DAY);
   add(bia!, 20, now);
   add(caio!, 20, now);
-  const list = (period: 'month' | 'all') =>
+  const list = (period: 'month' | 'last') =>
     profiles.ranking(period, now).map(({ position, name, points }) => [position, name, points]);
   assert.deepEqual(list('month').slice(0, 1), [[1, 'Ana', RANKING.perDay]]);
   assert.deepEqual(
@@ -83,16 +84,16 @@ test('the ranking has a daily limit, a month and all time', () => {
       .map(([position]) => position),
     [2, 2],
   );
-  assert.deepEqual(list('all')[0], [1, 'Bia', 320]);
+  assert.deepEqual(list('last'), [[1, 'Bia', 300]]);
   const own = profiles.own(keyOf('c'), now)!;
   assert.equal(own.ranking.month?.position, 2);
-  assert.equal(own.ranking.all?.position, 3);
+  assert.equal(own.ranking.last, null);
   assert.equal(profiles.own(keyOf('z')), null);
 
   // Apagado o perfil, os pontos vão junto, e uma partida que terminar depois não o recria.
   assert.ok(profiles.remove(keyOf('a')));
   add(ana!, 10, now);
-  assert.ok(!JSON.stringify(profiles.ranking('all', now)).includes('Ana'));
+  assert.ok(!JSON.stringify(profiles.ranking('month', now)).includes('Ana'));
   assert.equal(profiles.remove(keyOf('a')), false);
 
   // Um ano sem uso, e o perfil some, mesmo sem reiniciar o servidor.
@@ -102,6 +103,48 @@ test('the ranking has a daily limit, a month and all time', () => {
   profiles.prune(now + 2 * year);
   assert.equal(profiles.own(keyOf('b'), now), null);
   profiles.close();
+});
+
+test('a new name keeps the points, and two profiles of one person become one', () => {
+  const profiles = new Profiles();
+  const now = Date.UTC(2026, 0, 1, 15);
+  const [phone, browser] = [keyOf('a'), keyOf('b')];
+  const first = profiles.identify(phone, 'Ana', 'fox', '1', now)!;
+  const second = profiles.identify(browser, 'Ana', 'fox', '1', now)!;
+  const add = (profileId: number, points: number, at = now) =>
+    profiles.addMatch([{ profileId, points, won: true }], at);
+  add(first.id, 150);
+  add(second.id, 150);
+  // Em janeiro, o mês passado é dezembro do outro ano.
+  add(second.id, 30, now - 2 * DAY);
+  profiles.setFavorite(second.id, 'word', true);
+  assert.equal(profiles.identify(phone, 'Aninha', 'bear', '1', now)!.id, first.id);
+  assert.equal(profiles.ranking('month', now).length, 2);
+
+  assert.ok(profiles.merge(browser, phone));
+  const [only, ...others] = profiles.ranking('month', now);
+  assert.deepEqual([only?.name, only?.points, only?.matches], ['Aninha', RANKING.perDay, 2]);
+  assert.deepEqual(others, []);
+  assert.equal(profiles.own(phone, now)!.ranking.last?.points, 30);
+  assert.deepEqual(profiles.own(phone, now)!.favorites, ['word']);
+  assert.equal(profiles.own(browser, now), null);
+  assert.equal(profiles.merge(browser, phone), false);
+  assert.equal(profiles.merge(phone, phone), false);
+  profiles.close();
+});
+
+test('the server gives the key back to a browser that lost it', async () => {
+  const { app } = await createServer({ trustProxy: false });
+  const ask = (payload: object, cookie = '') =>
+    app.inject({ method: 'POST', url: '/api/profile/device', payload, headers: { cookie } });
+  assert.deepEqual((await ask({})).json(), { key: null });
+  const saved = String((await ask({ key: keyOf('a') })).headers['set-cookie']);
+  assert.match(saved, /HttpOnly; SameSite=Strict/);
+  assert.deepEqual((await ask({}, saved.split(';')[0])).json(), { key: keyOf('a') });
+  assert.deepEqual((await ask({}, 'muvuki_key=short')).json(), { key: null });
+  const merge = { method: 'POST', url: '/api/profile/merge', payload: { from: 'x' } } as const;
+  assert.equal((await app.inject(merge)).statusCode, 400);
+  await app.close();
 });
 
 test('the api never shows a key and refuses a bad one', async () => {
@@ -150,14 +193,14 @@ test('a match between people reaches the ranking, and one against robots does no
     const ana = enter({ type: 'room.create', name: 'Ana', avatar: 'fox', key: keyOf('a') });
     ana.say({ type: 'host.robot', level: 0 });
     playGuess([ana]);
-    assert.deepEqual(profiles.ranking('all'), []);
+    assert.deepEqual(profiles.ranking('month'), []);
 
     const { code } = ana.room();
     const bia = enter({ type: 'player.join', code, name: 'Bia', avatar: 'panda', key: keyOf('b') });
     mock.timers.tick(TIMES.results);
     playGuess([ana, bia]);
     mock.timers.tick(60_000);
-    const [best, ...others] = profiles.ranking('all');
+    const [best, ...others] = profiles.ranking('month');
     assert.deepEqual([best?.name, best?.wins, best?.matches], ['Ana', 1, 1]);
     assert.equal(best?.points, RANKING.played + RANKING.beaten + RANKING.won);
     assert.deepEqual(others, []);

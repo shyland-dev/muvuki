@@ -15,6 +15,10 @@ const FADE = 1.2;
 const STOP = 0.15;
 /** Tempo com a mesma música antes de passar para a próxima do cenário. */
 const TUNE_MS = 150_000;
+/** Se uma música não puder ser gerada, a atual continua e a próxima tentativa vem depois disto. */
+const RETRY_MS = 5_000;
+/** Com o jogo recém-aberto, o aparelho já tem o que fazer: a música do placar é gerada depois. */
+const PREPARE_MS = 8_000;
 /** Quanto a música acelera até o tempo acabar. O primeiro salto já se percebe, e o resto vem aos poucos. */
 const TOP_SPEED = 1.4;
 const FIRST_LEAP = 0.35;
@@ -83,6 +87,11 @@ export class Sound {
   private output: AudioNode | null = null;
   private track: Track | null = null;
   private scene: Scene | null = null;
+  /** A lista que está tocando, ou a última que tocou. */
+  private list: readonly number[] | null = null;
+  /** Conta as trocas: uma música que fica pronta tarde demais não entra. */
+  private change = 0;
+  private prepareTimer: ReturnType<typeof setTimeout> | undefined;
   private tuneTimer: ReturnType<typeof setTimeout> | undefined;
   private room: RoomView | null = null;
   /** Fim do tempo dos jogadores, no relógio desta página. */
@@ -116,6 +125,7 @@ export class Sound {
     // O navegador só libera o som depois de um toque ou tecla.
     for (const event of ['click', 'keydown'])
       document.addEventListener(event, () => void this.context?.resume());
+    addEventListener('pageshow', () => void this.context?.resume());
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') void this.context?.resume();
       else void this.context?.suspend();
@@ -144,10 +154,14 @@ export class Sound {
     if (room && before?.code === room.code && room.settings.options.sounds)
       cuesBetween(before, room, expired).forEach((cue, index) => this.play(cue, index * CUE_GAP));
     const scene = room?.settings.options.music ? sceneOf(room) : null;
-    if (scene !== this.scene) {
+    // Dois jogos seguidos são o mesmo cenário, mas cada um tem o seu clima.
+    if (scene !== this.scene || (scene && this.listOf(scene) !== this.list)) {
       this.scene = scene;
-      void this.changeTune().then(() => this.prepare());
+      void this.changeTune().then(() => this.schedulePrepare());
     }
+    // O sistema pode calar a página, em uma ligação ou na troca de entrada da TV, sem avisar quando devolve o som.
+    if (room && this.context?.state !== 'running' && document.visibilityState === 'visible')
+      void this.context?.resume();
     this.followTime(room);
   }
 
@@ -178,16 +192,41 @@ export class Sound {
     return list[turn % list.length]!;
   }
 
-  /** Gera a música antes da hora, para ela não travar o começo do jogo. */
+  private schedulePrepare(): void {
+    clearTimeout(this.prepareTimer);
+    const isPlaying = this.room?.phase === 'playing';
+    this.prepareTimer = setTimeout(() => void this.prepare(), isPlaying ? PREPARE_MS : 0);
+  }
+
+  /** Gera a próxima música antes da hora, para a troca ser na mesma hora. */
   private async prepare(): Promise<void> {
     const { context, room } = this;
-    if (!context || !room?.settings.options.music || room.phase === 'playing') return;
-    const scene = room.phase === 'guide' || room.phase === 'lineup' ? 'game' : 'guide';
-    await this.tune(this.nextOf(this.listOf(scene)));
+    if (!context || !room?.settings.options.music) return;
+    const after = {
+      lobby: 'guide',
+      results: 'guide',
+      awards: 'lobby',
+      guide: 'game',
+      lineup: 'game',
+      playing: sceneOf({ ...room, phase: 'results', game: null }),
+    } as const;
+    const scene = after[room.phase];
+    // Sem ela, a hora da troca tenta de novo.
+    if (scene) await this.tune(this.nextOf(this.listOf(scene))).catch(() => null);
+  }
+
+  /** Na próxima vez, a lista toca outra música. Uma pausa no meio, como na Dança das Cadeiras, não conta. */
+  private skip(list: readonly number[]): void {
+    this.turns.set(list, (this.turns.get(list) ?? 0) + 1);
   }
 
   private tune(index: number): Promise<RenderedTune> {
-    const tune = this.tunes.get(index) ?? renderTune(TUNES[index]!);
+    let tune = this.tunes.get(index);
+    if (!tune) {
+      tune = renderTune(TUNES[index]!);
+      // Uma falha, como falta de memória, não fica guardada.
+      tune.catch(() => this.tunes.delete(index));
+    }
     // No fim da fila fica a usada por último; a primeira é a que sai.
     this.tunes.delete(index);
     this.tunes.set(index, tune);
@@ -222,18 +261,28 @@ export class Sound {
 
   // ---------- Música ----------
 
-  /** Troca a música com uma passagem suave. */
+  /** Troca a música com uma passagem suave. A atual só sai quando a próxima está pronta: nunca há um vazio. */
   private async changeTune(): Promise<void> {
     const { context, output, scene } = this;
+    const change = ++this.change;
     clearTimeout(this.tuneTimer);
-    this.fadeOut(scene ? FADE : STOP);
-    if (!context || !output || !scene) return;
+    if (!scene) return this.fadeOut(STOP);
     const list = this.listOf(scene);
-    const index = this.nextOf(list);
-    this.turns.set(list, this.turns.get(list)! + 1);
-    const { main, tension } = await this.tune(index);
+    if (this.list && this.list !== list) this.skip(this.list);
+    this.list = list;
+    if (!context || !output) return;
+    let tune: RenderedTune;
+    try {
+      tune = await this.tune(this.nextOf(list));
+    } catch {
+      if (change === this.change)
+        this.tuneTimer = setTimeout(() => void this.changeTune(), RETRY_MS);
+      return;
+    }
     // O cenário pode ter mudado enquanto a música era gerada.
-    if (this.scene !== scene || this.track || this.listOf(scene) !== list) return;
+    if (change !== this.change) return;
+    this.fadeOut(FADE);
+    const { main, tension } = tune;
     const start = context.currentTime;
     const volume = context.createGain();
     const tensionVolume = context.createGain();
@@ -251,7 +300,11 @@ export class Sound {
       return source;
     });
     this.track = { scene, sources, volume, tension: tensionVolume };
-    if (list.length > 1) this.tuneTimer = setTimeout(() => void this.changeTune(), TUNE_MS);
+    if (list.length > 1)
+      this.tuneTimer = setTimeout(() => {
+        this.skip(list);
+        void this.changeTune();
+      }, TUNE_MS);
     this.followTension();
     this.show();
   }

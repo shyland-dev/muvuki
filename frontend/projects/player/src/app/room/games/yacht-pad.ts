@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  linkedSignal,
-  inject,
-  input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import {
   ConfirmTap,
   Countdown,
@@ -14,6 +7,7 @@ import {
   PlayerChip,
   RoomSocket,
   YachtTable,
+  resetOn,
 } from '@muvuki/client';
 import { YACHT, type YachtView } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
@@ -35,7 +29,10 @@ export class YachtPad {
     this.game().seats.find(({ playerId }) => playerId === this.you()),
   );
   /** Máscara dos dados guardados. Vale entre as jogadas e zera na vez seguinte. */
-  protected readonly held = linkedSignal({ source: () => this.game().round, computation: () => 0 });
+  protected readonly held = resetOn(
+    () => this.game().round,
+    () => 0,
+  );
   protected readonly canPlay = computed(
     () => this.game().phase === 'playing' && this.seat()?.line === null,
   );

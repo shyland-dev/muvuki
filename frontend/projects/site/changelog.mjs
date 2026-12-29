@@ -3,6 +3,43 @@
 // Versão nova: some uma entrada no topo e rode `npm run build:changelog -w frontend`.
 export const CHANGELOG = [
   {
+    version: 'v0.52',
+    date: '2026-12-28',
+    title: ['Jogadas firmes', 'Steady play', 'Jugadas firmes'],
+    changes: [
+      [
+        'No General, os dados guardados não se soltam mais quando outra pessoa joga. O lance do Mentiroso e o acesso da sala tinham o mesmo problema.',
+        'In Yacht Dice, the dice you keep no longer let go when someone else plays. Bids in Liar’s Dice and room access had the same problem.',
+        'En Generala, los dados guardados ya no se sueltan cuando juega otra persona. La apuesta del Mentiroso y el acceso de la sala tenían el mismo problema.',
+      ],
+      [
+        'O painel nunca mais passa da tela: com muita gente ou muitos votos, tudo se ajusta para caber.',
+        'The panel never spills off the screen: with many people or votes, everything adjusts to fit.',
+        'El panel ya no se sale de la pantalla: con mucha gente o muchos votos, todo se ajusta para caber.',
+      ],
+      [
+        'A música não para mais entre uma tela e outra, e acompanha o clima de cada jogo.',
+        'The music no longer stops between screens, and it follows the mood of each game.',
+        'La música ya no se detiene entre pantallas y acompaña el ambiente de cada juego.',
+      ],
+      [
+        'Tocar rápido na tela não dá mais zoom no celular.',
+        'Tapping quickly no longer zooms the page on phones.',
+        'Tocar rápido ya no hace zoom en el celular.',
+      ],
+      [
+        'O ranking recomeça todo mês e mostra também o mês passado. Perfis repetidos da mesma pessoa podem virar um só, com os pontos somados.',
+        'The leaderboard restarts every month and also shows the last one. Repeated profiles of the same person can become one, with their points added up.',
+        'El ranking empieza de nuevo cada mes y muestra también el anterior. Los perfiles repetidos de una persona pueden volverse uno, con los puntos sumados.',
+      ],
+      [
+        'Na Cor Trocada, a palavra volta ao branco na hora da resposta.',
+        'In Color Mix-Up, the word turns white when the answer is shown.',
+        'En Color Cambiado, la palabra vuelve al blanco al mostrar la respuesta.',
+      ],
+    ],
+  },
+  {
     version: 'v0.51',
     date: '2026-12-28',
     title: ['Jogos favoritos', 'Favorite games', 'Juegos favoritos'],

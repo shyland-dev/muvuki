@@ -665,23 +665,24 @@ export const en: Messages = {
   invitePassword: 'People who join also need the password.',
   // Ranking e perfil
   ranking: 'Leaderboard',
-  rankingPeriods: { month: 'This month', all: 'All time' },
+  rankingPeriods: { month: 'This month', last: 'Last month' },
   rankingEmpty: 'Nobody has scored yet. Play a match with at least two people!',
   rankingMatches: (matches, wins) =>
     `${matches} ${matches === 1 ? 'match' : 'matches'}, ${wins} ${wins === 1 ? 'win' : 'wins'}`,
   rankingHow: (beaten, won, perDay) =>
-    `Each match between people gives ${beaten} points for everyone you beat, plus ${won} for winning, up to ${perDay} a day. Robots do not count.`,
+    `Each match between people gives ${beaten} points for everyone you beat, plus ${won} for winning, up to ${perDay} a day. Robots do not count. The leaderboard restarts on the 1st of every month.`,
   rankingPlace: (position, points) => `#${position}, with ${points} points`,
   rankingNone: 'No points in this period yet',
   profileTitle: 'Your profile',
   profileFavorites: 'Favorite games',
   profileHint:
-    'There is no password: the profile lives in this browser. Keep its link to use it on another device, or to get it back if you clear your data.',
+    'The profile belongs to this browser, not to the name: change your name or avatar whenever you like and keep your points. To use it on another device or browser, open the profile link there.',
   profileMove: 'Show the profile link',
   profileSecret: 'Anyone with this link plays as you. Do not show it or send it to anyone.',
   profileCopy: 'Copy the link',
   profileOffer: 'Use this profile here?',
-  profileReplaces: (name) => `It replaces ${name}. Without its link, you cannot get that one back.`,
+  profileReplaces: (name) =>
+    `The points and favorites of ${name}, the profile here, move to it and the two become one. This cannot be undone.`,
   profileUse: 'Use this profile',
   profileKeep: 'Leave it as it is',
   profileBadLink: 'This profile link no longer works.',

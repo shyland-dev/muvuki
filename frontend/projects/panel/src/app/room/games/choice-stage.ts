@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { Countdown, I18n, PlayerChip } from '@muvuki/client';
+import { Countdown, I18n, PlayerChip, inkOf } from '@muvuki/client';
 import { type ChoiceView } from '@muvuki/shared';
 
 @Component({
@@ -12,4 +12,5 @@ import { type ChoiceView } from '@muvuki/shared';
 export class ChoiceStage {
   readonly game = input.required<ChoiceView>();
   protected readonly i18n = inject(I18n);
+  protected readonly inkOf = inkOf;
 }
