@@ -32,7 +32,7 @@ import {
   nextTournamentGame,
   roundWinners,
   standings,
-  resetOn,
+  ConfirmTap,
 } from '@muvuki/client';
 import { SEAT_MS, TOURNAMENT, type EffectChoice, type OptionKey } from '@muvuki/shared';
 import { Router } from '@angular/router';
@@ -114,6 +114,7 @@ import { DrawPad } from './games/draw-pad';
 import { FriendsPad } from './games/friends-pad';
 import { Audience } from './audience';
 import { LightNotice } from './light-notice';
+import { LeaveGuard } from './leave-guard';
 import { Lobby } from './lobby';
 import { Progress } from './progress';
 import { ReactionBar } from './reaction-bar';
@@ -291,10 +292,7 @@ export class RoomPage {
   /** O dono muda estes também durante o jogo. */
   protected readonly audioOptions = ['music', 'sounds'] as const;
   protected readonly sizes = TOURNAMENT.sizes;
-  protected readonly confirmingEnd = resetOn(
-    () => this.socket.room()?.game?.phase,
-    () => false,
-  );
+  protected readonly confirm = new ConfirmTap();
 
   constructor() {
     inject(KeepAwake);
@@ -313,6 +311,7 @@ export class RoomPage {
     };
     document.addEventListener('click', onClick);
     inject(DestroyRef).onDestroy(() => document.removeEventListener('click', onClick));
+    inject(DestroyRef).onDestroy(inject(LeaveGuard).watch(this.code));
     this.followScreens();
     const router = inject(Router);
     // O código digitado pode ser outro que o do QR Code: a URL acompanha a sala em que se entrou.
@@ -322,6 +321,8 @@ export class RoomPage {
     });
     effect(() => {
       const code = this.code()?.toUpperCase();
+      // Quem pediu uma sala nova não volta para a antiga.
+      if (this.isNew()) return;
       untracked(() => {
         if (this.socket.status() === 'idle' && this.socket.session(code)) this.socket.connect();
       });
@@ -387,8 +388,6 @@ export class RoomPage {
 
   /** Pede um segundo toque: encerra a partida de todos. */
   protected endGame(): void {
-    if (!this.confirmingEnd()) return this.confirmingEnd.set(true);
-    this.confirmingEnd.set(false);
-    this.socket.send({ type: 'host.lobby' });
+    if (this.confirm.tap('end')) this.socket.send({ type: 'host.lobby' });
   }
 }

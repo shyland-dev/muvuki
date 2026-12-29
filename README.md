@@ -4,7 +4,7 @@
 
 Minigames de festa no navegador, de dois jeitos: com uma tela grande de painel e os aparelhos de controle, ou cada um só no próprio aparelho.
 
-O **painel** é a tela que todos olham: uma TV, um monitor, um projetor ou um computador. O **aparelho** é o que cada pessoa usa para jogar: celular, tablet ou computador.
+O **painel** é a tela que todos olham: uma TV, um monitor, um projetor ou um computador. O **aparelho** é o que cada pessoa usa para jogar, qualquer um com navegador.
 
 1. Abra o painel em uma tela grande.
 2. Escaneie o QR Code com o aparelho para entrar na sala.
@@ -250,13 +250,13 @@ Nas salas da lista, quem o dono remove não volta. Nas públicas, o servidor tam
 
 Sem cadastro, senha ou e-mail. O perfil é do aparelho, não do nome: trocar de nome ou de avatar mantém os pontos. O aparelho cria uma chave secreta (`muvuki.key`, no `localStorage`), com uma cópia em um cookie do servidor, que a devolve se o navegador apagar a primeira, e o servidor dá ao apelido uma etiqueta que não se repete: `Ana #K7F2`. Outra pessoa pode usar o mesmo apelido, mas nunca com a mesma etiqueta.
 
-O banco é um arquivo SQLite (`DATA_FILE`, por padrão `muvuki.db` ao lado do `STATE_FILE`) com o resumo da chave, o apelido, a etiqueta, o avatar e a data do último uso. Um perfil parado há um ano é apagado. Sem o arquivo, os perfis duram até o servidor reiniciar.
+O banco é um arquivo SQLite (`DATA_FILE`, por padrão `muvuki.db` ao lado do `STATE_FILE`) com o resumo da chave, o apelido, a etiqueta, o avatar e a data do último uso. Um perfil parado há um ano é apagado, e sai também do ranking geral. Sem o arquivo, os perfis duram até o servidor reiniciar.
 
-Em `/play/ranking`, cada pessoa pode levar o próprio perfil para outro aparelho, por um link ou QR Code com a chave, e pode apagá-lo. Se o outro aparelho já tinha um perfil, os pontos e os favoritos dos dois se juntam. Navegadores diferentes no mesmo celular contam como aparelhos diferentes. A chave vai depois do `#`: o navegador não a envia ao servidor ao abrir o link.
+Em `/play/ranking`, cada pessoa pode levar o próprio perfil para outro aparelho, por um link ou QR Code com a chave, e pode apagá-lo. Se o outro aparelho já tinha um perfil, os pontos e os favoritos dos dois se juntam. Navegadores diferentes no mesmo aparelho contam como aparelhos diferentes. A chave vai depois do `#`: o navegador não a envia ao servidor ao abrir o link.
 
 ## Ranking
 
-Reúne as partidas de todas as salas e recomeça todo dia 1º, no horário de Brasília. O mês anterior continua à vista. Os pontos não são os do jogo, que mudam muito de um para outro (`RANKING`, em `shared`): 2 por terminar com pontos, 3 por pessoa que ficou atrás e 5 pela vitória. Nos jogos cooperativos, todos ganham o mesmo.
+Reúne as partidas de todas as salas. O do mês recomeça todo dia 1º, no horário de Brasília, com o anterior ainda à vista, e o geral soma tudo desde a v0.55. Os pontos de antes dela ficam no banco, na tabela `ranking_before_all_time`, fora das contas. Os pontos não são os do jogo, que mudam muito de um para outro (`RANKING`, em `shared`): 2 por terminar com pontos, 3 por pessoa que ficou atrás e 5 pela vitória. Nos jogos cooperativos, todos ganham o mesmo.
 
 Só contam partidas com dois perfis diferentes e pelo menos 20 segundos. Robôs não contam, e ninguém passa de 200 pontos por dia. É um ranking entre amigos: quem insistir em jogar contra si mesmo com dois aparelhos ainda consegue pontos, até esse teto.
 
@@ -336,7 +336,7 @@ O `check:rooms` cria salas públicas e com senha, e confere a lista, a senha, o 
 
 O `build:showcase` refaz a lista de jogos deste README e, com `SCREENSHOTS` apontando para as capturas do `check:party`, a prévia. Os banners são fixos e só mudam com `BANNER=1`.
 
-O `check:site` abre o site público do celular à TV e confere todos os endereços do `sitemap.xml`.
+O `check:site` abre o site público da tela pequena à TV e confere todos os endereços do `sitemap.xml`.
 
 O `check:party` joga uma festa inteira com 8 jogadores, ou 12 com `CHECK_PLAYERS=12`, no idioma de `CHECK_LANGUAGE` (`pt`, `en` ou `es`), com o painel no Chromium 68 e um aparelho em um Chromium atual. `CHECK_PART=1`, `2`, `3`, `4`, `5`, `6`, `7` ou `8` joga só uma das oito partes, que podem rodar ao mesmo tempo.
 

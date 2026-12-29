@@ -75,13 +75,13 @@ body {
 }
 
 /* A faixa do topo já afasta a página do entalhe da tela. */
-app-top-bar ~ * {
+app-top-bar:not(.away) ~ * {
   --muvuki-bar-height: calc(var(--shy-responsive-unit) * 22 + var(--shy-safe-area-top));
   --muvuki-sheet-top: calc(var(--shy-responsive-unit) * 10);
 }
 
-/* Com alguém na vez, a página começa abaixo da etiqueta. */
-mv-turn-frame:not(:empty) ~ * {
+/* Com alguém na vez, a página começa abaixo da etiqueta. A de enviado cabe na margem: nada se mexe sob o dedo. */
+mv-turn-frame:not(:empty):not(.done) ~ * {
   --muvuki-sheet-top: calc(var(--shy-responsive-unit) * 22);
 }
 

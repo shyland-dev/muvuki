@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { ConfirmTap, Elapsed, I18n, Logo, PlayerChip, RoomSocket } from '@muvuki/client';
 import {
   LIMITS,
@@ -13,6 +13,7 @@ import { GameBrowser } from './game-browser';
 import { HistoryPanel } from './history-panel';
 import { HousePanel } from './house-panel';
 import { InvitePanel } from './invite-panel';
+import { LeaveGuard } from './leave-guard';
 import { LightNotice } from './light-notice';
 import { ReactionBar } from './reaction-bar';
 import { SettingsPanel } from './settings-panel';
@@ -68,17 +69,10 @@ export class Lobby {
     this.socket.send({ type: 'host.awards' });
   }
 
-  /** Tocar no nome do projeto tira a pessoa da sala: antes, uma confirmação. */
-  protected readonly isLeaving = signal(false);
-
-  protected goHome(): void {
-    this.leave();
-    location.assign('/');
-  }
-
+  protected readonly guard = inject(LeaveGuard);
   protected readonly confirm = new ConfirmTap();
 
   protected leave(): void {
-    this.socket.send({ type: 'player.leave' });
+    this.socket.leave();
   }
 }

@@ -9,6 +9,8 @@ import {
 import { I18n } from './i18n/i18n';
 import { RoomSocket } from './room-socket';
 
+const LONG_WORD = 9;
+
 /** Avatar e nome sobre a cor do jogador. */
 @Component({
   selector: 'mv-player',
@@ -39,7 +41,7 @@ import { RoomSocket } from './room-socket';
           </svg>
         }
         @if (!mini()) {
-          <span class="name">{{ player.name }}</span>
+          <span class="name" [class.long]="isLong()">{{ player.name }}</span>
         }
       </span>
     } @else {
@@ -68,13 +70,19 @@ import { RoomSocket } from './room-socket';
       vertical-align: middle;
     }
 
-    /* Quem aumenta a fonte do nome ajusta também --muvuki-avatar-size. */
+    /* Sem largura para o nome inteiro, ele quebra em duas linhas, menos no painel. Quem aumenta a fonte ajusta também --muvuki-avatar-size. */
     .name {
       min-width: 0;
       overflow-x: hidden;
       overflow-y: hidden;
+      line-height: 1.15;
+      overflow-wrap: break-word;
       text-overflow: ellipsis;
-      white-space: nowrap;
+      white-space: var(--muvuki-name-wrap, normal);
+    }
+
+    .long {
+      font-size: 82%;
     }
 
     .avatar {
@@ -135,6 +143,10 @@ export class PlayerChip {
   readonly mini = input(false, { transform: booleanAttribute });
   protected readonly i18n = inject(I18n);
   private readonly socket = inject(RoomSocket);
+  /** Uma palavra comprida fica menor, para não quebrar no meio dela. */
+  protected readonly isLong = computed(() =>
+    (this.player()?.name ?? '').split(' ').some((word) => word.length > LONG_WORD),
+  );
   protected readonly player = computed(() => {
     const id = this.playerId();
     // Adversários do jogo solo.

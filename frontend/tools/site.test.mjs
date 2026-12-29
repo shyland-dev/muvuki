@@ -18,6 +18,13 @@ test('every game has its page in every language', () => {
   assert.equal(pages.length, 3 * (GAME_IDS.length + 2));
 });
 
+// O que cada pessoa usa para jogar é "o aparelho": pode ser qualquer um com navegador.
+test('the site says device, not phone', () => {
+  const word = /\b(celular(es)?|m[óo]vil(es)?|smartphones?|(cell ?)?phones?)\b(?! number)/i;
+  for (const [path, content] of site)
+    if (typeof content === 'string') assert.doesNotMatch(content, word, path);
+});
+
 // Regra do projeto: o README e o site mostram sempre todos os jogos. O site sai de `GAMES`; o README, do comando abaixo.
 test('the README lists every game: run npm run build:showcase -w frontend', () => {
   const readme = readFileSync(new URL('../../README.md', import.meta.url), 'utf8');
