@@ -38,7 +38,7 @@ import type { LettersView } from '@muvuki/shared';
 
     .used {
       background-color: #35202a;
-      color: #7d5f6c;
+      color: #a98a98;
       transform: scale(0.86);
     }
   `,

@@ -22,13 +22,22 @@ import {
 } from '@muvuki/client';
 import { LANGUAGES, LIMITS, type Language, type RoomView } from '@muvuki/shared';
 import { ButtonComponent, InputComponent } from '@shyland-dev/ui';
+import { DevicePanel } from './device-panel';
 
-type Panel = 'people' | 'language' | 'chat' | 'leave';
+type Panel = 'people' | 'language' | 'chat' | 'device' | 'leave';
 
-/** Faixa fina que acompanha a rolagem: código, pessoas, votação, idioma e chat. Cada botão abre um painel. */
+/** Faixa fina que acompanha a rolagem: código, pessoas, votação, idioma, chat e ajustes do aparelho. Cada botão abre um painel. */
 @Component({
   selector: 'app-top-bar',
-  imports: [ButtonComponent, FormsModule, GameIcon, InputComponent, PlayerChip, SpecialIcon],
+  imports: [
+    ButtonComponent,
+    DevicePanel,
+    FormsModule,
+    GameIcon,
+    InputComponent,
+    PlayerChip,
+    SpecialIcon,
+  ],
   templateUrl: './top-bar.html',
   styleUrl: './top-bar.scss',
   host: { '[class.open]': '!!open()', '(document:keydown.escape)': 'open.set(null)' },
@@ -94,6 +103,18 @@ export class TopBar {
     afterRenderEffect(() => {
       if (this.drawer()) this.fit();
     });
+    // Aberto, o painel recebe o foco. Fechado, ele volta para o botão que o abriu.
+    let opener: Element | null = null;
+    afterRenderEffect(() => {
+      const drawer = this.drawer()?.nativeElement;
+      if (drawer) {
+        opener = document.activeElement;
+        drawer.focus({ preventScroll: true });
+      } else if (opener instanceof HTMLElement) {
+        opener.focus({ preventScroll: true });
+        opener = null;
+      }
+    });
     // O teclado cobre a página sem mudar a altura dela: só a área visível avisa.
     const viewport = visualViewport;
     const onChange = () => this.fit();
@@ -113,6 +134,20 @@ export class TopBar {
     const size = isZoomed ? 100 : Math.min(100, (height / total) * 100);
     const visible = this.visible();
     if (visible.top !== top || visible.height !== size) this.visible.set({ top, height: size });
+  }
+
+  /** O Tab dá a volta dentro do painel, sem passar para a página atrás dele. */
+  protected keepFocus(event: Event): void {
+    const drawer = this.drawer()!.nativeElement;
+    const items = [
+      ...drawer.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)'),
+    ];
+    const isBack = (event as KeyboardEvent).shiftKey;
+    const last = isBack ? items[0] : items.at(-1);
+    const isAtEnd = document.activeElement === last || document.activeElement === drawer;
+    if (!isAtEnd) return;
+    event.preventDefault();
+    (isBack ? items.at(-1) : items[0])?.focus();
   }
 
   protected toggle(panel: Panel): void {
@@ -137,7 +172,6 @@ export class TopBar {
   protected send(): void {
     const text = this.text().trim();
     if (!text) return;
-    this.socket.send({ type: 'chat', text });
-    this.text.set('');
+    if (this.socket.send({ type: 'chat', text })) this.text.set('');
   }
 }

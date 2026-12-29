@@ -23,7 +23,9 @@
         [class.pending]="game().winner === null && game().turn !== team"
       >
         <strong [style.color]="'var(--muvuki-team-' + team + ')'">{{ t.teams[team] }}</strong>
-        <span class="huge">{{ game().left[team] }}</span>
+        <span class="huge" [style.color]="'var(--muvuki-team-' + team + ')'">{{
+          game().left[team]
+        }}</span>
         <mv-player [playerId]="game().captains[team]" />
         <span class="members">
           @for (id of game().sides[team]; track id) {

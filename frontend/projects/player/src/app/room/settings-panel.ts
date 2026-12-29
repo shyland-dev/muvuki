@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { I18n, RoomSocket, resetOn } from '@muvuki/client';
 import {
   GAMES,
@@ -64,11 +72,28 @@ export class SettingsPanel {
       (this.access() !== this.room().access || this.access() === 'password'),
   );
 
+  protected readonly error = computed(() => {
+    const code = this.socket.error();
+    return code === 'list_full' || code === 'rude_name' ? this.i18n.text().errors[code] : null;
+  });
+  /** O estado da sala quando a pessoa salvou o acesso. */
+  private savedFrom: RoomView | null = null;
+
+  constructor() {
+    // A senha só sai do campo depois que o servidor aceita.
+    effect(() => {
+      const hasFailed = !!this.socket.error();
+      const room = this.room();
+      if (!this.savedFrom || (room === this.savedFrom && !hasFailed)) return;
+      this.savedFrom = null;
+      if (!hasFailed) this.password.set('');
+    });
+  }
+
   protected saveAccess(): void {
     const access = this.access();
     const password = access === 'password' ? this.password().trim() : undefined;
-    this.socket.send({ type: 'host.access', access, password });
-    this.password.set('');
+    if (this.socket.send({ type: 'host.access', access, password })) this.savedFrom = this.room();
   }
 
   protected toggle(key: OptionKey): void {

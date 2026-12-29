@@ -85,6 +85,7 @@ app-reaction-bar {
 }
 
 .home {
+  min-height: calc(var(--shy-responsive-unit) * 22);
   padding-top: 0;
   padding-right: 0;
   padding-bottom: 0;

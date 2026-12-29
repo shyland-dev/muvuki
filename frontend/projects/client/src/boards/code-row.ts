@@ -10,7 +10,14 @@ import { Glyph } from '../glyph';
 import { I18n } from '../i18n/i18n';
 
 /** Cor e forma juntas: quem não distingue as cores usa a forma. */
-export const CODE_COLORS = ['#ff6b6b', '#4b9bff', '#5bd37a', '#ffd65c', '#ff9ec7', '#c9a4ff'];
+export const CODE_COLORS = [
+  '#ff6b6b',
+  '#4b9bff',
+  '#5bd37a',
+  'var(--muvuki-ink-3)',
+  '#ff9ec7',
+  '#c9a4ff',
+];
 
 /** Uma senha ou tentativa: os símbolos e, se houver, as bolinhas com o resultado. */
 @Component({
@@ -25,11 +32,7 @@ export const CODE_COLORS = ['#ff6b6b', '#4b9bff', '#5bd37a', '#ffd65c', '#ff9ec7
           [style.background-color]="symbol === null ? null : colors[symbol]"
         >
           @if (symbol !== null) {
-            <mv-glyph
-              [symbol]="symbol"
-              role="img"
-              [attr.aria-label]="i18n.text().codeSymbols[symbol]"
-            />
+            <mv-glyph [symbol]="symbol" role="img" [attr.aria-label]="i18n.text().glyphs[symbol]" />
           } @else {
             ?
           }
@@ -74,7 +77,7 @@ export const CODE_COLORS = ['#ff6b6b', '#4b9bff', '#5bd37a', '#ffd65c', '#ff9ec7
       border-top-right-radius: 50%;
       border-bottom-right-radius: 50%;
       border-bottom-left-radius: 50%;
-      color: #1c1220;
+      color: var(--muvuki-outline);
       font-size: calc(var(--muvuki-peg, calc(var(--shy-responsive-unit) * 20)) * 0.6);
       font-weight: 700;
       line-height: 1;

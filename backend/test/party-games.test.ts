@@ -18,6 +18,7 @@ import { bidPoints, followSuit } from '../src/games/bids.ts';
 import { escopaPlays, escopaPoints } from '../src/games/escopa.ts';
 import { halfTotal } from '../src/games/seven-half.ts';
 import { GAME_FACTORIES } from '../src/games/index.ts';
+import { SECRET_WORDS } from '../src/games/secret-words.ts';
 
 const start = (id: GameId, count: number, rules: object, random = Math.random) =>
   GAME_FACTORIES[id](
@@ -465,4 +466,38 @@ test('every game leaves the reveal before its time is up', () => {
     game.advance(now);
     assert.ok(game.finished || JSON.stringify(game.view(null, now)) !== shown, `${id} must go on`);
   }
+});
+
+test('word: a double tap spends only one try', () => {
+  const game = start('word', 2, { rounds: 1, seconds: 60 });
+  const tries = () => viewOf(game, 'word').boards.find(({ playerId }) => playerId === 'p1')!.marks;
+  const words = SECRET_WORDS.pt.filter((word) => word !== SECRET_WORDS.pt[0]);
+  for (const word of [words[0]!, words[0]!]) game.act('p1', { type: 'word', word }, 0);
+  assert.equal(tries().length, 1);
+  game.act('p1', { type: 'word', word: words[1]! }, 0);
+  assert.equal(tries().length, 2);
+});
+
+test('defuse: the same wrong button costs only once in each step', () => {
+  const game = start('defuse', 3, { rounds: 1, seconds: 90 });
+  const { step, operatorId } = viewOf(game, 'defuse');
+  // Botões que nenhuma etapa tem são sempre errados.
+  for (const option of [98, 98, 99]) game.act(operatorId, choose(step, option), 0);
+  assert.equal(viewOf(game, 'defuse').mistakes, 2);
+});
+
+test('truth: changing only the bet counts and keeps the place in the queue', () => {
+  const game = start('truth', 2, { rounds: 1, seconds: 20 });
+  const answer = (id: string, bet: number, now: number) =>
+    game.act(id, { type: 'choose', round: 1, option: 0, bet }, now);
+  const entryOf = (id: string) => {
+    const view = game.view(null, 0);
+    assert.ok(view.id === 'choice');
+    return view.result!.entries.find(({ playerId }) => playerId === id)!;
+  };
+  answer('p1', 0, 1_000);
+  answer('p1', 2, 5_000);
+  answer('p2', 0, 6_000);
+  assert.equal(entryOf('p1').timeMs, 1_000);
+  assert.notEqual(entryOf('p1').points, entryOf('p2').points);
 });

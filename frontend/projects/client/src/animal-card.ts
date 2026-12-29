@@ -116,7 +116,7 @@ export function animalValue(
       border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
       border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
       background-color: #fdf8fc;
-      color: #1c1220;
+      color: var(--muvuki-outline);
       font-size: var(--muvuki-animal-text, calc(var(--shy-responsive-unit) * 7));
       line-height: 1.3;
       text-align: left;
@@ -149,7 +149,7 @@ export function animalValue(
       padding-left: calc(var(--shy-responsive-unit) * 4);
     }
     .lit {
-      background-color: #ffd23f;
+      background-color: var(--muvuki-ink-3);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

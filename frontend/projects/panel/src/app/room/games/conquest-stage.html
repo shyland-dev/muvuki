@@ -15,7 +15,9 @@
     @for (team of teams; track team) {
       <div class="team" [class.second]="team === 1">
         <strong [style.color]="'var(--muvuki-team-' + team + ')'">{{ t.teams[team] }}</strong>
-        <span class="huge">{{ game().totals[team] }}</span>
+        <span class="huge" [style.color]="'var(--muvuki-team-' + team + ')'">{{
+          game().totals[team]
+        }}</span>
         <span class="members">
           @for (id of game().sides[team]; track id) {
             <mv-player mini [playerId]="id" />

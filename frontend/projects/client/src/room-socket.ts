@@ -1,6 +1,7 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 import { type FormerPlayer, LIMITS, type GameId } from '@muvuki/shared';
 import { addStroke } from './drawing';
+import { PageVersion } from './page-version';
 import type {
   ChatMessage,
   ClientMessage,
@@ -36,6 +37,8 @@ const CHAT_MS = { screen: 9_000, player: 4_000 };
 const RETRY_MS = [500, 1_000, 2_000, 4_000, 8_000];
 /** Tentativas da primeira conexão antes de avisar que ela não abre. */
 const FIRST_RETRIES = 3;
+/** Dois toques iguais antes disto são um só. */
+export const DOUBLE_TAP_MS = 350;
 /** Sem resposta nesse tempo, a conexão ficou presa e começa de novo. */
 const CONNECT_TIMEOUT_MS = 8_000;
 /** Durante a troca de versão o servidor volta em segundos. */
@@ -55,6 +58,7 @@ function readShowsReactions(): boolean {
 @Injectable({ providedIn: 'root' })
 export class RoomSocket {
   private readonly role = inject(CLIENT_ROLE);
+  private readonly version = inject(PageVersion);
   private readonly storageKey = `muvuki.${this.role}`;
   private socket: WebSocket | null = null;
   private opening: ClientMessage | null = null;
@@ -99,6 +103,10 @@ export class RoomSocket {
   readonly watcher = computed(
     () => this.room()?.audience.find((person) => person.id === this.room()?.you) ?? null,
   );
+
+  /** Conta as conexões abertas: o que foi enviado na anterior pode ter se perdido. */
+  readonly connection = signal(0);
+  private lastOnce = { key: '', at: 0 };
 
   constructor() {
     // Aparelho desbloqueado ou rede de volta: tenta na hora, sem esperar o intervalo.
@@ -174,10 +182,21 @@ export class RoomSocket {
     this.connect();
   }
 
-  send(message: ClientMessage): void {
-    if (this.socket?.readyState !== WebSocket.OPEN) return;
+  /** Se a mensagem saiu: sem conexão, ela se perde. */
+  send(message: ClientMessage): boolean {
+    if (this.socket?.readyState !== WebSocket.OPEN) return false;
     this.error.set(null);
     this.socket.send(JSON.stringify(message));
+    return true;
+  }
+
+  /** Um toque duplo vale um só, mesmo quando o botão da tela seguinte aparece no mesmo lugar. */
+  sendOnce(message: ClientMessage): void {
+    // No "Pronto", o segundo toque já seria o de desistir.
+    const key = message.type === 'ready' ? message.type : JSON.stringify(message);
+    const now = performance.now();
+    const isRepeat = key === this.lastOnce.key && now - this.lastOnce.at < DOUBLE_TAP_MS;
+    if (!isRepeat && this.send(message)) this.lastOnce = { key, at: now };
   }
 
   toggleFavorite(gameId: GameId): void {
@@ -195,9 +214,15 @@ export class RoomSocket {
     this.send({ type: 'game.action', action });
   }
 
+  /** Para o que custa caro repetir, como comprar uma carta. */
+  actOnce(action: GameAction): void {
+    this.sendOnce({ type: 'game.action', action });
+  }
+
   private open(): void {
     clearTimeout(this.retryTimer);
     this.detach();
+    this.connection.update((count) => count + 1);
     const session = this.session();
     const message =
       this.opening ??
@@ -263,7 +288,7 @@ export class RoomSocket {
         if (!this.watched) this.store({ code: message.code, token: message.token });
         this.chat.set([]);
         this.favorites.set(null);
-        this.reloadIfOutdated(message.version);
+        this.version.follow(message.version);
         break;
       case 'state':
         this.receivedAt.set(performance.now());
@@ -356,20 +381,6 @@ export class RoomSocket {
       () => false,
     );
     if (this.status() === 'idle') this.error.set(canReach ? 'socket_blocked' : 'unreachable');
-  }
-
-  /** A sessão já está guardada: a página nova volta para a mesma sala. Tenta uma vez por versão. */
-  private reloadIfOutdated(version: string | undefined): void {
-    const own = document.querySelector<HTMLMetaElement>('meta[name="version"]')?.content;
-    if (!version || !own || own === version) return;
-    try {
-      if (sessionStorage.getItem('muvuki.reloaded') === version) return;
-      sessionStorage.setItem('muvuki.reloaded', version);
-    } catch {
-      // Sem armazenamento não há sessão para retomar depois de recarregar.
-      return;
-    }
-    location.reload();
   }
 
   /** Ao voltar do bloqueio, o socket pode parecer aberto sem estar. Qualquer resposta serve. */

@@ -83,6 +83,7 @@
         type="button"
         class="option"
         [disabled]="lock.kind === 'order' && values().includes(key)"
+        [attr.aria-label]="lock.kind === 'order' ? t.glyphs[lock.symbols[key]!] : null"
         (click)="press(key)"
       >
         <mv-combo-value [lock]="lock" [value]="key" />

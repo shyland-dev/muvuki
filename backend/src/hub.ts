@@ -17,6 +17,10 @@ import { Profiles, type Profile } from './profiles.ts';
 import type { MatchGain } from './ranking.ts';
 import { Room, type Origin, type Peer, type RoomSnapshot } from './room.ts';
 
+/** Quanto as salas paradas têm para ler o aviso antes da troca. Qualquer pessoa pode adiantar. */
+const NOTICE_MS = 2 * 60_000;
+/** De quanto em quanto confere se o aviso das salas mudou. */
+const NOTICE_CHECK_MS = 1_000;
 /** Sem a troca nesse tempo, ela falhou: as salas voltam ao normal. */
 const UPDATE_MS = 30 * 60_000;
 /** Salas guardadas há mais tempo que isso já não têm ninguém esperando. */
@@ -40,6 +44,8 @@ export class Hub {
   private readonly tries = new Map<string, { count: number; until: number }>();
   private readonly profiles: Profiles;
   private updateTimer: NodeJS.Timeout | undefined;
+  /** Versão nova à espera: quando a troca pode acontecer e quando desistir dela. */
+  private update: { dueAt: number; readonly expiresAt: number } | null = null;
 
   constructor(profiles = new Profiles()) {
     this.profiles = profiles;
@@ -61,23 +67,60 @@ export class Hub {
   }
 
   get isUpdating(): boolean {
-    return this.updateTimer !== undefined;
+    return this.update !== null;
   }
 
-  /** Há versão nova: avisa as salas. Quem publica espera `playingCount` chegar a zero. */
+  /** Quantas salas seguram a troca: as que jogam e, durante a contagem, as que têm alguém lendo o aviso. */
+  get holdingCount(): number {
+    if (!this.updateMs()) return this.playingCount;
+    return [...this.rooms.values()].filter((room) => room.isOccupied).length;
+  }
+
+  /** Há versão nova: avisa as salas. Quem publica espera `holdingCount` chegar a zero. */
   announceUpdate(): void {
+    const now = Date.now();
+    // Um segundo aviso não recomeça a contagem que as salas já veem.
+    this.update = { dueAt: this.update?.dueAt ?? now + NOTICE_MS, expiresAt: now + UPDATE_MS };
+    this.tellRooms();
+    this.watchUpdate();
+  }
+
+  private readonly updateMs = (): number | null =>
+    this.update && !this.playingCount ? Math.max(0, this.update.dueAt - Date.now()) : null;
+
+  private tellRooms(): void {
+    for (const room of this.rooms.values()) room.setUpdating(this.update && this.updateMs);
+  }
+
+  /** O fim da contagem e o das partidas de uma sala mudam o aviso de todas. */
+  private watchUpdate(): void {
     clearTimeout(this.updateTimer);
+    const before = this.noticeKind;
     this.updateTimer = setTimeout(() => {
-      this.updateTimer = undefined;
-      for (const room of this.rooms.values()) room.setUpdating(false);
-    }, UPDATE_MS);
+      if (this.update && Date.now() >= this.update.expiresAt) this.update = null;
+      if (this.noticeKind !== before) this.tellRooms();
+      if (this.update) this.watchUpdate();
+    }, NOTICE_CHECK_MS);
     this.updateTimer.unref();
-    for (const room of this.rooms.values()) room.setUpdating(true);
+  }
+
+  private get noticeKind(): string | null {
+    const ms = this.updateMs();
+    return this.update && (ms === null ? 'waiting' : ms ? 'counting' : 'now');
+  }
+
+  /** Com alguma sala jogando, nada muda: a partida dela vale mais. */
+  private hurryUpdate(): void {
+    if (!this.update || !this.updateMs()) return;
+    this.update.dueAt = Date.now();
+    this.tellRooms();
+    this.watchUpdate();
   }
 
   /** Para todas as salas e devolve o que o servidor novo precisa para continuá-las. */
   suspend(): HubSnapshot {
     clearTimeout(this.updateTimer);
+    this.update = null;
     const rooms = [...this.rooms.values()].map((room) => ({
       ip: this.owners.get(room)!,
       room: room.suspend(),
@@ -95,6 +138,10 @@ export class Hub {
   handle(peer: Peer, ip: string, message: ClientMessage): ErrorCode | null {
     const current = this.membership.get(peer);
     if (current) {
+      if (message.type === 'update.now') {
+        this.hurryUpdate();
+        return null;
+      }
       if (message.type === 'favorite') {
         this.setFavorite(peer, current, message.gameId, message.isFavorite);
         return null;
@@ -288,7 +335,7 @@ export class Hub {
     this.rooms.set(code, room);
     this.owners.set(room, ip);
     this.roomsPerIp.set(ip, (this.roomsPerIp.get(ip) ?? 0) + 1);
-    if (this.isUpdating) room.setUpdating(true);
+    if (this.update) room.setUpdating(this.updateMs);
     return room;
   }
 }

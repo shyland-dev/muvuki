@@ -42,7 +42,11 @@ export class DartsPad {
   private readonly dart = computed(() => `${this.game().round}-${this.seat()?.darts.length}`);
   /** O lado já travado, à espera da altura. Um dardo por vez: a mira para até o anterior chegar. */
   protected readonly locked = resetOn<number | null>(this.dart, () => null);
-  private readonly isSent = resetOn(this.dart, () => false);
+  /** Uma queda de conexão pode perder a jogada: na volta, a mira abre de novo. */
+  private readonly isSent = resetOn(
+    () => `${this.dart()}-${this.socket.connection()}`,
+    () => false,
+  );
   private readonly sway = signal(0);
   protected readonly aim = computed(() => {
     if (!this.isThrowing() || this.isSent()) return null;

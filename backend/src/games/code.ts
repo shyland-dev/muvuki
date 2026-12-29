@@ -43,6 +43,9 @@ export class CodeGame extends PuzzleGame<{ readonly solution: readonly number[] 
 
   override act(playerId: string, action: GameAction, now: number): void {
     if (action.type !== 'cells' || !this.accepts(playerId, action)) return;
+    // Repetir a última não ensina nada: é um toque duplo.
+    const last = this.triesOf(playerId).at(-1);
+    if (last?.values.every((value, index) => value === action.values[index])) return;
     const tries = [...this.triesOf(playerId), markCode(this.puzzle.solution, action.values)];
     this.tries.set(playerId, tries);
     super.act(playerId, action, now);

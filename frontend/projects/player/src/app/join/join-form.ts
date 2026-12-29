@@ -7,6 +7,7 @@ import {
   inject,
   input,
   signal,
+  untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { I18n, RoomSocket, deviceKey } from '@muvuki/client';
@@ -41,6 +42,7 @@ export class JoinForm {
   protected readonly codeLength = CODE_LENGTH;
   protected readonly nameLength = LIMITS.nameLength;
   protected readonly roomCode = signal('');
+  private readonly typedCode = computed(() => this.roomCode().trim().toUpperCase());
   protected readonly name = signal('');
   protected readonly avatar = signal<Avatar>(AVATARS[Math.floor(Math.random() * AVATARS.length)]!);
   protected readonly passwordLength = LIMITS.passwordMax;
@@ -48,7 +50,10 @@ export class JoinForm {
   /** A da sala nova ou a da sala em que se quer entrar. */
   protected readonly password = signal('');
   /** Quem vem da lista já sabe que a sala tem senha. Pelo código, só depois que o servidor avisa. */
-  protected readonly isLocked = signal(history.state?.locked === true);
+  private readonly lockedCode = signal('');
+  protected readonly isLocked = computed(
+    () => !!this.lockedCode() && this.lockedCode() === this.typedCode(),
+  );
   protected readonly valid = computed(
     () =>
       this.roomCode().trim().length === CODE_LENGTH &&
@@ -65,10 +70,15 @@ export class JoinForm {
   });
 
   constructor() {
-    effect(() => this.roomCode.set(this.code()?.toUpperCase() ?? ''));
+    effect(() => {
+      const code = this.code()?.toUpperCase() ?? '';
+      this.roomCode.set(code);
+      if (history.state?.locked === true) this.lockedCode.set(code);
+    });
     effect(() => {
       const error = this.socket.error();
-      if (error === 'password_needed' || error === 'wrong_password') this.isLocked.set(true);
+      if (error === 'password_needed' || error === 'wrong_password')
+        this.lockedCode.set(untracked(this.typedCode));
     });
     const person = loadPerson();
     if (person) {
@@ -84,7 +94,7 @@ export class JoinForm {
 
   protected join(): void {
     if (!this.valid()) return;
-    const code = this.roomCode().trim().toUpperCase();
+    const code = this.typedCode();
     const password = this.isLocked() ? this.password().trim() : undefined;
     this.socket.connect({ type: 'player.join', code, password, ...this.saveProfile() });
   }

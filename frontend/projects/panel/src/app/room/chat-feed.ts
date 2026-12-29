@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { PlayerChip, RoomSocket } from '@muvuki/client';
 
-/** As duas últimas mensagens do chat, por alguns segundos, no rodapé ou, nas partidas, ao lado do relógio. */
+/** As duas últimas mensagens do chat, por alguns segundos, no alto da tela, ao lado do relógio: o meio e o rodapé têm jogo e placar. */
 @Component({
   selector: 'app-chat-feed',
   imports: [PlayerChip],
@@ -14,22 +14,18 @@ import { PlayerChip, RoomSocket } from '@muvuki/client';
     :host {
       display: grid;
       position: fixed;
-      right: calc(var(--shy-responsive-unit) * 16);
-      bottom: calc(var(--shy-responsive-unit) * 5);
+      top: calc(var(--shy-responsive-unit) * 18);
+      right: calc(var(--shy-responsive-unit) * 60);
       z-index: 1;
       justify-items: end;
-      row-gap: calc(var(--shy-responsive-unit) * 3);
-      max-width: calc(var(--shy-responsive-unit) * 370);
+      row-gap: calc(var(--shy-responsive-unit) * 1.5);
+      max-width: calc(var(--shy-responsive-unit) * 230);
       pointer-events: none;
     }
 
-    /* O rodapé tem o placar, o meio é do jogo, e a borda de cima diz de quem é a vez. */
-    :host(.playing) {
-      top: calc(var(--shy-responsive-unit) * 9);
-      right: calc(var(--shy-responsive-unit) * 60);
-      bottom: auto;
-      row-gap: calc(var(--shy-responsive-unit) * 1.5);
-      max-width: calc(var(--shy-responsive-unit) * 300);
+    /* O aviso de quem caiu fica no centro, na mesma altura. */
+    :host(.offline) {
+      max-width: calc(var(--shy-responsive-unit) * 150);
     }
 
     p {
@@ -48,15 +44,11 @@ import { PlayerChip, RoomSocket } from '@muvuki/client';
       border-bottom-right-radius: calc(var(--shy-responsive-unit) * 9);
       border-bottom-left-radius: calc(var(--shy-responsive-unit) * 9);
       background-color: var(--shy-color-surface);
-      font-size: calc(var(--shy-responsive-unit) * 9);
+      font-size: calc(var(--shy-responsive-unit) * 8);
       text-overflow: ellipsis;
       white-space: nowrap;
       animation-name: enter;
       animation-duration: 250ms;
-    }
-
-    :host(.playing) p {
-      font-size: calc(var(--shy-responsive-unit) * 8);
     }
 
     @keyframes enter {

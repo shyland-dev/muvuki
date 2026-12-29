@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { Countdown, I18n, PlayerChip, RoomSocket, TycoonCity } from '@muvuki/client';
 import { TYCOON, type TycoonView } from '@muvuki/shared';
+import { ButtonComponent } from '@shyland-dev/ui';
 
 @Component({
   selector: 'app-tycoon-pad',
-  imports: [TycoonCity, Countdown, PlayerChip],
+  imports: [ButtonComponent, TycoonCity, Countdown, PlayerChip],
   templateUrl: './tycoon-pad.html',
   styleUrl: './tycoon-pad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

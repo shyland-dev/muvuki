@@ -23,7 +23,7 @@
         type="button"
         class="option"
         [attr.aria-pressed]="chosenBet() === $index"
-        (click)="chosenBet.set($index)"
+        (click)="chooseBet($index)"
       >
         {{ t.bets[$index] }}
         <small>{{ i18n.signed(bet.right) }} / {{ bet.wrong ? i18n.signed(bet.wrong) : 0 }}</small>
@@ -55,7 +55,7 @@
   }
 </div>
 @if (entry(); as entry) {
-  <p class="secret">{{ t.points(entry.points) }}</p>
+  <p class="secret" [class.loss]="entry.points < 0">{{ t.points(entry.points) }}</p>
   @if (entry.streak > 1) {
     <p class="lead streak">{{ t.streak(entry.streak) }}</p>
   }

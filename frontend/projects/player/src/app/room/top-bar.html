@@ -53,6 +53,19 @@
       }
     </button>
   }
+  <button
+    type="button"
+    data-testid="device"
+    [attr.aria-label]="t.device"
+    [attr.aria-expanded]="open() === 'device'"
+    (click)="toggle('device')"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 7h8M18 7h2M4 17h2M12 17h8" />
+      <circle cx="15" cy="7" r="3" />
+      <circle cx="9" cy="17" r="3" />
+    </svg>
+  </button>
   <!-- No salão, o botão de sair fica no fim da página. -->
   @if (room().phase !== 'lobby') {
     <button
@@ -69,7 +82,16 @@
   }
 </nav>
 @if (open(); as panel) {
-  <section #drawer class="drawer" role="dialog" [attr.aria-label]="t[panel]">
+  <section
+    #drawer
+    class="drawer"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    [attr.aria-label]="t[panel]"
+    (keydown.tab)="keepFocus($event)"
+    (keydown.shift.tab)="keepFocus($event)"
+  >
     <div class="visible" [style.top.%]="visible().top" [style.height.%]="visible().height">
       <header>
         <strong>{{ t[panel] }}</strong>
@@ -85,17 +107,6 @@
       @switch (panel) {
         @case ('people') {
           <ul>
-            <li>
-              <button
-                type="button"
-                class="option"
-                data-testid="reactions"
-                [attr.aria-pressed]="socket.showsReactions()"
-                (click)="socket.toggleReactions()"
-              >
-                {{ socket.showsReactions() ? t.hideReactions : t.showReactions }}
-              </button>
-            </li>
             @for (player of room().players; track player.id) {
               <li>
                 <span>
@@ -150,6 +161,9 @@
               </li>
             }
           </ul>
+        }
+        @case ('device') {
+          <app-device-panel />
         }
         @case ('leave') {
           <ul>

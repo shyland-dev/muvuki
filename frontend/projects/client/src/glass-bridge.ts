@@ -50,13 +50,13 @@ import { PlayerChip } from './player-chip';
       padding-bottom: calc(var(--shy-responsive-unit) * 1);
       padding-left: calc(var(--shy-responsive-unit) * 1);
 
-      border-top-left-radius: calc(var(--shy-responsive-unit) * 3);
-      border-top-right-radius: calc(var(--shy-responsive-unit) * 3);
-      border-bottom-right-radius: calc(var(--shy-responsive-unit) * 3);
-      border-bottom-left-radius: calc(var(--shy-responsive-unit) * 3);
+      border-top-left-radius: calc(var(--shy-responsive-unit) * 6);
+      border-top-right-radius: calc(var(--shy-responsive-unit) * 6);
+      border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
+      border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
     }
     .bank {
-      background-color: #4a2f22;
+      background-color: var(--muvuki-wood-dark);
     }
     .pair {
       display: grid;
@@ -87,10 +87,10 @@ import { PlayerChip } from './player-chip';
       border-right-style: dashed;
       border-bottom-style: dashed;
       border-left-style: dashed;
-      border-top-color: #ff4d6d;
-      border-right-color: #ff4d6d;
-      border-bottom-color: #ff4d6d;
-      border-left-color: #ff4d6d;
+      border-top-color: var(--muvuki-ink-0);
+      border-right-color: var(--muvuki-ink-0);
+      border-bottom-color: var(--muvuki-ink-0);
+      border-left-color: var(--muvuki-ink-0);
       background-color: rgba(255, 77, 109, 0.16);
     }
     .fell {

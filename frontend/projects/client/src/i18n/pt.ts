@@ -29,8 +29,16 @@ export const pt = {
   locale: 'pt-BR',
   // Conexão
   offline: 'Sem conexão. Tentando voltar...',
-  updateLater: 'Há uma versão nova do Muvuki. Terminem a partida: a sala atualiza sozinha depois.',
-  updateNow: 'Atualizando o Muvuki. A sala já volta, com os jogadores e o placar.',
+  updates: {
+    later: 'Há uma versão nova do Muvuki. Terminem a partida: a sala atualiza sozinha depois.',
+    waiting:
+      'Há uma versão nova do Muvuki. A sala atualiza sozinha assim que as partidas das outras salas acabarem.',
+    counting: 'Há uma versão nova do Muvuki. A sala atualiza sozinha em',
+    now: 'Atualizando o Muvuki. A sala já volta, com os jogadores e o placar.',
+    stale: 'Há uma versão nova do Muvuki.',
+  },
+  updateButton: 'Atualizar agora',
+  updating: 'Atualizando...',
   soundHint: 'Aperte OK no controle ou clique na tela para ligar o som.',
   errors: {
     unreachable: 'Não foi possível conectar. Confira a internet e tente de novo.',
@@ -620,6 +628,8 @@ export const pt = {
   drawGuess: 'O que é o desenho?',
   drawGuessHint: 'Pode tentar quantas vezes quiser.',
   questionFrom: 'Pergunta de',
+  clueFrom: 'Pista de',
+  roomControls: 'Controles da sala',
   author: 'escreveu',
   yourQuestion: 'Esta é a sua pergunta. Espere os outros responderem.',
   friendsWrite: 'Escreva uma pergunta sobre você',
@@ -677,8 +687,9 @@ export const pt = {
   searchAll: 'Buscar em todos os jogos',
   watching: 'Você está assistindo',
   spectating: 'Acompanhe quem ainda joga',
-  hideReactions: 'Esconder as reações neste aparelho',
-  showReactions: 'Mostrar as reações neste aparelho',
+  reactionsHere: 'Reações na tela',
+  device: 'Este aparelho',
+  deviceText: 'Valem só aqui. O painel e os outros aparelhos não mudam.',
   tags: {
     party: 'Festa',
     casual: 'Casuais',
@@ -1249,7 +1260,8 @@ export const pt = {
   },
   erase: 'Apagar',
   codeSlot: (slot: number) => `Casa ${slot}`,
-  codeSymbols: ['Círculo', 'Quadrado', 'Triângulo', 'Estrela', 'Coração', 'Lua'],
+  /** As formas de `mv-glyph`, na mesma ordem. */
+  glyphs: ['Círculo', 'Quadrado', 'Triângulo', 'Estrela', 'Coração', 'Lua', 'Cruz', 'Raio'],
   codeMark: (exact: number, near: number) => `${exact} no lugar certo, ${near} fora do lugar`,
   codeTry: 'Testar',
   codeOver: 'Acabaram as tentativas',
@@ -1650,6 +1662,7 @@ export const pt = {
     guide: 'Guia antes de cada jogo',
     music: 'Música',
     sounds: 'Efeitos sonoros',
+    background: 'Fundo do painel em movimento',
     speedBonus: 'Bônus para quem responde antes',
     resetScores: 'Placar novo quando alguém entra ou sai',
     chat: 'Chat de texto',

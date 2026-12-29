@@ -29,15 +29,31 @@ body {
   grid-template-rows: auto 1fr auto;
   row-gap: calc(var(--shy-responsive-unit) * 5);
   box-sizing: border-box;
-  min-height: calc(var(--shy-dynamic-height-unit) * 100);
+  min-height: calc(
+    var(--shy-dynamic-height-unit) *
+      100 - var(--muvuki-notice-height, calc(var(--shy-responsive-unit) * 0))
+  );
   padding-top: calc(var(--shy-responsive-unit) * 10);
   padding-right: calc(var(--shy-responsive-unit) * 20);
   padding-bottom: calc(var(--shy-responsive-unit) * 8);
   padding-left: calc(var(--shy-responsive-unit) * 20);
 }
 
+/* Lida do sofá, e longe da borda, que algumas TVs cortam. */
+mv-turn-frame {
+  --muvuki-turn-size: calc(var(--shy-responsive-unit) * 11);
+  --muvuki-turn-padding: calc(var(--shy-responsive-unit) * 3);
+}
+
+/* As mesas de cartas e dados contam a jogada de cada um nesta linha. */
+.stage-center {
+  --muvuki-note-size: calc(var(--shy-responsive-unit) * 10);
+}
+
 .stage-header {
   display: grid;
+  /* A do relógio: a tela não pula quando ele some. */
+  min-height: calc(var(--shy-responsive-unit) * 32);
   grid-template-columns: 1fr auto;
   align-items: center;
   column-gap: calc(var(--shy-responsive-unit) * 12);
@@ -129,7 +145,7 @@ body {
 }
 
 .pending {
-  opacity: 0.35;
+  opacity: 0.7;
 }
 
 /* Quatro linhas e, depois, a segunda coluna: assim oito jogadores cabem na altura do painel. */
@@ -305,4 +321,16 @@ body {
   .stage-footer strong {
     animation-name: none;
   }
+}
+
+/* Pontos perdidos não parecem prêmio. */
+.points.loss.loss {
+  color: var(--shy-color-danger-text);
+}
+
+/* Colocação e nome juntos, e longe dos do vizinho. */
+.placed {
+  display: inline-block;
+  margin-right: calc(var(--shy-responsive-unit) * 6);
+  margin-left: calc(var(--shy-responsive-unit) * 6);
 }

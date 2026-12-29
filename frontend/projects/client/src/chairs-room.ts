@@ -104,7 +104,7 @@ export class Chair {}
     }
 
     .taken mv-chair {
-      opacity: 0.45;
+      opacity: 0.7;
     }
 
     mv-player {

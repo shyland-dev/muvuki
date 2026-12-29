@@ -232,7 +232,7 @@ async function playRoom(index) {
       await check('lobby-scrolled');
       await page.evaluate(`(() => {
         const input = document.querySelector('input[type="search"]');
-        input.value = 'uno';
+        input.value = 'mau mau';
         input.dispatchEvent(new Event('input', { bubbles: true }));
       })()`);
       await page.waitFor(
@@ -265,6 +265,21 @@ async function playRoom(index) {
       await page.waitFor(`!${music}`);
       await tapSound(true);
       await page.waitFor(`${music} === 'lobby'`);
+      // Cada aparelho escolhe as próprias animações e o que quer ouvir.
+      const press = (id) =>
+        page.evaluate(`document.querySelector('[data-testid="${id}"]').click()`);
+      const isLight = `'light' in document.documentElement.dataset`;
+      await press('device');
+      await page.waitFor(`!!document.querySelector('[data-testid="device-sounds"]')`);
+      await press('device-music');
+      await page.waitFor(`!${music}`);
+      await press('effects-light');
+      await page.waitFor(isLight);
+      await check('lobby-device');
+      await press('device-music');
+      await page.waitFor(`${music} === 'lobby'`);
+      await press('effects-auto');
+      await press('close');
     }
     bots[0].send({ type: 'react', reaction: 'laugh' });
     await page.waitFor(`!!document.querySelector('mv-reactions img')`);

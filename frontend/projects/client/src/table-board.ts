@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import type { PairBoard, TableBoard, TableView } from '@muvuki/shared';
+import { tilePath } from './boards/tiles';
 import { I18n } from './i18n/i18n';
 import { RoomSocket } from './room-socket';
 
@@ -25,6 +26,11 @@ const CHESS = [
 const DISC = 'M5 1.400a3.600 3.600 0 1 0 .01 0z';
 const CROWN = 'M3 3.600l1.100 1 .9-1.500.9 1.500 1.100-1-.5 2.900h-3z';
 
+/** Um anel dentro da peça redonda, como na Trilha e no Resta Um. */
+const RING = 'M5 3.100a1.900 1.900 0 1 0 .01 0z';
+/** Margem da moldura, em volta das casas de 10. */
+const EDGE = 1;
+
 export const isTable = (board: PairBoard): board is TableBoard => 'legal' in board;
 
 /**
@@ -34,29 +40,18 @@ export const isTable = (board: PairBoard): board is TableBoard => 'legal' in boa
 @Component({
   selector: 'mv-table-board',
   template: `
-    <svg [attr.viewBox]="'0 0 ' + side() * 10 + ' ' + side() * 10" aria-hidden="true">
-      <rect width="100%" height="100%" rx="1.500" fill="var(--shy-neutral-600)" />
-      <path [attr.d]="dark()" fill="var(--shy-neutral-800)" />
+    <svg [attr.viewBox]="viewBox()" aria-hidden="true">
+      <rect x="-1" y="-1" width="100%" height="100%" rx="3" fill="var(--muvuki-frame)" />
+      <path [attr.d]="tiles()[0]" fill="var(--muvuki-cell-strong)" />
+      <path [attr.d]="tiles()[1]" fill="var(--muvuki-cell)" />
       @for (cell of board().last; track $index) {
-        <rect class="last" width="10" height="10" [attr.x]="x(cell)" [attr.y]="y(cell)" />
+        <path class="last" [attr.d]="tile(x(cell), y(cell))" />
       }
       @if (danger() !== null) {
-        <rect
-          class="danger"
-          width="10"
-          height="10"
-          [attr.x]="x(danger()!)"
-          [attr.y]="y(danger()!)"
-        />
+        <path class="danger" [attr.d]="tile(x(danger()!), y(danger()!))" />
       }
       @if (chosen() !== null) {
-        <rect
-          class="chosen"
-          width="10"
-          height="10"
-          [attr.x]="x(chosen()!)"
-          [attr.y]="y(chosen()!)"
-        />
+        <path class="chosen" [attr.d]="tile(x(chosen()!), y(chosen()!))" />
       }
       @for (piece of pieces(); track piece.cell) {
         <g [attr.transform]="'translate(' + x(piece.cell) + ' ' + y(piece.cell) + ')'">
@@ -67,7 +62,9 @@ export const isTable = (board: PairBoard): board is TableBoard => 'legal' in boa
           >
             <path class="piece" [attr.d]="piece.path" [attr.fill]="piece.color" />
             @if (piece.isKing) {
-              <path [attr.d]="crown" fill="#1c1220" />
+              <path [attr.d]="crown" fill="var(--muvuki-outline)" />
+            } @else if (game() !== 'chess') {
+              <path class="ring" [attr.d]="ring" />
             }
           </g>
         </g>
@@ -88,8 +85,8 @@ export const isTable = (board: PairBoard): board is TableBoard => 'legal' in boa
         [attr.aria-pressed]="chosen() === cell"
         [style.left.%]="percent(x(cell))"
         [style.top.%]="percent(y(cell))"
-        [style.width.%]="100 / side()"
-        [style.height.%]="100 / side()"
+        [style.width.%]="percent(10) - percent(0)"
+        [style.height.%]="percent(10) - percent(0)"
         (click)="select(cell)"
       ></button>
     }
@@ -100,8 +97,8 @@ export const isTable = (board: PairBoard): board is TableBoard => 'legal' in boa
         [attr.aria-label]="nameOf(target.cell)"
         [style.left.%]="percent(x(target.cell))"
         [style.top.%]="percent(y(target.cell))"
-        [style.width.%]="100 / side()"
-        [style.height.%]="100 / side()"
+        [style.width.%]="percent(10) - percent(0)"
+        [style.height.%]="percent(10) - percent(0)"
         (click)="pick.emit(target.option)"
       ></button>
     }
@@ -119,9 +116,16 @@ export const isTable = (board: PairBoard): board is TableBoard => 'legal' in boa
     }
 
     .piece {
-      stroke: #1c1220;
-      stroke-width: 0.45;
+      stroke: var(--muvuki-outline);
+      stroke-width: 0.6;
       stroke-linejoin: round;
+    }
+
+    .ring {
+      fill: none;
+      stroke: var(--muvuki-outline);
+      stroke-width: 0.5;
+      opacity: 0.45;
     }
 
     .last {
@@ -133,12 +137,12 @@ export const isTable = (board: PairBoard): board is TableBoard => 'legal' in boa
     }
 
     .danger {
-      fill: rgba(255, 40, 80, 0.65);
+      fill: var(--muvuki-danger);
     }
 
     .target {
       fill: var(--muvuki-accent-400);
-      stroke: #1c1220;
+      stroke: var(--muvuki-outline);
       stroke-width: 0.5;
     }
 
@@ -180,6 +184,8 @@ export class TableBoardView {
   protected readonly i18n = inject(I18n);
   private readonly socket = inject(RoomSocket);
   protected readonly crown = CROWN;
+  protected readonly ring = RING;
+  protected readonly tile = tilePath;
   /** Vale só para o lance em que foi feita. */
   private readonly selection = signal<{ readonly cell: number; readonly move: number } | null>(
     null,
@@ -192,16 +198,20 @@ export class TableBoardView {
   private readonly palette = computed(
     () => this.colors() ?? this.board().players.map((id) => this.socket.colorOf(id)),
   );
-  protected readonly dark = computed(() => {
+  protected readonly viewBox = computed(() => {
+    const size = this.side() * 10 + EDGE * 2;
+    return `${-EDGE} ${-EDGE} ${size} ${size}`;
+  });
+  /** As casas claras e as escuras. No Reversi, são todas iguais. */
+  protected readonly tiles = computed(() => {
     const side = this.side();
     const isPlain = this.game() === 'reversi';
-    return this.board()
-      .cells.map((_, cell) => {
-        const [x, y] = [cell % side, Math.floor(cell / side)];
-        if (isPlain) return `M${x * 10 + 0.3} ${y * 10 + 0.3}h9.4v9.4h-9.4z`;
-        return (x + y) % 2 ? `M${x * 10} ${y * 10}h10v10h-10z` : '';
-      })
-      .join('');
+    const paths = ['', ''];
+    this.board().cells.forEach((_, cell) => {
+      const [x, y] = [cell % side, Math.floor(cell / side)];
+      paths[isPlain ? 1 : (x + y) % 2] += tilePath(x * 10, y * 10);
+    });
+    return paths;
   });
   protected readonly pieces = computed(() => {
     const isChess = this.game() === 'chess';
@@ -268,11 +278,11 @@ export class TableBoardView {
 
   private slide(place: (cell: number) => number): number {
     const last = this.board().last;
-    return last ? this.percent(place(last[0]) - place(last[1])) : 0;
+    return last ? this.percent(place(last[0])) - this.percent(place(last[1])) : 0;
   }
 
   protected percent(value: number): number {
-    return (value / this.side()) * 10;
+    return ((value + EDGE) / (this.side() * 10 + EDGE * 2)) * 100;
   }
 
   /** Como se diz a casa em voz alta: `e4`. */

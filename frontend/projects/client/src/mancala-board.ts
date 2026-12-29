@@ -23,7 +23,7 @@ const SHOWN = 14;
   selector: 'mv-mancala-board',
   template: `
     <svg viewBox="0 0 96 42" aria-hidden="true">
-      <rect width="96" height="42" rx="4" fill="#8a5a2b" />
+      <rect width="96" height="42" rx="4" fill="var(--muvuki-wood)" />
       @for (hole of holes(); track $index) {
         <rect
           [attr.x]="hole.x - hole.width / 2"
@@ -31,7 +31,7 @@ const SHOWN = 14;
           [attr.width]="hole.width"
           [attr.height]="hole.height"
           rx="5.5"
-          fill="#5c3716"
+          fill="var(--muvuki-wood-dark)"
           [attr.stroke]="hole.stroke"
           stroke-width="1.2"
         />
@@ -141,7 +141,7 @@ export class MancalaBoardView {
         return {
           x: x + radius * Math.cos(angle),
           y: y + radius * Math.sin(angle) * (isStore ? 2 : 1),
-          fill: ['#ffd23f', '#ff9f1c', '#fff6e3'][seed % 3]!,
+          fill: ['var(--muvuki-ink-3)', '#ff9f1c', '#fff6e3'][seed % 3]!,
         };
       });
       return {

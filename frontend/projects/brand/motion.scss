@@ -196,7 +196,7 @@
   }
 
   /* Trilha, Resta Um e Reversi. */
-  mv-mill-board circle[stroke-width='0.8'],
+  mv-mill-board .piece,
   mv-pegs-board .peg {
     animation-name: muvuki-pop;
     animation-duration: 350ms;
@@ -231,9 +231,8 @@
   }
 
   /* Quebra-cabeças. */
-  mv-queens-board svg,
+  mv-queens-board button svg,
   mv-suns-board .piece,
-  mv-slide-board .placed svg,
   mv-code-row .peg:not(.empty),
   mv-code-row .mark,
   mv-flasks-board .cap {
@@ -242,6 +241,20 @@
     animation-fill-mode: backwards;
     transform-box: fill-box;
     transform-origin: 50% 50%;
+  }
+
+  /* Deslize: a peça vem de onde ficou o buraco. */
+  mv-slide-board .moved svg {
+    animation-name: motion-slide;
+    animation-duration: 160ms;
+    animation-fill-mode: backwards;
+    animation-timing-function: ease-out;
+  }
+
+  /* Miniaturas: as casas acendem aos poucos, em vez de piscar. */
+  mv-puzzle-mini rect {
+    transition-property: fill;
+    transition-duration: 200ms;
   }
 
   mv-pipes-board .wet .water {

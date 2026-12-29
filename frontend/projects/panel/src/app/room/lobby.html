@@ -64,9 +64,8 @@
             <p class="game-votes">
               @for (voter of game.voters; track voter.id) {
                 <mv-player mini [playerId]="voter.id" />
-              } @empty {
-                {{ game.minPlayers === 1 ? t.solo : t.minPlayers(game.minPlayers) }}
               }
+              <span>{{ game.minPlayers === 1 ? t.solo : t.minPlayers(game.minPlayers) }}</span>
             </p>
           </div>
         </shy-card>

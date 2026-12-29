@@ -5,9 +5,17 @@ const plural = (count: number, one: string, many: string) => `${count} ${count =
 export const es: Messages = {
   locale: 'es',
   offline: 'Sin conexión. Intentando volver...',
-  updateLater:
-    'Hay una versión nueva de Muvuki. Terminen la partida: la sala se actualiza sola después.',
-  updateNow: 'Actualizando Muvuki. La sala ya vuelve, con los jugadores y el marcador.',
+  updates: {
+    later:
+      'Hay una versión nueva de Muvuki. Terminen la partida: la sala se actualiza sola después.',
+    waiting:
+      'Hay una versión nueva de Muvuki. La sala se actualiza sola en cuanto terminen las partidas de las otras salas.',
+    counting: 'Hay una versión nueva de Muvuki. La sala se actualiza sola en',
+    now: 'Actualizando Muvuki. La sala ya vuelve, con los jugadores y el marcador.',
+    stale: 'Hay una versión nueva de Muvuki.',
+  },
+  updateButton: 'Actualizar ahora',
+  updating: 'Actualizando...',
   soundHint: 'Presiona OK en el control o haz clic en la pantalla para encender el sonido.',
   errors: {
     unreachable: 'No se pudo conectar. Revisa tu internet e inténtalo de nuevo.',
@@ -606,6 +614,8 @@ export const es: Messages = {
   drawGuess: '¿Qué es el dibujo?',
   drawGuessHint: 'Puedes intentar cuantas veces quieras.',
   questionFrom: 'Pregunta de',
+  clueFrom: 'Pista de',
+  roomControls: 'Controles de la sala',
   author: 'la escribió',
   yourQuestion: 'Esta es tu pregunta. Espera a que los demás respondan.',
   friendsWrite: 'Escribe una pregunta sobre ti',
@@ -663,8 +673,9 @@ export const es: Messages = {
   searchAll: 'Buscar en todos los juegos',
   watching: 'Estás mirando',
   spectating: 'Mira a los que siguen jugando',
-  hideReactions: 'Ocultar las reacciones en este dispositivo',
-  showReactions: 'Mostrar las reacciones en este dispositivo',
+  reactionsHere: 'Reacciones en pantalla',
+  device: 'Este dispositivo',
+  deviceText: 'Valen solo aquí. El panel y los demás dispositivos no cambian.',
   tags: {
     party: 'Fiesta',
     casual: 'Casuales',
@@ -1228,7 +1239,7 @@ export const es: Messages = {
   },
   erase: 'Borrar',
   codeSlot: (slot) => `Casilla ${slot}`,
-  codeSymbols: ['Círculo', 'Cuadrado', 'Triángulo', 'Estrella', 'Corazón', 'Luna'],
+  glyphs: ['Círculo', 'Cuadrado', 'Triángulo', 'Estrella', 'Corazón', 'Luna', 'Cruz', 'Rayo'],
   codeMark: (exact, near) => `${exact} en su lugar, ${near} fuera de lugar`,
   codeTry: 'Probar',
   codeOver: 'Se acabaron los intentos',
@@ -1624,6 +1635,7 @@ export const es: Messages = {
     guide: 'Guía antes de cada juego',
     music: 'Música',
     sounds: 'Efectos de sonido',
+    background: 'Fondo del panel en movimiento',
     speedBonus: 'Bono para quien responde antes',
     resetScores: 'Marcador nuevo cuando alguien entra o sale',
     chat: 'Chat de texto',

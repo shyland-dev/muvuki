@@ -17,7 +17,7 @@ const LINES = ['M22 24V36M32 24V36M42 24V36M14 44H32', '', 'M20 46H34M42 40V50']
       <path
         [attr.d]="fingers()"
         fill="none"
-        stroke="#ffcc4d"
+        stroke="var(--muvuki-ink-3)"
         stroke-width="9"
         stroke-linecap="round"
       />
@@ -27,7 +27,7 @@ const LINES = ['M22 24V36M32 24V36M42 24V36M14 44H32', '', 'M20 46H34M42 40V50']
         [attr.width]="hand() ? 34 : 44"
         [attr.height]="hand() ? 27 : 34"
         rx="11"
-        fill="#ffcc4d"
+        fill="var(--muvuki-ink-3)"
       />
       <path
         [attr.d]="lines()"

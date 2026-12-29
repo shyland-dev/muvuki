@@ -40,7 +40,7 @@
   border-top-right-radius: calc(var(--shy-responsive-unit) * 9);
   border-bottom-right-radius: calc(var(--shy-responsive-unit) * 9);
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 9);
-  background-color: #1b0b2b;
+  background-color: var(--muvuki-outline);
   color: white;
 }
 .lead strong {
