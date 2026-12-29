@@ -6,7 +6,7 @@
 // O painel abre com janela, se houver onde (`DISPLAY`): o headless do Chromium 68 sobrepõe letras e mede errado.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { existsSync, globSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -17,6 +17,7 @@ import { en } from '../projects/client/src/i18n/en.ts';
 import { es } from '../projects/client/src/i18n/es.ts';
 import { pt } from '../projects/client/src/i18n/pt.ts';
 import { BOT_NAMES, GUEST, createBots, solutionOf } from './bots.mjs';
+import { auditReport, auditScreen } from './screen-audit.mjs';
 import { openBrowser, waitForOutput } from './browser.mjs';
 import { fillRanking } from './fill-ranking.mjs';
 
@@ -177,6 +178,13 @@ try {
     if (shots) {
       await panel.screenshot(join(shots, `${label}-panel.png`));
       await device.screenshot(join(shots, `${label}-device.png`));
+    }
+    if (process.env.AUDIT) {
+      await sleep(500);
+      if (!checkedPanels.has(name)) await auditScreen(panel, 'panel', name);
+      if (bots.length && !checkedControls.has(deviceName))
+        await auditScreen(device, 'device', deviceName);
+      await writeFile(process.env.AUDIT, auditReport().join('\n'));
     }
     for (const [screenWidth, screenHeight] of TV_SCREENS) {
       await panel.send('Emulation.setDeviceMetricsOverride', {
