@@ -677,7 +677,6 @@ try {
     await panel.waitFor(
       `document.body.innerText.includes(${JSON.stringify(t.tournamentProgress(1, 7))})`,
     );
-    await openControls();
     await tap(t.endTournament);
     await stage('lobby');
 

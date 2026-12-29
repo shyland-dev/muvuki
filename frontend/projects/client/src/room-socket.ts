@@ -189,7 +189,8 @@ export class RoomSocket {
 
   /** Um toque duplo vale um só, mesmo quando o botão da tela seguinte aparece no mesmo lugar. */
   sendOnce(message: ClientMessage): void {
-    const key = message.type === 'game.action' ? JSON.stringify(message) : message.type;
+    // No "Pronto", o segundo toque já seria o de desistir.
+    const key = message.type === 'ready' ? message.type : JSON.stringify(message);
     const now = performance.now();
     const isRepeat = key === this.lastOnce.key && now - this.lastOnce.at < DOUBLE_TAP_MS;
     if (!isRepeat && this.send(message)) this.lastOnce = { key, at: now };
