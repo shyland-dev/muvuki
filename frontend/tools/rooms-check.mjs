@@ -146,7 +146,8 @@ async function run() {
     await host.click(stay);
     await host.page.waitFor(`!(${asks})`);
     // O voltar do navegador fecha o painel aberto. Sem nenhum, pergunta antes de sair.
-    await host.click('[data-testid="people"]');
+    await host.click('[data-testid="leave-menu"]');
+    await host.check('leave-lobby');
     await host.page.waitFor(`!!document.querySelector('.drawer')`);
     await host.page.evaluate('history.back()');
     await host.page.waitFor(`!document.querySelector('.drawer')`);

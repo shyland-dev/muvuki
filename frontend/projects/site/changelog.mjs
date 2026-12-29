@@ -18,6 +18,11 @@ export const CHANGELOG = [
         'El botón de volver del navegador ahora cierra lo que esté abierto en la sala o pregunta antes de salir.',
       ],
       [
+        'O ícone de sair fica sempre no topo do aparelho, em vermelho, também no salão.',
+        'The leave icon is always at the top of your device, in red, in the lobby too.',
+        'El icono de salir está siempre arriba en tu dispositivo, en rojo, también en la sala de espera.',
+      ],
+      [
         'Depois de responder, a mesma marca de “Enviado” aparece no topo do aparelho em todos os jogos em que todos respondem juntos.',
         'After you answer, the same “Sent” mark shows at the top of your device in every game where everyone answers together.',
         'Después de responder, la misma marca de “Enviado” aparece arriba en tu dispositivo en todos los juegos en que todos responden a la vez.',

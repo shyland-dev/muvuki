@@ -8,6 +8,7 @@ _29/12/2026_
 
 - Ranking de todos os tempos, além do mensal. Para ser justo com todos, os dois começam do zero nesta versão. Perfis e favoritos continuam.
 - O botão voltar do navegador agora fecha o que estiver aberto na sala ou pergunta antes de sair dela.
+- O ícone de sair fica sempre no topo do aparelho, em vermelho, também no salão.
 - Depois de responder, a mesma marca de “Enviado” aparece no topo do aparelho em todos os jogos em que todos respondem juntos.
 - Nomes longos quebram em duas linhas em vez de aparecer cortados.
 - O chat continua aberto, com o texto escrito, quando o jogo muda de tela. Tocar rápido em mais e menos nas regras conta cada toque.

@@ -75,6 +75,10 @@ svg {
   stroke-linejoin: round;
 }
 
+nav .leave {
+  color: var(--shy-color-danger-text);
+}
+
 nav strong {
   color: var(--muvuki-accent-400);
   letter-spacing: calc(var(--shy-responsive-unit) * 0.6);
