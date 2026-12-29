@@ -3,7 +3,10 @@
 }
 
 mv-color-pads {
-  --muvuki-pad-size: calc(var(--shy-responsive-unit) * 76);
+  --muvuki-pad-size: min(
+    calc(var(--shy-responsive-unit) * 76),
+    calc(var(--shy-dynamic-height-unit) * 32 - var(--shy-responsive-unit) * 47)
+  );
 }
 
 .life {
@@ -12,7 +15,10 @@ mv-color-pads {
 
 /* A cada golpe o elemento é recriado, e a animação recomeça. */
 .boss {
-  --muvuki-boss-size: calc(var(--shy-responsive-unit) * 64);
+  --muvuki-boss-size: min(
+    calc(var(--shy-responsive-unit) * 64),
+    calc(var(--shy-dynamic-height-unit) * 16)
+  );
 
   justify-self: center;
   animation-name: muvuki-pop;
