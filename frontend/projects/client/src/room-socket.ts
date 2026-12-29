@@ -1,6 +1,7 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 import { type FormerPlayer, LIMITS, type GameId } from '@muvuki/shared';
 import { addStroke } from './drawing';
+import { PageVersion } from './page-version';
 import type {
   ChatMessage,
   ClientMessage,
@@ -55,6 +56,7 @@ function readShowsReactions(): boolean {
 @Injectable({ providedIn: 'root' })
 export class RoomSocket {
   private readonly role = inject(CLIENT_ROLE);
+  private readonly version = inject(PageVersion);
   private readonly storageKey = `muvuki.${this.role}`;
   private socket: WebSocket | null = null;
   private opening: ClientMessage | null = null;
@@ -263,7 +265,7 @@ export class RoomSocket {
         if (!this.watched) this.store({ code: message.code, token: message.token });
         this.chat.set([]);
         this.favorites.set(null);
-        this.reloadIfOutdated(message.version);
+        this.version.follow(message.version);
         break;
       case 'state':
         this.receivedAt.set(performance.now());
@@ -356,20 +358,6 @@ export class RoomSocket {
       () => false,
     );
     if (this.status() === 'idle') this.error.set(canReach ? 'socket_blocked' : 'unreachable');
-  }
-
-  /** A sessão já está guardada: a página nova volta para a mesma sala. Tenta uma vez por versão. */
-  private reloadIfOutdated(version: string | undefined): void {
-    const own = document.querySelector<HTMLMetaElement>('meta[name="version"]')?.content;
-    if (!version || !own || own === version) return;
-    try {
-      if (sessionStorage.getItem('muvuki.reloaded') === version) return;
-      sessionStorage.setItem('muvuki.reloaded', version);
-    } catch {
-      // Sem armazenamento não há sessão para retomar depois de recarregar.
-      return;
-    }
-    location.reload();
   }
 
   /** Ao voltar do bloqueio, o socket pode parecer aberto sem estar. Qualquer resposta serve. */

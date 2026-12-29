@@ -1414,6 +1414,82 @@ test('rooms go back to normal if the update never comes', () => {
   assert.equal(screen.room.phase, 'guide');
 });
 
+test('idle rooms get a real countdown, and anyone can skip it without losing anything', () => {
+  let players = crowd(4);
+  play('quiz', players);
+  const { game } = screen.room;
+  assert.equal(game?.id, 'choice');
+  // Uma pessoa em cada opção: alguém sempre acerta.
+  for (const option of [0, 1, 2, 3]) act(players[option]!, { type: 'choose', round: 1, option });
+  waitFor('results');
+  players[0]!.say({ type: 'host.lobby' });
+  assert.ok(screen.room.players.some(({ score }) => score > 0));
+
+  assert.equal(screen.room.updateMs, null);
+  hub.announceUpdate();
+  assert.equal(screen.room.updateMs, 120_000);
+  assert.equal(hub.holdingCount, 1, 'the server waits for the countdown');
+  mock.timers.tick(30_000);
+  // Um segundo aviso não recomeça a contagem.
+  hub.announceUpdate();
+  assert.equal(screen.room.updateMs, 90_000);
+
+  const before = screen.room;
+  assert.equal(players[2]!.say({ type: 'update.now' }), null);
+  assert.equal(screen.room.updateMs, 0);
+  assert.equal(players[0]!.room.updateMs, 0);
+  assert.equal(hub.holdingCount, 0);
+  const sent = screen.log.length;
+  screen.say({ type: 'update.now' });
+  assert.equal(screen.log.length, sent, 'a second tap changes nothing');
+
+  players = updateServer(players);
+  assert.equal(screen.room.updating, false);
+  assert.equal(screen.room.updateMs, null);
+  assert.deepEqual(screen.room.players, before.players);
+  assert.deepEqual(screen.room.history, before.history);
+  play('quiz', players);
+});
+
+test('the countdown ends on its own, and an empty server does not wait for it', () => {
+  const players = crowd(2);
+  hub.announceUpdate();
+  mock.timers.tick(120_000);
+  assert.equal(screen.room.updateMs, 0);
+  assert.equal(hub.holdingCount, 0);
+  const next = new Hub();
+  next.announceUpdate();
+  assert.equal(next.holdingCount, 0);
+  for (const peer of [...players, screen]) peer.drop();
+  hub.announceUpdate();
+  assert.equal(hub.holdingCount, 0);
+});
+
+test('nobody skips the wait while another room is playing', () => {
+  const players = crowd(2);
+  play('quiz', players);
+  const other = new FakePeer(hub);
+  other.say({ type: 'screen.create' });
+  hub.announceUpdate();
+  assert.equal(other.room.updating, true);
+  assert.equal(other.room.updateMs, null);
+  other.say({ type: 'update.now' });
+  players[0]!.say({ type: 'update.now' });
+  assert.equal(other.room.updateMs, null);
+  assert.equal(screen.room.phase, 'playing');
+  assert.equal(hub.holdingCount, 1);
+
+  // A partida acaba: a outra sala fica sabendo e já pode adiantar.
+  mock.timers.tick(10_000);
+  players[0]!.say({ type: 'host.lobby' });
+  assert.equal(screen.room.updateMs, 110_000);
+  mock.timers.tick(1_000);
+  assert.equal(other.room.updateMs, 109_000);
+  other.say({ type: 'update.now' });
+  assert.equal(screen.room.updateMs, 0);
+  assert.equal(hub.holdingCount, 0);
+});
+
 test('truth: a surer answer pays more and a mistake costs points', () => {
   const players = ['Ana', 'Bia', 'Caio', 'Duda'].map(join);
   players[0]!.say({ type: 'host.option', key: 'speedBonus', value: false });

@@ -265,8 +265,13 @@ Só contam partidas com dois perfis diferentes e pelo menos 20 segundos. Robôs 
 Publicar uma versão não derruba a festa quando o servidor tem `STATE_FILE`, em um volume:
 
 1. Quem publica manda `SIGUSR2` ao servidor. As telas avisam que há versão nova, a partida em andamento continua e nenhuma outra começa.
-2. Com `playing` em zero no `/api/health`, o servidor pode parar (`SIGTERM`): as salas vão para o arquivo.
-3. O servidor novo recupera as salas. As páginas voltam sozinhas e recarregam se a versão delas mudou.
+2. Com todas as salas paradas, corre uma contagem de 2 minutos desde o aviso, e qualquer pessoa ou painel pode apertar "Atualizar agora" (`update.now`). Enquanto alguma sala joga, ninguém adianta: as outras só veem que a troca vem depois das partidas.
+3. Com `playing` em zero no `/api/health`, o servidor pode parar (`SIGTERM`): as salas vão para o arquivo. `playing` conta as salas que seguram a troca: as que jogam e, durante a contagem, as que têm alguém conectado.
+4. O servidor novo recupera as salas. As páginas voltam sozinhas e recarregam se a versão delas mudou.
+
+Se a troca não vier em 30 minutos, as salas voltam ao normal. Sem `STATE_FILE`, reiniciar encerra as salas.
+
+Uma página parada fora das salas compara a própria versão com a `version` do `/api/health` ao voltar a aparecer e a cada 15 minutos (`page-version.ts`). Se ficou velha, mostra o mesmo botão, que só a recarrega: nada recarrega sozinho enquanto alguém digita.
 
 A versão ao lado do nome (`RELEASE`) é a do topo do changelog. Fora da imagem, é `dev`.
 
@@ -275,8 +280,6 @@ A versão ao lado do nome (`RELEASE`) é a do topo do changelog. Fora da imagem,
 Tudo sai de `frontend/projects/site/changelog.mjs`, nos três idiomas: a página [Novidades](https://muvuki.party/novidades), o [`CHANGELOG.md`](CHANGELOG.md), o número da versão e a release no GitHub, criada quando a versão chega à produção.
 
 Toda versão nova ganha uma entrada no topo, no mesmo PR, com o que muda para quem joga. Depois, `npm run build:changelog -w frontend` refaz o `CHANGELOG.md`.
-
-Se a troca não vier em 30 minutos, as salas voltam ao normal. Sem `STATE_FILE`, reiniciar encerra as salas.
 
 ## Idiomas
 

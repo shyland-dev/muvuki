@@ -902,6 +902,8 @@ export type ClientMessage =
   /** O painel conta se desligou as animações sozinho. */
   | { readonly type: 'screen.light'; readonly reason: LightReason | null }
   | { readonly type: 'player.leave' }
+  /** Não espera a contagem da versão nova. Só vale sem partida em nenhuma sala. */
+  | { readonly type: 'update.now' }
   | { readonly type: 'vote'; readonly choice: Vote }
   /** Guarda ou tira um jogo dos favoritos do perfil. */
   | { readonly type: 'favorite'; readonly gameId: GameId; readonly isFavorite: boolean }
@@ -1091,6 +1093,8 @@ export interface RoomView {
   readonly lightReason: LightReason | null;
   /** Há versão nova: a partida termina, nenhuma outra começa e a sala volta sozinha depois da troca. */
   readonly updating: boolean;
+  /** Tempo até a troca acontecer sozinha; zero, já está acontecendo. Nulo enquanto alguma sala joga e sem versão nova. */
+  readonly updateMs: number | null;
   /** `lineup`: os jogos sorteados do torneio. `guide`: como jogar, antes da partida. */
   /** `awards`: os prêmios da festa, quando o dono pede. */
   readonly phase: 'lobby' | 'lineup' | 'guide' | 'playing' | 'results' | 'awards';

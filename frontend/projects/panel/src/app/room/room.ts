@@ -33,6 +33,8 @@ import {
   StartingBar,
   TeamScores,
   UpdateNotice,
+  PageVersion,
+  updateKind,
   nextTournamentGame,
   standings,
   teamStandings,
@@ -227,12 +229,16 @@ export class RoomPage {
   protected readonly i18n = inject(I18n);
   protected readonly socket = inject(RoomSocket);
   protected readonly sound = inject(Sound);
+  private readonly version = inject(PageVersion);
   protected readonly effects = inject(EffectsMode);
   protected readonly notice = computed(() => {
     const closed = this.socket.closed();
     const error = this.socket.error();
     return closed ? this.i18n.text().closed[closed] : error ? this.i18n.text().errors[error] : null;
   });
+  protected readonly updateKind = computed(() =>
+    updateKind(this.socket.room(), this.version.isStale()),
+  );
   protected readonly formatDuration = formatDuration;
   protected readonly totals = computed(() => matchTotals(this.socket.room()?.match?.rounds ?? []));
   protected readonly standings = computed(() => standings(this.socket.room()));

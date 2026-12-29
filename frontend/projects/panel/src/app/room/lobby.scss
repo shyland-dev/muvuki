@@ -5,7 +5,10 @@
   align-items: center;
   column-gap: calc(var(--shy-responsive-unit) * 24);
   box-sizing: border-box;
-  min-height: calc(var(--shy-dynamic-height-unit) * 100);
+  min-height: calc(
+    var(--shy-dynamic-height-unit) *
+      100 - var(--muvuki-notice-height, calc(var(--shy-responsive-unit) * 0))
+  );
   padding-top: calc(var(--shy-responsive-unit) * 14);
   padding-right: calc(var(--shy-responsive-unit) * 20);
   padding-bottom: calc(var(--shy-responsive-unit) * 14);

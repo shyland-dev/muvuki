@@ -31,6 +31,7 @@ export * from './shirt';
 export * from './tale-card';
 export * from './team-scores';
 export * from './tune-scale';
+export * from './page-version';
 export * from './update-notice';
 export * from './word-groups';
 export * from './reset-on';

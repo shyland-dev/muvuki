@@ -3260,18 +3260,39 @@ try {
     // Versão nova no meio da partida: as telas avisam, a partida segue e, depois dela, o servidor é trocado
     const shows = (text) => `document.body.innerText.includes(${JSON.stringify(text)})`;
     server.kill('SIGUSR2');
-    for (const page of [panel, device]) await page.waitFor(shows(t.updateLater));
+    for (const page of [panel, device]) await page.waitFor(shows(t.updates.later));
     await stage('reflex-reveal');
     // O controle do Reflexo ocupa o aparelho inteiro, sem o botão de encerrar.
     await device.evaluate(`window.lastSocket.send('{"type":"host.lobby"}')`);
+    // No salão, a contagem corre com o botão, e quem publica espera por ela.
+    const holding = async () =>
+      (await (await fetch(`http://localhost:${PORT}/api/health`)).json()).playing;
+    const updateButton = `document.querySelector('[data-testid="update-now"]')`;
+    for (const page of [panel, device]) {
+      await page.waitFor(`!!${updateButton}`);
+      const left = await page.evaluate(`document.querySelector('.bar mv-elapsed').innerText`);
+      assert(/^[01]:\d\d$/.test(left), `unexpected countdown to the update: ${left}`);
+    }
     await stage('lobby');
+    assert((await holding()) === 1, 'the server should wait for the countdown');
+    // Pelo controle remoto: o foco aparece, e OK adianta a troca para todos.
+    await panel.evaluate(`${updateButton}.focus()`);
+    const outline = await panel.evaluate(`getComputedStyle(${updateButton}).outlineStyle`);
+    assert(outline === 'solid', `the update button should show the focus: ${outline}`);
+    if (shots) await panel.screenshot(join(shots, 'update-focus-panel.png'));
+    const enter = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' };
+    await panel.send('Input.dispatchKeyEvent', { type: 'keyDown', ...enter });
+    await panel.send('Input.dispatchKeyEvent', { type: 'keyUp', ...enter });
     for (const page of pages) {
-      await page.waitFor(shows(t.updateNow));
+      await page.waitFor(`${shows(t.updates.now)} && !${updateButton}`);
+      if (shots)
+        await page.screenshot(join(shots, `update-now-${page === panel ? 'panel' : 'device'}.png`));
       // Finge que a página é da versão anterior: ela precisa recarregar sozinha.
       await page.evaluate(`document.querySelector('meta[name="version"]').content = 'old'`);
       const release = await page.evaluate(`document.querySelector('mv-logo small').innerText`);
       assert(release === RELEASE, `unexpected release next to the name: ${release}`);
     }
+    assert((await holding()) === 0, 'the server should be free to restart');
     const stopped = once(server, 'exit');
     server.kill('SIGTERM');
     await stopped;
@@ -3279,7 +3300,7 @@ try {
     for (const page of pages) {
       const isNew = `(document.querySelector('meta[name="version"]') || {}).content`;
       await page.waitFor(`![undefined, 'old'].includes(${isNew})`);
-      await page.waitFor(`!!document.querySelector('app-lobby') && !${shows(t.updateNow)}`);
+      await page.waitFor(`!!document.querySelector('app-lobby') && !${shows(t.updates.now)}`);
     }
     // A sala restaurada já mostra todos os jogadores: espera a conexão de cada um antes de jogar.
     for (const bot of bots) bot.resume();
