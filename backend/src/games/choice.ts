@@ -41,12 +41,10 @@ export class ChoiceGame extends Game {
   override act(playerId: string, action: GameAction, now: number): void {
     if (action.type !== 'choose' || this.phase !== 'answering') return;
     if (action.round !== this.index + 1 || action.option >= this.round.options.length) return;
-    // O mesmo toque duas vezes não tira ninguém do lugar na fila.
-    const bet = action.bet ?? 0;
-    if (this.choices.get(playerId) === action.option && (this.bets.get(playerId) ?? bet) === bet)
-      return;
+    if (this.config.hasBets) this.bets.set(playerId, action.bet ?? 0);
+    // Repetir a resposta ou mudar só a certeza não tira ninguém do lugar na fila.
+    if (this.choices.get(playerId) === action.option) return;
     this.choices.set(playerId, action.option);
-    if (this.config.hasBets) this.bets.set(playerId, bet);
     this.register(playerId, now);
     this.settle(now);
   }

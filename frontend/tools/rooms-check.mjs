@@ -121,6 +121,12 @@ async function run() {
     await guest.click('[data-testid="nav-rooms"]');
     await guest.shows(t.noRooms);
 
+    await panel.page.goto(`${ORIGIN}/panel/`);
+    await guest.click('[data-testid="nav-new"]');
+    await checkStale(guest, 'new');
+    await guest.click('[data-testid="nav-rooms"]');
+    await checkStale(panel, 'panel');
+
     const [open, secret] = await Promise.all([
       host.create('Ana', 'public'),
       locked.create('Fernandinha', 'password', PASSWORD),
@@ -189,7 +195,7 @@ async function run() {
       `document.querySelectorAll('details').forEach((item) => (item.open = true))`,
     );
     await locked.check('panel-effects');
-    await locked.click('.effects button:last-child');
+    await locked.click('.effect-choices button:last-child');
     await panel.page.waitFor(isLight);
 
     // Mesmo apelido em outra sala: a etiqueta é a do aparelho, e é diferente da outra pessoa.
@@ -239,6 +245,25 @@ async function run() {
   } finally {
     await Promise.all(pages.map(({ page }) => page.close()));
   }
+}
+
+/** Uma página parada fora das salas descobre a versão nova ao voltar a aparecer e só recarrega se a pessoa quiser. */
+async function checkStale({ page, click, check, shows }, label) {
+  const own = `document.querySelector('meta[name="version"]')?.content`;
+  await page.waitFor(own);
+  await page.evaluate(`(() => {
+    window.isSamePage = true;
+    document.querySelector('meta[name="version"]').content = 'old';
+    document.dispatchEvent(new Event('visibilitychange'));
+  })()`);
+  await shows(t.updates.stale);
+  await check(`stale-${label}`);
+  if (!(await page.evaluate('window.isSamePage'))) problems.push(`${label} reloaded on its own`);
+  await click('[data-testid="update-now"]');
+  await page.waitFor(`!window.isSamePage && ![undefined, 'old'].includes(${own})`);
+  await page.waitFor(
+    `!!document.querySelector('main') && !document.querySelector('[data-update]')`,
+  );
 }
 
 /** Sair só da partida e voltar, sair da sala e retomar a vaga com outro nome, e a partida sem gente bastante. */

@@ -43,6 +43,8 @@ export class WordGame extends Game {
     if (action.type !== 'word' || this.phase !== 'answering' || this.isDone(playerId)) return;
     const word = action.word.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase();
     if (!new RegExp(`^[A-Z]{${WORD_LENGTH}}$`).test(word)) return;
+    // Repetir a última é um toque duplo.
+    if (this.tries.get(playerId)!.at(-1) === word) return;
     // Não gasta a tentativa.
     if (!isWord(this.context.language, word)) throw new ActionError('unknown_word');
     const tries = this.tries.get(playerId)!;

@@ -17,11 +17,11 @@ import { PuzzleBoard } from './puzzle-board';
       <svg [attr.viewBox]="viewBox()" aria-hidden="true">
         @for (cell of cells(); track $index) {
           <rect
-            width="0.86"
-            height="0.86"
-            rx="0.2"
-            [attr.x]="($index % columns()) + 0.07"
-            [attr.y]="row($index) + 0.07"
+            width="0.93"
+            height="0.93"
+            rx="0.15"
+            [attr.x]="($index % columns()) + 0.035"
+            [attr.y]="row($index) + 0.035"
             [attr.fill]="fillOf(cell)"
           />
         }

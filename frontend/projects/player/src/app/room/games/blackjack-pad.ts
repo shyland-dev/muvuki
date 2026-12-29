@@ -21,7 +21,7 @@ export class BlackjackPad {
   );
 
   protected hit(): void {
-    this.socket.act({ type: 'hit' });
+    this.socket.actOnce({ type: 'hit' });
   }
 
   protected stand(): void {

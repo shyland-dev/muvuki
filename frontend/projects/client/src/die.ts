@@ -18,27 +18,37 @@ const PIPS = ['', '4', '08', '048', '0268', '02468', '023568'];
         y="2"
         width="46"
         height="46"
-        rx="11"
+        rx="8"
         [attr.fill]="value() ? '#fff6e3' : '#5b4675'"
       />
       @if (tone() === 'lit') {
         <rect
-          x="3"
-          y="3"
-          width="44"
-          height="44"
-          rx="10"
+          x="4"
+          y="4"
+          width="42"
+          height="42"
+          rx="6"
           fill="none"
-          stroke="#ff9f1c"
-          stroke-width="6"
+          stroke="var(--muvuki-accent-400)"
+          stroke-width="4"
+        />
+        <rect
+          x="6.5"
+          y="6.5"
+          width="37"
+          height="37"
+          rx="3.5"
+          fill="none"
+          stroke="var(--muvuki-outline)"
+          stroke-width="1"
         />
       }
       @for (dot of dots(); track $index) {
         <circle
           [attr.cx]="dot.x"
           [attr.cy]="dot.y"
-          [attr.r]="value() === 1 ? 7 : 4.8"
-          fill="#2a1740"
+          [attr.r]="value() === 1 ? 7 : 4.5"
+          fill="var(--muvuki-outline)"
         />
       }
       @if (!value()) {
@@ -73,8 +83,8 @@ export class Die {
   readonly tone = input<'plain' | 'lit' | 'dim'>('plain');
   protected readonly dots = computed(() =>
     [...PIPS[this.value()]!].map((pip) => ({
-      x: 12 + (Number(pip) % 3) * 13,
-      y: 12 + Math.floor(Number(pip) / 3) * 13,
+      x: 14 + (Number(pip) % 3) * 11,
+      y: 14 + Math.floor(Number(pip) / 3) * 11,
     })),
   );
 }

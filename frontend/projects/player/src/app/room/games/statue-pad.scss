@@ -23,11 +23,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 .turning {
-  background-color: #ffd23f;
+  background-color: var(--muvuki-ink-3);
   color: #2a1500;
 }
 .red {
-  background-color: #c2183c;
+  background-color: var(--muvuki-danger);
 }
 @media (min-aspect-ratio: 18/10) {
   .hold {

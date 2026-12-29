@@ -72,9 +72,9 @@
   --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 9);
 
   display: grid;
-  grid-template-columns: repeat(4, calc(var(--shy-responsive-unit) * 118));
+  grid-template-columns: repeat(4, calc(var(--shy-responsive-unit) * 114));
   row-gap: calc(var(--shy-responsive-unit) * 4);
-  column-gap: calc(var(--shy-responsive-unit) * 6);
+  column-gap: calc(var(--shy-responsive-unit) * 14);
   justify-content: center;
   margin-top: calc(var(--shy-responsive-unit) * 8);
   margin-bottom: 0;
@@ -88,9 +88,9 @@
 
 .seats li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto auto;
   align-items: center;
-  justify-items: start;
+  justify-content: start;
   column-gap: calc(var(--shy-responsive-unit) * 4);
 }
 

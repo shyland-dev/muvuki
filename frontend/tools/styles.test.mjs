@@ -53,6 +53,8 @@ test('styles use only the responsive unit and no shorthands', async () => {
       : [
           ...[...text.matchAll(/\bstyles: `([^`]*)`/g)].map(([, css]) => css),
           ...[...text.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(([, css]) => css),
+          // Estilos comuns, exportados de um arquivo só deles.
+          ...[...text.matchAll(/^export const \w+ = `([^`]*:host[^`]*)`/gm)].map(([, css]) => css),
           ...shared.map((constant) => text.split(`const ${constant} = \``)[1]?.split('`')[0] ?? ''),
         ];
     blocks += sheets.length;

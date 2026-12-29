@@ -38,6 +38,8 @@ export class DefuseGame extends Game {
   private plan!: Plan;
   private operatorId = '';
   private mistakes = 0;
+  /** Os erros desta etapa. Repetir um deles é toque duplo, e não custa de novo. */
+  private readonly wrong = new Set<number>();
   private won: boolean | null = null;
 
   constructor(context: GameContext, now: number) {
@@ -48,9 +50,11 @@ export class DefuseGame extends Game {
   override act(playerId: string, action: GameAction, now: number): void {
     if (action.type !== 'choose' || this.phase !== 'playing') return;
     if (playerId !== this.operatorId || action.round !== this.step) return;
+    if (this.wrong.has(action.option)) return;
     const isRight = action.option === this.plan.answer;
     this.tally.add(playerId, 'right', isRight ? 1 : 0, 1);
     if (!isRight) {
+      this.wrong.add(action.option);
       this.mistakes++;
       this.deadline -= PENALTY_MS;
       if (this.deadline <= now) this.end(false, now);
@@ -147,6 +151,7 @@ export class DefuseGame extends Game {
   /** Sorteia uma etapa cujo manual está com outra pessoa: quem opera nunca sabe a resposta. */
   private next(): void {
     this.step++;
+    this.wrong.clear();
     const active = this.context.players.filter((id) => this.context.isActive(id));
     const plans = this.shuffle(this.plans());
     const holders = ({ rows }: Plan) => rows.map((row) => this.manual.get(row)!);

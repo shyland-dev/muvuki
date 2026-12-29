@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Countdown, I18n, PlayerChip, RoomSocket } from '@muvuki/client';
+import { Countdown, I18n, PlayerChip, RoomSocket, resetOn } from '@muvuki/client';
 import { LIMITS, type ImpostorView } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 
@@ -24,7 +24,11 @@ export class ImpostorPad {
   private readonly socket = inject(RoomSocket);
   protected readonly you = computed(() => this.socket.room()?.you ?? '');
   protected readonly clueLength = LIMITS.clueLength;
-  protected readonly clue = signal('');
+  /** Esvazia a cada dica dada. */
+  protected readonly clue = resetOn(
+    () => this.game().clues.length,
+    () => '',
+  );
   /** O segredo começa coberto: tem gente do lado. */
   protected readonly visible = signal(false);
   protected readonly done = computed(() => this.game().done.includes(this.you()));

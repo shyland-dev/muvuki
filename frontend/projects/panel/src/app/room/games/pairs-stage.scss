@@ -38,6 +38,8 @@
   grid-template-columns: repeat(3, calc(var(--shy-responsive-unit) * 88));
 }
 .boards.tall.square {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 11);
+  font-size: calc(var(--shy-responsive-unit) * 10);
   grid-template-columns: repeat(4, calc(var(--shy-responsive-unit) * 124));
   column-gap: calc(var(--shy-responsive-unit) * 14);
 }
@@ -64,10 +66,10 @@
 }
 /* A moldura da vez. A sombra não ocupa espaço nem muda o tamanho do tabuleiro. */
 .table {
-  border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
-  border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
-  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
-  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 6);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
   box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 3) currentColor;
 }
 .pair {
@@ -85,4 +87,7 @@
   margin-bottom: 0;
   color: var(--muvuki-accent-400);
   font-weight: 700;
+}
+.many .state {
+  font-size: calc(var(--shy-responsive-unit) * 10);
 }

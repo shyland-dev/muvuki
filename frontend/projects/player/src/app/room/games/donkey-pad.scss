@@ -61,7 +61,7 @@ mv-donkey-table {
   border-bottom-right-radius: calc(var(--shy-responsive-unit) * 16);
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 16);
   min-height: calc(var(--shy-responsive-unit) * 72);
-  background-color: #d92b45;
+  background-color: var(--muvuki-danger);
   box-shadow: 0 calc(var(--shy-responsive-unit) * 6) 0 #8f1529;
   color: #ffffff;
   font-family: inherit;
@@ -96,7 +96,7 @@ mv-donkey-table {
 }
 
 .letters {
-  color: #ffd23f;
+  color: var(--muvuki-ink-3);
   font-size: calc(var(--shy-responsive-unit) * 20);
   font-weight: 700;
 }
@@ -110,6 +110,6 @@ mv-donkey-table {
 
 @keyframes donkey-urgent {
   to {
-    background-color: #ff5a5f;
+    background-color: var(--muvuki-ink-0);
   }
 }

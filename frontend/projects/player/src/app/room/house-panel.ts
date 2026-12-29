@@ -64,13 +64,13 @@ export class HousePanel {
   protected add(): void {
     if (!this.isComplete()) return;
     const { question, right, wrong1, wrong2, wrong3 } = this.draft();
-    this.socket.send({
+    this.socket.sendOnce({
       type: 'host.addQuestion',
       question: { question, right, wrong: [wrong1, wrong2, wrong3] },
     });
   }
 
   protected remove(index: number): void {
-    this.socket.send({ type: 'host.removeQuestion', index });
+    this.socket.sendOnce({ type: 'host.removeQuestion', index });
   }
 }

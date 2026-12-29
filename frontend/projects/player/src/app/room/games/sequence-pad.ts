@@ -8,11 +8,10 @@ import {
 } from '@angular/core';
 import { ColorPads, Countdown, I18n, Ink, RoomSocket } from '@muvuki/client';
 import { type SequenceView } from '@muvuki/shared';
-import { ButtonComponent } from '@shyland-dev/ui';
 
 @Component({
   selector: 'app-sequence-pad',
-  imports: [ButtonComponent, ColorPads, Countdown, Ink],
+  imports: [ColorPads, Countdown, Ink],
   templateUrl: './sequence-pad.html',
   styleUrl: './sequence-pad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

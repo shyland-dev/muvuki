@@ -42,6 +42,11 @@ button {
   -webkit-user-select: none;
 }
 
+/* Nenhum botão da biblioteca fica menor que a ponta do dedo. */
+button[shybutton] {
+  min-height: calc(var(--shy-responsive-unit) * 22);
+}
+
 body {
   overscroll-behavior-y: none;
 }
@@ -71,18 +76,18 @@ body {
 
 /* A faixa do topo já afasta a página do entalhe da tela. */
 app-top-bar ~ * {
-  --muvuki-bar-height: calc(var(--shy-responsive-unit) * 20 + var(--shy-safe-area-top));
+  --muvuki-bar-height: calc(var(--shy-responsive-unit) * 22 + var(--shy-safe-area-top));
   --muvuki-sheet-top: calc(var(--shy-responsive-unit) * 10);
 }
 
 /* Com alguém na vez, a página começa abaixo da etiqueta. */
 mv-turn-frame:not(:empty) ~ * {
-  --muvuki-sheet-top: calc(var(--shy-responsive-unit) * 20);
+  --muvuki-sheet-top: calc(var(--shy-responsive-unit) * 22);
 }
 
 /* A etiqueta de quem está na vez fica logo abaixo da faixa. */
 mv-turn-frame {
-  --muvuki-turn-top: calc(var(--shy-responsive-unit) * 20 + var(--shy-safe-area-top));
+  --muvuki-turn-top: calc(var(--shy-responsive-unit) * 22 + var(--shy-safe-area-top));
 }
 
 /* Listas em grade: em tablets e computadores, usam a largura da tela. */
@@ -169,6 +174,10 @@ summary {
   text-align: center;
 }
 
+.secret.loss {
+  color: var(--shy-color-danger-text);
+}
+
 .option {
   padding-top: calc(var(--shy-responsive-unit) * 6);
   padding-right: calc(var(--shy-responsive-unit) * 8);
@@ -200,9 +209,13 @@ summary {
   border-right-color: var(--shy-color-primary-text);
   border-bottom-color: var(--shy-color-primary-text);
   border-left-color: var(--shy-color-primary-text);
+  background-color: var(--shy-color-primary-soft, var(--shy-primary-950));
+  /* A sombra engrossa a borda sem empurrar o texto. */
+  box-shadow: inset 0 0 0 calc(var(--shy-responsive-unit) * 1) var(--shy-color-primary-text);
 }
 
 .option.right {
+  box-shadow: none;
   border-top-color: var(--muvuki-accent-400);
   border-right-color: var(--muvuki-accent-400);
   border-bottom-color: var(--muvuki-accent-400);
@@ -247,4 +260,61 @@ button:active:not(:disabled) {
 :root {
   --muvuki-team-0: var(--shy-color-primary-text);
   --muvuki-team-1: var(--muvuki-accent-400);
+}
+
+/* Interruptores e escolhas dos ajustes, da sala e do aparelho. */
+.option.switch {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+  text-align: left;
+}
+
+.switch .track {
+  width: calc(var(--shy-responsive-unit) * 20);
+  height: calc(var(--shy-responsive-unit) * 12);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 6);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
+  background-color: var(--shy-color-track);
+}
+
+.switch .track::before {
+  content: '';
+  display: block;
+  width: calc(var(--shy-responsive-unit) * 8);
+  height: calc(var(--shy-responsive-unit) * 8);
+  margin-top: calc(var(--shy-responsive-unit) * 2);
+  margin-left: calc(var(--shy-responsive-unit) * 2);
+  border-top-left-radius: 50%;
+  border-top-right-radius: 50%;
+  border-bottom-right-radius: 50%;
+  border-bottom-left-radius: 50%;
+  background-color: var(--shy-neutral-50);
+  transition-property: transform;
+  transition-duration: 200ms;
+}
+
+.switch .track.on {
+  background-color: var(--muvuki-accent-400);
+}
+
+.switch .track.on::before {
+  background-color: var(--muvuki-on-accent);
+  transform: translateX(calc(var(--shy-responsive-unit) * 8));
+}
+
+.effect-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--shy-responsive-unit) * 48), 1fr));
+  row-gap: calc(var(--shy-responsive-unit) * 4);
+  column-gap: calc(var(--shy-responsive-unit) * 4);
+
+  .option {
+    padding-right: calc(var(--shy-responsive-unit) * 2);
+    padding-left: calc(var(--shy-responsive-unit) * 2);
+    text-align: center;
+  }
 }

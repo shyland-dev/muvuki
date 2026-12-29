@@ -32,7 +32,7 @@
             [style.background-color]="symbol === null ? null : colors[symbol]"
             [disabled]="symbol === null"
             [attr.aria-label]="
-              t.codeSlot(slot + 1) + (symbol === null ? '' : ': ' + t.codeSymbols[symbol])
+              t.codeSlot(slot + 1) + (symbol === null ? '' : ': ' + t.glyphs[symbol])
             "
             (click)="put(slot, null)"
           >
@@ -48,7 +48,7 @@
             type="button"
             class="peg"
             [style.background-color]="colors[symbol]"
-            [attr.aria-label]="t.codeSymbols[symbol]"
+            [attr.aria-label]="t.glyphs[symbol]"
             (click)="add(symbol)"
           >
             <mv-glyph [symbol]="symbol" />

@@ -79,7 +79,7 @@ function layout({ key, title, description, pathOf, data, body, isMissing = false
   </head>
   <body>
     <header class="top">
-      <a class="logo" href="${homePath(key)}"><img src="/logo.svg" alt="" width="48" height="48" /> Muvuki</a>
+      <a class="logo" href="${homePath(key)}"><img src="/logo.svg" alt="" width="48" height="48" /> Muvuki <small>${CHANGELOG[0].version}</small></a>
       <nav class="sections">
         ${['how', 'games', 'questions'].map((id, index) => `<a href="${homePath(key)}#${id}">${escape(site.nav[index])}</a>`).join('\n        ')}
         <a href="${changelogPath(key)}">${escape(site.changelog.title)}</a>

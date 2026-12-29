@@ -14,12 +14,13 @@ const SPOTS = PEG_CELLS.map((cell) => ({
   selector: 'mv-pegs-board',
   template: `
     <svg viewBox="0 0 70 70" aria-hidden="true">
+      <rect width="70" height="70" rx="3" fill="var(--muvuki-frame)" />
       <path
-        d="M23 1H47Q49 1 49 3V21H67Q69 21 69 23V47Q69 49 67 49H49V67Q49 69 47 69H23Q21 69 21 67V49H3Q1 49 1 47V23Q1 21 3 21H21V3Q21 1 23 1Z"
-        fill="#8a5a33"
+        d="M24 1H46Q49 1 49 4V18Q49 21 52 21H66Q69 21 69 24V46Q69 49 66 49H52Q49 49 49 52V66Q49 69 46 69H24Q21 69 21 66V52Q21 49 18 49H4Q1 49 1 46V24Q1 21 4 21H18Q21 21 21 18V4Q21 1 24 1Z"
+        fill="var(--muvuki-wood)"
       />
       @for (spot of spots; track spot.cell) {
-        <circle [attr.cx]="spot.x" [attr.cy]="spot.y" r="2.4" fill="#4a2c17" />
+        <circle [attr.cx]="spot.x" [attr.cy]="spot.y" r="2.4" fill="var(--muvuki-wood-dark)" />
       }
       @for (peg of pegs(); track peg.cell) {
         <circle
@@ -28,15 +29,17 @@ const SPOTS = PEG_CELLS.map((cell) => ({
           [attr.cy]="peg.y"
           r="4"
           [attr.fill]="color()"
-          stroke="#1c1220"
-          stroke-width="0.8"
+          stroke="var(--muvuki-outline)"
+          stroke-width="0.6"
         />
         <circle
-          [attr.cx]="peg.x - 1.2"
-          [attr.cy]="peg.y - 1.2"
-          r="1"
-          fill="#ffffff"
-          fill-opacity="0.7"
+          [attr.cx]="peg.x"
+          [attr.cy]="peg.y"
+          r="2.1"
+          fill="none"
+          stroke="var(--muvuki-outline)"
+          stroke-opacity="0.45"
+          stroke-width="0.5"
         />
         @if (chosen() === peg.cell) {
           <circle
@@ -76,7 +79,7 @@ const SPOTS = PEG_CELLS.map((cell) => ({
     }
     .target {
       fill: var(--muvuki-accent-400);
-      stroke: #1c1220;
+      stroke: var(--muvuki-outline);
       stroke-width: 0.6;
     }
     button {
@@ -102,7 +105,7 @@ export class PegsBoard {
   readonly cells = input.required<readonly number[]>();
   /** Os pulos de quem joga. Vazia: só para olhar. */
   readonly steps = input<readonly number[]>([]);
-  readonly color = input('#ffd23f');
+  readonly color = input('var(--muvuki-ink-3)');
   readonly pick = output<number>();
   protected readonly i18n = inject(I18n);
   protected readonly spots = SPOTS;

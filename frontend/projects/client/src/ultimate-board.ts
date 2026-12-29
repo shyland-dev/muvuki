@@ -8,11 +8,14 @@ import {
   output,
 } from '@angular/core';
 import { openCells, type PairBoard, type UltimateBoard } from '@muvuki/shared';
+import { tilePath } from './boards/tiles';
 import { I18n } from './i18n/i18n';
 import { RoomSocket } from './room-socket';
 
 /** Lado do desenho: três tabuleiros de 30 e dois espaços de 2. Cada casa tem 10. */
 const SIDE = 94;
+/** Margem da moldura. */
+const EDGE = 1;
 const NINE = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 /** X e O, em uma casa de 10. */
 const SHAPES = ['M2.8 2.8L7.2 7.2M7.2 2.8L2.8 7.2', 'M5 2.6a2.4 2.4 0 1 0 .01 0'];
@@ -23,24 +26,22 @@ export const isUltimate = (board: PairBoard): board is UltimateBoard => 'owners'
 @Component({
   selector: 'mv-ultimate-board',
   template: `
-    <svg viewBox="0 0 94 94" aria-hidden="true">
-      <rect width="94" height="94" rx="3" fill="var(--shy-neutral-600)" />
+    <svg viewBox="-1 -1 96 96" aria-hidden="true">
+      <rect x="-1" y="-1" width="96" height="96" rx="3.5" fill="var(--muvuki-frame)" />
       @for (small of nine; track small) {
         <g [attr.transform]="at(small, 32)">
-          <rect
-            width="30"
-            height="30"
-            rx="2"
-            [attr.fill]="isOpen(small) ? 'var(--shy-neutral-800)' : 'var(--shy-neutral-950)'"
+          <path
+            class="tiles"
+            [attr.d]="tiles"
+            [attr.fill]="isOpen(small) ? 'var(--muvuki-cell-strong)' : 'var(--muvuki-cell)'"
           />
-          <path class="lines" d="M10 2V28M20 2V28M2 10H28M2 20H28" />
           <g [class.decided]="board().owners[small]">
             @for (spot of nine; track spot) {
               @let cell = small * 9 + spot;
               @if (board().cells[cell]; as mark) {
                 <g [attr.transform]="at(spot, 10)">
                   @if (board().last === cell) {
-                    <rect x="0.6" y="0.6" width="8.8" height="8.8" rx="1" class="last" />
+                    <path class="last" [attr.d]="tile(0, 0)" />
                   }
                   <path
                     class="mark"
@@ -65,11 +66,11 @@ export const isUltimate = (board: PairBoard): board is UltimateBoard => 'owners'
           @if (isOpen(small)) {
             <rect
               class="open"
-              x="0.6"
-              y="0.6"
-              width="28.8"
-              height="28.8"
-              rx="1.6"
+              x="-0.4"
+              y="-0.4"
+              width="30.8"
+              height="30.8"
+              rx="2.2"
               [attr.stroke]="palette()[board().turn]"
             />
           }
@@ -100,14 +101,9 @@ export const isUltimate = (board: PairBoard): board is UltimateBoard => 'owners'
       width: 100%;
     }
 
-    path,
+    .mark,
     .open {
       fill: none;
-    }
-
-    .lines {
-      stroke: var(--shy-neutral-600);
-      stroke-width: 0.7;
     }
 
     .mark {
@@ -143,8 +139,8 @@ export const isUltimate = (board: PairBoard): board is UltimateBoard => 'owners'
 
     button {
       position: absolute;
-      width: 10.638%;
-      height: 10.638%;
+      width: 10.417%;
+      height: 10.417%;
       padding-top: 0;
       padding-right: 0;
       padding-bottom: 0;
@@ -192,6 +188,10 @@ export class UltimateBoardView {
   private readonly socket = inject(RoomSocket);
   protected readonly nine = NINE;
   protected readonly shapes = SHAPES;
+  protected readonly tile = tilePath;
+  protected readonly tiles = NINE.map((spot) =>
+    tilePath((spot % 3) * 10, Math.floor(spot / 3) * 10),
+  ).join('');
   protected readonly palette = computed(
     () => this.colors() ?? this.board().players.map((id) => this.socket.colorOf(id)),
   );
@@ -216,6 +216,6 @@ export class UltimateBoardView {
   }
 
   protected percent(value: number): number {
-    return (value / SIDE) * 100;
+    return ((value + EDGE) / (SIDE + EDGE * 2)) * 100;
   }
 }

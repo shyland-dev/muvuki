@@ -692,7 +692,7 @@ export function createBots({ port, language, problems, bots }) {
           return { type: 'choose', round: game.step, option: 0 };
         case 'word-answering':
           if (this.waits) return null;
-          return { type: 'word', word: WORDS[this.index % WORDS.length] };
+          return { type: 'word', word: WORDS[(this.index + game.yourTries.length) % WORDS.length] };
       }
       return null;
     }

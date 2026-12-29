@@ -1,4 +1,5 @@
-# Publica a imagem arm64 e atualiza o staging ou a produção no Raspberry Pi. Em produção, também cria a release.
+# Publica a imagem arm64 e atualiza o staging ou a produção no Raspberry Pi.
+# Cada ida ao staging cria uma release candidate (`v0.54-rc.1`), e a ida à produção cria a release (`v0.54`).
 # Os runners do Pi só podem ser usados nos jobs `deploy` e `deploy-production`, sem checkout: este repo é público.
 name: Image
 
@@ -18,6 +19,8 @@ jobs:
     name: Publish (arm64)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      release: ${{ steps.release.outputs.release }}
     env:
       IMAGE: ghcr.io/${{ github.repository }}
     steps:
@@ -28,10 +31,23 @@ jobs:
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-      - name: Build and push
-        # A versão é a do topo do changelog: a mesma no staging, em produção e na release.
+      - name: Choose the release
+        id: release
+        # A versão é a do topo do changelog. No staging ela ganha o número da candidata, até a versão ir para produção.
+        # O mesmo commit publicado de novo mantém o número.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           RELEASE=$(node frontend/tools/changelog.mjs version)
+          if [ "$GITHUB_REF_NAME" = staging ] && ! gh release view "$RELEASE" > /dev/null 2>&1; then
+            RELEASE=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$RELEASE-rc." --jq \
+              "([.[] | select(.object.sha == \"$GITHUB_SHA\") | .ref | ltrimstr(\"refs/tags/\")][0]) // \"$RELEASE-rc.\(([.[].ref | split(\"-rc.\")[1] | tonumber] | max // 0) + 1)\"")
+          fi
+          echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
+      - name: Build and push
+        env:
+          RELEASE: ${{ steps.release.outputs.release }}
+        run: |
           docker buildx build --platform linux/arm64 --push \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --build-arg "RELEASE=$RELEASE" \
@@ -61,6 +77,37 @@ jobs:
     timeout-minutes: 5
     steps:
       - run: curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 10 https://staging.muvuki.party/api/health
+
+  release-candidate:
+    name: GitHub release candidate
+    needs: [publish, smoke]
+    if: contains(needs.publish.outputs.release, '-rc.')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # `gh release view` sem versão mostra a última release oficial: as candidatas não contam.
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE: ${{ needs.publish.outputs.release }}
+        run: |
+          if gh release view "$RELEASE" > /dev/null 2>&1; then exit 0; fi
+          LATEST=$(gh release view --json tagName --jq .tagName)
+          NUMBER=${RELEASE##*-rc.}
+          PREVIOUS=$([ "$NUMBER" -gt 1 ] && echo "${RELEASE%-rc.*}-rc.$((NUMBER - 1))" || echo "$LATEST")
+          {
+            echo "Em avaliação no [staging](https://staging.muvuki.party)."
+            echo
+            node frontend/tools/changelog.mjs notes "$LATEST"
+            echo
+            echo "[O que mudou desde a $PREVIOUS]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$PREVIOUS...$RELEASE)"
+          } > notes.md
+          gh release create "$RELEASE" --target "$GITHUB_SHA" --prerelease \
+            --title "$RELEASE: $(node frontend/tools/changelog.mjs title)" --notes-file notes.md
 
   deploy-production:
     name: Deploy production
@@ -103,6 +150,7 @@ jobs:
         run: |
           VERSION=$(node frontend/tools/changelog.mjs version)
           if gh release view "$VERSION" > /dev/null 2>&1; then exit 0; fi
-          node frontend/tools/changelog.mjs notes > notes.md
+          LATEST=$(gh release view --json tagName --jq .tagName)
+          node frontend/tools/changelog.mjs notes "$LATEST" > notes.md
           gh release create "$VERSION" --target "$GITHUB_SHA" --latest \
-            --title "$(node frontend/tools/changelog.mjs title)" --notes-file notes.md
+            --title "$VERSION: $(node frontend/tools/changelog.mjs title)" --notes-file notes.md

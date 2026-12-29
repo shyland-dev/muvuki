@@ -65,8 +65,8 @@ const percent = (x: number, y: number) =>
           [attr.width]="rect[2]"
           [attr.height]="rect[3]"
           rx="1.500"
-          fill="#7b4a2b"
-          stroke="#4d2c17"
+          fill="var(--muvuki-wood)"
+          stroke="var(--muvuki-wood-dark)"
           stroke-width="0.8"
         />
       }
@@ -90,7 +90,7 @@ const percent = (x: number, y: number) =>
           fill="none"
         />
       }
-      <path class="flag" [attr.d]="flag()" fill="#ffd23f" />
+      <path class="flag" [attr.d]="flag()" fill="var(--muvuki-ink-3)" />
       <path [attr.d]="pole()" stroke="#ffffff" stroke-width="0.9" />
     </svg>
     @for (ball of game().balls; track ball.playerId) {
@@ -117,7 +117,7 @@ const percent = (x: number, y: number) =>
       border-top-right-radius: calc(var(--shy-responsive-unit) * 4);
       border-bottom-right-radius: calc(var(--shy-responsive-unit) * 4);
       border-bottom-left-radius: calc(var(--shy-responsive-unit) * 4);
-      box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 2.5) #7b4a2b;
+      box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 2.5) var(--muvuki-wood);
     }
 
     svg {
@@ -164,7 +164,7 @@ const percent = (x: number, y: number) =>
     }
 
     .own i {
-      box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 1.2) #1c1220;
+      box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 1.2) var(--muvuki-outline);
     }
 
     .gone {

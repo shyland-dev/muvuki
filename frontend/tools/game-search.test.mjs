@@ -24,7 +24,7 @@ test('every game is the first result for its own name, in any language and witho
 
 test('the names people know, typos and half words find the game', () => {
   const first = (text) => search(text)[0];
-  assert.equal(first('uno'), 'lastcard');
+  assert.equal(first('mau mau'), 'lastcard');
   assert.equal(first('adedonha'), 'stop');
   assert.equal(first('jogo da velha'), 'ultimate');
   assert.equal(first('batalha'), 'fleet');

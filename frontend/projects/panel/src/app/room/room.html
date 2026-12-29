@@ -1,7 +1,10 @@
 @let t = i18n.text();
+@if (updateKind(); as kind) {
+  <mv-update-notice [class]="kind === 'later' ? 'bottom' : 'top'" />
+}
 @if (socket.room(); as room) {
-  @if (room.updating) {
-    <mv-update-notice class="bottom" />
+  @if (updateKind()) {
+    <!-- O aviso de versão nova vale mais que os outros. -->
   } @else if (lightNotice(); as reason) {
     <p class="bottom hint light" role="status" data-testid="light-notice">
       {{ t.lightReasons[reason] }} {{ t.lightHint }}
@@ -17,7 +20,7 @@
     <mv-offline-players />
   }
   <mv-reactions />
-  <app-chat-feed [class.playing]="room.phase === 'playing'" />
+  <app-chat-feed [class.offline]="hasOffline()" />
   <mv-turn-frame />
   @if (cheers().length) {
     <mv-confetti size="round" [colors]="cheers()" />

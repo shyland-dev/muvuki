@@ -224,3 +224,16 @@ test('no game waits for the turn of who left, and every game goes on to the end'
   assert.deepEqual([...slow], []);
   assert.deepEqual(stuck, []);
 });
+
+test('who comes back after the match has no old vote', () => {
+  const people = [join('Ana', 1), join('Bia', 2), join('Caio', 3)];
+  const [ana, bia, caio] = people as [Device, Device, Device];
+  play('likely', people);
+  bia.say({ type: 'player.leave' });
+  caio.say({ type: 'player.leave' });
+  assert.equal(screen.room.phase, 'results');
+  ana.say({ type: 'host.lobby' });
+  assert.equal(screen.room.phase, 'lobby');
+  join('Bia', 2);
+  assert.equal(screen.room.players.find(({ name }) => name === 'Bia')?.vote, null);
+});

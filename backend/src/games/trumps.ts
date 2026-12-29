@@ -9,7 +9,7 @@ const MAX_HAND = 5;
 const STATS = 4;
 const FIRST = 100;
 
-/** Super Trunfo de bichos: um escolhe o atributo, todos jogam uma carta, e o maior número leva. */
+/** Cartas de bichos: um escolhe o atributo, todos jogam uma carta, e o maior número leva. */
 export class TrumpsGame extends TurnGame {
   private phase: TrumpsView['phase'] = 'calling';
   private readonly order: string[];

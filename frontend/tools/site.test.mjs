@@ -6,7 +6,7 @@ import { GAME_PAGES } from '../projects/site/games.mjs';
 import { CHANGELOG } from '../projects/site/changelog.mjs';
 import { SITE } from '../projects/site/texts.mjs';
 import { ORIGIN, renderSite } from '../projects/site/pages.mjs';
-import { renderChangelog } from './changelog.mjs';
+import { notesOf, notesSince, renderChangelog } from './changelog.mjs';
 
 const site = renderSite();
 const pages = [...site].filter(([path]) => path.endsWith('.html') && path !== '404.html');
@@ -44,6 +44,15 @@ test('CHANGELOG.md is up to date: run npm run build:changelog -w frontend', () =
       assert.ok(texts.every(Boolean));
     }
   }
+});
+
+test('release notes gather everything since the last release', () => {
+  const [newest, second, third] = CHANGELOG;
+  assert.equal(notesSince(second.version), notesOf(newest));
+  assert.equal(notesSince(newest.version), notesOf(newest));
+  const notes = notesSince(third.version);
+  for (const entry of [newest, second]) assert.ok(notes.includes(notesOf(entry)));
+  assert.ok(!notes.includes(notesOf(third)));
 });
 
 test('every page has its own title and description, and is in the sitemap', () => {

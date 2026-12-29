@@ -4,7 +4,7 @@
   <mv-countdown [remainingMs]="game().remainingMs ?? 0" (ending)="send()" /> s
 </p>
 @if (game().clue) {
-  <p class="lead"><mv-player [playerId]="game().tellerId" /></p>
+  <p class="lead">{{ t.clueFrom }} <mv-player [playerId]="game().tellerId" /></p>
   <h1 class="headline clue">“{{ game().clue }}”</h1>
 } @else if (isTeller()) {
   <h1 class="headline">{{ t.taleTell }}</h1>

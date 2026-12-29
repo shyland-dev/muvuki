@@ -45,7 +45,11 @@ export class BowlingPad {
   private readonly ball = computed(() => `${this.game().round}-${this.count()}`);
   /** O lado já travado, de -100 a 100, à espera da direção. */
   protected readonly locked = resetOn<number | null>(this.ball, () => null);
-  private readonly isSent = resetOn(this.ball, () => false);
+  /** Uma queda de conexão pode perder a jogada: na volta, a mira abre de novo. */
+  private readonly isSent = resetOn(
+    () => `${this.ball()}-${this.socket.connection()}`,
+    () => false,
+  );
   protected readonly isRolling = signal(false);
   private readonly sway = signal(0);
   private readonly isAiming = computed(

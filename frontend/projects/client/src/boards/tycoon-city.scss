@@ -3,6 +3,7 @@
   justify-content: center;
 }
 .city {
+  --edge: calc(var(--shy-responsive-unit) * 4);
   --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 16);
   display: grid;
   position: relative;
@@ -10,6 +11,15 @@
   grid-auto-rows: calc(var(--shy-responsive-unit) * 47);
   row-gap: calc(var(--shy-responsive-unit) * 3);
   column-gap: calc(var(--shy-responsive-unit) * 3);
+  padding-top: var(--edge);
+  padding-right: var(--edge);
+  padding-bottom: var(--edge);
+  padding-left: var(--edge);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 8);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 8);
+  background-color: var(--muvuki-frame);
 }
 .crowded {
   --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 13);
@@ -28,7 +38,7 @@
   border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
   border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
-  background-color: var(--shy-neutral-800);
+  background-color: var(--muvuki-cell);
   font-size: calc(var(--shy-responsive-unit) * 13);
   line-height: 1;
 }
@@ -61,7 +71,7 @@
     border-top-right-radius: calc(var(--shy-responsive-unit) * 1);
     border-bottom-right-radius: calc(var(--shy-responsive-unit) * 1);
     border-bottom-left-radius: calc(var(--shy-responsive-unit) * 1);
-    background-color: #1b0b2b;
+    background-color: var(--muvuki-outline);
   }
 }
 .middle {
@@ -101,8 +111,8 @@
 .place {
   display: block;
   position: absolute;
-  top: 0;
-  left: 0;
+  top: var(--edge);
+  left: var(--edge);
   width: calc(var(--shy-responsive-unit) * 83);
   height: calc(var(--shy-responsive-unit) * 50);
   transition-property: transform;
@@ -134,6 +144,7 @@
 }
 :host(.compact) {
   .city {
+    --edge: calc(var(--shy-responsive-unit) * 2);
     --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 7);
     grid-template-columns: repeat(7, calc(var(--shy-responsive-unit) * 21));
     grid-auto-rows: calc(var(--shy-responsive-unit) * 22);
