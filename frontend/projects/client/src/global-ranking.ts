@@ -110,13 +110,14 @@ const TOP = 3;
 
     .who {
       min-width: 0;
+      overflow-wrap: break-word;
+    }
+
+    :host(.strip) .who {
       overflow-x: hidden;
       overflow-y: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-    }
-
-    :host(.strip) .who {
       max-width: calc(var(--shy-responsive-unit) * 70);
     }
 

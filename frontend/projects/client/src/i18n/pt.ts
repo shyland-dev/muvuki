@@ -104,7 +104,7 @@ export const pt = {
   pages: { join: 'Entrar', rooms: 'Salas', new: 'Criar', ranking: 'Ranking' },
   goHomeSure: 'Voltar ao início tira você da sala.',
   stayInRoom: 'Ficar na sala',
-  globalRanking: 'Ranking global',
+  globalRanking: 'Ranking do mês',
   createHereHint: 'Cada um joga no próprio aparelho, junto ou à distância.',
   invite: 'Convidar amigos',
   inviteHint: 'Mande o link ou mostre o QR Code. Cada um joga no próprio aparelho.',
@@ -471,6 +471,7 @@ export const pt = {
   noAnswer: 'sem resposta',
   youDidNotAnswer: 'Você não respondeu.',
   answeredIn: (time: string) => `Você respondeu em ${time}.`,
+  sentMark: 'Enviado',
   answerSent: 'Resposta enviada. Esperando os outros.',
   gone: 'Saiu',
   bot: (number: string) => `Robô ${number}`,
@@ -728,12 +729,15 @@ export const pt = {
   invitePassword: 'Quem entrar precisa também da senha.',
   // Ranking e perfil
   ranking: 'Ranking',
-  rankingPeriods: { month: 'Este mês', last: 'Mês passado' } as Record<RankingPeriod, string>,
+  rankingPeriods: { month: 'Este mês', last: 'Mês passado', all: 'Geral' } as Record<
+    RankingPeriod,
+    string
+  >,
   rankingEmpty: 'Ninguém pontuou ainda. Joguem uma partida com pelo menos duas pessoas!',
   rankingMatches: (matches: number, wins: number) =>
     `${matches} ${matches === 1 ? 'partida' : 'partidas'}, ${wins} ${wins === 1 ? 'vitória' : 'vitórias'}`,
   rankingHow: (beaten: number, won: number, perDay: number) =>
-    `Cada partida entre pessoas dá ${beaten} pontos por quem ficou atrás de você e mais ${won} pela vitória, até ${perDay} por dia. Robôs não contam. O ranking recomeça todo dia 1º.`,
+    `Cada partida entre pessoas dá ${beaten} pontos por quem ficou atrás de você e mais ${won} pela vitória, até ${perDay} por dia. Robôs não contam. O ranking do mês recomeça todo dia 1º; o geral soma tudo.`,
   rankingPlace: (position: number, points: number) => `${position}º lugar, com ${points} pontos`,
   rankingNone: 'Ainda sem pontos neste período',
   profileTitle: 'Seu perfil',

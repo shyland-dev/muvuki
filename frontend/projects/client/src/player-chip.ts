@@ -68,13 +68,11 @@ import { RoomSocket } from './room-socket';
       vertical-align: middle;
     }
 
-    /* Quem aumenta a fonte do nome ajusta também --muvuki-avatar-size. */
+    /* Sem largura para o nome inteiro, ele quebra em duas linhas. Quem aumenta a fonte ajusta também --muvuki-avatar-size. */
     .name {
       min-width: 0;
-      overflow-x: hidden;
-      overflow-y: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      line-height: 1.15;
+      overflow-wrap: break-word;
     }
 
     .avatar {

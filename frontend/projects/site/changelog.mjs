@@ -3,6 +3,38 @@
 // Versão nova: some uma entrada no topo e rode `npm run build:changelog -w frontend`.
 export const CHANGELOG = [
   {
+    version: 'v0.55',
+    date: '2026-12-29',
+    title: ['Ranking geral', 'All-time leaderboard', 'Ranking general'],
+    changes: [
+      [
+        'Ranking de todos os tempos, além do mensal. Para ser justo com todos, os dois começam do zero nesta versão. Perfis e favoritos continuam.',
+        'An all-time leaderboard besides the monthly one. To be fair to everyone, both start from zero in this version. Profiles and favorites stay.',
+        'Ranking de todos los tiempos, además del mensual. Para ser justos con todos, los dos empiezan de cero en esta versión. Los perfiles y favoritos siguen.',
+      ],
+      [
+        'O botão voltar do navegador agora fecha o que estiver aberto na sala ou pergunta antes de sair dela.',
+        'The browser’s back button now closes whatever is open in the room, or asks before leaving it.',
+        'El botón de volver del navegador ahora cierra lo que esté abierto en la sala o pregunta antes de salir.',
+      ],
+      [
+        'Depois de responder, a mesma marca de “Enviado” aparece no topo do aparelho em todos os jogos em que todos respondem juntos.',
+        'After you answer, the same “Sent” mark shows at the top of your device in every game where everyone answers together.',
+        'Después de responder, la misma marca de “Enviado” aparece arriba en tu dispositivo en todos los juegos en que todos responden a la vez.',
+      ],
+      [
+        'Nomes longos quebram em duas linhas em vez de aparecer cortados.',
+        'Long names wrap onto two lines instead of being cut off.',
+        'Los nombres largos pasan a dos líneas en lugar de aparecer cortados.',
+      ],
+      [
+        'O chat continua aberto, com o texto escrito, quando o jogo muda de tela. Tocar rápido em mais e menos nas regras conta cada toque.',
+        'The chat stays open, with what you typed, when the game changes screens. Tapping plus and minus quickly in the rules counts every tap.',
+        'El chat sigue abierto, con lo que escribiste, cuando el juego cambia de pantalla. Tocar rápido más y menos en las reglas cuenta cada toque.',
+      ],
+    ],
+  },
+  {
     version: 'v0.54',
     date: '2026-12-28',
     title: ['Mais leve', 'Lighter', 'Más ligero'],
@@ -112,9 +144,9 @@ export const CHANGELOG = [
         'La música ya no se detiene entre pantallas y acompaña el ambiente de cada juego.',
       ],
       [
-        'Tocar rápido na tela não dá mais zoom no celular.',
-        'Tapping quickly no longer zooms the page on phones.',
-        'Tocar rápido ya no hace zoom en el celular.',
+        'Tocar rápido na tela não dá mais zoom no aparelho.',
+        'Tapping quickly no longer zooms the page on your device.',
+        'Tocar rápido ya no hace zoom en el dispositivo.',
       ],
       [
         'O ranking recomeça todo mês e mostra também o mês passado. Perfis repetidos da mesma pessoa podem virar um só, com os pontos somados.',
@@ -181,9 +213,9 @@ export const CHANGELOG = [
         'Las reacciones también aparecen en los dispositivos, pequeñas y en el borde. Cada uno puede ocultarlas en la lista de personas.',
       ],
       [
-        'Barras, copos, corredores e goleiros se movem com menos esforço da TV e do celular.',
-        'Bars, cups, runners and goalkeepers move with less work for TVs and phones.',
-        'Barras, vasos, corredores y porteros se mueven con menos esfuerzo del televisor y del móvil.',
+        'Barras, copos, corredores e goleiros se movem com menos esforço da TV e do aparelho.',
+        'Bars, cups, runners and goalkeepers move with less work for the TV and your device.',
+        'Barras, vasos, corredores y porteros se mueven con menos esfuerzo del televisor y del dispositivo.',
       ],
     ],
   },
@@ -613,9 +645,9 @@ export const CHANGELOG = [
     title: ['A primeira festa', 'The first party', 'La primera fiesta'],
     changes: [
       [
-        'Sala com QR Code, painel na TV, celulares como controle e três jogos: Palpite, Impostor e Reflexo.',
-        'A room with a QR code, a board on the TV, phones as controllers and three games: guessing, impostor and reflexes.',
-        'Sala con código QR, panel en el televisor, móviles como mando y tres juegos: apuestas, impostor y reflejos.',
+        'Sala com QR Code, painel na TV, aparelhos como controle e três jogos: Palpite, Impostor e Reflexo.',
+        'A room with a QR code, a board on the TV, devices as controllers and three games: guessing, impostor and reflexes.',
+        'Sala con código QR, panel en el televisor, dispositivos como mando y tres juegos: apuestas, impostor y reflejos.',
       ],
     ],
   },

@@ -23,6 +23,7 @@ import {
 import { LANGUAGES, LIMITS, type Language, type RoomView } from '@muvuki/shared';
 import { ButtonComponent, InputComponent } from '@shyland-dev/ui';
 import { DevicePanel } from './device-panel';
+import { LeaveGuard } from './leave-guard';
 
 type Panel = 'people' | 'language' | 'chat' | 'device' | 'leave';
 
@@ -90,6 +91,11 @@ export class TopBar {
   );
 
   constructor() {
+    inject(LeaveGuard).closeDrawer = () => {
+      const wasOpen = !!this.open();
+      this.open.set(null);
+      return wasOpen;
+    };
     // Com o chat aberto, tudo está lido, e a lista fica na última mensagem.
     afterRenderEffect(() => {
       const last = this.socket.chat().at(-1);
@@ -166,7 +172,7 @@ export class TopBar {
   }
 
   protected leaveRoom(): void {
-    this.socket.send({ type: 'player.leave' });
+    this.socket.leave();
   }
 
   protected send(): void {

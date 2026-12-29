@@ -2,6 +2,16 @@
 
 O que mudou em cada versão. O mesmo texto aparece em [muvuki.party/novidades](https://muvuki.party/novidades) e nas [releases](https://github.com/shyland-dev/muvuki/releases).
 
+## v0.55: Ranking geral
+
+_29/12/2026_
+
+- Ranking de todos os tempos, além do mensal. Para ser justo com todos, os dois começam do zero nesta versão. Perfis e favoritos continuam.
+- O botão voltar do navegador agora fecha o que estiver aberto na sala ou pergunta antes de sair dela.
+- Depois de responder, a mesma marca de “Enviado” aparece no topo do aparelho em todos os jogos em que todos respondem juntos.
+- Nomes longos quebram em duas linhas em vez de aparecer cortados.
+- O chat continua aberto, com o texto escrito, quando o jogo muda de tela. Tocar rápido em mais e menos nas regras conta cada toque.
+
 ## v0.54: Mais leve
 
 _28/12/2026_
@@ -34,7 +44,7 @@ _28/12/2026_
 - No General, os dados guardados não se soltam mais quando outra pessoa joga. O lance do Mentiroso e o acesso da sala tinham o mesmo problema.
 - O painel nunca mais passa da tela: com muita gente ou muitos votos, tudo se ajusta para caber.
 - A música não para mais entre uma tela e outra, e acompanha o clima de cada jogo.
-- Tocar rápido na tela não dá mais zoom no celular.
+- Tocar rápido na tela não dá mais zoom no aparelho.
 - O ranking recomeça todo mês e mostra também o mês passado. Perfis repetidos da mesma pessoa podem virar um só, com os pontos somados.
 - Na Cor Trocada, a palavra volta ao branco na hora da resposta.
 
@@ -55,7 +65,7 @@ _28/12/2026_
 - Prévia ao vivo no painel: nos quebra-cabeças, um tabuleiro em miniatura por jogador. Onde daria para copiar a resposta, aparece só o progresso.
 - Modo espectador: quem foi eliminado ou terminou antes assiste aos outros no próprio aparelho.
 - As reações também aparecem nos aparelhos, pequenas e na beirada. Cada um pode escondê-las na lista de pessoas.
-- Barras, copos, corredores e goleiros se movem com menos esforço da TV e do celular.
+- Barras, copos, corredores e goleiros se movem com menos esforço da TV e do aparelho.
 
 ## v0.49: Mais fácil de jogar
 
@@ -235,4 +245,4 @@ _25/12/2026_
 
 _25/12/2026_
 
-- Sala com QR Code, painel na TV, celulares como controle e três jogos: Palpite, Impostor e Reflexo.
+- Sala com QR Code, painel na TV, aparelhos como controle e três jogos: Palpite, Impostor e Reflexo.

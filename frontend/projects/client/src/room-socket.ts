@@ -199,6 +199,12 @@ export class RoomSocket {
     if (!isRepeat && this.send(message)) this.lastOnce = { key, at: now };
   }
 
+  /** Sai da sala. A sessão some já: a página pode fechar antes da resposta. */
+  leave(): void {
+    if (this.send({ type: 'player.leave' })) this.store(null);
+    else this.end();
+  }
+
   toggleFavorite(gameId: GameId): void {
     const favorites = this.favorites();
     if (!favorites) return;

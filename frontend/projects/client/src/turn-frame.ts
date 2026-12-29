@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import type { GameView, Team } from '@muvuki/shared';
+import { hasPlayed } from './done';
 import { I18n } from './i18n/i18n';
 import { RoomSocket } from './room-socket';
 
@@ -84,7 +85,10 @@ export function turnOf(game: GameView, viewer: string | null): Turn | null {
   }
 }
 
-/** Moldura e etiqueta com a cor de quem está na vez. A sua, no aparelho, é mais forte que a dos outros. */
+/**
+ * Moldura e etiqueta com a cor de quem está na vez. A sua, no aparelho, é mais forte que a dos outros.
+ * Quando todos respondem juntos, a mesma etiqueta diz que a resposta deste aparelho chegou.
+ */
 @Component({
   selector: 'mv-turn-frame',
   template: `
@@ -95,7 +99,12 @@ export function turnOf(game: GameView, viewer: string | null): Turn | null {
         [class.strong]="turn.isStrong"
         [style.color]="turn.color"
       >
-        <span class="tab" [style.background-color]="turn.color">{{ turn.label }}</span>
+        <span class="tab" [style.background-color]="turn.color">
+          @if (turn.isDone) {
+            <svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6" /></svg>
+          }
+          {{ turn.label }}
+        </span>
       </div>
     }
   `,
@@ -144,12 +153,25 @@ export function turnOf(game: GameView, viewer: string | null): Turn | null {
       white-space: nowrap;
     }
 
+    svg {
+      display: inline-block;
+      width: calc(var(--shy-responsive-unit) * 7);
+      height: calc(var(--shy-responsive-unit) * 7);
+      vertical-align: middle;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     @keyframes turn-blink {
       from {
         opacity: 0;
       }
     }
   `,
+  host: { '[class.done]': 'isDone()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TurnFrame {
@@ -159,6 +181,14 @@ export class TurnFrame {
     const room = this.socket.room();
     if (!room?.game || room.you === null || this.socket.you()?.sitsOut) return false;
     return !!turnOf(room.game, room.you)?.players.includes(room.you);
+  });
+
+  /** Se este aparelho já respondeu e só falta esperar os outros. */
+  protected readonly isDone = computed(() => {
+    const room = this.socket.room();
+    if (!room?.game || room.you === null || !room.game.participating) return false;
+    if (this.socket.you()?.sitsOut || turnOf(room.game, room.you)) return false;
+    return hasPlayed(room.game, room.you);
   });
 
   constructor() {
@@ -171,6 +201,16 @@ export class TurnFrame {
   /** Uma só, ou nenhuma. A lista faz a moldura nascer de novo, e piscar, a cada troca. */
   protected readonly turns = computed(() => {
     const room = this.socket.room();
+    if (this.isDone())
+      return [
+        {
+          key: 'done',
+          color: 'var(--muvuki-ink-2)',
+          label: this.i18n.text().sentMark,
+          isStrong: false,
+          isDone: true,
+        },
+      ];
     const turn = room?.game && turnOf(room.game, room.you);
     if (!room || !turn?.players.length) return [];
     const [first] = turn.players;
@@ -186,6 +226,7 @@ export class TurnFrame {
         color: turn.team === null ? this.socket.colorOf(first!) : `var(--muvuki-team-${turn.team})`,
         label: isYours ? text.fourYourTurn : whose,
         isStrong: isYours || room.you === null,
+        isDone: false,
       },
     ];
   });

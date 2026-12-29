@@ -139,8 +139,22 @@ async function run() {
     await host.click('[data-testid="home"]');
     await host.shows(t.goHomeSure);
     await host.check('leaving');
-    await host.click('.going button + button');
-    await host.page.waitFor(`!document.querySelector('.going')`);
+    const [stay, asks] = [
+      'shy-prompt-dialog button',
+      `!!document.querySelector('shy-prompt-dialog')`,
+    ];
+    await host.click(stay);
+    await host.page.waitFor(`!(${asks})`);
+    // O voltar do navegador fecha o painel aberto. Sem nenhum, pergunta antes de sair.
+    await host.click('[data-testid="people"]');
+    await host.page.waitFor(`!!document.querySelector('.drawer')`);
+    await host.page.evaluate('history.back()');
+    await host.page.waitFor(`!document.querySelector('.drawer')`);
+    if (await host.page.evaluate(asks)) problems.push('back should only close the drawer');
+    await host.page.evaluate('history.back()');
+    await host.shows(t.goHomeSure);
+    await host.click(stay);
+    await host.page.waitFor(`!(${asks}) && location.pathname === '/play/${open}'`);
 
     // Com senha: a lista já avisa, e a errada não entra.
     await guest.click(`.room[href$="${secret}"]`);
@@ -237,8 +251,9 @@ async function run() {
     const { rooms } = await (await fetch(`${ORIGIN}/api/rooms`)).json();
     if (rooms.length !== 1 || rooms[0].code !== secret)
       problems.push(`the list should only have ${secret}: ${JSON.stringify(rooms)}`);
-    await locked.click('[data-testid="home"]');
-    await locked.click('.going button');
+    await locked.page.evaluate('history.back()');
+    await locked.shows(t.goHomeSure);
+    await locked.page.evaluate('history.back()');
     await locked.page.waitFor(`location.pathname === '/' && !!document.querySelector('.menu')`);
     await checkRanking(guest, locked);
     for (const { page } of pages) problems.push(...page.errors);
@@ -317,6 +332,9 @@ async function checkRanking(guest, other) {
   await guest.check('ranking');
   await guest.click('[data-testid="period-last"]');
   await guest.page.waitFor(`document.querySelectorAll('.entries li').length === 1`);
+  await guest.click('[data-testid="period-all"]');
+  await guest.page.waitFor(`document.querySelectorAll('.entries li').length === 13`);
+  await guest.check('ranking-all');
   await guest.click('[data-testid="move"]');
   await guest.check('profile-link');
   const tag = await guest.page.waitFor(ownTag);

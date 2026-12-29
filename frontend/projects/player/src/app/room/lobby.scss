@@ -96,17 +96,3 @@ app-reaction-bar {
   border-left-style: none;
   background-color: transparent;
 }
-
-.going {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  row-gap: calc(var(--shy-responsive-unit) * 6);
-  column-gap: calc(var(--shy-responsive-unit) * 6);
-
-  p {
-    grid-column-start: 1;
-    grid-column-end: 3;
-    margin-top: 0;
-    margin-bottom: 0;
-  }
-}

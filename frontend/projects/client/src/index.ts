@@ -7,6 +7,7 @@ export * from './color-pads';
 export * from './combo';
 export * from './confetti';
 export * from './countdown';
+export * from './done';
 export * from './drawing';
 export * from './effects-mode';
 export * from './elapsed';

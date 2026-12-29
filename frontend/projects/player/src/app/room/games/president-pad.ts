@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, signal, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import {
   Countdown,
   I18n,
@@ -7,6 +7,7 @@ import {
   PresidentTable,
   RoomSocket,
   SuitCardFace,
+  resetOn,
 } from '@muvuki/client';
 import { PRESIDENT_PASS, powerOf, type PresidentView } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
@@ -29,7 +30,10 @@ export class PresidentPad {
     this.game().seats.find(({ playerId }) => playerId === this.you()),
   );
   /** Força escolhida, enquanto falta dizer quantas cartas. */
-  protected readonly picked = signal<number | null>(null);
+  protected readonly picked = resetOn<number | null>(
+    () => this.game().step,
+    () => null,
+  );
   /** As cartas iguais juntas, com as jogadas possíveis de cada grupo. */
   protected readonly groups = computed(() => {
     const { yourHand, options } = this.game();

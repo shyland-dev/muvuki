@@ -17,6 +17,11 @@
   }
 }
 
+/* Nos jogos em que a tela inteira é o botão, a faixa some, e o que estava aberto continua. */
+:host(.away) nav {
+  display: none;
+}
+
 nav {
   --muvuki-icon-size: calc(var(--shy-responsive-unit) * 12);
 
