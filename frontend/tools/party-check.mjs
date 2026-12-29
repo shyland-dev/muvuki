@@ -2802,7 +2802,7 @@ try {
     await press('.key');
     await device.waitFor(`document.querySelector('input[name="word"]').value === 'Q'`);
     for (let index = 1; index <= 6; index++) {
-      await type('word', words[0]);
+      await type('word', words[index - 1]);
       await tap(t.tryWord);
       await device.waitFor(
         `document.querySelectorAll('.tile').length === ${index * 5} || !document.querySelector('input')`,
