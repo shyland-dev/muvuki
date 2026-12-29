@@ -25,7 +25,9 @@
   @if (game().phase === 'reveal') {
     <p class="lead">
       @for (runner of arrived(); track runner.playerId) {
-        <mv-player [playerId]="runner.playerId" /> {{ t.place(runner.place!) }}
+        <span class="placed">
+          {{ t.place(runner.place!) }} <mv-player [playerId]="runner.playerId" />
+        </span>
       }
     </p>
   }

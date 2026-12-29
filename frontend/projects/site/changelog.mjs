@@ -3,6 +3,95 @@
 // Versão nova: some uma entrada no topo e rode `npm run build:changelog -w frontend`.
 export const CHANGELOG = [
   {
+    version: 'v0.54',
+    date: '2026-12-28',
+    title: ['Mais leve', 'Lighter', 'Más ligero'],
+    changes: [
+      [
+        'O painel trava bem menos: ele mede a tela no máximo uma vez por quadro, e a música é preparada aos poucos.',
+        'The big screen stutters much less: it measures the page at most once per frame, and music is prepared little by little.',
+        'El panel se traba mucho menos: mide la pantalla como máximo una vez por cuadro, y la música se prepara poco a poco.',
+      ],
+      [
+        'Botão novo no topo do aparelho: cada pessoa escolhe as animações, as reações e, sem painel, a música e os efeitos do próprio aparelho.',
+        'New button at the top of your device: everyone picks the animations, the reactions and, without a big screen, the music and sound effects of their own device.',
+        'Botón nuevo arriba en tu dispositivo: cada persona elige las animaciones, las reacciones y, sin panel, la música y los efectos de su propio dispositivo.',
+      ],
+      [
+        'O fundo do painel ficou mais leve e ganhou um ajuste só dele: dá para deixá-lo parado e manter as outras animações.',
+        'The big screen background is lighter and has its own setting: keep it still and leave the other animations on.',
+        'El fondo del panel es más ligero y tiene su propio ajuste: puedes dejarlo quieto y mantener las demás animaciones.',
+      ],
+      [
+        'Prévias ao vivo mais fluidas: as peças do Deslize escorregam, e as casas das miniaturas acendem aos poucos.',
+        'Smoother live previews: the tiles of the sliding puzzle glide, and the cells of the miniatures light up gradually.',
+        'Vistas previas en vivo más fluidas: las piezas del juego de deslizar se mueven con suavidad, y las casillas de las miniaturas se encienden poco a poco.',
+      ],
+      [
+        'Quando há versão nova, a tela mostra em quanto tempo ela entra, e no salão dá para apertar “Atualizar agora”. Ninguém perde sala, lugar nem pontos.',
+        'When there is a new version, the screen shows how long until it arrives, and in the lobby you can press “Update now”. Nobody loses their room, seat or points.',
+        'Cuando hay una versión nueva, la pantalla muestra cuánto falta para que llegue, y en la sala de espera se puede presionar “Actualizar ahora”. Nadie pierde la sala, el lugar ni los puntos.',
+      ],
+      [
+        'Uma página aberta há muito tempo avisa que ficou antiga e oferece o botão para atualizar.',
+        'A page left open for a long time tells you it is out of date and offers a button to update.',
+        'Una página abierta hace mucho avisa que quedó antigua y ofrece el botón para actualizar.',
+      ],
+      [
+        'Os cartões do painel voltam a ter o ícone do jogo ao fundo e o destaque no mais votado, e mostram quantas pessoas o jogo pede mesmo quando já há votos.',
+        'The cards on the big screen have the game icon in the background and the highlight on the most voted game again, and show how many players a game needs even when it has votes.',
+        'Las tarjetas del panel vuelven a tener el icono del juego al fondo y el destaque en el más votado, y muestran cuántas personas pide el juego aunque ya tenga votos.',
+      ],
+      [
+        'Mais fácil de ler e de tocar: botões pequenos cresceram, e nomes e palavras apagados ficaram mais visíveis em vários jogos.',
+        'Easier to read and tap: small buttons grew, and faded names and words are clearer in many games.',
+        'Más fácil de leer y de tocar: los botones pequeños crecieron, y los nombres y palabras apagados se ven mejor en varios juegos.',
+      ],
+      [
+        'Uma arte só em todos os jogos: casas do mesmo tamanho, com o mesmo canto, a mesma moldura e as mesmas cores.',
+        'One art style in every game: even squares, with the same corners, the same frame and the same colors.',
+        'Un solo estilo en todos los juegos: casillas del mismo tamaño, con la misma esquina, el mismo marco y los mismos colores.',
+      ],
+      [
+        'Toque duplo sem querer não custa mais nada: não compra duas cartas, não gasta duas tentativas nem pula o guia do jogo.',
+        'An accidental double tap no longer costs you: it does not draw two cards, use up two tries or skip the game guide.',
+        'Un doble toque sin querer ya no cuesta nada: no pide dos cartas, no gasta dos intentos ni salta la guía del juego.',
+      ],
+      [
+        'Em Verdade ou Mentira, mudar a certeza depois de responder agora vale. E um texto recusado continua no campo, para você só ajustar.',
+        'In True or False, changing how sure you are after answering now counts. And a text that is refused stays in the field, so you only have to fix it.',
+        'En Verdadero o Falso, cambiar la seguridad después de responder ahora vale. Y un texto rechazado queda en el campo, para que solo lo ajustes.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.53',
+    date: '2026-12-28',
+    title: ['Sair e voltar', 'Leave and come back', 'Salir y volver'],
+    changes: [
+      [
+        'Não gostou do jogo? O botão de sair, no topo do aparelho, tira você só daquela partida: dá para assistir e voltar quando quiser.',
+        'Not into the game? The leave button, at the top of your device, takes you out of that match only: you can watch and come back whenever you like.',
+        '¿No te gustó el juego? El botón de salir, arriba en tu dispositivo, te saca solo de esa partida: puedes mirar y volver cuando quieras.',
+      ],
+      [
+        'Também dá para sair da sala no meio do jogo. A partida se adapta a quem ficou e não espera a vez de quem saiu.',
+        'You can also leave the room in the middle of a game. The match adapts to who stayed and never waits for the turn of who left.',
+        'También puedes salir de la sala en medio del juego. La partida se adapta a quienes quedaron y no espera el turno de quien salió.',
+      ],
+      [
+        'Os pontos de quem sai ficam guardados. Entrando de novo no mesmo aparelho, até com outro nome, a pessoa retoma a vaga e o placar.',
+        'The points of who leaves are kept. Joining again on the same device, even with another name, brings back the seat and the score.',
+        'Los puntos de quien sale quedan guardados. Al entrar de nuevo en el mismo dispositivo, incluso con otro nombre, recupera su lugar y sus puntos.',
+      ],
+      [
+        'Se faltar gente para o jogo, a partida termina com os pontos feitos até ali, e a tela explica o motivo.',
+        'If the game runs short of players, the match ends with the points so far, and the screen explains why.',
+        'Si falta gente para el juego, la partida termina con los puntos hechos hasta ahí, y la pantalla explica el motivo.',
+      ],
+    ],
+  },
+  {
     version: 'v0.52',
     date: '2026-12-28',
     title: ['Jogadas firmes', 'Steady play', 'Jugadas firmes'],

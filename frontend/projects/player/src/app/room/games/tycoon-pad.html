@@ -60,7 +60,7 @@
             {{ isBuilding() ? t.tycoonBuild(offer.price) : t.tycoonBuy(offer.price) }}
           </h1>
           <div class="steps">
-            <button type="button" class="option right" (click)="choose(1)">
+            <button shyButton type="button" size="lg" class="buy" (click)="choose(1)">
               {{ t.tycoonYes }}
             </button>
             <button type="button" class="option" (click)="choose(0)">{{ t.tycoonNo }}</button>

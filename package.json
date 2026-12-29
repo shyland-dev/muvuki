@@ -10,7 +10,7 @@
   "scripts": {
     "start": "npm start -w backend",
     "serve": "node backend/src/main.ts",
-    "build": "npm run build:panel -w frontend && npm run build:player -w frontend && npm run build:site -w frontend",
+    "build": "npm run build:panel -w frontend && npm run build:player -w frontend && npm run build:site -w frontend && npm run build:compress -w frontend",
     "test": "npm test -w backend && npm test -w frontend",
     "typecheck": "tsc -p shared && tsc -p backend",
     "format:check": "prettier --check .",

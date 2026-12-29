@@ -40,6 +40,9 @@
   grid-template-columns: 1fr 1fr;
   column-gap: calc(var(--shy-responsive-unit) * 6);
 }
+.buy {
+  height: auto;
+}
 .option {
   display: grid;
   align-content: center;

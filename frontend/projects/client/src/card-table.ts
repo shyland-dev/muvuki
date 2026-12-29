@@ -168,13 +168,13 @@ import { SEATS } from './seat-styles';
       line-height: 0;
     }
     .taken {
-      box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 2) #ffd23f;
+      box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 2) var(--muvuki-ink-3);
     }
     .small {
       --muvuki-card-width: var(--muvuki-trick-card);
     }
     .felt strong {
-      color: #ffd23f;
+      color: var(--muvuki-ink-3);
       font-size: var(--muvuki-felt-text, calc(var(--shy-responsive-unit) * 14));
     }
     .lines {

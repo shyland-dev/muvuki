@@ -684,12 +684,13 @@ export type Team = (typeof TEAMS)[number];
 export const ROBOT_LEVELS = [0, 1, 2] as const;
 export type RobotLevel = (typeof ROBOT_LEVELS)[number];
 
-/** Ajustes da sala. `teams`: dois times, com a média dos pontos. `guide`: explica cada jogo antes de começar. `music` e `sounds`: música e efeitos no painel. `resetScores`: placar novo quando alguém entra ou sai. `chat`: conversa por texto. */
+/** Ajustes da sala. `teams`: dois times, com a média dos pontos. `guide`: explica cada jogo antes de começar. `music` e `sounds`: música e efeitos no painel. `background`: o fundo do painel se move. `resetScores`: placar novo quando alguém entra ou sai. `chat`: conversa por texto. */
 export const OPTION_KEYS = [
   'teams',
   'guide',
   'music',
   'sounds',
+  'background',
   'speedBonus',
   'resetScores',
   'chat',
@@ -901,6 +902,8 @@ export type ClientMessage =
   /** O painel conta se desligou as animações sozinho. */
   | { readonly type: 'screen.light'; readonly reason: LightReason | null }
   | { readonly type: 'player.leave' }
+  /** Não espera a contagem da versão nova. Só vale sem partida em nenhuma sala. */
+  | { readonly type: 'update.now' }
   | { readonly type: 'vote'; readonly choice: Vote }
   /** Guarda ou tira um jogo dos favoritos do perfil. */
   | { readonly type: 'favorite'; readonly gameId: GameId; readonly isFavorite: boolean }
@@ -913,6 +916,8 @@ export type ClientMessage =
   | { readonly type: 'react'; readonly reaction: Reaction }
   /** Troca o próprio time, no salão. */
   | { readonly type: 'team'; readonly team: Team }
+  /** Sai só da partida, ou volta para ela, sem deixar a sala. */
+  | { readonly type: 'match.sit'; readonly isOut: boolean }
   /** Segue sem esperar ninguém. Também pula a revelação de uma rodada. */
   | { readonly type: 'host.start' }
   /** Sorteia de novo os jogos do torneio, com `size` jogos. */
@@ -1020,6 +1025,8 @@ export interface PlayerView {
   /** De 1 a 8, igual a `--muvuki-player-N`. */
   readonly color: number;
   readonly connected: boolean;
+  /** Saiu desta partida e continua na sala: o jogo segue sem esperar por ele. */
+  readonly sitsOut: boolean;
   /** Tempo até perder a vaga. Nulo com o jogador conectado. */
   readonly leavesInMs: number | null;
   readonly ready: boolean;
@@ -1033,6 +1040,9 @@ export interface PlayerView {
   /** Nulo em pessoas. */
   readonly robot: RobotLevel | null;
 }
+
+/** Quem saiu da sala no meio da festa: os placares ainda mostram o nome. */
+export type FormerPlayer = Pick<PlayerView, 'id' | 'name' | 'avatar' | 'color'>;
 
 /** Quem assiste pelo aparelho: reage e aposta em quem ganha. */
 export interface AudienceView {
@@ -1083,6 +1093,8 @@ export interface RoomView {
   readonly lightReason: LightReason | null;
   /** Há versão nova: a partida termina, nenhuma outra começa e a sala volta sozinha depois da troca. */
   readonly updating: boolean;
+  /** Tempo até a troca acontecer sozinha; zero, já está acontecendo. Nulo enquanto alguma sala joga e sem versão nova. */
+  readonly updateMs: number | null;
   /** `lineup`: os jogos sorteados do torneio. `guide`: como jogar, antes da partida. */
   /** `awards`: os prêmios da festa, quando o dono pede. */
   readonly phase: 'lobby' | 'lineup' | 'guide' | 'playing' | 'results' | 'awards';
@@ -1100,6 +1112,7 @@ export interface RoomView {
   /** Tempo até a partida começar sozinha. Nulo fora do guia e da lista do torneio. */
   readonly guideMs: number | null;
   readonly players: readonly PlayerView[];
+  readonly former: readonly FormerPlayer[];
   /** Nulo no painel. */
   readonly you: string | null;
   /** A escolha que está ganhando a votação. Nula fora do salão. */
@@ -1126,6 +1139,8 @@ export interface RoomView {
     readonly rounds: MatchRounds;
     readonly points: readonly PlayerPoints[];
     readonly highlights: readonly PlayerHighlights[];
+    /** Saiu gente demais, e a partida terminou com os pontos feitos até ali. */
+    readonly endedEarly: boolean;
   } | null;
   /** Partidas anteriores, da mais recente para a mais antiga. Vazio durante o jogo. */
   readonly history: readonly MatchRecord[];
@@ -1442,7 +1457,7 @@ export interface SevenHalfView extends GameViewBase {
 }
 
 /**
- * Os bichos do Super Trunfo: peso em kg, velocidade em km/h, vida em anos e tamanho em cm.
+ * Os bichos das cartas de comparar: peso em kg, velocidade em km/h, vida em anos e tamanho em cm.
  * Valores aproximados de um adulto grande. Os nomes ficam no cliente, na mesma ordem.
  */
 // prettier-ignore
@@ -1457,7 +1472,7 @@ export const ANIMALS: readonly (readonly [number, number, number, number])[] = [
   [30, 9, 20, 115], [7, 80, 30, 100], [1, 320, 15, 45], [3, 60, 40, 130], [1.2, 56, 50, 85],
 ];
 
-/** Super Trunfo: `choose` com o atributo, de quem chama, e depois com a carta da mão, de todos. */
+/** Cartas de comparar: `choose` com o atributo, de quem chama, e depois com a carta da mão, de todos. */
 export interface TrumpsView extends GameViewBase {
   readonly id: 'trumps';
   readonly phase: 'calling' | 'choosing' | 'showing' | 'reveal';

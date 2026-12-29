@@ -29,7 +29,6 @@ import {
   formatDuration,
   StartingBar,
   TeamScores,
-  UpdateNotice,
   nextTournamentGame,
   roundWinners,
   standings,
@@ -241,7 +240,6 @@ const NEW_PAGE: ReadonlySet<string> = new Set([
     StartingBar,
     TeamScores,
     TopBar,
-    UpdateNotice,
     Watch,
   ],
   templateUrl: './room.html',
@@ -264,7 +262,8 @@ export class RoomPage {
   protected readonly hasBar = computed(() => {
     const game = this.socket.room()?.game;
     const isPad = game?.id === 'reflex' || game?.id === 'taps';
-    return !isPad || !game.participating || game.phase === 'reveal';
+    const isOut = !game?.participating || !!this.socket.you()?.sitsOut;
+    return !isPad || isOut || game.phase === 'reveal';
   });
   protected readonly standings = computed(() => standings(this.socket.room()));
   protected readonly cheers = computed(() => roundWinners(this.socket.room()));
@@ -354,11 +353,15 @@ export class RoomPage {
 
   /** `again`: no placar, o voto para repetir o jogo. */
   protected toggleReady(ready: boolean, again?: boolean): void {
-    this.socket.send({ type: 'ready', ready, again });
+    this.socket.sendOnce({ type: 'ready', ready, again });
   }
 
   protected startNow(): void {
-    this.socket.send({ type: 'host.start' });
+    this.socket.sendOnce({ type: 'host.start' });
+  }
+
+  protected backToMatch(): void {
+    this.socket.send({ type: 'match.sit', isOut: false });
   }
 
   protected toLobby(): void {

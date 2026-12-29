@@ -111,8 +111,8 @@ interface Watcher {
   readonly id: string;
   readonly origin: Origin;
   readonly token: string;
-  readonly name: string;
-  readonly avatar: Avatar;
+  name: string;
+  avatar: Avatar;
   peer: Peer | null;
   offlineSince: number;
   reactedAt: number;
@@ -130,16 +130,20 @@ export interface Peer {
 
 interface Player {
   readonly id: string;
+  /** Nos placares da sala. Vem do aparelho: quem troca de nome continua com os pontos. */
+  readonly key: string;
   readonly origin: Origin;
   readonly token: string;
-  readonly name: string;
-  readonly avatar: Face;
-  readonly color: number;
+  name: string;
+  avatar: Face;
+  color: number;
   peer: Peer | null;
   offlineSince: number;
   ready: boolean;
   /** No placar, quer o mesmo jogo de novo. Só conta com `ready`. */
   again: boolean;
+  /** Saiu desta partida e continua na sala. */
+  sitsOut: boolean;
   vote: Vote | null;
   /** Sempre definido, para os times poderem ser ligados a qualquer momento. */
   team: Team;
@@ -152,37 +156,44 @@ interface Player {
 interface Tournament {
   readonly games: GameId[];
   index: number;
-  /** Por apelido, como nos placares da sala. */
+  /** Por `Player.key`, como nos placares da sala. */
   readonly scores: Map<string, number>;
-  /** Pontos de cada jogo encerrado, também por apelido. */
+  /** Pontos de cada jogo encerrado, também por `Player.key`. */
   readonly rounds: Map<string, number>[];
   readonly tally: Tally;
 }
 
-/** Placar de uma formação da sala, por apelido: quem sai e volta reencontra os pontos. */
+/** Placar de uma formação da sala, por `Player.key`: quem sai e volta reencontra os pontos. */
 type Board = Map<string, ScoreRecord>;
+
+type SavedPlayer = Omit<
+  Player,
+  | 'key'
+  | 'peer'
+  | 'offlineSince'
+  | 'ready'
+  | 'again'
+  | 'sitsOut'
+  | 'team'
+  | 'reactedAt'
+  | 'chattedAt'
+  | 'robot'
+  | 'origin'
+> & {
+  /** Faltam nas salas guardadas antes de cada um deles. */
+  readonly key?: string;
+  readonly team?: Team;
+  readonly robot?: RobotLevel | null;
+  readonly profile?: Profile | null;
+};
 
 /** A sala entre duas versões do servidor. A partida em andamento não entra: o servidor espera ela acabar. */
 export interface RoomSnapshot {
   readonly code: string;
   readonly language: Language;
-  /** `team` e `robot` faltam nas salas guardadas antes deles. */
-  readonly players: readonly (Omit<
-    Player,
-    | 'peer'
-    | 'offlineSince'
-    | 'ready'
-    | 'again'
-    | 'team'
-    | 'reactedAt'
-    | 'chattedAt'
-    | 'robot'
-    | 'origin'
-  > & {
-    readonly team?: Team;
-    readonly robot?: RobotLevel | null;
-    readonly profile?: Profile | null;
-  })[];
+  readonly players: readonly SavedPlayer[];
+  /** Ausente nas salas guardadas antes de dar para sair no meio da partida. */
+  readonly gone?: readonly SavedPlayer[];
   /** Ausentes nas salas guardadas antes da lista de salas. */
   readonly access?: RoomAccess;
   readonly password?: { readonly salt: string; readonly hash: string } | null;
@@ -222,6 +233,31 @@ export interface RoomSnapshot {
 const exists = (id: Vote | null) => CHOICES.some((choice) => choice.id === id);
 
 const nameKey = (name: string) => name.toLocaleLowerCase('pt-BR');
+/** Nenhum nome começa com um tab, então as duas chaves não se confundem. */
+const profileKey = ({ id }: Profile) => `\t${id}`;
+
+const savePlayer = (player: Player): SavedPlayer => {
+  const { id, key, token, name, avatar, color, vote, team, robot, origin } = player;
+  return { id, key, profile: origin.profile, token, name, avatar, color, vote, team, robot };
+};
+
+const loadPlayer = ({ profile, ...player }: SavedPlayer, index: number, now: number): Player => ({
+  ...player,
+  key: player.key ?? nameKey(player.name),
+  origin: { profile: profile ?? null, ip: '' },
+  team: player.team ?? (index % 2 ? 1 : 0),
+  robot: player.robot ?? null,
+  // Os robôs de salas guardadas antes usavam o avatar dos jogadores.
+  avatar: typeof player.robot === 'number' ? 'bot' : player.avatar,
+  reactedAt: 0,
+  chattedAt: 0,
+  again: false,
+  sitsOut: false,
+  vote: exists(player.vote) ? player.vote : null,
+  peer: null,
+  offlineSince: now,
+  ready: false,
+});
 
 const defaultSettings = (): RoomSettings => ({
   options: {
@@ -229,6 +265,7 @@ const defaultSettings = (): RoomSettings => ({
     guide: true,
     music: true,
     sounds: true,
+    background: true,
     speedBonus: true,
     resetScores: true,
     chat: true,
@@ -262,6 +299,8 @@ export class Room {
   private readonly onMatch: (gains: readonly MatchGain[]) => void;
   private readonly random: () => number;
   private players: Player[] = [];
+  /** Quem saiu fora do salão. A vaga e os pontos esperam por quem voltar no mesmo aparelho. */
+  private gone: Player[] = [];
   private audience: Watcher[] = [];
   /** Sempre a mesma lista: o sorteio lembra por ela o que já saiu. */
   private readonly house: HouseQuestion[] = [];
@@ -303,7 +342,8 @@ export class Room {
   private emptySince = Date.now();
   private timer: NodeJS.Timeout | undefined;
   private closed = false;
-  private updating = false;
+  /** Tempo até a troca de versão, enquanto há uma à espera. */
+  private updateMs: (() => number | null) | null = null;
 
   constructor(
     code: string,
@@ -357,25 +397,29 @@ export class Room {
     if (this.access !== 'code' && (this.banned.has(ip) || (profile && this.banned.has(profile.id))))
       return 'banned';
     if (this.access === 'public' && isRude(name)) return 'rude_name';
-    // O mesmo aparelho, sem a sessão da sala: volta para o próprio lugar.
-    const own =
-      profile &&
-      [...this.players, ...this.audience].find(
-        (person) =>
-          person.origin.profile?.id === profile.id && nameKey(person.name) === nameKey(name),
-      );
-    if (own) return this.resumePlayer(peer, own.token);
-    if (
-      [...this.players, ...this.audience].some((person) => nameKey(person.name) === nameKey(name))
-    )
-      return 'name_taken';
+    const people = [...this.players, ...this.audience];
+    const isSame = (person: Player | Watcher) => nameKey(person.name) === nameKey(name);
+    // O mesmo aparelho, sem a sessão da sala: volta para o próprio lugar, até com outro nome.
+    const seats = people.filter((person) => profile && person.origin.profile?.id === profile.id);
+    const own = seats.find(isSame) ?? seats.find((person) => !person.peer);
+    if (people.some((person) => person !== own && isSame(person))) return 'name_taken';
+    if (own) {
+      own.name = name;
+      own.avatar = avatar;
+      return this.resumePlayer(peer, own.token);
+    }
     if (this.players.length >= LIMITS.playersPerRoom) {
       // Gente tem preferência: o último robô dá o lugar.
       const robot = this.players.findLast((player) => player.robot !== null);
       if (!robot) return this.addWatcher(peer, name, avatar, origin);
       this.remove(robot, 'left');
     }
-    const player = this.seat(peer, name, avatar, null, origin);
+    const former = this.gone.find((item) => profile && item.origin.profile?.id === profile.id);
+    if (former) {
+      former.name = name;
+      former.avatar = avatar;
+    }
+    const player = former ? this.reseat(former, peer) : this.seat(peer, name, avatar, null, origin);
     this.hostId ??= player.id;
     this.greet(peer, player.token);
     this.update();
@@ -412,20 +456,24 @@ export class Room {
     origin = NOWHERE,
     token = newToken(),
   ): Player {
-    const used = new Set(this.players.map((player) => player.color));
-    let color = 1;
-    while (used.has(color)) color++;
+    const own = origin.profile && profileKey(origin.profile);
+    // Dois jogadores no mesmo aparelho: o segundo é reconhecido pelo nome.
+    const isTaken = this.players.some((player) => player.key === own);
+    const key = own && !isTaken ? own : nameKey(name);
+    this.gone = this.gone.filter((player) => player.key !== key);
     const player: Player = {
       id: `p${this.nextId++}`,
+      key,
       origin,
       token,
       name,
       avatar,
-      color,
+      color: this.freeColor(),
       peer,
       offlineSince: 0,
       ready: false,
       again: false,
+      sitsOut: false,
       vote: null,
       team: this.smallerTeam,
       reactedAt: 0,
@@ -434,6 +482,22 @@ export class Room {
     };
     this.players.push(player);
     return player;
+  }
+
+  /** Devolve a vaga de quem saiu: a mesma mão, os mesmos pontos. */
+  private reseat(player: Player, peer: Peer): Player {
+    this.gone = this.gone.filter((item) => item !== player);
+    if (this.players.some(({ color }) => color === player.color)) player.color = this.freeColor();
+    player.peer = peer;
+    this.players.push(player);
+    return player;
+  }
+
+  /** De preferência, uma cor que os placares não mostrem em quem saiu. */
+  private freeColor(): number {
+    const colors = Array.from({ length: LIMITS.playersPerRoom }, (_, index) => index + 1);
+    const free = colors.filter((color) => !this.players.some((player) => player.color === color));
+    return free.find((color) => !this.gone.some((player) => player.color === color)) ?? free[0]!;
   }
 
   private addRobot(level: RobotLevel): void {
@@ -447,10 +511,25 @@ export class Room {
     const player =
       this.players.find((item) => item.token === token && item.robot === null) ??
       this.audience.find((item) => item.token === token);
-    if (!player) return 'session_expired';
+    if (!player) return this.resumeGone(peer, token);
     const previous = player.peer;
     player.peer = peer;
     if (previous && previous !== peer) previous.close('replaced');
+    this.greet(peer, token);
+    this.update();
+    return null;
+  }
+
+  /** Perdeu a vaga no meio da festa e a página ainda guarda a sessão. */
+  private resumeGone(peer: Peer, token: string): ErrorCode | null {
+    const former = this.gone.find((item) => item.token === token);
+    const isFree = [...this.players, ...this.audience].every(
+      ({ name }) => nameKey(name) !== nameKey(former?.name ?? ''),
+    );
+    if (!former || !isFree || this.players.length >= LIMITS.playersPerRoom)
+      return 'session_expired';
+    this.reseat(former, peer);
+    this.hostId ??= former.id;
     this.greet(peer, token);
     this.update();
     return null;
@@ -552,10 +631,19 @@ export class Room {
     return this.phase === 'playing';
   }
 
-  /** Avisa que há versão nova e segura o começo de outra partida. */
-  setUpdating(updating: boolean): void {
-    this.updating = updating;
-    if (!updating && this.phase !== 'playing') this.startWhenReady();
+  private get updating(): boolean {
+    return this.updateMs !== null;
+  }
+
+  /** Com alguém para ler o aviso de versão nova. */
+  get isOccupied(): boolean {
+    return !this.peers().next().done;
+  }
+
+  /** Avisa que há versão nova e segura o começo de outra partida. Nulo volta ao normal. */
+  setUpdating(updateMs: (() => number | null) | null): void {
+    this.updateMs = updateMs;
+    if (!updateMs && this.phase !== 'playing') this.startWhenReady();
     this.update();
   }
 
@@ -567,19 +655,8 @@ export class Room {
     return {
       code: this.code,
       language: this.language,
-      players: this.players.map(
-        ({ id, token, name, avatar, color, vote, team, robot, origin }) => ({
-          id,
-          profile: origin.profile,
-          token,
-          name,
-          avatar,
-          color,
-          vote,
-          team,
-          robot,
-        }),
-      ),
+      players: this.players.map(savePlayer),
+      gone: this.gone.map(savePlayer),
       hostId: this.hostId,
       nextId: this.nextId,
       phase: this.phase,
@@ -633,21 +710,8 @@ export class Room {
       : null;
     for (const key of saved.knownScreens ?? []) this.knownScreens.add(key);
     for (const id of saved.banned ?? []) this.banned.add(id);
-    this.players = saved.players.map(({ profile, ...player }, index) => ({
-      ...player,
-      origin: { profile: profile ?? null, ip: '' },
-      team: player.team ?? (index % 2 ? 1 : 0),
-      robot: player.robot ?? null,
-      // Os robôs de salas guardadas antes usavam o avatar dos jogadores.
-      avatar: typeof player.robot === 'number' ? 'bot' : player.avatar,
-      reactedAt: 0,
-      chattedAt: 0,
-      again: false,
-      vote: exists(player.vote) ? player.vote : null,
-      peer: null,
-      offlineSince: now,
-      ready: false,
-    }));
+    this.players = saved.players.map((player, index) => loadPlayer(player, index, now));
+    this.gone = (saved.gone ?? []).map((player, index) => loadPlayer(player, index, now));
     this.audience = (saved.audience ?? []).map(({ profile, ...watcher }) => ({
       ...watcher,
       origin: { profile: profile ?? null, ip: '' },
@@ -696,6 +760,7 @@ export class Room {
         ...saved.results,
         // Falta nas salas guardadas por versões anteriores.
         points: saved.results.points ?? [],
+        endedEarly: saved.results.endedEarly ?? false,
         highlights: saved.results.highlights.map(({ playerId, items }) => ({
           playerId,
           items: items.filter((item) => HIGHLIGHT_KINDS.includes(item.kind)),
@@ -720,6 +785,12 @@ export class Room {
     switch (message.type) {
       case 'player.leave':
         this.remove(player, 'left');
+        break;
+      case 'match.sit':
+        if (!this.game || !this.isInMatch(player.id) || player.sitsOut === message.isOut) break;
+        player.sitsOut = message.isOut;
+        player.ready = false;
+        this.settleGame();
         break;
       case 'vote':
         if (this.phase !== 'lobby') break;
@@ -824,7 +895,7 @@ export class Room {
         break;
       }
       case 'game.action':
-        if (!this.game || !this.game.scores().some((entry) => entry.playerId === player.id)) break;
+        if (!this.game || !this.isInMatch(player.id) || player.sitsOut) break;
         try {
           if (this.game.act(player.id, message.action, Date.now()) === 'silent') return null;
         } catch (error) {
@@ -979,7 +1050,7 @@ export class Room {
     this.awards = giveAwards(
       this.online.map((player) => player.id),
       this.partyTally,
-      (id) => nameKey(this.players.find((player) => player.id === id)!.name),
+      (id) => this.keyOf(id)!,
     );
     this.phase = 'awards';
     this.tournament = null;
@@ -1037,7 +1108,7 @@ export class Room {
   }
 
   private startWhenReady(): void {
-    const { humans } = this;
+    const humans = this.humans.filter((player) => !player.sitsOut);
     if (!humans.length || !humans.every((player) => player.ready)) return;
     this.advance();
   }
@@ -1164,7 +1235,8 @@ export class Room {
         rules: this.rulesOf(info),
         speedBonus: this.settings.options.speedBonus,
         draw: (bank, count) => this.draw(bank, count),
-        isActive: (id) => this.online.some((player) => player.id === id),
+        isActive: (id) => this.online.some((player) => player.id === id && !player.sitsOut),
+        hasLeft: (id) => this.hasLeft(id),
         house: this.house,
         teamOf: (id) =>
           this.settings.options.teams
@@ -1182,10 +1254,28 @@ export class Room {
     this.betsUntil = this.gameStartedAt + TIMES.bets;
     this.phase = 'playing';
     this.results = null;
-    for (const player of this.players) player.ready = false;
+    for (const player of this.players) player.ready = player.sitsOut = false;
   }
 
-  private finishGame(): void {
+  private isInMatch(id: string): boolean {
+    return !!this.game?.scores().some((entry) => entry.playerId === id);
+  }
+
+  /** Saiu da sala ou da partida. Quem só caiu ainda tem a vaga. */
+  private hasLeft(id: string): boolean {
+    return !this.players.some((player) => player.id === id && !player.sitsOut);
+  }
+
+  /** Quem ficou não basta para o jogo, ou são só robôs. */
+  private get isShort(): boolean {
+    if (!this.game || this.game.finished) return false;
+    const { minPlayers } = GAMES.find((game) => game.id === this.gameId)!;
+    const ids = this.game.scores().map(({ playerId }) => playerId);
+    const rest = this.players.filter(({ id }) => ids.includes(id) && !this.hasLeft(id));
+    return rest.length < minPlayers || rest.every(({ robot }) => robot !== null);
+  }
+
+  private finishGame(endedEarly = false): void {
     const { tournament } = this;
     const isLast = tournament?.index === (tournament?.games.length ?? 0) - 1;
     const { tally } = this.game!;
@@ -1197,13 +1287,14 @@ export class Room {
     if (tournament) this.noteTournament(tournament, scores);
     const records: ScoreRecord[] = [];
     for (const { playerId, points } of scores) {
-      const player = this.players.find((item) => item.id === playerId);
+      // Quem saiu no meio também leva os pontos que fez.
+      const player = this.personOf(playerId);
       if (!player) continue;
-      const { name, avatar, color } = player;
-      const total = (this.board.get(nameKey(name))?.points ?? 0) + points;
-      this.board.set(nameKey(name), { name, avatar, color, points: total });
+      const { key, name, avatar, color } = player;
+      const total = (this.board.get(key)?.points ?? 0) + points;
+      this.board.set(key, { name, avatar, color, points: total });
       records.push({ name, avatar, color, points });
-      tournament?.scores.set(nameKey(name), (tournament.scores.get(nameKey(name)) ?? 0) + points);
+      tournament?.scores.set(key, (tournament.scores.get(key) ?? 0) + points);
     }
     const durationMs = Date.now() - this.gameStartedAt;
     if (durationMs >= RANKING.minMs) this.noteRanking();
@@ -1216,24 +1307,27 @@ export class Room {
       rounds: this.game!.history,
       points: this.game!.explained,
       highlights: tally.highlights(scores.map((entry) => entry.playerId)),
+      endedEarly,
     };
     this.game = null;
-    for (const player of this.players) player.ready = false;
+    for (const player of this.players) player.ready = player.sitsOut = false;
     this.phase = 'results';
     this.resultsUntil = Date.now() + (tournament && !isLast ? TIMES.between : TIMES.results);
   }
 
   private noteRanking(): void {
-    const profileOf = (id: string) =>
-      this.players.find((player) => player.id === id)?.origin.profile?.id ?? null;
+    const profileOf = (id: string) => this.personOf(id)?.origin.profile?.id ?? null;
     const isCoop = TAGS_OF[this.gameId!].includes('coop');
     const gains = gainsOf(this.game!.scores(), profileOf, isCoop);
     if (gains.length) this.onMatch(gains);
   }
 
   private keyOf(id: string): string | null {
-    const player = this.players.find((item) => item.id === id);
-    return player ? nameKey(player.name) : null;
+    return this.personOf(id)?.key ?? null;
+  }
+
+  private personOf(id: string): Player | undefined {
+    return [...this.players, ...this.gone].find((player) => player.id === id);
   }
 
   private noteParty(scores: readonly ScoreEntry[]): void {
@@ -1303,10 +1397,9 @@ export class Room {
 
   private get rosterKey(): string {
     if (!this.settings.options.resetScores) return '*';
-    return this.players
-      .map((player) => nameKey(player.name))
-      .sort()
-      .join('\n');
+    // Quem saiu no meio de uma partida não zera o placar dos outros.
+    const keys = [...this.players, ...this.gone].map((player) => player.key);
+    return [...new Set(keys)].sort().join('\n');
   }
 
   private get boardKey(): string {
@@ -1336,7 +1429,7 @@ export class Room {
     this.awards = null;
     this.audienceResult = null;
     for (const player of this.players) {
-      player.ready = false;
+      player.ready = player.sitsOut = false;
       player.vote = null;
     }
   }
@@ -1344,13 +1437,19 @@ export class Room {
   private remove(player: Player, reason: CloseReason): void {
     const { peer } = player;
     player.peer = null;
+    player.ready = player.sitsOut = false;
+    // Quem volta ao salão escolhe de novo.
+    player.vote = null;
     this.players = this.players.filter((item) => item !== player);
+    if (reason === 'left' && player.robot === null && this.phase !== 'lobby')
+      this.gone = [...this.gone, player].slice(-LIMITS.playersPerRoom);
     if (this.hostId === player.id) this.passHost();
     peer?.close(reason);
     this.settleGame();
   }
 
   private settleGame(): void {
+    if (this.isShort) return this.finishGame(true);
     this.game?.settle(Date.now());
     this.startWhenReady();
   }
@@ -1365,6 +1464,7 @@ export class Room {
   /** Único ponto que envia estado e agenda o próximo prazo. */
   private update(): void {
     if (this.closed) return;
+    this.game?.hurry(Date.now());
     if (this.game?.finished) this.finishGame();
     // A revelação acabou pelo tempo: os toques em "Continuar" não valem para a próxima.
     if (this.game && this.players.some((player) => player.ready) && !this.isRevealing)
@@ -1475,7 +1575,7 @@ export class Room {
     return this.players.find((player) => player.peer === peer);
   }
 
-  private *peers(): Iterable<Peer> {
+  private *peers(): Generator<Peer, void> {
     yield* [...this.screens.values(), ...this.viewers, ...this.people];
   }
 
@@ -1503,6 +1603,7 @@ export class Room {
       hasScreen: this.hasScreen,
       lightReason: this.lightScreens.values().next().value ?? null,
       updating: this.updating,
+      updateMs: this.updateMs?.() ?? null,
       phase: this.phase,
       guideMs:
         this.phase === 'guide' || this.phase === 'lineup'
@@ -1516,6 +1617,7 @@ export class Room {
         avatar: player.avatar,
         color: player.color,
         connected: player.peer !== null || player.robot !== null,
+        sitsOut: player.sitsOut,
         leavesInMs:
           player.peer || player.robot !== null
             ? null
@@ -1523,11 +1625,12 @@ export class Room {
         ready: player.ready || player.robot !== null,
         again: player.ready && player.again,
         host: player.id === this.hostId,
-        score: board?.get(nameKey(player.name))?.points ?? 0,
+        score: board?.get(player.key)?.points ?? 0,
         vote: player.vote,
         team: this.settings.options.teams ? player.team : null,
         robot: player.robot,
       })),
+      former: this.gone.map(({ id, name, avatar, color }) => ({ id, name, avatar, color })),
       audience: this.audience.map(({ id, name, avatar, peer, score, pick, origin }) => ({
         id,
         name,
@@ -1551,17 +1654,17 @@ export class Room {
         index: this.tournament.index,
         scores: this.players.map((player) => ({
           playerId: player.id,
-          points: this.tournament!.scores.get(nameKey(player.name)) ?? 0,
+          points: this.tournament!.scores.get(player.key) ?? 0,
         })),
         rounds: this.tournament.rounds.map((round) =>
           this.players.map((player) => ({
             playerId: player.id,
-            points: round.get(nameKey(player.name)) ?? 0,
+            points: round.get(player.key) ?? 0,
           })),
         ),
         highlights: this.tournament.tally.highlights(
           this.players.map((player) => player.id),
-          (id) => nameKey(this.players.find((player) => player.id === id)!.name),
+          (id) => this.keyOf(id)!,
         ),
       },
       game: this.game?.view(viewer, now) ?? null,

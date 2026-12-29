@@ -13,6 +13,7 @@ const contextOf = (count: number): GameContext => ({
   players: Array.from({ length: count }, (_, index) => `p${index + 1}`),
   language: 'pt',
   isActive: () => true,
+  hasLeft: () => false,
   rules: { rounds: 1, seconds: 60 } as GameContext['rules'],
   speedBonus: true,
   draw: () => [],
@@ -99,6 +100,17 @@ test('code: eight tries, hidden from the others, and the round ends when all are
   assert.ok(viewOf(game, 'code', 'p1').yourTries.length <= 8);
   game.act('p1', { type: 'cells', round: 1, values: wrong }, 2_000);
   assert.ok(viewOf(game, 'code', 'p1').yourTries.length <= 8);
+});
+
+test('code: a double tap spends only one try', () => {
+  const game = new CodeGame({ ...contextOf(2), random: () => 0 }, 0);
+  const tries = () => viewOf(game, 'code', 'p1').yourTries.length;
+  const send = (values: number[]) => game.act('p1', { type: 'cells', round: 1, values }, 0);
+  send([1, 2, 3, 4]);
+  send([1, 2, 3, 4]);
+  assert.equal(tries(), 1);
+  send([1, 2, 3, 5]);
+  assert.equal(tries(), 2);
 });
 
 test('live previews: the board of the others only shows when it gives nothing away', () => {

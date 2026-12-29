@@ -94,6 +94,11 @@ li::marker {
   font-weight: 700;
   text-decoration-line: none;
 }
+.logo small {
+  color: var(--shy-color-text-muted);
+  font-size: calc(var(--shy-responsive-unit) * 7);
+  font-weight: 500;
+}
 .logo img {
   width: calc(var(--shy-responsive-unit) * 17);
   height: calc(var(--shy-responsive-unit) * 17);

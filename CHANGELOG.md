@@ -2,6 +2,31 @@
 
 O que mudou em cada versão. O mesmo texto aparece em [muvuki.party/novidades](https://muvuki.party/novidades) e nas [releases](https://github.com/shyland-dev/muvuki/releases).
 
+## v0.54: Mais leve
+
+_28/12/2026_
+
+- O painel trava bem menos: ele mede a tela no máximo uma vez por quadro, e a música é preparada aos poucos.
+- Botão novo no topo do aparelho: cada pessoa escolhe as animações, as reações e, sem painel, a música e os efeitos do próprio aparelho.
+- O fundo do painel ficou mais leve e ganhou um ajuste só dele: dá para deixá-lo parado e manter as outras animações.
+- Prévias ao vivo mais fluidas: as peças do Deslize escorregam, e as casas das miniaturas acendem aos poucos.
+- Quando há versão nova, a tela mostra em quanto tempo ela entra, e no salão dá para apertar “Atualizar agora”. Ninguém perde sala, lugar nem pontos.
+- Uma página aberta há muito tempo avisa que ficou antiga e oferece o botão para atualizar.
+- Os cartões do painel voltam a ter o ícone do jogo ao fundo e o destaque no mais votado, e mostram quantas pessoas o jogo pede mesmo quando já há votos.
+- Mais fácil de ler e de tocar: botões pequenos cresceram, e nomes e palavras apagados ficaram mais visíveis em vários jogos.
+- Uma arte só em todos os jogos: casas do mesmo tamanho, com o mesmo canto, a mesma moldura e as mesmas cores.
+- Toque duplo sem querer não custa mais nada: não compra duas cartas, não gasta duas tentativas nem pula o guia do jogo.
+- Em Verdade ou Mentira, mudar a certeza depois de responder agora vale. E um texto recusado continua no campo, para você só ajustar.
+
+## v0.53: Sair e voltar
+
+_28/12/2026_
+
+- Não gostou do jogo? O botão de sair, no topo do aparelho, tira você só daquela partida: dá para assistir e voltar quando quiser.
+- Também dá para sair da sala no meio do jogo. A partida se adapta a quem ficou e não espera a vez de quem saiu.
+- Os pontos de quem sai ficam guardados. Entrando de novo no mesmo aparelho, até com outro nome, a pessoa retoma a vaga e o placar.
+- Se faltar gente para o jogo, a partida termina com os pontos feitos até ali, e a tela explica o motivo.
+
 ## v0.52: Jogadas firmes
 
 _28/12/2026_

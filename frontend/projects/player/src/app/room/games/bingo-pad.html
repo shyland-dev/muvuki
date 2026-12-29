@@ -4,6 +4,9 @@
   <mv-countdown [remainingMs]="game().remainingMs ?? 0" /> s
 </p>
 @if (game().phase === 'reveal') {
+  @if (seat()?.place !== null && seat()) {
+    <p class="secret">{{ t.bingoPlace(seat()!.place! + 1) }}</p>
+  }
   <h1 class="headline">{{ game().winners.length ? t.bingoWinners : t.bingoNobody }}</h1>
   @for (winner of game().winners; track winner.playerId) {
     <p class="lead">{{ t.place($index + 1) }} <mv-player [playerId]="winner.playerId" /></p>
@@ -19,7 +22,7 @@
     [playable]="game().phase === 'playing' && seat.place === null"
     (pick)="choose($event)"
   />
-  @if (seat.place !== null) {
+  @if (seat.place !== null && game().phase === 'playing') {
     <p class="headline">{{ t.bingoPlace(seat.place + 1) }}</p>
   } @else if (game().phase === 'playing') {
     <button

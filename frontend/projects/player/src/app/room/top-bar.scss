@@ -25,9 +25,9 @@ nav {
   grid-template-columns: 1fr;
   align-items: center;
   justify-items: start;
-  column-gap: calc(var(--shy-responsive-unit) * 6);
+  column-gap: calc(var(--shy-responsive-unit) * 1);
   box-sizing: border-box;
-  height: calc(var(--shy-responsive-unit) * 20 + var(--shy-safe-area-top));
+  height: calc(var(--shy-responsive-unit) * 22 + var(--shy-safe-area-top));
   padding-top: var(--shy-safe-area-top);
   padding-right: calc(var(--shy-responsive-unit) * 8);
   padding-left: calc(var(--shy-responsive-unit) * 8);
@@ -41,8 +41,10 @@ header button {
   position: relative;
   grid-auto-flow: column;
   align-items: center;
+  justify-content: center;
   column-gap: calc(var(--shy-responsive-unit) * 3);
-  height: calc(var(--shy-responsive-unit) * 20);
+  min-width: calc(var(--shy-responsive-unit) * 22);
+  height: calc(var(--shy-responsive-unit) * 22);
   padding-top: 0;
   padding-right: calc(var(--shy-responsive-unit) * 2);
   padding-bottom: 0;
@@ -178,6 +180,19 @@ li {
   background-color: transparent;
   color: var(--shy-color-primary-text);
   font-family: inherit;
+  font-size: calc(var(--shy-responsive-unit) * 7.5);
+}
+
+.exit {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: calc(var(--shy-responsive-unit) * 3);
+  margin-bottom: calc(var(--shy-responsive-unit) * 8);
+}
+
+.exit p {
+  margin-top: 0;
+  margin-bottom: 0;
+  color: var(--shy-color-text-muted);
   font-size: calc(var(--shy-responsive-unit) * 7.5);
 }
 

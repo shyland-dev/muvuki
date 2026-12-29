@@ -738,7 +738,7 @@ function widthOf(art: Art | string): number {
   if ('cards' in art) return row(art.cards.length, 24);
   if ('inks' in art) return row(art.inks.length, 20);
   if ('marks' in art) return row(art.marks.length, 'race' in art ? 28 : 18);
-  if ('shirt' in art) return 80;
+  if ('shirt' in art) return 56;
   if ('tales' in art) return row(art.tales.length, 30);
   if ('faces' in art) return row(art.faces.length, 30);
   if ('symbols' in art) return row(art.symbols.length, 32);
@@ -971,8 +971,16 @@ const ROOM = 108;
         <mv-mines-board [cells]="fieldOf(art.field)" [side]="3" [colors]="inks" />
       } @else if ('dots' in art) {
         <svg class="dots" viewBox="-6 -6 92 52">
-          @if (art.owner !== undefined) {
-            <rect width="40" height="40" [style.fill]="inks[art.owner]" />
+          <rect x="-6" y="-6" width="92" height="52" rx="6" fill="var(--muvuki-frame)" />
+          @for (box of [0, 1]; track box) {
+            <rect
+              y="5"
+              width="30"
+              height="30"
+              rx="5"
+              [attr.x]="box * 40 + 5"
+              [style.fill]="box || art.owner === undefined ? 'var(--muvuki-cell)' : inks[art.owner]"
+            />
           }
           @for (line of dotLines; track $index) {
             <path
@@ -1134,7 +1142,7 @@ const ROOM = 108;
     }
 
     mv-shirt {
-      --muvuki-shirt: calc(var(--muvuki-piece) * 80);
+      --muvuki-shirt: calc(var(--muvuki-piece) * 56);
     }
 
     .tale {

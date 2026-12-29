@@ -1,10 +1,20 @@
 // Sem argumentos, grava o `CHANGELOG.md`. Com `version`, mostra a versão mais nova; com `notes`, o texto da release dela.
-// `notes v0.48` mostra o de outra versão. Sem dependências: o workflow roda antes de instalar qualquer coisa.
+// `notes v0.48` junta tudo o que veio depois da v0.48. Sem dependências: o workflow roda antes de instalar qualquer coisa.
 import { writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { CHANGELOG } from '../projects/site/changelog.mjs';
 
 export const notesOf = ({ changes }) => changes.map(([text]) => `- ${text}`).join('\n');
+
+/** O que mudou depois da versão `previous`, que é a última release. Sem ela, só a versão mais nova. */
+export function notesSince(previous) {
+  const index = CHANGELOG.findIndex(({ version }) => version === previous);
+  const entries = CHANGELOG.slice(0, Math.max(1, index));
+  if (entries.length === 1) return notesOf(entries[0]);
+  return entries
+    .map((entry) => `### ${entry.version}: ${entry.title[0]}\n\n${notesOf(entry)}`)
+    .join('\n\n');
+}
 
 export const renderChangelog = () =>
   [
@@ -17,11 +27,10 @@ export const renderChangelog = () =>
   ].join('\n\n') + '\n';
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const [action, version = CHANGELOG[0].version] = process.argv.slice(2);
-  const entry = CHANGELOG.find((item) => item.version === version);
-  if (!entry) throw new Error(`Unknown version: ${version}`);
-  if (action === 'version') console.log(entry.version);
-  else if (action === 'title') console.log(`${entry.version}: ${entry.title[0]}`);
-  else if (action === 'notes') console.log(notesOf(entry));
+  const [action, previous] = process.argv.slice(2);
+  const [{ version, title }] = CHANGELOG;
+  if (action === 'version') console.log(version);
+  else if (action === 'title') console.log(title[0]);
+  else if (action === 'notes') console.log(notesSince(previous));
   else await writeFile(new URL('../../CHANGELOG.md', import.meta.url), renderChangelog());
 }

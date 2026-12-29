@@ -26,9 +26,15 @@ const CLOSE_MS = 700;
         <circle cx="24" cy="55" r="8" fill="#fdf8fc" />
       }
       <g [class.up]="open()">
-        <path d="M13 14h22l7 46H6z" fill="#ffd23f" />
-        <path d="M7.500 50h33l1.500 10H6z" fill="#e0a800" />
-        <path d="M13 14h22v5H13z" fill="#ffe58a" />
+        <path
+          d="M15 14h18q2 0 2.400 2l6.300 41.500q.3 2.500-2.200 2.500H8.500q-2.500 0-2.200-2.500L12.600 16q.4-2 2.400-2z"
+          fill="var(--muvuki-ink-3)"
+        />
+        <path
+          d="M7.400 50h33.200l1.100 7.500q.3 2.500-2.200 2.500H8.500q-2.500 0-2.200-2.500z"
+          fill="#e0a800"
+        />
+        <path d="M15 14h18q2 0 2.400 2l.45 3h-23.700l.45-3q.4-2 2.400-2z" fill="#ffe58a" />
       </g>
     </svg>
   `,

@@ -53,11 +53,11 @@ export class Lobby {
   }
 
   protected ready(ready: boolean): void {
-    this.socket.send({ type: 'ready', ready });
+    this.socket.sendOnce({ type: 'ready', ready });
   }
 
   protected start(): void {
-    this.socket.send({ type: 'host.start' });
+    this.socket.sendOnce({ type: 'host.start' });
   }
 
   protected kick(playerId: string): void {

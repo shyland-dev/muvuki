@@ -9,17 +9,20 @@ import {
 } from '@angular/core';
 import type { SunSign } from '@muvuki/shared';
 import { I18n } from '../i18n/i18n';
+import { BOARD } from './board-styles';
+import { Tiles } from './tiles';
 
 /** Tabuleiro do Sol e Lua, na largura de quem o usa. Com `playable`, cada casa vazia de início é um botão. */
 @Component({
   selector: 'mv-suns-board',
+  imports: [Tiles],
   template: `
+    <mv-tiles [columns]="size()" [fills]="fills()" />
     @for (row of rows(); track $index; let y = $index) {
       <div class="row">
         @for (cell of row; track cell.index; let x = $index) {
           <button
             type="button"
-            [class.given]="cell.isGiven"
             [class.wrong]="wrong().includes(cell.index)"
             [disabled]="!playable() || cell.isGiven"
             [attr.aria-label]="i18n.text().queensCell(y + 1, x + 1)"
@@ -30,11 +33,18 @@ import { I18n } from '../i18n/i18n';
               <svg class="piece" viewBox="0 0 24 24" aria-hidden="true">
                 <path
                   d="M12 2V22M2 12H22M5 5L19 19M19 5L5 19"
-                  stroke="#ffb52e"
+                  stroke="#ff9f1c"
                   stroke-width="2.6"
                   stroke-linecap="round"
                 />
-                <circle cx="12" cy="12" r="6.4" fill="#ffd65c" stroke="#ffb52e" stroke-width="1" />
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="6.4"
+                  fill="var(--muvuki-ink-3)"
+                  stroke="#ff9f1c"
+                  stroke-width="1"
+                />
               </svg>
             } @else if (cell.value === 2) {
               <svg class="piece" viewBox="0 0 24 24" aria-hidden="true">
@@ -58,7 +68,7 @@ import { I18n } from '../i18n/i18n';
                 <circle cx="6" cy="6" r="6" fill="#fff" />
                 <path
                   [attr.d]="sign.isEqual ? 'M3 4.4H9M3 7.6H9' : 'M3.6 3.6L8.4 8.4M8.4 3.6L3.6 8.4'"
-                  stroke="#1c1220"
+                  stroke="var(--muvuki-outline)"
                   stroke-width="1.6"
                   stroke-linecap="round"
                 />
@@ -70,63 +80,27 @@ import { I18n } from '../i18n/i18n';
     }
   `,
   styles: `
-    :host {
-      display: block;
-      width: 100%;
-    }
-    .row {
-      display: grid;
-      grid-auto-columns: minmax(0, 1fr);
-      grid-auto-flow: column;
-    }
-    button {
-      position: relative;
-      box-sizing: border-box;
-      width: 100%;
-      min-width: 0;
-      height: 0;
-      padding-top: 0;
-      padding-right: 0;
-      padding-bottom: 100%;
-      padding-left: 0;
-      border-top-width: 0;
-      border-right-width: 0;
-      border-bottom-width: 0;
-      border-left-width: 0;
-      background-color: #3a2c44;
-      box-shadow: inset 0 0 0 calc(var(--shy-responsive-unit) * 0.6) #1c1220;
-    }
-    button:not(:disabled) {
-      cursor: pointer;
-    }
-    .given {
-      background-color: #5b4869;
-    }
-    .piece {
-      position: absolute;
+    ${BOARD}
+    button > .piece {
       top: 14%;
       left: 14%;
       width: 72%;
       height: 72%;
     }
-    /* Sobre a linha entre as duas casas, por cima da vizinha e sem roubar o toque dela. */
-    .sign {
-      position: absolute;
+    /* No meio do vão entre as duas casas, por cima da vizinha e sem roubar o toque dela. */
+    button > .sign {
       z-index: 1;
       width: 30%;
       height: 30%;
       pointer-events: none;
     }
-    .right {
+    button > .right {
       top: 35%;
       left: 85%;
     }
-    .below {
+    button > .below {
       top: 85%;
       left: 35%;
-    }
-    .wrong {
-      background-color: #8a2440;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -141,6 +115,13 @@ export class SunsBoard {
   readonly playable = input(false, { transform: booleanAttribute });
   readonly pick = output<number>();
   protected readonly i18n = inject(I18n);
+  protected readonly fills = computed(() =>
+    this.given().map((value, cell) =>
+      this.wrong().includes(cell)
+        ? 'var(--muvuki-cell-wrong)'
+        : `var(--muvuki-cell${value ? '-strong' : ''})`,
+    ),
+  );
   protected readonly rows = computed(() => {
     const [size, given, cells] = [this.size(), this.given(), this.cells()];
     return Array.from({ length: size }, (_, y) =>

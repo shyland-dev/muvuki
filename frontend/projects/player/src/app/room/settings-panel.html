@@ -15,6 +15,9 @@
         {{ t.save }}
       </button>
     }
+    @if (error(); as error) {
+      <p class="error" role="alert">{{ error }}</p>
+    }
     @if (game(); as game) {
       <h2 class="lead">{{ t.rulesOf(t.games[game.id].name) }}</h2>
       @for (rule of rules(); track rule.key) {
@@ -58,7 +61,7 @@
     }
     @if (room().hasScreen) {
       <strong id="panel-effects">{{ t.panelEffects }}</strong>
-      <div class="effects" role="group" aria-labelledby="panel-effects">
+      <div class="effect-choices" role="group" aria-labelledby="panel-effects">
         @for (choice of effectChoices; track choice) {
           <button
             type="button"

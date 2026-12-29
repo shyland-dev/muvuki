@@ -5,6 +5,8 @@ import { BARS, STEPS, type Tune } from './tunes';
 const RATE = 24_000;
 /** O que ainda soa depois do último compasso. */
 const TAIL_SECONDS = 2;
+/** Sons agendados de uma vez. São centenas por música, e tudo junto travaria a tela em aparelhos fracos. */
+const SLICE = 24;
 const MAJOR = [0, 2, 4, 5, 7, 9, 11];
 const PENTATONIC = [0, 2, 4, 7, 9];
 const MINOR = [0, 2, 3, 5, 7, 8, 10];
@@ -24,14 +26,21 @@ const fold = (note: number, lowest: number) => ((((note - lowest) % 12) + 12) % 
 const degree = (scale: readonly number[], index: number) =>
   scale[index % scale.length]! + 12 * Math.floor(index / scale.length);
 
+const pause = () => new Promise((resolve) => setTimeout(resolve));
+
 /** Gera um trecho que emenda em si mesmo: o que sobra do fim soa no começo. */
 async function renderLoop(length: number, voices: readonly Voice[]): Promise<AudioBuffer> {
   const context = new OfflineAudioContext(1, length + TAIL_SECONDS * RATE, RATE);
-  for (const voice of voices) playVoice(context, context.destination, voice, 0);
+  for (const [index, voice] of voices.entries()) {
+    if (index && index % SLICE === 0) await pause();
+    playVoice(context, context.destination, voice, 0);
+  }
   const samples = (await context.startRendering()).getChannelData(0);
   const loop = context.createBuffer(1, length, RATE);
   const mixed = loop.getChannelData(0);
-  for (let index = 0; index < samples.length; index++) mixed[index % length]! += samples[index]!;
+  mixed.set(samples.subarray(0, length));
+  for (let index = length; index < samples.length; index++)
+    mixed[index % length]! += samples[index]!;
   return loop;
 }
 

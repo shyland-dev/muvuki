@@ -15,16 +15,27 @@ export class FitScreen {
   private readonly root = document.documentElement;
   private fit = 1;
   private subject = '';
+  private votes = 0;
+  private frame = 0;
 
   constructor() {
     afterRenderEffect(() => {
       this.socket.room();
-      this.update();
+      this.schedule();
     });
     // Páginas do guia, fontes que chegam depois e o tamanho da janela não passam pelo estado da sala.
     // Fora do aviso do observador: mudar o tamanho dentro dele é um erro para o navegador.
-    new ResizeObserver(() => requestAnimationFrame(() => this.update())).observe(document.body);
-    addEventListener('resize', () => this.update());
+    new ResizeObserver(() => this.schedule()).observe(document.body);
+    addEventListener('resize', () => this.schedule());
+  }
+
+  /** Medir obriga o navegador a montar a página: vários avisos no mesmo quadro viram uma medida só. */
+  private schedule(): void {
+    if (this.frame) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0;
+      this.update();
+    });
   }
 
   private update(): void {
@@ -32,12 +43,12 @@ export class FitScreen {
     // Em pé sobra altura e a página pode rolar, como em um celular.
     const isFixed = stage && innerWidth >= innerHeight;
     const room = this.socket.room();
-    const votes = room?.players.filter(({ vote }) => vote).length;
-    const subject = [stage?.dataset['stage'], room?.players.length, votes, innerWidth, innerHeight];
-    if (subject.join() !== this.subject) {
-      this.subject = subject.join();
-      this.set(1);
-    }
+    const votes = room?.players.filter(({ vote }) => vote).length ?? 0;
+    const subject = [stage?.dataset['stage'], room?.players.length, innerWidth, innerHeight].join();
+    // Um voto a mais só ocupa mais espaço: voltar ao tamanho cheio montaria a página de novo à toa.
+    if (subject !== this.subject || votes < this.votes) this.set(1);
+    this.subject = subject;
+    this.votes = votes;
     if (!isFixed) return this.set(1);
     for (let tries = 0; tries < TRIES && this.fit > SMALLEST; tries++) {
       const extra = Math.max(

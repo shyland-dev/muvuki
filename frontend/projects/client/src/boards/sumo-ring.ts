@@ -8,6 +8,7 @@ import {
 import type { BoardFrame, SumoView } from '@muvuki/shared';
 import { PlayerChip } from '../player-chip';
 import { move, playFrames } from './frames';
+import { tilePath } from './tiles';
 
 /** Plataforma do Sumô. Com `compact`, no tamanho de um celular. */
 @Component({
@@ -21,6 +22,7 @@ import { move, playFrames } from './frames';
 export class SumoRing {
   readonly game = input.required<SumoView>();
   readonly compact = input(false, { transform: booleanAttribute });
+  protected readonly tile = tilePath(0, 0);
   private readonly frame = playFrames(this.game, 700);
   /** Voltas da borda que já não existem neste quadro. */
   private readonly gone = computed(() => {

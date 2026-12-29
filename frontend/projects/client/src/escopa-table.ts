@@ -70,11 +70,11 @@ const FULL = 8;
       padding-right: calc(var(--shy-responsive-unit) * 4);
       padding-bottom: calc(var(--shy-responsive-unit) * 5);
       padding-left: calc(var(--shy-responsive-unit) * 4);
-      border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
-      border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
-      border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
-      border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
-      background-color: #14503a;
+      border-top-left-radius: var(--muvuki-felt-radius);
+      border-top-right-radius: var(--muvuki-felt-radius);
+      border-bottom-right-radius: var(--muvuki-felt-radius);
+      border-bottom-left-radius: var(--muvuki-felt-radius);
+      background-color: var(--muvuki-felt);
       color: #ffffff;
     }
     .cards {
@@ -114,7 +114,7 @@ const FULL = 8;
       margin-bottom: 0;
     }
     .last strong {
-      color: #ffd23f;
+      color: var(--muvuki-ink-3);
     }
     .sides {
       display: grid;

@@ -5,9 +5,17 @@ const plural = (count: number, one: string, many: string) => `${count} ${count =
 export const en: Messages = {
   locale: 'en-US',
   offline: 'Connection lost. Trying to get back...',
-  updateLater:
-    'There is a new Muvuki version. Finish your game: the room updates by itself afterwards.',
-  updateNow: 'Updating Muvuki. The room will be right back, with players and scores.',
+  updates: {
+    later:
+      'There is a new Muvuki version. Finish your game: the room updates by itself afterwards.',
+    waiting:
+      'There is a new Muvuki version. The room updates by itself as soon as the games in other rooms end.',
+    counting: 'There is a new Muvuki version. The room updates by itself in',
+    now: 'Updating Muvuki. The room will be right back, with players and scores.',
+    stale: 'There is a new Muvuki version.',
+  },
+  updateButton: 'Update now',
+  updating: 'Updating...',
   soundHint: 'Press OK on the remote or click the screen to turn the sound on.',
   errors: {
     unreachable: 'Could not connect. Check your internet and try again.',
@@ -124,6 +132,17 @@ export const en: Messages = {
   remove: 'Remove',
   leaveRoom: 'Leave room',
   leaveSure: 'Tap again to leave',
+  leave: 'Leave',
+  leaveMatch: 'Leave this match only',
+  leaveMatchText:
+    'You stay in the room, watch, and come back whenever you like. If the game runs short of players, the match ends with the points so far.',
+  leaveRoomText:
+    'The party goes on without you, and your points are kept: join again on this device, even with another name, to continue.',
+  matchLeft: 'You left this match',
+  matchLeftText: 'You play again in the next one.',
+  backToMatch: 'Back to the game',
+  watchingStatus: 'watching',
+  endedEarly: 'Match over: not enough players',
   games: {
     random: { name: 'Random Game', description: 'Muvuki picks a game for you.' },
     tournament: {
@@ -567,6 +586,8 @@ export const en: Messages = {
   drawGuess: 'What is the drawing?',
   drawGuessHint: 'Try as many times as you want.',
   questionFrom: 'A question from',
+  clueFrom: 'Clue from',
+  roomControls: 'Room controls',
   author: 'wrote it',
   yourQuestion: 'This is your question. Wait for the others to answer.',
   friendsWrite: 'Write a question about yourself',
@@ -624,8 +645,9 @@ export const en: Messages = {
   searchAll: 'Search every game',
   watching: 'You are watching',
   spectating: 'Watch the others play',
-  hideReactions: 'Hide reactions on this device',
-  showReactions: 'Show reactions on this device',
+  reactionsHere: 'Reactions on screen',
+  device: 'This device',
+  deviceText: 'These apply only here. The big screen and the other devices stay the same.',
   tags: {
     party: 'Party',
     casual: 'Casual',
@@ -1179,7 +1201,7 @@ export const en: Messages = {
   },
   erase: 'Erase',
   codeSlot: (slot) => `Slot ${slot}`,
-  codeSymbols: ['Circle', 'Square', 'Triangle', 'Star', 'Heart', 'Moon'],
+  glyphs: ['Circle', 'Square', 'Triangle', 'Star', 'Heart', 'Moon', 'Cross', 'Bolt'],
   codeMark: (exact, near) => `${exact} in the right place, ${near} misplaced`,
   codeTry: 'Try it',
   codeOver: 'Out of tries',
@@ -1569,6 +1591,7 @@ export const en: Messages = {
     guide: 'Guide before each game',
     music: 'Music',
     sounds: 'Sound effects',
+    background: 'Moving big screen background',
     speedBonus: 'Bonus for answering first',
     resetScores: 'New scoreboard when someone joins or leaves',
     chat: 'Text chat',

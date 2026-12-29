@@ -48,9 +48,15 @@ export class LettersGame extends Game {
   }
 
   override settle(now: number): void {
-    const { isActive } = this.context;
-    if (this.phase !== 'playing') return;
-    if (!isActive(this.turn) && this.alive.some(isActive)) this.drop(now);
+    const { isActive, hasLeft } = this.context;
+    // Se todos os que restam só caíram, espera o prazo.
+    const isAway = () => hasLeft(this.turn) || (!isActive(this.turn) && this.alive.some(isActive));
+    while (this.phase === 'playing' && isAway()) this.drop(now);
+  }
+
+  /** A vez também pode chegar em quem já não estava. */
+  override hurry(now: number): void {
+    this.settle(now);
   }
 
   override advance(now: number): void {

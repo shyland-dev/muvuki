@@ -44,7 +44,7 @@ const DONE = 99;
   selector: 'mv-ludo-board',
   template: `
     <svg viewBox="0 0 11 11" aria-hidden="true">
-      <rect width="11" height="11" rx="0.4" fill="#dcc79a" />
+      <rect width="11" height="11" rx="0.4" fill="var(--muvuki-wood-light)" />
       @for (corner of corners(); track $index) {
         <rect
           [attr.x]="corner.base[0]"
@@ -86,10 +86,10 @@ const DONE = 99;
           stroke-width="0.07"
         />
         @if (cell.color) {
-          <path [attr.d]="star(cell.x, cell.y)" fill="#2a1740" opacity="0.6" />
+          <path [attr.d]="star(cell.x, cell.y)" fill="var(--muvuki-outline)" opacity="0.6" />
         }
       }
-      <rect x="4.95" y="4.95" width="1.1" height="1.1" rx="0.25" fill="#ffd23f" />
+      <rect x="4.95" y="4.95" width="1.1" height="1.1" rx="0.25" fill="var(--muvuki-ink-3)" />
       @for (token of tokens(); track token.key) {
         <g
           [class.playable]="token.isPlayable"
@@ -97,13 +97,13 @@ const DONE = 99;
           (click)="choose(token)"
         >
           @if (token.isPlayable) {
-            <circle class="halo" cx="0.5" cy="0.5" r="0.85" fill="#2a1740" />
+            <circle class="halo" cx="0.5" cy="0.5" r="0.85" fill="var(--muvuki-outline)" />
           }
           <ellipse cx="0.5" cy="0.78" rx="0.36" ry="0.16" fill="rgba(0, 0, 0, 0.35)" />
           <path
             d="M0.18 0.78L0.36 0.34H0.64L0.82 0.78A0.32 0.12 0 0 1 0.18 0.78Z"
             [attr.fill]="token.color"
-            stroke="#2a1740"
+            stroke="var(--muvuki-outline)"
             stroke-width="0.07"
           />
           <circle
@@ -111,7 +111,7 @@ const DONE = 99;
             cy="0.24"
             r="0.22"
             [attr.fill]="token.color"
-            stroke="#2a1740"
+            stroke="var(--muvuki-outline)"
             stroke-width="0.07"
           />
         </g>

@@ -219,6 +219,7 @@ Com uma sala aberta, o painel e os aparelhos não apagam a tela, e o painel tamb
 - **Aleatório e Torneio:** não são jogos, mas também recebem votos. O Aleatório sorteia um jogo. O Torneio sorteia 3, 5 ou 7 que cabem no número de jogadores e joga todos em sequência: cada um vale até 1000 pontos, pela posição, e o último vale o dobro.
 - **Início automático:** com mais de 75% prontos, a sala segue em 5 segundos sem esperar os outros. Com todos prontos, segue na hora.
 - **Queda de conexão:** a vaga fica guardada por 2 minutos, e o painel e o aparelho mostram quanto falta.
+- **Sair no meio:** dá para sair só da partida, assistir e voltar, ou sair da sala. O jogo segue com quem ficou, e os pontos de quem saiu ficam guardados: o mesmo aparelho retoma a vaga, até com outro nome. Abaixo do mínimo de jogadores, a partida termina com os pontos feitos.
 - **Tempo da festa:** conta a partir da primeira partida.
 - **Tela acesa:** o painel toca um vídeo discreto atrás da página, em tela cheia depois do primeiro toque ou tecla. É a única situação em que a LG diz segurar o protetor de tela. No aparelho vale o Wake Lock.
 - **Ajustes:** o dono muda tempos e rodadas de cada jogo, com os limites em `GAMES` (shared), e as opções da sala (`OPTION_KEYS`).
@@ -231,8 +232,8 @@ Com uma sala aberta, o painel e os aparelhos não apagam a tela, e o painel tamb
 - **Prévia ao vivo:** nos quebra-cabeças, o painel mostra o tabuleiro de cada um em miniatura (`puzzle-mini.ts`). O servidor só manda o conteúdo (`cells`) quando ele não ajuda a copiar; nos outros, só as casas preenchidas ou o progresso.
 - **Espectador:** quem saiu ou terminou antes (`spectator.ts`) assiste ao painel no próprio aparelho, como quem chega no meio da partida.
 - **Reações:** sobem por todo o painel e, nos aparelhos, poucas e pequenas na beirada. Cada aparelho pode escondê-las.
-- **Animações:** ficam no painel e nos jogos (`brand/motion.scss`), com confete por rodada, partida e torneio. São curtas e nunca sem fim, e o fundo para durante os jogos: animação contínua trava as TVs (`tools/styles.test.mjs` confere). No automático, o painel as desliga se tiver pouca memória ou ficar lento, avisa e diz o motivo (`effects-mode.ts`). O dono pode forçar ligadas ou desligadas.
-- **Som:** toca no painel ou, sem ele, no aparelho do dono (cada um liga ou desliga o do próprio), com música para cada cenário (salão, guia, jogo e fim do torneio) e efeitos para o que acontece na sala. Nos últimos segundos a música acelera e ganha uma camada de tensão. Tudo é gerado no navegador (`client/src/audio`), sem arquivos: `cues.ts` decide o som de cada mudança, `effects.ts` tem os sons comuns e `game-sounds.ts`, os de cada jogo: vinheta de abertura, jogadas e o estilo das músicas (`tunes.ts`), que se alternam. O dono desliga música e efeitos nos ajustes ou durante o jogo.
+- **Animações:** ficam no painel e nos jogos (`brand/motion.scss`), com confete por rodada, partida e torneio. São curtas e nunca sem fim, e o fundo para durante os jogos: animação contínua trava as TVs (`tools/styles.test.mjs` confere). No automático, o painel as desliga se tiver pouca memória ou ficar lento, avisa e diz o motivo (`effects-mode.ts`). O dono pode forçar ligadas ou desligadas e deixar só o fundo parado. Cada pessoa escolhe as do próprio aparelho (`device-panel.ts`).
+- **Som:** toca no painel ou, sem ele, no aparelho do dono (cada um liga ou desliga o do próprio, e a música e os efeitos em separado), com música para cada cenário (salão, guia, jogo e fim do torneio) e efeitos para o que acontece na sala. Nos últimos segundos a música acelera e ganha uma camada de tensão. Tudo é gerado no navegador (`client/src/audio`), sem arquivos: `cues.ts` decide o som de cada mudança, `effects.ts` tem os sons comuns e `game-sounds.ts`, os de cada jogo: vinheta de abertura, jogadas e o estilo das músicas (`tunes.ts`), que se alternam. O dono desliga música e efeitos nos ajustes ou durante o jogo.
 - **Rodadas:** todo jogo chama `endRound()` ao dar pontos. É o que alimenta o placar da partida e o histórico.
 
 ## Quem entra na sala
@@ -264,18 +265,23 @@ Só contam partidas com dois perfis diferentes e pelo menos 20 segundos. Robôs 
 Publicar uma versão não derruba a festa quando o servidor tem `STATE_FILE`, em um volume:
 
 1. Quem publica manda `SIGUSR2` ao servidor. As telas avisam que há versão nova, a partida em andamento continua e nenhuma outra começa.
-2. Com `playing` em zero no `/api/health`, o servidor pode parar (`SIGTERM`): as salas vão para o arquivo.
-3. O servidor novo recupera as salas. As páginas voltam sozinhas e recarregam se a versão delas mudou.
+2. Com todas as salas paradas, corre uma contagem de 2 minutos desde o aviso, e qualquer pessoa ou painel pode apertar "Atualizar agora" (`update.now`). Enquanto alguma sala joga, ninguém adianta: as outras só veem que a troca vem depois das partidas.
+3. Com `playing` em zero no `/api/health`, o servidor pode parar (`SIGTERM`): as salas vão para o arquivo. `playing` conta as salas que seguram a troca: as que jogam e, durante a contagem, as que têm alguém conectado.
+4. O servidor novo recupera as salas. As páginas voltam sozinhas e recarregam se a versão delas mudou.
 
-A versão ao lado do nome (`RELEASE`) é a do topo do changelog. Fora da imagem, é `dev`.
+Se a troca não vier em 30 minutos, as salas voltam ao normal. Sem `STATE_FILE`, reiniciar encerra as salas.
+
+Uma página parada fora das salas compara a própria versão com a `version` do `/api/health` ao voltar a aparecer e a cada 15 minutos (`page-version.ts`). Se ficou velha, mostra o mesmo botão, que só a recarrega: nada recarrega sozinho enquanto alguém digita.
+
+A versão ao lado do nome (`RELEASE`) é a do topo do changelog, com o número da candidata no staging. Fora da imagem, é `dev`.
 
 ## Changelog e releases
 
-Tudo sai de `frontend/projects/site/changelog.mjs`, nos três idiomas: a página [Novidades](https://muvuki.party/novidades), o [`CHANGELOG.md`](CHANGELOG.md), o número da versão e a release no GitHub, criada quando a versão chega à produção.
+Tudo sai de `frontend/projects/site/changelog.mjs`, nos três idiomas: a página [Novidades](https://muvuki.party/novidades), o [`CHANGELOG.md`](CHANGELOG.md), o número da versão e as releases no GitHub.
 
-Toda versão nova ganha uma entrada no topo, no mesmo PR, com o que muda para quem joga. Depois, `npm run build:changelog -w frontend` refaz o `CHANGELOG.md`.
+Cada ida ao staging cria uma release candidate, marcada como pre-release: `v0.54-rc.1`, `v0.54-rc.2` e assim por diante, com o mesmo número ao lado do nome no staging. Aprovada, a versão vai para produção como `v0.54`, com a release oficial. As notas reúnem tudo o que mudou desde a última release oficial.
 
-Se a troca não vier em 30 minutos, as salas voltam ao normal. Sem `STATE_FILE`, reiniciar encerra as salas.
+Toda versão nova ganha uma entrada no topo, no mesmo PR, com o que muda para quem joga. Ajustes pedidos no staging entram na mesma versão, até ela ir para produção. Depois, `npm run build:changelog -w frontend` refaz o `CHANGELOG.md`.
 
 ## Idiomas
 
@@ -324,7 +330,7 @@ O `check:crowd` põe o painel no pior caso: sala cheia, nomes compridos e um jog
 
 O `check:no-panel` joga em salas sem painel, com um aparelho em um Chromium atual, todos os jogos (cerca de 1 minuto).
 
-O `check:rooms` cria salas públicas e com senha, e confere a lista, a senha, o painel, as etiquetas, o silenciar, o ranking e o perfil levado para outro aparelho.
+O `check:rooms` cria salas públicas e com senha, e confere a lista, a senha, o painel, as etiquetas, o silenciar, a saída e a volta no meio de uma partida, o ranking e o perfil levado para outro aparelho.
 
 **Regra:** o site e o README mostram sempre todos os jogos. O site sai da lista `GAMES`, e um teste falha se faltar algum no README ou se o nome mudar: rode o `build:showcase` a cada jogo novo.
 
@@ -333,6 +339,20 @@ O `build:showcase` refaz a lista de jogos deste README e, com `SCREENSHOTS` apon
 O `check:site` abre o site público do celular à TV e confere todos os endereços do `sitemap.xml`.
 
 O `check:party` joga uma festa inteira com 8 jogadores, ou 12 com `CHECK_PLAYERS=12`, no idioma de `CHECK_LANGUAGE` (`pt`, `en` ou `es`), com o painel no Chromium 68 e um aparelho em um Chromium atual. `CHECK_PART=1`, `2`, `3`, `4`, `5`, `6`, `7` ou `8` joga só uma das oito partes, que podem rodar ao mesmo tempo.
+
+## Arte dos jogos
+
+Todos os jogos seguem o mesmo desenho: peças planas, de cantos arredondados, com o mesmo vão entre todas, dentro de uma moldura escura. As cores ficam em `frontend/projects/brand/theme.css`, e as medidas, em `tiles.ts` e `board-styles.ts` (`frontend/projects/client/src/boards`).
+
+- **Casas:** quadrados iguais, desenhados por `mv-tiles` (ou `tilePath`). Em uma casa de 10, a peça tem 9,3, o canto tem 1,5 e o vão, 0,7. Uma divisa nunca muda o tamanho de casa: ela é uma linha no meio do vão (`block`) ou, entre regiões, o próprio vão escuro (`regions`).
+- **Moldura:** `--muvuki-frame`, com margem de 1,2% da largura e canto de 4%.
+- **Cores das casas:** `--muvuki-cell`, `--muvuki-cell-strong` (já preenchida, fechada ou clara do xadrez) e `--muvuki-cell-wrong` (erro).
+- **Tinta e contorno:** tudo o que é escuro sobre uma peça usa `--muvuki-outline`. As peças redondas têm contorno de 0,6 e um anel por dentro.
+- **Destaques:** verde-limão (`--muvuki-accent-400`) para o escolhido e o jogável, e branco para o último lance ou quando o verde-limão já é a cor de um time. O anel fica dentro da casa.
+- **Vermelho e amarelo:** `--muvuki-ink-0` no fundo escuro, `--muvuki-danger` sobre peça clara e `--muvuki-ink-3` para todo amarelo.
+- **Mesa de cartas:** feltro `--muvuki-felt`, com canto `--muvuki-felt-radius`.
+- **Objetos de verdade** (madeira, alvo, gramado) mantêm a cor própria, no mesmo desenho plano. Toda madeira usa `--muvuki-wood`, `--muvuki-wood-dark` ou `--muvuki-wood-light`.
+- **Sombras e brilhos:** nenhum nas peças. Cor nunca é o único sinal: há sempre uma forma, um número ou uma divisa junto.
 
 ## Estrutura
 

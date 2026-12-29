@@ -24,14 +24,7 @@
   @if (!seat.isDone && seat.points === null) {
     <p class="lead">{{ t.pegsLeft(seat.cells.length) }}</p>
     <div class="actions">
-      <button
-        shyButton
-        type="button"
-        variant="outline"
-        size="lg"
-        [disabled]="!game().canUndo"
-        (click)="choose(pegs.undo)"
-      >
+      <button type="button" class="option" [disabled]="!game().canUndo" (click)="choose(pegs.undo)">
         {{ t.pegsUndo }}
       </button>
       <button

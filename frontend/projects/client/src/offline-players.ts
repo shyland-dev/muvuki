@@ -24,7 +24,7 @@ import { RoomSocket } from './room-socket';
       --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 10);
 
       position: fixed;
-      top: calc(var(--shy-responsive-unit) * 8);
+      top: calc(var(--shy-responsive-unit) * 18);
       left: 50%;
       z-index: 1;
       margin-top: 0;

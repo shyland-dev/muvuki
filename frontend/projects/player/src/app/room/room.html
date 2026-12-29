@@ -1,6 +1,5 @@
 @let t = i18n.text();
 @if (socket.room(); as room) {
-  <mv-update-notice />
   @if (socket.status() === 'reconnecting' && !room.updating) {
     <p class="offline" role="status">
       {{ t.offline }} {{ t.seatKept }}
@@ -26,6 +25,24 @@
   }
   @if (socket.watcher(); as watcher) {
     <app-audience [room]="room" [you]="watcher" />
+  } @else if (room.game && socket.you()?.sitsOut) {
+    <main class="sheet">
+      <h1 class="headline">{{ t.matchLeft }}</h1>
+      <app-watch [code]="room.code" />
+      <p class="lead">{{ t.matchLeftText }}</p>
+      <div class="sticky">
+        <button
+          shyButton
+          type="button"
+          size="lg"
+          block
+          data-testid="back-to-match"
+          (click)="backToMatch()"
+        >
+          {{ t.backToMatch }}
+        </button>
+      </div>
+    </main>
   } @else if (room.game; as game) {
     @let isPresenting = !room.hasScreen && game.id === 'choice';
     @if (game.id === 'reflex' && game.participating && game.phase !== 'reveal') {
@@ -257,42 +274,50 @@
           </p>
         }
         @if (socket.you()?.host) {
-          @for (key of room.hasScreen ? audioOptions : []; track key) {
-            <button
-              shyButton
-              type="button"
-              variant="ghost"
-              intent="neutral"
-              size="sm"
-              (click)="toggle(key)"
-            >
-              {{ room.settings.options[key] ? t.turnOff[key] : t.turnOn[key] }}
-            </button>
-          }
           @if (room.lightReason) {
             <app-light-notice [room]="room" />
-          } @else if (room.hasScreen) {
-            <button
-              shyButton
-              type="button"
-              variant="ghost"
-              intent="neutral"
-              size="sm"
-              (click)="setEffects(room.settings.effects === 'light' ? 'full' : 'light')"
-            >
-              {{ room.settings.effects === 'light' ? t.turnOnEffects : t.turnOffEffects }}
-            </button>
           }
-          <button
-            shyButton
-            type="button"
-            variant="ghost"
-            intent="danger"
-            size="sm"
-            (click)="endGame()"
-          >
-            {{ confirmingEnd() ? t.endGameConfirm : room.tournament ? t.endTournament : t.endGame }}
-          </button>
+          <details data-testid="room-controls">
+            <summary>{{ t.roomControls }}</summary>
+            <div class="stack">
+              @for (key of room.hasScreen ? audioOptions : []; track key) {
+                <button
+                  shyButton
+                  type="button"
+                  variant="ghost"
+                  intent="neutral"
+                  size="sm"
+                  (click)="toggle(key)"
+                >
+                  {{ room.settings.options[key] ? t.turnOff[key] : t.turnOn[key] }}
+                </button>
+              }
+              @if (room.hasScreen && !room.lightReason) {
+                <button
+                  shyButton
+                  type="button"
+                  variant="ghost"
+                  intent="neutral"
+                  size="sm"
+                  (click)="setEffects(room.settings.effects === 'light' ? 'full' : 'light')"
+                >
+                  {{ room.settings.effects === 'light' ? t.turnOnEffects : t.turnOffEffects }}
+                </button>
+              }
+              <button
+                shyButton
+                type="button"
+                variant="ghost"
+                intent="danger"
+                size="sm"
+                (click)="endGame()"
+              >
+                {{
+                  confirmingEnd() ? t.endGameConfirm : room.tournament ? t.endTournament : t.endGame
+                }}
+              </button>
+            </div>
+          </details>
         }
       </main>
     }
@@ -437,6 +462,9 @@
       <h1 class="headline">
         {{ !room.tournament ? t.scoreboard : next ? t.tournamentScores : t.tournamentOver }}
       </h1>
+      @if (results.endedEarly) {
+        <p class="lead">{{ t.endedEarly }}</p>
+      }
       @if (next) {
         <p class="lead"><mv-game-icon [game]="next" /> {{ t.upNext(t.games[next].name) }}</p>
       }

@@ -126,8 +126,9 @@ export function turnOf(game: GameView, viewer: string | null): Turn | null {
 
     .tab {
       box-sizing: border-box;
-      max-width: calc(var(--shy-responsive-unit) * 130);
+      max-width: calc(var(--muvuki-turn-size, calc(var(--shy-responsive-unit) * 7)) * 18);
       margin-top: var(--muvuki-turn-top, var(--shy-safe-area-top));
+      padding-top: var(--muvuki-turn-padding, 0);
       padding-right: calc(var(--shy-responsive-unit) * 6);
       padding-bottom: calc(var(--shy-responsive-unit) * 0.5);
       padding-left: calc(var(--shy-responsive-unit) * 6);
@@ -136,7 +137,7 @@ export function turnOf(game: GameView, viewer: string | null): Turn | null {
       border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
       border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
       color: var(--muvuki-on-player);
-      font-size: calc(var(--shy-responsive-unit) * 7);
+      font-size: var(--muvuki-turn-size, calc(var(--shy-responsive-unit) * 7));
       font-weight: 700;
       line-height: 1.25;
       text-overflow: ellipsis;
@@ -156,7 +157,7 @@ export class TurnFrame {
   private readonly i18n = inject(I18n);
   private readonly isYours = computed(() => {
     const room = this.socket.room();
-    if (!room?.game || room.you === null) return false;
+    if (!room?.game || room.you === null || this.socket.you()?.sitsOut) return false;
     return !!turnOf(room.game, room.you)?.players.includes(room.you);
   });
 

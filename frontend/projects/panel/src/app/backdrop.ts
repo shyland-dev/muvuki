@@ -12,8 +12,8 @@ import {
 import { EffectsMode, RoomSocket } from '@muvuki/client';
 
 /** Pequeno de propósito: as manchas são suaves, e quem amplia para a tela toda é a placa de vídeo. */
-const WIDTH = 320;
-const HEIGHT = 180;
+const WIDTH = 160;
+const HEIGHT = 90;
 /**
  * Cada quadro obriga a TV a juntar a tela inteira de novo. Cinco por segundo bastam: as manchas são borradas e andam
  * devagar.
@@ -41,12 +41,12 @@ const TEAL = '53, 208, 186';
 const LIME = '198, 245, 54';
 
 const GLOWS: readonly Light[] = [
-  { color: PINK, alpha: 0.42, radius: 95, x: 0.2, y: 0.1, dx: 0.18, dy: 0.14, tx: 62, ty: 46 },
-  { color: BLUE, alpha: 0.34, radius: 90, x: 0.6, y: 0.18, dx: 0.2, dy: 0.16, tx: 74, ty: 54 },
-  { color: PURPLE, alpha: 0.4, radius: 100, x: 0.28, y: 0.78, dx: 0.2, dy: 0.14, tx: 58, ty: 68 },
-  { color: TEAL, alpha: 0.2, radius: 85, x: 0.45, y: 0.45, dx: 0.24, dy: 0.2, tx: 82, ty: 52 },
-  { color: PINK, alpha: 0.3, radius: 80, x: 0.75, y: 0.85, dx: 0.18, dy: 0.12, tx: 70, ty: 44 },
-  { color: LIME, alpha: 0.12, radius: 75, x: 0.95, y: 0.5, dx: 0.1, dy: 0.3, tx: 86, ty: 72 },
+  { color: PINK, alpha: 0.42, radius: 47, x: 0.2, y: 0.1, dx: 0.18, dy: 0.14, tx: 62, ty: 46 },
+  { color: BLUE, alpha: 0.34, radius: 45, x: 0.6, y: 0.18, dx: 0.2, dy: 0.16, tx: 74, ty: 54 },
+  { color: PURPLE, alpha: 0.4, radius: 50, x: 0.28, y: 0.78, dx: 0.2, dy: 0.14, tx: 58, ty: 68 },
+  { color: TEAL, alpha: 0.2, radius: 42, x: 0.45, y: 0.45, dx: 0.24, dy: 0.2, tx: 82, ty: 52 },
+  { color: PINK, alpha: 0.3, radius: 40, x: 0.75, y: 0.85, dx: 0.18, dy: 0.12, tx: 70, ty: 44 },
+  { color: LIME, alpha: 0.12, radius: 37, x: 0.95, y: 0.5, dx: 0.1, dy: 0.3, tx: 86, ty: 72 },
 ];
 
 /** Uma mancha pronta: desenhar a imagem custa bem menos que calcular o degradê a cada quadro. */
@@ -91,7 +91,10 @@ export class Backdrop {
   private readonly effects = inject(EffectsMode);
   private readonly socket = inject(RoomSocket);
   private readonly isStill = computed(
-    () => this.effects.isLight() || this.socket.room()?.phase === 'playing',
+    () =>
+      this.effects.isLight() ||
+      this.socket.room()?.phase === 'playing' ||
+      this.socket.room()?.settings.options.background === false,
   );
   private readonly sprites = GLOWS.map((light) => ({ light, image: buildSprite(light) }));
   private timer: ReturnType<typeof setTimeout> | undefined;

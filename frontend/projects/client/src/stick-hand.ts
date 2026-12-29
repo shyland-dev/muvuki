@@ -10,7 +10,7 @@ import { HandIcon } from './hand-icon';
       <mv-hand [hand]="0" />
     } @else {
       <svg viewBox="0 0 64 64" aria-hidden="true">
-        <rect x="6" y="6" width="52" height="52" rx="16" fill="#ffcc4d" />
+        <rect x="6" y="6" width="52" height="52" rx="16" fill="var(--muvuki-ink-3)" />
         @if (!count()) {
           <path
             d="M22 22L42 42M42 22L22 42"

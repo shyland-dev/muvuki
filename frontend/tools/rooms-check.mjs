@@ -1,4 +1,4 @@
-// Salas abertas: cria uma pública e uma com senha, acha as duas na lista, erra e acerta a senha, e confere o painel.
+// Salas abertas: cria uma pública e uma com senha, acha as duas na lista, erra e acerta a senha, confere o painel e sai de uma partida.
 // CHECK_LANGUAGE=pt|en|es escolhe o idioma. SCREENSHOTS=<pasta> grava as telas. LANDSCAPE=1 deita o aparelho.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -40,6 +40,7 @@ async function openDevice(name, isScreen = false) {
     window.WebSocket = class extends WebSocket {
       constructor(...args) {
         super(...args);
+        window.lastSocket = this;
         this.addEventListener('message', ({ data }) => {
           const message = JSON.parse(data);
           if (message.type === 'state') window.lastRoom = message.room;
@@ -80,6 +81,8 @@ async function openDevice(name, isScreen = false) {
       if (extra > 1) problems.push(`${wide}x${tall} overflows on ${label}: ${extra}px`);
     }
   };
+  const say = (message) =>
+    page.evaluate(`window.lastSocket.send(${JSON.stringify(JSON.stringify(message))})`);
   const create = async (person, access, password) => {
     await page.goto(`${ORIGIN}/play/new`);
     await type('name', person);
@@ -89,7 +92,7 @@ async function openDevice(name, isScreen = false) {
     await click('[data-testid="create"]');
     return page.waitFor('window.lastRoom?.code');
   };
-  return { page, type, click, shows, check, create };
+  return { page, type, click, shows, check, say, create };
 }
 
 async function run() {
@@ -117,6 +120,12 @@ async function run() {
       problems.push('the menu should mark one page');
     await guest.click('[data-testid="nav-rooms"]');
     await guest.shows(t.noRooms);
+
+    await panel.page.goto(`${ORIGIN}/panel/`);
+    await guest.click('[data-testid="nav-new"]');
+    await checkStale(guest, 'new');
+    await guest.click('[data-testid="nav-rooms"]');
+    await checkStale(panel, 'panel');
 
     const [open, secret] = await Promise.all([
       host.create('Ana', 'public'),
@@ -186,7 +195,7 @@ async function run() {
       `document.querySelectorAll('details').forEach((item) => (item.open = true))`,
     );
     await locked.check('panel-effects');
-    await locked.click('.effects button:last-child');
+    await locked.click('.effect-choices button:last-child');
     await panel.page.waitFor(isLight);
 
     // Mesmo apelido em outra sala: a etiqueta é a do aparelho, e é diferente da outra pessoa.
@@ -215,6 +224,8 @@ async function run() {
     await host.shows(t.chatEmpty);
     await host.click('[data-testid="close"]');
 
+    await checkLeaving(host, guest);
+
     // O dono fecha a sala: ela sai da lista.
     await host.page.evaluate(
       `document.querySelectorAll('details').forEach((item) => (item.open = true))`,
@@ -234,6 +245,68 @@ async function run() {
   } finally {
     await Promise.all(pages.map(({ page }) => page.close()));
   }
+}
+
+/** Uma página parada fora das salas descobre a versão nova ao voltar a aparecer e só recarrega se a pessoa quiser. */
+async function checkStale({ page, click, check, shows }, label) {
+  const own = `document.querySelector('meta[name="version"]')?.content`;
+  await page.waitFor(own);
+  await page.evaluate(`(() => {
+    window.isSamePage = true;
+    document.querySelector('meta[name="version"]').content = 'old';
+    document.dispatchEvent(new Event('visibilitychange'));
+  })()`);
+  await shows(t.updates.stale);
+  await check(`stale-${label}`);
+  if (!(await page.evaluate('window.isSamePage'))) problems.push(`${label} reloaded on its own`);
+  await click('[data-testid="update-now"]');
+  await page.waitFor(`!window.isSamePage && ![undefined, 'old'].includes(${own})`);
+  await page.waitFor(
+    `!!document.querySelector('main') && !document.querySelector('[data-update]')`,
+  );
+}
+
+/** Sair só da partida e voltar, sair da sala e retomar a vaga com outro nome, e a partida sem gente bastante. */
+async function checkLeaving(host, guest) {
+  const people = [host, guest];
+  const play = async (choice) => {
+    for (const person of people) await person.say({ type: 'vote', choice });
+    for (const phase of ['guide', 'playing']) {
+      for (const person of people) await person.say({ type: 'ready', ready: true });
+      await guest.page.waitFor(`window.lastRoom.phase === '${phase}'`);
+    }
+  };
+  const isOut = `window.lastRoom.players.find(({ id }) => id === window.lastRoom.you).sitsOut`;
+  await play('quiz');
+  const you = await guest.page.evaluate('window.lastRoom.you');
+  await guest.click('[data-testid="leave-menu"]');
+  await guest.check('leave');
+  await guest.click('[data-testid="leave-match"]');
+  if (await guest.page.evaluate(isOut)) problems.push('leaving the match should ask first');
+  await guest.click('[data-testid="leave-match"]');
+  await guest.shows(t.matchLeft);
+  await guest.check('match-left');
+  await guest.click('[data-testid="back-to-match"]');
+  await guest.page.waitFor(`!${isOut} && !document.querySelector('[data-testid="back-to-match"]')`);
+
+  await guest.click('[data-testid="leave-menu"]');
+  await guest.click('[data-testid="leave-room"]');
+  await guest.click('[data-testid="leave-room"]');
+  await host.page.waitFor(`window.lastRoom.former.length === 1`);
+  await guest.type('name', 'Beatriz');
+  await guest.click('form button[type="submit"]');
+  await guest.page.waitFor(
+    `window.lastRoom.you === '${you}' && window.lastRoom.players.some(({ name }) => name === 'Beatriz')`,
+  );
+  await host.say({ type: 'host.lobby' });
+  await guest.page.waitFor(`window.lastRoom.phase === 'lobby'`);
+
+  await play('four');
+  await guest.say({ type: 'match.sit', isOut: true });
+  await host.shows(t.endedEarly);
+  await host.check('ended-early');
+  await host.say({ type: 'host.lobby' });
+  await host.page.waitFor(`window.lastRoom.phase === 'lobby'`);
 }
 
 /** O ranking, o perfil levado para outro aparelho por link e o perfil apagado. */

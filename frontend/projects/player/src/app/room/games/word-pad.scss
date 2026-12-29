@@ -88,8 +88,13 @@
   font-size: calc(var(--shy-responsive-unit) * 7.5);
 }
 
+/* Redonda, e não só de outra cor: quem não distingue verde de amarelo vê a forma. */
 .near,
 .key.near {
+  border-top-left-radius: 50%;
+  border-top-right-radius: 50%;
+  border-bottom-right-radius: 50%;
+  border-bottom-left-radius: 50%;
   background-color: var(--muvuki-ink-3);
   color: var(--muvuki-on-player);
 }
@@ -127,6 +132,10 @@
 }
 
 .rivals .near {
+  border-top-left-radius: 50%;
+  border-top-right-radius: 50%;
+  border-bottom-right-radius: 50%;
+  border-bottom-left-radius: 50%;
   background-color: var(--muvuki-ink-3);
 }
 

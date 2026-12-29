@@ -3,6 +3,7 @@ import {
   CardMoveLine,
   ColorCardFace,
   Countdown,
+  DOUBLE_TAP_MS,
   I18n,
   Ink,
   PlayerChip,
@@ -41,11 +42,16 @@ export class LastCardPad {
     this.wildId.set(null);
   }
 
+  private drawnAt = 0;
+
   protected draw(): void {
+    this.drawnAt = performance.now();
     this.socket.act({ type: 'card.draw' });
   }
 
+  /** O botão de passar aparece no lugar do de comprar: um toque duplo só compra. */
   protected pass(): void {
+    if (performance.now() - this.drawnAt < DOUBLE_TAP_MS) return;
     this.socket.act({ type: 'card.pass' });
   }
 }

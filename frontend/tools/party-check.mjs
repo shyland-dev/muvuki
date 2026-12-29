@@ -6,7 +6,7 @@
 // O painel abre com janela, se houver onde (`DISPLAY`): o headless do Chromium 68 sobrepõe letras e mede errado.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { existsSync, globSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -17,6 +17,7 @@ import { en } from '../projects/client/src/i18n/en.ts';
 import { es } from '../projects/client/src/i18n/es.ts';
 import { pt } from '../projects/client/src/i18n/pt.ts';
 import { BOT_NAMES, GUEST, createBots, solutionOf } from './bots.mjs';
+import { auditReport, auditScreen } from './screen-audit.mjs';
 import { openBrowser, waitForOutput } from './browser.mjs';
 import { fillRanking } from './fill-ranking.mjs';
 
@@ -98,7 +99,9 @@ const { Bot, Guest, secrets, secretWord, impostorId, words } = createBots({
 });
 const stateFolder = await mkdtemp(join(tmpdir(), 'muvuki-state-'));
 fillRanking(join(stateFolder, 'muvuki.db'));
-const RELEASE = 'v0.123';
+const RELEASE = 'v0.123-rc.10';
+/** O aparelho ignora um segundo toque antes disto: o do guia não pode vir colado no do salão. */
+const DOUBLE_TAP_MS = 400;
 const startServer = async () => {
   const child = spawn(process.execPath, ['../backend/src/main.ts'], {
     env: {
@@ -178,6 +181,13 @@ try {
       await panel.screenshot(join(shots, `${label}-panel.png`));
       await device.screenshot(join(shots, `${label}-device.png`));
     }
+    if (process.env.AUDIT) {
+      await sleep(500);
+      if (!checkedPanels.has(name)) await auditScreen(panel, 'panel', name);
+      if (bots.length && !checkedControls.has(deviceName))
+        await auditScreen(device, 'device', deviceName);
+      await writeFile(process.env.AUDIT, auditReport().join('\n'));
+    }
     for (const [screenWidth, screenHeight] of TV_SCREENS) {
       await panel.send('Emulation.setDeviceMetricsOverride', {
         ...PANEL,
@@ -185,9 +195,16 @@ try {
         height: screenHeight,
       });
       await panel.waitFor(`innerWidth === ${screenWidth} && innerHeight === ${screenHeight}`);
-      const [height, width] = await panel.evaluate(
-        '[document.documentElement.scrollHeight - innerHeight, document.documentElement.scrollWidth - innerWidth]',
-      );
+      // O painel se ajusta no quadro seguinte: só conta o que continua sobrando depois de 1 s.
+      let height;
+      let width;
+      for (let tries = 0; tries < 10; tries++) {
+        if (tries) await sleep(100);
+        [height, width] = await panel.evaluate(
+          '[document.documentElement.scrollHeight - innerHeight, document.documentElement.scrollWidth - innerWidth]',
+        );
+        if (height <= 1 && width <= 1) break;
+      }
       if (height > 1 || width > 1)
         problems.push(
           `panel ${screenWidth}x${screenHeight} overflows on ${label}: ${height}px, ${width}px`,
@@ -275,6 +292,7 @@ try {
     await tap(t.ready);
     for (const bot of bots) bot.send({ type: 'ready', ready: true });
     await stage('guide');
+    await sleep(DOUBLE_TAP_MS);
     await tap(t.gotIt);
     for (const bot of bots) bot.send({ type: 'ready', ready: true });
   };
@@ -326,6 +344,12 @@ try {
   for (const { id } of CHOICES.filter((_, index) => index % 4 === 0)) {
     await panel.waitFor(`document.body.innerText.includes(${JSON.stringify(t.games[id].name)})`);
     await stage('lobby');
+    assert(
+      await panel.evaluate(
+        `getComputedStyle(document.querySelector('.games .backdrop')).position === 'absolute'`,
+      ),
+      'the big icon must stay behind the text of the card',
+    );
   }
   const code = await panel.evaluate(`${text('code')}.trim()`);
   // O QR Code pode ser de outra sala: vale o código digitado, e a URL passa a ser o dele.
@@ -399,7 +423,13 @@ try {
       await stage('lobby');
     }
   }
+  /** Os controles do dono ficam recolhidos durante o jogo. */
+  const openControls = () =>
+    device.waitFor(
+      `(() => { const controls = document.querySelector('[data-testid="room-controls"]'); if (controls) controls.open = true; return !!controls; })()`,
+    );
   const endGame = async () => {
+    await openControls();
     // A confirmação some quando a etapa muda: nesse caso, começa de novo.
     await device.waitFor(
       `(() => { const sure = ${button(t.endGameConfirm)}; (sure ?? ${button(t.endGame)})?.click(); return !!sure; })()`,
@@ -508,7 +538,8 @@ try {
     const edge = `document.querySelectorAll('mv-reactions.edge > div').length`;
     for (const bot of bots) bot.send({ type: 'react', reaction: 'love' });
     await device.waitFor(`${edge} === 4`);
-    await press('[data-testid="people"]');
+    await press('[data-testid="device"]');
+    await stage('lobby');
     await press('[data-testid="reactions"]');
     await device.waitFor(`${edge} === 0`);
     await press('[data-testid="reactions"]');
@@ -549,7 +580,7 @@ try {
       `the keyboard covers the chat: ${JSON.stringify(keyboard)}`,
     );
     await press('[data-testid="people"]');
-    await device.waitFor(`document.querySelectorAll('.drawer li').length === ${PLAYERS}`);
+    await device.waitFor(`document.querySelectorAll('.drawer li mv-player').length === ${PLAYERS}`);
     await stage('lobby');
     await press('[data-testid="close"]');
 
@@ -583,6 +614,12 @@ try {
       // Passa uma troca de página do mostruário.
       await sleep(5_200);
       assert(await panel.evaluate(shown), 'the voted games must stay on the panel');
+      assert(
+        await panel.evaluate(
+          `getComputedStyle(document.querySelector('.games .selected')).borderTopColor === getComputedStyle(document.querySelector('.game-votes')).color`,
+        ),
+        'the leading game must stand out on the panel',
+      );
     };
     await pinned(['quiz', 'rather']);
     await pinned(
@@ -701,6 +738,7 @@ try {
       await stage('guide', undefined, 'audience-bets');
       await restoreDevice();
     }
+    await sleep(DOUBLE_TAP_MS);
     await tap(t.gotIt);
     for (const bot of bots) bot.send({ type: 'ready', ready: true });
     await stage('tug-pulling');
@@ -1689,7 +1727,7 @@ try {
       { ...tycoon, phase: 'buying' },
       { yourOffer: { cell: 5, price: 80 }, yourMoney: 245, yourChange: -55 },
     );
-    await device.waitFor(`!!document.querySelector('.steps .right')`);
+    await device.waitFor(`!!document.querySelector('.steps .buy')`);
     await stage('tycoon-buying');
     await showBoth({ ...tycoon, phase: 'moving' }, { yourMoney: 305, yourChange: 60 });
     await stage('tycoon-moving', undefined, 'tycoon-rents');
@@ -2425,14 +2463,18 @@ try {
     for (const symbol of [0, 1, 2, 3])
       await device.evaluate(`document.querySelectorAll('.palette button')[${symbol}].click()`);
     await tap(t.codeTry);
-    await device.waitFor(`document.querySelectorAll('.tries li').length === 1`);
+    // A senha é sorteada: de vez em quando um destes palpites acerta, e a rodada acaba antes da lista cheia.
+    const isSolved = `!document.querySelector('.palette')`;
+    await device.waitFor(`document.querySelectorAll('.tries li').length === 1 || ${isSolved}`);
     for (let index = 0; index < 6; index++) await sendCells([index, index, 5, 4]);
-    await device.waitFor(`document.querySelectorAll('.tries li').length === 7`);
-    await tap(t.codeRepeat);
-    await device.waitFor(`!document.querySelector('.slots .empty')`);
-    await stage('code-playing', undefined, 'code-tries');
-    await sendCells([5, 4, 5, 4]);
-    await device.waitFor(`!document.querySelector('.palette')`);
+    await device.waitFor(`document.querySelectorAll('.tries li').length === 7 || ${isSolved}`);
+    if (!(await device.evaluate(isSolved))) {
+      await tap(t.codeRepeat);
+      await device.waitFor(`!document.querySelector('.slots .empty')`);
+      await stage('code-playing', undefined, 'code-tries');
+      await sendCells([5, 4, 5, 4]);
+      await device.waitFor(isSolved);
+    }
     for (const bot of bots) {
       bot.waits = false;
       bot.play(bot.room.game);
@@ -2708,6 +2750,15 @@ try {
     // Vinte e Um: com 21 de saída não há botão e a rodada vira sozinha, por isso o clique se repete
     await play('blackjack');
     await stage('blackjack-playing');
+    // Um toque duplo compra uma carta só. Quem recebe 21 de saída não tem o que comprar.
+    const handSize = `(({ game, you }) => game.hands.find(({ playerId }) => playerId === you).cards.length)(JSON.parse(window.lastState).room)`;
+    if (await device.evaluate(`!!${button(t.hit)}`)) {
+      await device.evaluate(
+        `${button(t.hit)}.click(); setTimeout(() => ${button(t.hit)}?.click(), 150)`,
+      );
+      await sleep(600);
+      assert((await device.evaluate(handSize)) === 3, 'a double tap must draw only one card');
+    }
     await device.evaluate(`window.autoplay = setInterval(() => ${button(t.stand)}?.click(), 150)`);
     await stage('blackjack-reveal');
     await device.evaluate('clearInterval(window.autoplay)');
@@ -2758,7 +2809,7 @@ try {
     await press('.key');
     await device.waitFor(`document.querySelector('input[name="word"]').value === 'Q'`);
     for (let index = 1; index <= 6; index++) {
-      await type('word', words[0]);
+      await type('word', words[(index - 1) % 2]);
       await tap(t.tryWord);
       await device.waitFor(
         `document.querySelectorAll('.tile').length === ${index * 5} || !document.querySelector('input')`,
@@ -3251,18 +3302,39 @@ try {
     // Versão nova no meio da partida: as telas avisam, a partida segue e, depois dela, o servidor é trocado
     const shows = (text) => `document.body.innerText.includes(${JSON.stringify(text)})`;
     server.kill('SIGUSR2');
-    for (const page of [panel, device]) await page.waitFor(shows(t.updateLater));
+    for (const page of [panel, device]) await page.waitFor(shows(t.updates.later));
     await stage('reflex-reveal');
     // O controle do Reflexo ocupa o aparelho inteiro, sem o botão de encerrar.
     await device.evaluate(`window.lastSocket.send('{"type":"host.lobby"}')`);
+    // No salão, a contagem corre com o botão, e quem publica espera por ela.
+    const holding = async () =>
+      (await (await fetch(`http://localhost:${PORT}/api/health`)).json()).playing;
+    const updateButton = `document.querySelector('[data-testid="update-now"]')`;
+    for (const page of [panel, device]) {
+      await page.waitFor(`!!${updateButton}`);
+      const left = await page.evaluate(`document.querySelector('.bar mv-elapsed').innerText`);
+      assert(/^[01]:\d\d$/.test(left), `unexpected countdown to the update: ${left}`);
+    }
     await stage('lobby');
+    assert((await holding()) === 1, 'the server should wait for the countdown');
+    // Pelo controle remoto: o foco aparece, e OK adianta a troca para todos.
+    await panel.evaluate(`${updateButton}.focus()`);
+    const outline = await panel.evaluate(`getComputedStyle(${updateButton}).outlineStyle`);
+    assert(outline === 'solid', `the update button should show the focus: ${outline}`);
+    if (shots) await panel.screenshot(join(shots, 'update-focus-panel.png'));
+    const enter = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' };
+    await panel.send('Input.dispatchKeyEvent', { type: 'keyDown', ...enter });
+    await panel.send('Input.dispatchKeyEvent', { type: 'keyUp', ...enter });
     for (const page of pages) {
-      await page.waitFor(shows(t.updateNow));
+      await page.waitFor(`${shows(t.updates.now)} && !${updateButton}`);
+      if (shots)
+        await page.screenshot(join(shots, `update-now-${page === panel ? 'panel' : 'device'}.png`));
       // Finge que a página é da versão anterior: ela precisa recarregar sozinha.
       await page.evaluate(`document.querySelector('meta[name="version"]').content = 'old'`);
       const release = await page.evaluate(`document.querySelector('mv-logo small').innerText`);
       assert(release === RELEASE, `unexpected release next to the name: ${release}`);
     }
+    assert((await holding()) === 0, 'the server should be free to restart');
     const stopped = once(server, 'exit');
     server.kill('SIGTERM');
     await stopped;
@@ -3270,7 +3342,7 @@ try {
     for (const page of pages) {
       const isNew = `(document.querySelector('meta[name="version"]') || {}).content`;
       await page.waitFor(`![undefined, 'old'].includes(${isNew})`);
-      await page.waitFor(`!!document.querySelector('app-lobby') && !${shows(t.updateNow)}`);
+      await page.waitFor(`!!document.querySelector('app-lobby') && !${shows(t.updates.now)}`);
     }
     // A sala restaurada já mostra todos os jogadores: espera a conexão de cada um antes de jogar.
     for (const bot of bots) bot.resume();

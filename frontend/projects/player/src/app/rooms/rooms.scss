@@ -33,8 +33,15 @@
 }
 
 .room:focus-visible,
-.room:hover {
+.room:active {
   box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 1) var(--muvuki-accent-400);
+}
+
+/* No toque, o `hover` ficaria preso na última sala. */
+@media (hover: hover) {
+  .room:hover {
+    box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 1) var(--muvuki-accent-400);
+  }
 }
 
 .room .avatar {
