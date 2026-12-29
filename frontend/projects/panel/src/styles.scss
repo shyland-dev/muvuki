@@ -39,6 +39,11 @@ body {
   padding-left: calc(var(--shy-responsive-unit) * 20);
 }
 
+/* Na TV, uma lista de nomes em duas linhas encolheria a tela inteira. */
+body {
+  --muvuki-name-wrap: nowrap;
+}
+
 /* Lida do sofá, e longe da borda, que algumas TVs cortam. */
 mv-turn-frame {
   --muvuki-turn-size: calc(var(--shy-responsive-unit) * 11);
