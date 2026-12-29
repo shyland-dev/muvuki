@@ -2,13 +2,19 @@
 @if (game().challenge; as challenge) {
   <h1
     class="challenge"
+    [class.inked]="challenge.ink !== null"
     [style.color]="challenge.ink === null ? null : 'var(--muvuki-ink-' + challenge.ink + ')'"
   >
     {{ locked() ? t.bombWait : challenge.prompt }}
   </h1>
   <div class="options">
-    @for (option of challenge.options; track game().step + option; let index = $index) {
-      <button type="button" class="option" [disabled]="locked()" (click)="choose(index)">
+    @for (option of challenge.options; track $index; let index = $index) {
+      <button
+        type="button"
+        class="option"
+        [disabled]="locked()"
+        (click)="$event.detail < 2 && choose(index)"
+      >
         {{ option }}
       </button>
     }

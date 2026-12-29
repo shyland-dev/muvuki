@@ -1538,7 +1538,24 @@ export class Room {
     this.timer = setTimeout(() => this.tick(), Math.max(0, Math.min(...deadlines) - Date.now()));
   }
 
+  /** Um erro no jogo encerra só a partida desta sala: sem isto, ele derrubaria o servidor inteiro. */
   private tick(): void {
+    try {
+      this.step();
+    } catch (error) {
+      console.error(`Could not move the match of ${this.gameId}:`, error);
+      this.robotMoves.clear();
+      try {
+        if (this.game) this.finishGame(true);
+        this.update();
+      } catch (failure) {
+        console.error('Could not end the match:', failure);
+        this.close('room_expired');
+      }
+    }
+  }
+
+  private step(): void {
     const now = Date.now();
     if (this.emptySince && now >= this.emptySince + TIMES.empty) return this.close('room_expired');
     for (const player of [...this.players]) {
@@ -1554,7 +1571,11 @@ export class Room {
     for (const watcher of [...this.audience])
       if (!watcher.peer && now >= watcher.offlineSince + TIMES.seat) this.dismiss(watcher, 'left');
     this.playRobots(now);
-    if (this.game && now >= this.game.deadline) this.game.advance(now);
+    if (this.game && now >= this.game.deadline) {
+      this.game.advance(now);
+      // A etapa nova pode começar com quem ela espera já fora da sala.
+      if (!this.game.finished) this.game.settle(now);
+    }
     const until =
       this.phase === 'results'
         ? this.resultsUntil

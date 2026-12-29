@@ -63,7 +63,7 @@ padding-left: calc(var(--shy-responsive-unit) * 5);
 border-top-right-radius: calc(var(--shy-responsive-unit) * 6);
 border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
 border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
-    background-color: var(--shy-neutral-900);
+    background-color: var(--shy-color-surface);
     text-align: left;
   }
 
@@ -72,12 +72,29 @@ border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
     min-width: 0;
   }
 
+  /* Com nome comprido na mesa, os nomes ganham a linha de cima, e o resto desce (--muvuki-seat-line). */
+  .tall mv-player {
+    grid-row-start: 1;
+    grid-column-start: 1;
+    grid-column-end: 3;
+  }
+
+  .tall .side {
+    grid-row-start: var(--muvuki-seat-line, 2);
+    grid-column-start: 2;
+  }
+
+  .tall .note {
+    grid-row-start: var(--muvuki-seat-line, 2);
+    grid-column-end: 2;
+  }
+
   .turn {
     box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 2) currentColor;
   }
 
   .won {
-    background-color: var(--muvuki-felt);
+    background-color: var(--muvuki-felt-soft);
   }
 
   .out {
@@ -104,6 +121,6 @@ border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
   }
 
   .note strong {
-    color: var(--muvuki-ink-3);
+    color: var(--muvuki-ink-text-3);
   }
 `;

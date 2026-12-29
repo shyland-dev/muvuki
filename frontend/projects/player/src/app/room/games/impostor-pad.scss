@@ -45,3 +45,19 @@
   border-bottom-color: var(--muvuki-accent-400);
   border-left-color: var(--muvuki-accent-400);
 }
+
+@media (min-aspect-ratio: 4/3) {
+  .card {
+    min-height: calc(var(--shy-responsive-unit) * 36);
+  }
+
+  .clues {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(var(--shy-responsive-unit) * 6);
+  }
+
+  .choices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: calc(var(--shy-responsive-unit) * 6);
+  }
+}

@@ -22,7 +22,7 @@
       {{ isTeller() ? t.taleTold : game().yourChoice === null ? t.taleVote : t.answerSent }}
     </p>
   }
-  <div class="cards">
+  <div class="cards table">
     @for (card of game().table; track card; let index = $index) {
       <button
         type="button"
@@ -67,7 +67,7 @@
   } @else if (game().yourCard !== null) {
     <p class="lead">{{ isTeller() ? t.taleTold : t.waitingOthers }}</p>
   }
-  <div class="cards">
+  <div class="cards" [class.telling]="picks() && isTeller()">
     @for (
       option of picks() || game().yourCard === null ? game().hand : [game().yourCard!];
       track option
@@ -89,6 +89,7 @@
         <shy-form-field [label]="t.taleClue">
           <input
             shyInput
+            mvFocus
             name="clue"
             autocomplete="off"
             [maxlength]="maxLength"

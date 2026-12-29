@@ -77,6 +77,7 @@ export const pt = {
   showRoomNow: 'Mostrar aqui',
   fullscreen: 'Tela cheia',
   diagnosis: 'Ver diagnóstico',
+  theme: { group: 'Tema', light: 'Claro', system: 'Do sistema', dark: 'Escuro' },
   effects: 'Animações',
   effectChoices: { auto: 'automáticas', full: 'ligadas', light: 'desligadas' },
   panelEffects: 'Animações do painel',
@@ -797,7 +798,7 @@ export const pt = {
     'Straight flush',
   ],
   pokerMoves: {
-    blind: 'aposta inicial',
+    blind: 'entrada',
     fold: 'desistiu',
     check: 'passou',
     call: 'pagou',
@@ -943,7 +944,7 @@ export const pt = {
   rummyDrop: 'Descarte uma carta',
   rummyStock: 'Monte',
   rummyDiscard: 'Descarte',
-  rummyFrom: { stock: 'comprou do monte', discard: 'pegou o descarte' },
+  rummyFrom: { stock: 'comprou', discard: 'pegou o descarte' },
   rummyHint: (count: number) => `Em jogos: ${count} de 9`,
   rummyMelded: (count: number) => `${count} de 9 em jogos`,
   // Presidente

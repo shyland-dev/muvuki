@@ -3,6 +3,9 @@
 }
 
 .pad {
+  --muvuki-accent-text: var(--muvuki-accent-400);
+  --shy-color-primary-text: var(--shy-primary-400);
+
   display: grid;
   align-content: center;
   justify-items: center;

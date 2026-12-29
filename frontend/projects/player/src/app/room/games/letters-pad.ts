@@ -1,12 +1,21 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Countdown, I18n, LetterRing, PlayerChip, RoomSocket, resetOn } from '@muvuki/client';
+import {
+  Countdown,
+  I18n,
+  LetterRing,
+  PlayerChip,
+  RoomSocket,
+  resetOn,
+  AutoFocus,
+} from '@muvuki/client';
 import type { LettersView } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 
 @Component({
   selector: 'app-letters-pad',
   imports: [
+    AutoFocus,
     ButtonComponent,
     Countdown,
     FormFieldComponent,

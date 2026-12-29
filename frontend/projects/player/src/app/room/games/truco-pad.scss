@@ -35,7 +35,6 @@
 }
 
 .ready {
-  cursor: pointer;
 }
 
 .card:disabled {
@@ -50,4 +49,26 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   column-gap: calc(var(--shy-responsive-unit) * 6);
+}
+
+@media (min-aspect-ratio: 4/3) {
+  /* A mesa fica ao lado da mão e dos botões. */
+  :host(.beside) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(6, auto) 1fr;
+    row-gap: calc(var(--shy-responsive-unit) * 6);
+    column-gap: calc(var(--shy-responsive-unit) * 10);
+  }
+
+  :host(.beside) > * {
+    grid-column-start: 1;
+  }
+
+  :host(.beside) mv-truco-table {
+    grid-row-start: 1;
+    grid-row-end: 8;
+    grid-column-start: 2;
+    align-self: start;
+  }
 }

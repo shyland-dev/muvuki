@@ -51,6 +51,7 @@ const CARD = `
     border-bottom-right-radius: calc(var(--muvuki-card-width) * 0.12);
     border-bottom-left-radius: calc(var(--muvuki-card-width) * 0.12);
     background-color: #fdf8fc;
+    box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 0.7) var(--muvuki-paper-edge);
     color: var(--shy-neutral-950);
     font-size: calc(var(--muvuki-card-width) * 0.5);
     font-weight: 700;

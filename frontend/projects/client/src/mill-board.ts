@@ -117,7 +117,6 @@ const SPOTS = Array.from({ length: 24 }, (_, cell) => {
       border-left-style: none;
       background-color: transparent;
       color: inherit;
-      cursor: pointer;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

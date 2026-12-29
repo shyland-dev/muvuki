@@ -5,6 +5,8 @@ import {
   inject,
   linkedSignal,
   input,
+  effect,
+  untracked,
 } from '@angular/core';
 import { ColorPads, Countdown, I18n, Ink, RoomSocket } from '@muvuki/client';
 import { type SequenceView } from '@muvuki/shared';
@@ -30,15 +32,34 @@ export class SequencePad {
     computation: () => [],
   });
 
+  constructor() {
+    // Uma queda pode perder a sequência já completa: na volta, ela vai de novo.
+    effect(() => {
+      this.socket.connection();
+      untracked(() => {
+        const values = this.values();
+        if (values.length && values.length === this.game().length && !this.done())
+          this.socket.act({ type: 'sequence', values });
+      });
+    });
+  }
+
   protected undo(): void {
-    this.values.update((values) => values.slice(0, -1));
+    this.change(this.values().slice(0, -1));
   }
 
   /** Envia sozinho ao completar a sequência. */
   protected press(value: number): void {
     const values = [...this.values(), value];
     if (values.length > this.game().length) return;
+    if (values.length < this.game().length) return this.change(values);
     this.values.set(values);
-    if (values.length === this.game().length) this.socket.act({ type: 'sequence', values });
+    this.socket.act({ type: 'sequence', values });
+  }
+
+  /** Avisa quantas já foram, para os outros acompanharem. */
+  protected change(values: readonly number[]): void {
+    this.values.set(values);
+    this.socket.act({ type: 'choose', round: this.round(), option: values.length });
   }
 }

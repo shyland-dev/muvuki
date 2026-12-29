@@ -24,7 +24,6 @@
   border-left-style: none;
   background-color: transparent;
   color: inherit;
-  cursor: pointer;
 }
 
 .lines {
@@ -59,18 +58,17 @@
   border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
   border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
-  background-color: var(--shy-neutral-900);
+  background-color: var(--shy-color-surface);
   font-size: calc(var(--shy-responsive-unit) * 9);
   text-align: left;
-  cursor: pointer;
 }
 
 .good {
-  background-color: var(--muvuki-felt);
+  background-color: var(--muvuki-felt-soft);
 }
 
 .good strong {
-  color: var(--muvuki-ink-3);
+  color: var(--muvuki-ink-text-3);
 }
 
 .done {

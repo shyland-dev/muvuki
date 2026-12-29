@@ -1,13 +1,17 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { EffectsMode, I18n, RoomSocket, SOUND_PARTS, Sound } from '@muvuki/client';
 import { EFFECT_CHOICES } from '@muvuki/shared';
+import { ThemeToggleComponent } from '@shyland-dev/ui';
 
 /** Ajustes que valem só neste aparelho: animações, reações e, sem painel, o som. */
 @Component({
   selector: 'app-device-panel',
+  imports: [ThemeToggleComponent],
   template: `
     @let t = i18n.text();
     <p>{{ t.deviceText }}</p>
+    <strong>{{ t.theme.group }}</strong>
+    <shy-theme-toggle data-testid="theme" [labels]="t.theme" />
     <strong id="device-effects">{{ t.effects }}</strong>
     <div class="effect-choices" role="group" aria-labelledby="device-effects">
       @for (choice of effectChoices; track choice) {

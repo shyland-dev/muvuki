@@ -12,7 +12,7 @@ import { SEATS } from './seat-styles';
   imports: [Die, PlayerChip],
   template: `
     @let t = i18n.text();
-    <ol class="seats">
+    <ol class="seats" [class.tall]="socket.hasLongName(game().seats)">
       @for (seat of game().seats; track seat.playerId) {
         <li
           [class.won]="game().phase === 'reveal' && seat.total === best() && isOver()"
@@ -38,6 +38,10 @@ import { SEATS } from './seat-styles';
   `,
   styles: `
     ${SEATS}
+
+    .seats {
+      --muvuki-seat-line: 3;
+    }
 
     .side {
       font-size: calc(var(--shy-responsive-unit) * 11);

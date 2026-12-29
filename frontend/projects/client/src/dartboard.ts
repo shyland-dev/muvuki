@@ -74,7 +74,10 @@ export interface BoardDart {
           </g>
         </g>
       }
-      @if (aim(); as aim) {
+    </svg>
+    <!-- Em um desenho só dela: o alvo inteiro não é refeito a cada quadro. -->
+    @if (aim(); as aim) {
+      <svg class="aim" viewBox="-122 -122 244 244" aria-hidden="true">
         <path
           [attr.d]="'M' + aim.x + ' -120V120'"
           stroke="var(--muvuki-accent-400)"
@@ -96,19 +99,28 @@ export interface BoardDart {
             stroke-width="3"
           />
         }
-      }
-    </svg>
+      </svg>
+    }
   `,
   styles: `
     :host {
       display: block;
+      position: relative;
       width: 100%;
+      user-select: none;
+      -webkit-user-select: none;
     }
     svg {
       display: block;
       width: 100%;
       overflow-x: visible;
       overflow-y: visible;
+    }
+    .aim {
+      position: absolute;
+      top: 0;
+      left: 0;
+      will-change: transform;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

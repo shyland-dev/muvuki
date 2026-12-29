@@ -5,6 +5,8 @@ import {
   computed,
   inject,
   input,
+  effect,
+  untracked,
 } from '@angular/core';
 import {
   Countdown,
@@ -18,6 +20,7 @@ import {
   wrongQueens,
   wrongSudoku,
   wrongSuns,
+  isTyping,
 } from '@muvuki/client';
 import {
   FLASK_LEVELS,
@@ -35,6 +38,7 @@ const SEND_MS = 200;
   imports: [Countdown, PlayerChip, PuzzleBoard],
   templateUrl: './puzzle-pad.html',
   styleUrl: './puzzle-pad.scss',
+  host: { '(window:keydown)': 'type($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PuzzlePad {
@@ -94,6 +98,32 @@ export class PuzzlePad {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+    // O que foi feito durante uma queda vai na volta.
+    effect(() => {
+      this.socket.connection();
+      untracked(() => {
+        if (this.past().length && this.isPlaying()) this.place(this.cells());
+      });
+    });
+  }
+
+  /** O Sudoku também se joga pelo teclado. */
+  protected type(event: KeyboardEvent): void {
+    const { id, size } = this.game();
+    if (id !== 'sudoku' || !this.isPlaying() || isTyping(event)) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const { key } = event;
+    const step = { ArrowUp: -size, ArrowDown: size, ArrowLeft: -1, ArrowRight: 1 }[key];
+    if (step) {
+      event.preventDefault();
+      const from = this.selected();
+      const next = (from ?? 0) + (from === null ? 0 : step);
+      const isSide = Math.abs(step) === 1 && from !== null;
+      if (next < 0 || next >= size * size) return;
+      if (isSide && Math.floor(next / size) !== Math.floor(from / size)) return;
+      this.selected.set(next);
+    } else if (['0', 'Backspace', 'Delete'].includes(key)) this.write(0);
+    else if (/^[1-6]$/.test(key)) this.write(Number(key));
   }
 
   protected tap(cell: number): void {

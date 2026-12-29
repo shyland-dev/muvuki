@@ -21,7 +21,7 @@
       <button type="button" class="option" [disabled]="!values().length" (click)="undo()">
         {{ t.undo }}
       </button>
-      <button type="button" class="option" (click)="values.set([])">{{ t.startOver }}</button>
+      <button type="button" class="option" (click)="change([])">{{ t.startOver }}</button>
     }
   }
   @case ('reveal') {

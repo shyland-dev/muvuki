@@ -56,6 +56,7 @@
       <shy-form-field [label]="t.yourQuip" [hint]="task.kind === 'write' ? t.telephoneIdea : ''">
         <input
           shyInput
+          mvFocus
           name="line"
           autocomplete="off"
           [maxlength]="maxLength"

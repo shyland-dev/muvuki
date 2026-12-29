@@ -150,7 +150,6 @@ export const isUltimate = (board: PairBoard): board is UltimateBoard => 'owners'
       border-bottom-style: none;
       border-left-style: none;
       background-color: transparent;
-      cursor: pointer;
       touch-action: manipulation;
     }
 

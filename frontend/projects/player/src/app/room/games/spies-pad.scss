@@ -25,7 +25,7 @@
   border-top-right-radius: calc(var(--shy-responsive-unit) * 4);
   border-bottom-right-radius: calc(var(--shy-responsive-unit) * 4);
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 4);
-  background-color: var(--shy-neutral-700);
+  background-color: var(--shy-color-neutral-soft);
   color: inherit;
   font-size: calc(var(--shy-responsive-unit) * 9);
   font-weight: 600;
@@ -57,7 +57,7 @@
   outline-style: solid;
   outline-color: var(--muvuki-accent-400);
 }
-@media (min-aspect-ratio: 18/10) {
+@media (min-aspect-ratio: 4/3) {
   .words {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

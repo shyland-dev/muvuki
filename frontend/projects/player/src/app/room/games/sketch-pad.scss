@@ -11,6 +11,7 @@
   margin-right: auto;
   margin-left: auto;
   aspect-ratio: 10 / 7;
+  cursor: crosshair;
   touch-action: none;
   user-select: none;
 }
@@ -64,5 +65,38 @@
     padding-right: calc(var(--shy-responsive-unit) * 2);
     padding-left: calc(var(--shy-responsive-unit) * 2);
     text-align: center;
+  }
+}
+
+@media (min-aspect-ratio: 4/3) {
+  /* Deitado, as cores e as ferramentas ficam ao lado, e o papel usa a altura que sobra do texto. */
+  :host {
+    display: grid;
+    grid-template-columns: auto minmax(calc(var(--shy-responsive-unit) * 60), auto);
+    grid-template-rows: auto 1fr;
+    row-gap: calc(var(--shy-responsive-unit) * 5);
+    column-gap: calc(var(--shy-responsive-unit) * 8);
+    justify-content: center;
+  }
+
+  .paper {
+    grid-row-start: 1;
+    grid-row-end: 3;
+    width: max(
+      calc((var(--shy-dynamic-height-unit) * 100 - var(--shy-responsive-unit) * 170) * 10 / 7),
+      calc(var(--shy-responsive-unit) * 140)
+    );
+    max-width: none;
+  }
+
+  .colors {
+    grid-template-columns: repeat(4, auto);
+    justify-content: center;
+  }
+
+  .tools {
+    grid-template-columns: 1fr;
+    align-content: start;
+    row-gap: calc(var(--shy-responsive-unit) * 4);
   }
 }

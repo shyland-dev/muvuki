@@ -36,7 +36,7 @@
     <h2 class="headline">{{ t.chooseColor }}</h2>
     <div class="colors">
       @for (ink of i18n.inks(); track $index; let index = $index) {
-        <button type="button" class="option" (click)="playWild(index)">
+        <button type="button" class="option" (click)="$event.detail < 2 && playWild(index)">
           <mv-ink [ink]="index" /> {{ ink }}
         </button>
       }

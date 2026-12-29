@@ -86,7 +86,6 @@ import { I18n } from './i18n/i18n';
       border-bottom-style: none;
       border-left-style: none;
       background-color: transparent;
-      cursor: pointer;
     }
     button:not(:disabled):active {
       background-color: rgba(255, 255, 255, 0.18);

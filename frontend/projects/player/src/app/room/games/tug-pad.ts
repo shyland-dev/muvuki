@@ -14,7 +14,9 @@ import { QuickChallengePad } from './quick-challenge';
     </p>
     <p class="lead">
       {{ t.tugYours }}
-      <strong [style.color]="'var(--muvuki-team-' + team() + ')'">{{ t.teams[team()] }}</strong>
+      <strong [style.color]="'var(--muvuki-team-text-' + team() + ')'">{{
+        t.teams[team()]
+      }}</strong>
     </p>
     <mv-rope [value]="game().rope" />
     @if (game().phase === 'pulling') {

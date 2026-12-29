@@ -5,15 +5,20 @@ import {
   inject,
   input,
   linkedSignal,
+  DestroyRef,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Countdown, I18n, PlayerChip, RoomSocket, TuneScale } from '@muvuki/client';
+import { Countdown, I18n, PlayerChip, RoomSocket, TuneScale, AutoFocus } from '@muvuki/client';
 import { LIMITS, type TuneView } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
+
+const SEND_MS = 200;
+const MIDDLE = 50;
 
 @Component({
   selector: 'app-tune-pad',
   imports: [
+    AutoFocus,
     ButtonComponent,
     Countdown,
     FormFieldComponent,
@@ -45,19 +50,33 @@ export class TunePad {
     computation: () => null,
   });
 
+  private timer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+  }
+
   protected sendClue(): void {
     const text = this.clue().trim();
     if (text) this.socket.act({ type: 'clue', text });
   }
 
-  /** Ao soltar: o painel mostra a marca enquanto o grupo conversa. */
+  /** O painel mostra a marca enquanto o grupo conversa. Uma seta presa muda muitas vezes: vale a última. */
   protected mark(event: Event): void {
-    const value = Number((event.target as HTMLInputElement).value);
-    this.value.set(value);
-    this.socket.act({ type: 'guess', value });
+    this.value.set(Number((event.target as HTMLInputElement).value));
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.sendMark(), SEND_MS);
   }
 
+  /** O meio também é uma resposta, mesmo sem mexer na marca. */
   protected confirm(): void {
+    this.sendMark();
     this.socket.act({ type: 'seen' });
+  }
+
+  private sendMark(): void {
+    clearTimeout(this.timer);
+    if (this.game().phase === 'guessing')
+      this.socket.act({ type: 'guess', value: this.value() ?? MIDDLE });
   }
 }

@@ -693,6 +693,11 @@ test('sequence: hidden while repeating, and a mistake eliminates', () => {
   const values = gameOf(ana, 'sequence').sequence!;
   mock.timers.tick(10_000);
   assert.equal(gameOf(ana, 'sequence').sequence, null);
+  // O avanço diz só quantas, e um número de outra rodada não conta.
+  act(ana, { type: 'choose', round: 1, option: 2 });
+  act(bia, { type: 'choose', round: 2, option: 1 });
+  assert.deepEqual(gameOf(screen, 'sequence').counts, [2, 0]);
+  assert.deepEqual(gameOf(bia, 'sequence').done, []);
   act(bia, { type: 'sequence', values: [] });
   act(ana, { type: 'sequence', values });
   assert.deepEqual(gameOf(screen, 'sequence').alive, [ana.room.you]);
@@ -2089,6 +2094,20 @@ test('conquest: a right answer takes a touching cell, and the screen has no ques
   assert.notEqual(view(screen).cells[targets[0]!], null);
   assert.equal(view(screen).totals[0] + view(screen).totals[1], 11);
   assert.ok(view(ana).challenge);
+});
+
+test('a game that breaks ends only its own match', (context) => {
+  const players = ['Ana', 'Bia'].map(join);
+  play('bowling', players);
+  assert.equal(screen.room.phase, 'playing');
+  const log = context.mock.method(console, 'error', () => {});
+  context.mock.method(BowlingGame.prototype, 'advance', () => {
+    throw new Error('broken');
+  });
+  mock.timers.tick(120_000);
+  assert.equal(log.mock.callCount(), 1);
+  assert.ok(!screen.room.game);
+  assert.equal(screen.room.players.length, 2);
 });
 
 test('duel: same questions for both, secret bets, and the winner stays', (context) => {
@@ -3969,6 +3988,7 @@ test('bingo: only drawn numbers can be marked, and only a full line wins', () =>
   }
   game.act('p0', { type: 'choose', round: 1, option: 25 }, 0);
   assert.equal(view().winners[0]!.playerId, 'p0');
+  assert.deepEqual(view(null).seats[0]!.marks, view().yourMarks);
   assert.equal(view().seats[0]!.place, 0);
   playOut(game, context.players, () => {});
   assert.equal(game.scores()[0]!.points, 100);

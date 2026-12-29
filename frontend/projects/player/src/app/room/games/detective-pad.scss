@@ -69,13 +69,13 @@
   border-top-right-radius: calc(var(--shy-responsive-unit) * 4);
   border-bottom-right-radius: calc(var(--shy-responsive-unit) * 4);
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 4);
-  background-color: var(--shy-neutral-700);
+  background-color: var(--shy-color-neutral-soft);
   color: inherit;
   font-size: calc(var(--shy-responsive-unit) * 8);
   font-weight: 600;
 }
 .column .known {
-  background-color: var(--shy-neutral-900);
+  background-color: var(--shy-color-surface);
   opacity: 0.6;
   text-decoration-line: line-through;
 }
@@ -88,9 +88,30 @@
   background-color: var(--muvuki-accent-400);
   color: var(--muvuki-on-player);
 }
-@media (min-aspect-ratio: 18/10) {
+@media (min-aspect-ratio: 4/3) {
   .rooms {
     grid-template-columns: repeat(6, 1fr);
+    .option {
+      padding-top: calc(var(--shy-responsive-unit) * 4);
+      padding-bottom: calc(var(--shy-responsive-unit) * 4);
+    }
+  }
+  /* A descoberta cabe em uma linha, e as anotações aparecem sem rolar. */
+  .find {
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-content: center;
+    column-gap: calc(var(--shy-responsive-unit) * 6);
+    padding-top: calc(var(--shy-responsive-unit) * 2);
+    padding-bottom: calc(var(--shy-responsive-unit) * 2);
+
+    strong {
+      font-size: calc(var(--shy-responsive-unit) * 12);
+    }
+  }
+  .column button {
+    padding-top: calc(var(--shy-responsive-unit) * 3);
+    padding-bottom: calc(var(--shy-responsive-unit) * 3);
   }
 }
 .visitors {

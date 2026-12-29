@@ -96,7 +96,6 @@ const SPOTS = PEG_CELLS.map((cell) => ({
       border-left-style: none;
       background-color: transparent;
       color: inherit;
-      cursor: pointer;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

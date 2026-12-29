@@ -19,7 +19,7 @@
     }
   </div>
   @if (seat.state === 'rolling' && game().phase === 'playing') {
-    <button shyButton type="button" size="lg" block (click)="choose(1)">
+    <button shyButton type="button" size="lg" block (click)="$event.detail < 2 && choose(1)">
       {{ t.greedRoll(left()) }}
     </button>
     <button shyButton type="button" size="lg" variant="outline" block (click)="choose(0)">

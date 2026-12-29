@@ -38,7 +38,7 @@ mv-pegs-board {
   align-items: center;
 }
 
-@media (min-aspect-ratio: 18/10) {
+@media (min-aspect-ratio: 4/3) {
   /* Deitado, o tabuleiro fica ao lado do texto e dos botões, inteiro na altura da tela. */
   :host {
     display: grid;
@@ -52,7 +52,7 @@ mv-pegs-board {
     grid-row-start: 1;
     grid-row-end: 7;
     grid-column-start: 2;
-    width: calc(var(--shy-dynamic-height-unit) * 80);
+    width: var(--muvuki-side-board);
     max-width: none;
   }
 }

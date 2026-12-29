@@ -2,7 +2,7 @@
 // CHECK_LANGUAGE=pt|en|es escolhe o idioma. SCREENSHOTS=<pasta> grava as telas. LANDSCAPE=1 deita o aparelho.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -11,6 +11,7 @@ import { es } from '../projects/client/src/i18n/es.ts';
 import { pt } from '../projects/client/src/i18n/pt.ts';
 import { currentChromium, openBrowser, waitForOutput } from './browser.mjs';
 import { fillRanking } from './fill-ranking.mjs';
+import { auditReport, auditScreen } from './screen-audit.mjs';
 
 const language = process.env.CHECK_LANGUAGE ?? 'pt';
 const t = { pt, en, es }[language];
@@ -27,6 +28,8 @@ const SIZES = [
 ];
 const PASSWORD = 'bolo de milho';
 const shots = process.env.SCREENSHOTS;
+/** `THEME=light` confere o tema claro, e `AUDIT=<arquivo>` guarda o que a auditoria achou em cada tela. */
+const { THEME: theme = 'dark', AUDIT: report } = process.env;
 if (shots) await mkdir(shots, { recursive: true });
 const { binary, env } = currentChromium();
 const problems = [];
@@ -37,6 +40,7 @@ async function openDevice(name, isScreen = false) {
   if (!isScreen) await page.send('Emulation.setDeviceMetricsOverride', DEVICE);
   await page.send('Page.addScriptToEvaluateOnNewDocument', {
     source: `localStorage.setItem('muvuki.language', '${language}');
+    localStorage.setItem('shy-theme', '${theme}');
     window.WebSocket = class extends WebSocket {
       constructor(...args) {
         super(...args);
@@ -72,6 +76,7 @@ async function openDevice(name, isScreen = false) {
       await page.screenshot(join(shots, `rooms-${label}.png`));
     }
     if (isScreen) return;
+    if (report) await auditScreen(page, theme, label);
     for (const [wide, tall] of SIZES) {
       const size = { ...DEVICE, width: wide, height: tall };
       await page.send('Emulation.setDeviceMetricsOverride', size);
@@ -379,6 +384,7 @@ try {
   if (server.exitCode === null) await once(server, 'exit');
   await rm(folder, { recursive: true });
 }
+if (report) await writeFile(report, auditReport().join('\n'));
 if (problems.length) {
   console.error([...new Set(problems)].join('\n'));
   process.exit(1);

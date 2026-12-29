@@ -10,7 +10,7 @@ import { teamStandings } from './rank';
     @if (teams().length) {
       <p>
         @for (item of teams(); track item.team) {
-          <span class="team" [style.color]="'var(--muvuki-team-' + item.team + ')'">
+          <span class="team" [style.color]="'var(--muvuki-team-text-' + item.team + ')'">
             {{ i18n.text().teams[item.team] }} <strong>{{ item.score }}</strong>
           </span>
         }

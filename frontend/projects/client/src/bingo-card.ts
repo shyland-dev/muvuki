@@ -113,7 +113,6 @@ export const BINGO_COLORS = ['var(--muvuki-ink-0)', '#ff9f1c', '#2fae5f', '#3b82
       border-left-style: none;
       background-color: transparent;
       color: inherit;
-      cursor: pointer;
     }
     button:active {
       background-color: rgba(28, 18, 32, 0.15);

@@ -66,3 +66,12 @@
 .quiet {
   opacity: 0.7;
 }
+
+/* Painel em pé: dois tabuleiros por linha. */
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) {
+  .tables:not(.alone) {
+    grid-template-columns: repeat(2, calc(var(--shy-responsive-unit) * 172));
+    grid-auto-flow: row;
+    row-gap: calc(var(--shy-responsive-unit) * 16);
+  }
+}

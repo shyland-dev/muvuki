@@ -3,7 +3,7 @@
 // CHECK_LANGUAGE=pt|en|es escolhe o idioma. SCREENSHOTS=<pasta> grava uma tela por etapa. ONLY=<jogos> limita os jogos.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { GAMES, TAGS_OF } from '@muvuki/shared';
@@ -12,20 +12,26 @@ import { es } from '../projects/client/src/i18n/es.ts';
 import { pt } from '../projects/client/src/i18n/pt.ts';
 import { createBots } from './bots.mjs';
 import { currentChromium, openBrowser, waitForOutput } from './browser.mjs';
+import { auditReport, auditScreen } from './screen-audit.mjs';
 
 const language = process.env.CHECK_LANGUAGE ?? 'pt';
 const t = { pt, en, es }[language];
 const PORT = 4490 + ['pt', 'en', 'es'].indexOf(language);
 const ORIGIN = `http://localhost:${PORT}`;
-/** `LANDSCAPE=1` faz as capturas com o celular deitado. */
-const [width, height] = process.env.LANDSCAPE ? [740, 360] : [360, 740];
+/** `SCREEN=740x360` faz as capturas em outro tamanho. */
+const [width, height] = (process.env.SCREEN ?? '360x740').split('x').map(Number);
 const DEVICE = { width, height, deviceScaleFactor: 2, mobile: true };
 /** A última é a das capturas. */
 const SIZES = [
   [320, 568],
   [740, 360],
   [820, 1180],
+  [1180, 820],
   [1366, 768],
+  [1366, 650],
+  [1920, 950],
+  [2560, 1080],
+  [3440, 1277],
   [DEVICE.width, DEVICE.height],
 ];
 const ROOMS = 6;
@@ -35,6 +41,8 @@ const GAME_MS = 12_000;
 /** O álbum abre uma página por vez, e só interessa completo. */
 const ALBUM_MS = 45_000;
 const shots = process.env.SCREENSHOTS;
+/** `THEME=light` confere o tema claro, e `AUDIT=<arquivo>` guarda o que a auditoria achou em cada tela. */
+const { THEME: theme = 'dark', AUDIT: report } = process.env;
 if (shots) await mkdir(shots, { recursive: true });
 const only = process.env.ONLY?.split(',');
 const games = GAMES.filter(({ id }) => id !== 'house' && (!only || only.includes(id))).map(
@@ -44,7 +52,44 @@ const games = GAMES.filter(({ id }) => id !== 'house' && (!only || only.includes
 const { binary, env } = currentChromium();
 
 const problems = [];
+const tall = [];
 const seen = new Set();
+
+/** O que se usa para jogar e só aparece rolando a página: quanto falta e qual é. */
+function belowFold() {
+  const hidden = [
+    ...document.querySelectorAll(
+      '[class*="sheet"] > :is([class*="pad"], *) :is(button, input, canvas)',
+    ),
+  ]
+    .filter((item) => item.closest('main > *')?.localName.endsWith('-pad') && item.clientWidth)
+    .map((item) => [Math.round(item.getBoundingClientRect().bottom - innerHeight), item])
+    .filter(([below]) => below > 0);
+  const [below, item] = hidden.sort((a, b) => b[0] - a[0])[0] ?? [0];
+  return `play ${below} ${hidden.length} ${item ? item.innerText?.trim().replace(/\s+/g, '_').slice(0, 20) || item.localName : ''}`;
+}
+
+/** Botões com o texto para fora. Selos e sinais soltos (`absolute`) passam da borda de propósito. */
+function cutButtons() {
+  const isLoose = (item, button) =>
+    item !== button &&
+    (getComputedStyle(item).position === 'absolute' || isLoose(item.parentElement, button));
+  return [...document.querySelectorAll('button')]
+    .filter((button) => {
+      const box = button.getBoundingClientRect();
+      const texts = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+      while (box.width && texts.nextNode()) {
+        const { currentNode: text } = texts;
+        if (!text.data.trim() || isLoose(text.parentElement, button)) continue;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const { left, right } = range.getBoundingClientRect();
+        if (left < box.left - 1 || right > box.right + 1) return true;
+      }
+      return false;
+    })
+    .map((button) => button.innerText.trim());
+}
 
 /** Um painel entra com o código, e o aparelho volta a ser só o controle. */
 async function showOnPanel(code, page) {
@@ -123,6 +168,7 @@ async function playRoom(index) {
     await page.send('Page.addScriptToEvaluateOnNewDocument', {
       // Só a primeira sala toca música: gerar a das seis ao mesmo tempo atrasa a conferência no CI.
       source: `localStorage.setItem('muvuki.language', '${language}');
+      localStorage.setItem('shy-theme', '${theme}');
       if (${index > 0}) localStorage.setItem('muvuki.sound', 'false');
       window.WebSocket = class extends WebSocket {
         constructor(...args) {
@@ -147,12 +193,25 @@ async function playRoom(index) {
       );
       problems.push(...broken.map((src) => `image not loaded on ${name}: ${src}`));
       if (shots) await page.screenshot(join(shots, `${name}.png`));
+      if (report) await auditScreen(page, theme, name);
       for (const [width, height] of SIZES) {
         await page.send('Emulation.setDeviceMetricsOverride', { ...DEVICE, width, height });
         await page.waitFor(`screen.width === ${width}`);
         await sleep(60);
         const extra = await page.evaluate(`document.documentElement.scrollWidth - ${width}`);
         if (extra > 1) problems.push(`${width}x${height} overflows on ${name}: ${extra}px`);
+        const cut = await page.evaluate(`(${cutButtons})()`);
+        if (cut.length)
+          problems.push(`${width}x${height} cuts a button on ${name}: ${cut.join(', ')}`);
+        if (process.env.HEIGHTS)
+          tall.push(
+            [
+              await page.evaluate('document.documentElement.scrollHeight - innerHeight'),
+              `${width}x${height}`,
+              name,
+              await page.evaluate(`(${belowFold})()`),
+            ].join(' '),
+          );
       }
     };
 
@@ -350,6 +409,8 @@ try {
   server.kill();
   if (server.exitCode === null) await once(server, 'exit');
 }
+if (report) await writeFile(report, auditReport().join('\n'));
+if (process.env.HEIGHTS) await writeFile(process.env.HEIGHTS, tall.join('\n'));
 if (problems.length) {
   console.error([...new Set(problems)].join('\n'));
   process.exit(1);
