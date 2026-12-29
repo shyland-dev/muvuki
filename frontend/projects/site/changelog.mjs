@@ -48,9 +48,9 @@ export const CHANGELOG = [
         'Más fácil de leer y de tocar: los botones pequeños crecieron, y los nombres y palabras apagados se ven mejor en varios juegos.',
       ],
       [
-        'Uma arte só em todos os jogos: casas, molduras, peças e cores seguem o mesmo padrão, com bordas retas e regulares nos tabuleiros.',
-        'One art style in every game: tiles, frames, pieces and colors follow the same standard, with straight, even borders on the boards.',
-        'Un solo estilo en todos los juegos: casillas, marcos, piezas y colores siguen el mismo patrón, con bordes rectos y regulares en los tableros.',
+        'Uma arte só em todos os jogos: casas do mesmo tamanho, com o mesmo canto, a mesma moldura e as mesmas cores.',
+        'One art style in every game: even squares, with the same corners, the same frame and the same colors.',
+        'Un solo estilo en todos los juegos: casillas del mismo tamaño, con la misma esquina, el mismo marco y los mismos colores.',
       ],
       [
         'Toque duplo sem querer não custa mais nada: não compra duas cartas, não gasta duas tentativas nem pula o guia do jogo.',

@@ -277,7 +277,7 @@
           @if (room.lightReason) {
             <app-light-notice [room]="room" />
           }
-          <details>
+          <details data-testid="room-controls">
             <summary>{{ t.roomControls }}</summary>
             <div class="stack">
               @for (key of room.hasScreen ? audioOptions : []; track key) {

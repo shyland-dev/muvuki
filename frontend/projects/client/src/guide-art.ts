@@ -738,7 +738,7 @@ function widthOf(art: Art | string): number {
   if ('cards' in art) return row(art.cards.length, 24);
   if ('inks' in art) return row(art.inks.length, 20);
   if ('marks' in art) return row(art.marks.length, 'race' in art ? 28 : 18);
-  if ('shirt' in art) return 80;
+  if ('shirt' in art) return 56;
   if ('tales' in art) return row(art.tales.length, 30);
   if ('faces' in art) return row(art.faces.length, 30);
   if ('symbols' in art) return row(art.symbols.length, 32);
@@ -1142,7 +1142,7 @@ const ROOM = 108;
     }
 
     mv-shirt {
-      --muvuki-shirt: calc(var(--muvuki-piece) * 80);
+      --muvuki-shirt: calc(var(--muvuki-piece) * 56);
     }
 
     .tale {

@@ -416,7 +416,13 @@ try {
       await stage('lobby');
     }
   }
+  /** Os controles do dono ficam recolhidos durante o jogo. */
+  const openControls = () =>
+    device.waitFor(
+      `(() => { const controls = document.querySelector('[data-testid="room-controls"]'); if (controls) controls.open = true; return !!controls; })()`,
+    );
   const endGame = async () => {
+    await openControls();
     // A confirmação some quando a etapa muda: nesse caso, começa de novo.
     await device.waitFor(
       `(() => { const sure = ${button(t.endGameConfirm)}; (sure ?? ${button(t.endGame)})?.click(); return !!sure; })()`,
@@ -671,6 +677,7 @@ try {
     await panel.waitFor(
       `document.body.innerText.includes(${JSON.stringify(t.tournamentProgress(1, 7))})`,
     );
+    await openControls();
     await tap(t.endTournament);
     await stage('lobby');
 
@@ -2737,6 +2744,15 @@ try {
     // Vinte e Um: com 21 de saída não há botão e a rodada vira sozinha, por isso o clique se repete
     await play('blackjack');
     await stage('blackjack-playing');
+    // Um toque duplo compra uma carta só. Quem recebe 21 de saída não tem o que comprar.
+    const handSize = `(({ game, you }) => game.hands.find(({ playerId }) => playerId === you).cards.length)(JSON.parse(window.lastState).room)`;
+    if (await device.evaluate(`!!${button(t.hit)}`)) {
+      await device.evaluate(
+        `${button(t.hit)}.click(); setTimeout(() => ${button(t.hit)}?.click(), 150)`,
+      );
+      await sleep(600);
+      assert((await device.evaluate(handSize)) === 3, 'a double tap must draw only one card');
+    }
     await device.evaluate(`window.autoplay = setInterval(() => ${button(t.stand)}?.click(), 150)`);
     await stage('blackjack-reveal');
     await device.evaluate('clearInterval(window.autoplay)');
