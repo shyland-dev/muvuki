@@ -248,6 +248,10 @@
   span {
     white-space: nowrap;
   }
+
+  mv-player + span {
+    margin-left: calc(var(--shy-responsive-unit) * 3);
+  }
 }
 
 .hint {

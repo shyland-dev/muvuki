@@ -28,7 +28,7 @@ export const CHANGELOG = [
         'Vistas previas en vivo más fluidas: las piezas del juego de deslizar se mueven con suavidad, y las casillas de las miniaturas se encienden poco a poco.',
       ],
       [
-        'Quando há versão nova, a tela mostra em quanto tempo ela entra, e no lobby dá para apertar “Atualizar agora”. Ninguém perde sala, lugar nem pontos.',
+        'Quando há versão nova, a tela mostra em quanto tempo ela entra, e no salão dá para apertar “Atualizar agora”. Ninguém perde sala, lugar nem pontos.',
         'When there is a new version, the screen shows how long until it arrives, and in the lobby you can press “Update now”. Nobody loses their room, seat or points.',
         'Cuando hay una versión nueva, la pantalla muestra cuánto falta para que llegue, y en la sala de espera se puede presionar “Actualizar ahora”. Nadie pierde la sala, el lugar ni los puntos.',
       ],

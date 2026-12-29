@@ -10,7 +10,7 @@ _28/12/2026_
 - Botão novo no topo do aparelho: cada pessoa escolhe as animações, as reações e, sem painel, a música e os efeitos do próprio aparelho.
 - O fundo do painel ficou mais leve e ganhou um ajuste só dele: dá para deixá-lo parado e manter as outras animações.
 - Prévias ao vivo mais fluidas: as peças do Deslize escorregam, e as casas das miniaturas acendem aos poucos.
-- Quando há versão nova, a tela mostra em quanto tempo ela entra, e no lobby dá para apertar “Atualizar agora”. Ninguém perde sala, lugar nem pontos.
+- Quando há versão nova, a tela mostra em quanto tempo ela entra, e no salão dá para apertar “Atualizar agora”. Ninguém perde sala, lugar nem pontos.
 - Uma página aberta há muito tempo avisa que ficou antiga e oferece o botão para atualizar.
 - Os cartões do painel voltam a ter o ícone do jogo ao fundo e o destaque no mais votado, e mostram quantas pessoas o jogo pede mesmo quando já há votos.
 - Mais fácil de ler e de tocar: botões pequenos cresceram, e nomes e palavras apagados ficaram mais visíveis em vários jogos.

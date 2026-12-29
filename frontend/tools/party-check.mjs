@@ -334,14 +334,11 @@ try {
   for (const { id } of CHOICES.filter((_, index) => index % 4 === 0)) {
     await panel.waitFor(`document.body.innerText.includes(${JSON.stringify(t.games[id].name)})`);
     await stage('lobby');
-    // O ícone grande fica atrás do texto, e o cartão mais votado ganha outra cor na borda.
     assert(
-      await panel.evaluate(`(() => {
-        const of = (selector) => getComputedStyle(document.querySelector(selector));
-        return of('.games .backdrop').position === 'absolute' && of('.games .selected').borderTopColor !== of('.players').borderTopColor
-          && of('.games .selected').borderTopColor === of('.games .game-votes').color;
-      })()`),
-      'the cards of the lobby lost their styles',
+      await panel.evaluate(
+        `getComputedStyle(document.querySelector('.games .backdrop')).position === 'absolute'`,
+      ),
+      'the big icon must stay behind the text of the card',
     );
   }
   const code = await panel.evaluate(`${text('code')}.trim()`);
@@ -601,6 +598,12 @@ try {
       // Passa uma troca de página do mostruário.
       await sleep(5_200);
       assert(await panel.evaluate(shown), 'the voted games must stay on the panel');
+      assert(
+        await panel.evaluate(
+          `getComputedStyle(document.querySelector('.games .selected')).borderTopColor === getComputedStyle(document.querySelector('.game-votes')).color`,
+        ),
+        'the leading game must stand out on the panel',
+      );
     };
     await pinned(['quiz', 'rather']);
     await pinned(
