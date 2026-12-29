@@ -96,6 +96,9 @@ try {
   }
   await panel.waitFor(`document.querySelectorAll('.players li').length === ${count}`);
   await check('lobby');
+  // O salão aberto por minutos chega à última página do mostruário, com a barra no fim.
+  await panel.evaluate(`document.querySelector('.pages span').style.marginLeft = '99%'`);
+  await check('lobby-last-page');
 
   // A música começa, e daqui em diante o silêncio é cronometrado.
   await panel.waitFor(`!!document.documentElement.dataset.music`);

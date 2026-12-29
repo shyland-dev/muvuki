@@ -143,8 +143,7 @@
   line-height: 1;
 }
 
-/* Com todos os votados na tela, não há páginas. */
-.compact + .pages {
+.pages {
   width: 30%;
   height: calc(var(--shy-responsive-unit) * 2);
   margin-right: auto;
@@ -163,6 +162,11 @@
     height: 100%;
     background-color: var(--muvuki-accent-400);
   }
+}
+
+/* Com todos os votados na tela, não há páginas. */
+.compact + .pages {
+  display: none;
 }
 
 @keyframes appear {
