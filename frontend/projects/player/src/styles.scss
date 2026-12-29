@@ -3,10 +3,15 @@
    Com 9.2 o campo passa de 16 px até no menor iPhone (320 de largura). */
 :root {
   --shy-input-font-size: calc(var(--shy-responsive-unit) * 9.2);
+  /* Em um aparelho pequeno, os espaços encolhem, e a jogada sobe. */
+  --muvuki-sheet-gap: min(
+    calc(var(--shy-responsive-unit) * 10),
+    calc(var(--shy-dynamic-height-unit) * 2.4 - var(--shy-responsive-unit) * 1)
+  );
 }
 
 /* Deitado, a unidade segue a altura visível, que é bem menor. */
-@media (min-aspect-ratio: 18/10) {
+@media (min-aspect-ratio: 4/3) {
   :root {
     --shy-input-font-size: calc(var(--shy-responsive-unit) * 10.5);
   }
@@ -18,12 +23,33 @@
 }
 
 /* Celular deitado: falta altura e sobra largura. As respostas precisam aparecer sem rolar a página. */
-@media (min-aspect-ratio: 18/10) {
+@media (min-aspect-ratio: 4/3) {
   :root {
     --muvuki-sheet-width: calc(var(--shy-responsive-unit) * 400);
-    --muvuki-sheet-gap: calc(var(--shy-responsive-unit) * 6);
+    /* Quanto mais baixa a tela, menores os espaços: no celular deitado, cada linha conta. */
+    --muvuki-sheet-gap: min(
+      calc(var(--shy-responsive-unit) * 6),
+      calc(var(--shy-dynamic-height-unit) * 3 - var(--shy-responsive-unit) * 2)
+    );
+    --muvuki-sheet-edge: min(
+      calc(var(--shy-responsive-unit) * 10),
+      calc(var(--shy-dynamic-height-unit) * 6 - var(--shy-responsive-unit) * 7)
+    );
+    --muvuki-sheet-turn: min(
+      calc(var(--shy-responsive-unit) * 22),
+      calc(var(--shy-dynamic-height-unit) * 9 - var(--shy-responsive-unit) * 3.5)
+    );
     --muvuki-option-columns: 1fr 1fr;
     --muvuki-pad-columns: auto auto auto auto;
+    /* O lado do tabuleiro que fica à direita do texto. Em um monitor, sobra lugar embaixo para as reações, os
+       tempos e os controles. Em um celular, ele ocupa a altura quase toda, abaixo da faixa. */
+    --muvuki-side-board: max(
+      calc(var(--shy-dynamic-height-unit) * 100 - var(--shy-responsive-unit) * 134),
+      min(
+        calc(var(--shy-dynamic-height-unit) * 100 - var(--shy-responsive-unit) * 46),
+        calc(var(--shy-responsive-unit) * 150)
+      )
+    );
   }
 
   .guide {
@@ -77,12 +103,12 @@ body {
 /* A faixa do topo já afasta a página do entalhe da tela. */
 app-top-bar:not(.away) ~ * {
   --muvuki-bar-height: calc(var(--shy-responsive-unit) * 22 + var(--shy-safe-area-top));
-  --muvuki-sheet-top: calc(var(--shy-responsive-unit) * 10);
+  --muvuki-sheet-top: var(--muvuki-sheet-edge, calc(var(--shy-responsive-unit) * 10));
 }
 
 /* Com alguém na vez, a página começa abaixo da etiqueta. A de enviado cabe na margem: nada se mexe sob o dedo. */
 mv-turn-frame:not(:empty):not(.done) ~ * {
-  --muvuki-sheet-top: calc(var(--shy-responsive-unit) * 22);
+  --muvuki-sheet-top: var(--muvuki-sheet-turn, calc(var(--shy-responsive-unit) * 22));
 }
 
 /* A etiqueta de quem está na vez fica logo abaixo da faixa. */
@@ -93,6 +119,74 @@ mv-turn-frame {
 /* Listas em grade: em tablets e computadores, usam a largura da tela. */
 .sheet.wide {
   max-width: calc(var(--shy-responsive-unit) * 560);
+}
+
+/* Com o tabuleiro ao lado, o texto e os botões precisam da sua própria largura. */
+@media (min-aspect-ratio: 4/3) {
+  .sheet:has(> app-pegs-pad, > app-bowling-pad, > app-pairs-pad, > app-ludo-pad),
+  .sheet:has(> app-darts-pad, > app-dots-pad, > app-mines-pad) {
+    max-width: calc(var(--shy-responsive-unit) * 560);
+  }
+
+  .sheet > app-darts-pad,
+  .sheet > app-dots-pad,
+  .sheet > app-mines-pad {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: repeat(5, auto) 1fr;
+    row-gap: calc(var(--shy-responsive-unit) * 6);
+    column-gap: calc(var(--shy-responsive-unit) * 10);
+  }
+
+  .sheet > app-darts-pad > mv-dartboard,
+  .sheet > app-dots-pad > mv-dots-board,
+  .sheet > app-mines-pad > mv-mines-board {
+    grid-row-start: 1;
+    grid-row-end: 7;
+    grid-column-start: 2;
+    width: var(--muvuki-side-board);
+    max-width: none;
+  }
+}
+
+/* Telas deitadas: o que está em `.aside` fica ao lado do texto e dos botões, e a jogada aparece sem rolar. */
+@media (min-aspect-ratio: 4/3) {
+  .sheet:has(> app-golf-pad > .aside, > app-draw-pad > .aside, > app-telephone-pad > .aside),
+  .sheet:has(> app-tales-pad > .aside, > * > app-sketch-pad) {
+    max-width: calc(var(--shy-responsive-unit) * 560);
+  }
+
+  .sheet > :has(> .aside) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--muvuki-aside, minmax(0, 1fr));
+    grid-template-rows: repeat(7, auto) 1fr;
+    align-content: start;
+    row-gap: var(--muvuki-sheet-gap);
+    column-gap: calc(var(--shy-responsive-unit) * 10);
+  }
+
+  .sheet > :has(> .aside) > * {
+    grid-column-start: 1;
+  }
+
+  .sheet > :has(> .aside) > .aside {
+    grid-row-start: 1;
+    grid-row-end: 9;
+    grid-column-start: 2;
+    align-self: start;
+  }
+
+  /* A mesa dos outros jogadores ocupa a largura toda, abaixo da jogada. */
+  .sheet > :has(> .aside) > .below {
+    grid-row-start: 9;
+    grid-column-end: 3;
+  }
+}
+
+.flow {
+  display: grid;
+  align-content: start;
+  row-gap: var(--muvuki-sheet-gap, calc(var(--shy-responsive-unit) * 10));
 }
 
 .headline {
@@ -108,7 +202,7 @@ mv-turn-frame {
 }
 
 .secret {
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
   font-size: calc(var(--shy-responsive-unit) * 20);
   font-weight: 700;
   text-align: center;
@@ -129,6 +223,34 @@ mv-turn-frame {
   column-gap: calc(var(--shy-responsive-unit) * 5);
 }
 
+/* Com muitas respostas, três ou quatro colunas deixam quase todas na tela. */
+@media (min-aspect-ratio: 4/3) {
+  .choices:has(> .option:nth-child(6)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .choices:has(> .option:nth-child(7)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .choices:has(> .option:nth-child(6)) > .option {
+    padding-top: min(
+      calc(var(--shy-responsive-unit) * 6),
+      calc(var(--shy-dynamic-height-unit) * 1.6)
+    );
+    padding-right: calc(var(--shy-responsive-unit) * 4);
+    padding-bottom: min(
+      calc(var(--shy-responsive-unit) * 6),
+      calc(var(--shy-dynamic-height-unit) * 1.6)
+    );
+    padding-left: calc(var(--shy-responsive-unit) * 4);
+  }
+}
+
+.choices > button[shybutton] {
+  align-self: end;
+}
+
 /* Tabuleiro e controles: um sobre o outro em pé, lado a lado com o celular deitado. */
 .board-field {
   display: grid;
@@ -136,7 +258,7 @@ mv-turn-frame {
   row-gap: calc(var(--shy-responsive-unit) * 6);
 }
 
-@media (min-aspect-ratio: 18/10) {
+@media (min-aspect-ratio: 4/3) {
   .board-field:has(> :nth-child(2)) {
     grid-template-columns: 1fr 1fr;
     column-gap: calc(var(--shy-responsive-unit) * 10);
@@ -154,7 +276,6 @@ summary {
   padding-top: calc(var(--shy-responsive-unit) * 3);
   padding-bottom: calc(var(--shy-responsive-unit) * 5);
   font-weight: 600;
-  cursor: pointer;
 }
 
 /* Jogador, jogada e pontos. */
@@ -165,13 +286,26 @@ summary {
   column-gap: calc(var(--shy-responsive-unit) * 5);
 
   strong {
-    color: var(--muvuki-accent-400);
+    color: var(--muvuki-accent-text);
   }
 }
 
 .times {
   font-size: calc(var(--shy-responsive-unit) * 7.5);
   text-align: center;
+}
+
+/* A cor é a pergunta: o fundo escuro a mostra igual nos dois temas. */
+.inked {
+  padding-top: calc(var(--shy-responsive-unit) * 5);
+  padding-right: calc(var(--shy-responsive-unit) * 12);
+  padding-bottom: calc(var(--shy-responsive-unit) * 5);
+  padding-left: calc(var(--shy-responsive-unit) * 12);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 8);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 8);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 8);
+  background-color: var(--muvuki-outline);
 }
 
 .secret.loss {
@@ -209,9 +343,14 @@ summary {
   border-right-color: var(--shy-color-primary-text);
   border-bottom-color: var(--shy-color-primary-text);
   border-left-color: var(--shy-color-primary-text);
-  background-color: var(--shy-color-primary-soft, var(--shy-primary-950));
+  background-color: var(--shy-color-primary-soft);
   /* A sombra engrossa a borda sem empurrar o texto. */
   box-shadow: inset 0 0 0 calc(var(--shy-responsive-unit) * 1) var(--shy-color-primary-text);
+}
+
+/* Ainda não dá para usar. As respostas travadas, com `aria-pressed`, continuam legíveis. */
+.option:disabled:not([aria-pressed]):not(.right) {
+  opacity: 0.45;
 }
 
 .option.right {
@@ -220,7 +359,7 @@ summary {
   border-right-color: var(--muvuki-accent-400);
   border-bottom-color: var(--muvuki-accent-400);
   border-left-color: var(--muvuki-accent-400);
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
   font-weight: 700;
 }
 
@@ -238,8 +377,25 @@ summary {
 }
 
 button {
-  transition-property: transform;
-  transition-duration: 120ms;
+  transition-property: transform, filter, background-color;
+  transition-duration: 160ms;
+}
+
+/* No toque, o `hover` ficaria preso no último botão. Os da biblioteca já têm o seu. */
+@media (hover: hover) {
+  button:not([shybutton]):not(:disabled):hover,
+  summary:hover {
+    filter: brightness(1.15);
+  }
+
+  :root[data-theme='light'] button:not([shybutton]):not(:disabled):hover,
+  :root[data-theme='light'] summary:hover {
+    filter: brightness(0.95);
+  }
+
+  app-top-bar nav button:not(:disabled):hover {
+    background-color: var(--shy-color-primary-soft);
+  }
 }
 
 button:active:not(:disabled) {
@@ -260,6 +416,8 @@ button:active:not(:disabled) {
 :root {
   --muvuki-team-0: var(--shy-color-primary-text);
   --muvuki-team-1: var(--muvuki-accent-400);
+  --muvuki-team-text-0: var(--shy-color-primary-text);
+  --muvuki-team-text-1: var(--muvuki-accent-text);
 }
 
 /* Interruptores e escolhas dos ajustes, da sala e do aparelho. */

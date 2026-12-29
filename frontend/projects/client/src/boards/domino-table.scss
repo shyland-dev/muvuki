@@ -58,8 +58,8 @@ mv-domino {
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 8);
 }
 .turn {
-  background-color: var(--shy-neutral-700);
-  color: var(--muvuki-accent-400);
+  background-color: var(--shy-color-neutral-soft);
+  color: var(--muvuki-accent-text);
 }
 :host(.compact) {
   row-gap: calc(var(--shy-responsive-unit) * 5);

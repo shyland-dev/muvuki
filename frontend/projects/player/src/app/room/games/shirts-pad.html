@@ -50,23 +50,25 @@
   <p class="lead">{{ t.waitingOthers }}</p>
 } @else if (game().phase === 'drawing') {
   <h1 class="headline">{{ t.shirtsDraw }}</h1>
-  <app-sketch-pad [round]="game().step" [saved]="game().strokes" />
-  <button
-    shyButton
-    type="button"
-    size="lg"
-    block
-    [disabled]="!sketch()?.strokes()?.length"
-    (click)="finish()"
-  >
-    {{ t.ready }}
-  </button>
+  <app-sketch-pad [round]="game().step" [saved]="game().strokes">
+    <button
+      shyButton
+      type="button"
+      size="lg"
+      block
+      [disabled]="!sketch()?.strokes()?.length"
+      (click)="finish()"
+    >
+      {{ t.ready }}
+    </button>
+  </app-sketch-pad>
 } @else if (game().phase === 'writing') {
   <h1 class="headline">{{ t.shirtsWrite }} {{ game().phrases.length + 1 }}/{{ maxPhrases }}</h1>
   <form class="stack" (ngSubmit)="send()">
     <shy-form-field [label]="t.yourQuip" [hint]="t.shirtsWriteHint">
       <input
         shyInput
+        mvFocus
         name="line"
         autocomplete="off"
         [maxlength]="maxLength"
@@ -89,7 +91,7 @@
 } @else if (game().hand; as hand) {
   <h1 class="headline">{{ t.shirtsPair }}</h1>
   @if (preview(); as preview) {
-    <mv-shirt [shirt]="preview" />
+    <mv-shirt class="choosing aside" [shirt]="preview" />
   }
   <div class="drawings">
     @for (strokes of hand.drawings; track $index) {
@@ -104,7 +106,7 @@
       </button>
     }
   </div>
-  <div class="stack">
+  <div class="stack phrases">
     @for (text of hand.phrases; track $index) {
       <button
         type="button"

@@ -30,7 +30,7 @@ mv-bowling-lane {
   border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
   border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
-  background-color: var(--shy-neutral-900);
+  background-color: var(--shy-color-surface);
 }
 
 .rivals {
@@ -56,7 +56,7 @@ mv-bowling-lane {
   align-items: center;
 }
 
-@media (min-aspect-ratio: 18/10) {
+@media (min-aspect-ratio: 4/3) {
   /* Deitado, o tabuleiro fica ao lado do texto e dos botões, inteiro na altura da tela. */
   :host {
     display: grid;
@@ -70,7 +70,7 @@ mv-bowling-lane {
     grid-row-start: 1;
     grid-row-end: 7;
     grid-column-start: 2;
-    width: calc(var(--shy-dynamic-height-unit) * 40);
+    width: calc(var(--muvuki-side-board) * 0.5);
     max-width: none;
   }
 }

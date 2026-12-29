@@ -99,7 +99,7 @@ import { REACTIONS, REACTION_GAP_MS, type Reaction } from '@muvuki/shared';
     }
 
     [aria-pressed='true'] svg {
-      color: var(--muvuki-accent-400);
+      color: var(--muvuki-accent-text);
     }
   `,
   host: { role: 'group', '[attr.aria-label]': 'i18n.text().react' },

@@ -59,6 +59,7 @@ const REACH = 20;
               [attr.aria-label]="i18n.text().dotsLine($index + 1)"
               (click)="pick.emit($index)"
               (keydown.enter)="pick.emit($index)"
+              (keydown.space)="$event.preventDefault(); pick.emit($index)"
             />
           }
         }

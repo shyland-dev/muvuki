@@ -7,7 +7,15 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Countdown, Drawing, I18n, PlayerChip, RoomSocket, resetOn } from '@muvuki/client';
+import {
+  Countdown,
+  Drawing,
+  I18n,
+  PlayerChip,
+  RoomSocket,
+  resetOn,
+  AutoFocus,
+} from '@muvuki/client';
 import { LIMITS, type TelephoneView } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 import { SketchPad } from './sketch-pad';
@@ -15,6 +23,7 @@ import { SketchPad } from './sketch-pad';
 @Component({
   selector: 'app-telephone-pad',
   imports: [
+    AutoFocus,
     ButtonComponent,
     Countdown,
     Drawing,

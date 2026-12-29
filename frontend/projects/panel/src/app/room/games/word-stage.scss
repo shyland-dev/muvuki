@@ -107,3 +107,17 @@
     max-width: 100%;
   }
 }
+
+/* Painel em pé: os tabuleiros ocupam mais de uma fileira. */
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) {
+  .boards {
+    grid-template-columns: repeat(4, calc(var(--shy-responsive-unit) * 62));
+    grid-auto-flow: row;
+    row-gap: calc(var(--shy-responsive-unit) * 8);
+  }
+
+  :host-context(.crowd) .boards {
+    grid-template-columns: repeat(4, calc(var(--shy-responsive-unit) * 43));
+    column-gap: calc(var(--shy-responsive-unit) * 14);
+  }
+}

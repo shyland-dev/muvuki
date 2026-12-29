@@ -27,7 +27,7 @@
   justify-items: center;
   width: calc(var(--shy-responsive-unit) * 28);
   height: calc(var(--shy-responsive-unit) * 32);
-  background-color: var(--shy-neutral-800);
+  background-color: var(--shy-color-track);
   font-size: calc(var(--shy-responsive-unit) * 18);
   font-weight: 700;
   border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
@@ -73,17 +73,34 @@
   font-weight: 700;
 }
 
-@media (min-aspect-ratio: 18/10) {
+@media (min-aspect-ratio: 4/3) {
+  /* A pergunta usa a largura toda e fica em uma linha. */
+  :host > .headline {
+    grid-column-end: 3;
+  }
+
+  :host > .flow.aside {
+    grid-row-start: 3;
+  }
+
   .keys {
-    grid-template-columns: repeat(10, 1fr);
+    .option {
+      min-height: min(
+        calc(var(--shy-responsive-unit) * 28),
+        calc(var(--shy-dynamic-height-unit) * 13)
+      );
+    }
   }
 
-  .few {
-    grid-template-columns: repeat(4, 1fr);
+  .slot {
+    height: min(calc(var(--shy-responsive-unit) * 32), calc(var(--shy-dynamic-height-unit) * 13));
   }
 
-  .doors {
-    grid-template-columns: repeat(8, 1fr);
+  .actions .option {
+    min-height: min(
+      calc(var(--shy-responsive-unit) * 30),
+      calc(var(--shy-dynamic-height-unit) * 12.5)
+    );
   }
 }
 

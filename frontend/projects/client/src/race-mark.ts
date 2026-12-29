@@ -45,10 +45,10 @@ import { Glyph } from './glyph';
       height: var(--muvuki-mark-size);
     }
     .boost {
-      color: var(--muvuki-ink-2);
+      color: var(--muvuki-ink-text-2);
     }
     .trap {
-      color: var(--muvuki-ink-0);
+      color: var(--muvuki-ink-text-0);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

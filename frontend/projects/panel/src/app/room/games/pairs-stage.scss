@@ -91,3 +91,17 @@
 .many .state {
   font-size: calc(var(--shy-responsive-unit) * 10);
 }
+
+/* Painel em pé: dois tabuleiros por linha. */
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) {
+  .boards.many,
+  .boards.tall.many,
+  .boards.tall.square {
+    --muvuki-card-width: calc(var(--shy-responsive-unit) * 30);
+    grid-template-columns: repeat(2, calc(var(--shy-responsive-unit) * 140));
+    column-gap: calc(var(--shy-responsive-unit) * 28);
+  }
+  .boards.wide.many {
+    grid-template-columns: repeat(2, calc(var(--shy-responsive-unit) * 172));
+  }
+}

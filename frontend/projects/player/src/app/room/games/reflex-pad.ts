@@ -6,12 +6,12 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { I18n, PlayerChip, RoomSocket } from '@muvuki/client';
+import { I18n, PlayerChip, RoomSocket, AutoFocus } from '@muvuki/client';
 import type { ReflexView } from '@muvuki/shared';
 
 @Component({
   selector: 'app-reflex-pad',
-  imports: [PlayerChip],
+  imports: [AutoFocus, PlayerChip],
   templateUrl: './reflex-pad.html',
   styleUrl: './reflex-pad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

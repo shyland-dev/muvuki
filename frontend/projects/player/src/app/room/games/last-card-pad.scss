@@ -3,7 +3,7 @@
 }
 
 .yours {
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
 }
 
 .table {
@@ -68,4 +68,10 @@
 
 .blocked {
   opacity: 0.35;
+}
+
+@media (min-aspect-ratio: 4/3) {
+  :host {
+    --muvuki-aside: calc(var(--shy-responsive-unit) * 128);
+  }
 }

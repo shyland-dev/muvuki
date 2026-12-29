@@ -7,7 +7,15 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { Countdown, Dartboard, I18n, PlayerChip, RoomSocket, resetOn } from '@muvuki/client';
+import {
+  Countdown,
+  Dartboard,
+  I18n,
+  PlayerChip,
+  RoomSocket,
+  onFrames,
+  resetOn,
+} from '@muvuki/client';
 import { DARTS, type DartsView } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 
@@ -59,13 +67,9 @@ export class DartsPad {
       if (!this.isThrowing()) return;
       // Cada dardo da rodada balança mais depressa.
       const period = 2_300 - (this.seat()?.darts.length ?? 0) * 350;
-      let frame = 0;
-      const swing = (time: number) => {
-        this.sway.set(Math.round(Math.sin((time / period) * 2 * Math.PI) * 108));
-        frame = requestAnimationFrame(swing);
-      };
-      frame = requestAnimationFrame(swing);
-      onCleanup(() => cancelAnimationFrame(frame));
+      onCleanup(
+        onFrames((now) => this.sway.set(Math.round(Math.sin((now / period) * 2 * Math.PI) * 108))),
+      );
     });
   }
 
@@ -74,8 +78,8 @@ export class DartsPad {
     if (!aim) return;
     if (aim.y === null) this.locked.set(aim.x);
     else {
-      this.isSent.set(true);
-      this.socket.act({ type: 'dart', round: this.game().round, x: aim.x, y: aim.y });
+      const { round } = this.game();
+      this.isSent.set(this.socket.act({ type: 'dart', round, x: aim.x, y: aim.y }));
     }
   }
 }

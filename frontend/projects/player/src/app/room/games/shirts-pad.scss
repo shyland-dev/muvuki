@@ -6,6 +6,10 @@ mv-shirt {
   --muvuki-shirt: calc(var(--shy-responsive-unit) * 116);
 }
 
+.choosing {
+  --muvuki-shirt: calc(var(--shy-responsive-unit) * 100);
+}
+
 .large {
   --muvuki-shirt: calc(var(--shy-responsive-unit) * 150);
 }
@@ -23,7 +27,10 @@ mv-shirt {
 
 @media (orientation: landscape) {
   .duel mv-shirt {
-    --muvuki-shirt: calc(var(--shy-responsive-unit) * 130);
+    --muvuki-shirt: min(
+      calc(var(--shy-responsive-unit) * 130),
+      calc(var(--shy-dynamic-height-unit) * 100 - var(--shy-responsive-unit) * 90)
+    );
   }
 }
 
@@ -73,6 +80,26 @@ mv-shirt {
 
 .side strong {
   display: block;
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
   font-size: calc(var(--shy-responsive-unit) * 18);
+}
+
+@media (min-aspect-ratio: 4/3) {
+  /* A camiseta, os desenhos, as frases e o botão aparecem juntos. */
+  :host {
+    --muvuki-aside: auto;
+  }
+
+  .choosing {
+    --muvuki-shirt: calc(var(--shy-responsive-unit) * 76);
+  }
+
+  .drawings {
+    grid-template-columns: repeat(3, minmax(0, calc(var(--shy-responsive-unit) * 56)));
+  }
+
+  .phrases {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: calc(var(--shy-responsive-unit) * 5);
+  }
 }

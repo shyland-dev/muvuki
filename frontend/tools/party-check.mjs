@@ -1092,6 +1092,8 @@ try {
       { card: 1, takes: [] },
     ];
     await showGame({ ...escopa, boards: full, yourHand: [heart(7), heart(2)], yourPlays: plays });
+    // A mão montada tem duas cartas: antes dela, o toque cairia em uma carta da partida de verdade.
+    await device.waitFor(`document.querySelectorAll('.hand button').length === 2`);
     await press('.hand .takes');
     await device.waitFor(`document.querySelectorAll('.picks button').length === 3`);
     await stage('escopa-playing', undefined, 'escopa-full');
@@ -1838,7 +1840,7 @@ try {
     const bingo = bots[0].room.game;
     const line = [10, 11, 12, 13, 14];
     const drawn = Array.from({ length: 40 }, (_, index) => ((index * 7) % 75) + 1);
-    const standing = bingo.seats.map((seat, index) => ({ ...seat, missing: index % 5, place: index % 5 ? null : 0 })); // prettier-ignore
+    const standing = bingo.seats.map((seat, index) => ({ ...seat, marks: [12, ...line.filter((cell) => cell !== 12).slice(index % 5), 3, 7], missing: index % 5, place: index % 5 ? null : 0 })); // prettier-ignore
     await showBoth({ ...bingo, balls: drawn, seats: standing.map((seat) => (seat.playerId === 'p1' ? { ...seat, place: null, missing: 0 } : seat)) }, { yourMarks: [...line, 3, 7] }); // prettier-ignore
     await device.waitFor(`document.querySelectorAll('.cells button').length === 25`);
     await stage('bingo-playing', undefined, 'bingo-line');

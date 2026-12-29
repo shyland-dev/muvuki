@@ -12,3 +12,30 @@ mv-ink {
   margin-right: calc(var(--shy-responsive-unit) * 3);
   margin-left: calc(var(--shy-responsive-unit) * 3);
 }
+
+/* Quanto da sequência cada um já repetiu. O lugar fica guardado nas outras etapas. */
+.bar {
+  display: block;
+  height: calc(var(--shy-responsive-unit) * 5);
+  margin-top: calc(var(--shy-responsive-unit) * 3);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 2.5);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 2.5);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 2.5);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 2.5);
+  overflow-x: hidden;
+  overflow-y: hidden;
+  background-color: var(--shy-color-track);
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  transition-property: transform;
+  transition-duration: 150ms;
+  background-color: var(--muvuki-accent-400);
+}
+
+.idle {
+  visibility: hidden;
+}

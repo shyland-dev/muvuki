@@ -20,7 +20,7 @@
   font-size: calc(var(--shy-responsive-unit) * 13);
   text-align: center;
 }
-@media (min-aspect-ratio: 18/10) {
+@media (min-aspect-ratio: 4/3) {
   .play-card {
     padding-top: calc(var(--shy-responsive-unit) * 4);
     padding-right: calc(var(--shy-responsive-unit) * 4);
@@ -56,7 +56,7 @@
 }
 
 .top {
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
   font-size: calc(var(--shy-responsive-unit) * 26);
   line-height: 1.1;
   opacity: 1;

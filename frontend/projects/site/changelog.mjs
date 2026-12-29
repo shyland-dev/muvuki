@@ -3,6 +3,85 @@
 // Versão nova: some uma entrada no topo e rode `npm run build:changelog -w frontend`.
 export const CHANGELOG = [
   {
+    version: 'v0.57',
+    date: '2026-12-29',
+    title: ['Aparelho deitado', 'Sideways screens', 'Pantalla horizontal'],
+    changes: [
+      [
+        'Com o aparelho deitado, a mesa, o desenho ou a cartela fica ao lado dos botões em mais de 20 jogos: a jogada quase sempre aparece inteira, sem rolar a página.',
+        'With your device held sideways, the board, drawing or card sits beside the buttons in over 20 games: your whole move is almost always in view without scrolling.',
+        'Con el dispositivo en horizontal, la mesa, el dibujo o el cartón queda al lado de los botones en más de 20 juegos: tu jugada se ve casi siempre entera, sin desplazar la página.',
+      ],
+      [
+        'Cartas, peças de dominó, teclas e papel de desenho se ajustam à altura de telas baixas.',
+        'Cards, domino tiles, keys and drawing paper adapt to the height of short screens.',
+        'Cartas, fichas de dominó, teclas y papel de dibujo se ajustan a la altura de pantallas bajas.',
+      ],
+      [
+        'Em aparelhos pequenos, os espaços encolhem, e a jogada aparece mais cedo na tela.',
+        'On small devices the spacing shrinks, so your move shows up sooner on the screen.',
+        'En dispositivos pequeños, los espacios se achican y tu jugada aparece antes en la pantalla.',
+      ],
+      [
+        'Detetive, Quem Me Conhece?, Camiseta Campeã e Impostor cabem inteiros também em notebooks.',
+        'Detective, Who Knows Me?, Shirt Showdown and Impostor fit whole on laptops too.',
+        'Detective, ¿Quién Me Conoce?, Camiseta Campeona e Impostor también caben enteros en portátiles.',
+      ],
+    ],
+  },
+  {
+    version: 'v0.56',
+    date: '2026-12-29',
+    title: ['Tema claro', 'Light theme', 'Tema claro'],
+    changes: [
+      [
+        'Tema claro: escolha entre claro, escuro ou o do sistema em “Este aparelho”. O painel continua escuro.',
+        'Light theme: pick light, dark or your system’s in “This device”. The big screen stays dark.',
+        'Tema claro: elige claro, oscuro o el del sistema en “Este dispositivo”. El panel sigue oscuro.',
+      ],
+      [
+        'Nomes compridos aparecem inteiros em todas as mesas de cartas e dados.',
+        'Long names show in full at every card and dice table.',
+        'Los nombres largos se ven enteros en todas las mesas de cartas y dados.',
+      ],
+      [
+        'No painel, o Bingo mostra a cartela de cada um, e a Sequência, quanto cada um já repetiu.',
+        'On the big screen, Bingo shows everyone’s card, and Sequence shows how far each person got.',
+        'En el panel, el Bingo muestra el cartón de cada uno, y la Secuencia, cuánto repitió cada uno.',
+      ],
+      [
+        'Em um painel em pé, como um tablet, os jogos crescem para usar melhor a tela.',
+        'On an upright big screen, such as a tablet, games grow to make better use of the space.',
+        'En un panel vertical, como una tablet, los juegos crecen para aprovechar mejor la pantalla.',
+      ],
+      [
+        'Em notebooks, monitores e tablets deitados, os jogos usam a largura da tela: a jogada aparece quase sempre sem rolar a página. A faixa do topo fica sempre à vista.',
+        'On laptops, monitors and tablets held sideways, games use the width of the screen: your move is almost always in view without scrolling. The top bar never leaves the screen.',
+        'En portátiles, monitores y tablets en horizontal, los juegos usan el ancho de la pantalla: tu jugada se ve casi siempre sin desplazar la página. La barra de arriba está siempre a la vista.',
+      ],
+      [
+        'Dardos e Boliche: a mira ficou mais leve e continua andando mesmo quando o navegador segura as animações.',
+        'Darts and Bowling: the aim is lighter and keeps moving even when the browser holds animations back.',
+        'Dardos y Bolos: la mira es más ligera y sigue moviéndose aunque el navegador frene las animaciones.',
+      ],
+      [
+        'No computador, a música continua quando você vai para outra aba.',
+        'On a computer, the music keeps playing when you switch to another tab.',
+        'En la computadora, la música sigue cuando pasas a otra pestaña.',
+      ],
+      [
+        'Mouse e teclado: tudo o que se clica mostra a mão e reage ao cursor, o campo de resposta já vem pronto para digitar, e Sudoku, Forca, Fuga e Minigolfe aceitam o teclado.',
+        'Mouse and keyboard: everything clickable shows the hand and reacts to the cursor, answer fields are ready to type in, and Sudoku, Hangman, Escape and Mini Golf take the keyboard.',
+        'Ratón y teclado: todo lo que se puede pulsar muestra la mano y reacciona al cursor, el campo de respuesta ya está listo para escribir, y Sudoku, Ahorcado, Escape y Minigolf aceptan el teclado.',
+      ],
+      [
+        'Quedas de conexão: desenhos, sequências e quebra-cabeças feitos sem internet chegam na volta, e quem caiu não segura mais o Minigolfe.',
+        'Dropped connections: drawings, sequences and puzzles made offline arrive when you are back, and whoever dropped no longer holds up Mini Golf.',
+        'Caídas de conexión: los dibujos, secuencias y rompecabezas hechos sin internet llegan al volver, y quien se cayó ya no detiene el Minigolf.',
+      ],
+    ],
+  },
+  {
     version: 'v0.55',
     date: '2026-12-29',
     title: ['Ranking geral', 'All-time leaderboard', 'Ranking general'],

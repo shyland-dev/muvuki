@@ -87,3 +87,10 @@
 .card:nth-child(3) {
   animation-delay: 1400ms;
 }
+
+/* Painel em pé: dois cômodos por linha. */
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) {
+  .house {
+    grid-template-columns: repeat(2, calc(var(--shy-responsive-unit) * 178));
+  }
+}

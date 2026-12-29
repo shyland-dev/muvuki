@@ -18,11 +18,11 @@
 }
 .card strong {
   margin-bottom: calc(var(--shy-responsive-unit) * 4);
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
   font-size: calc(var(--shy-responsive-unit) * 20);
 }
 .card span {
-  color: var(--muvuki-ink-0);
+  color: var(--muvuki-ink-text-0);
   font-weight: 600;
 }
 .buttons {
@@ -47,7 +47,7 @@
   border-top-right-radius: calc(var(--shy-responsive-unit) * 4);
   border-bottom-right-radius: calc(var(--shy-responsive-unit) * 4);
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 4);
-  background-color: var(--shy-neutral-700);
+  background-color: var(--shy-color-neutral-soft);
 }
 .log .right {
   background-color: var(--muvuki-ink-2);

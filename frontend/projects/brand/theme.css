@@ -70,6 +70,15 @@
   --muvuki-ink-2: #6fdc6a;
   --muvuki-ink-3: #ffd23f;
 
+  /* As mesmas cores em textos sobre o fundo da página, que mudam com o tema. */
+  --muvuki-accent-text: var(--muvuki-accent-400);
+  --muvuki-ink-text-0: var(--muvuki-ink-0);
+  --muvuki-ink-text-2: var(--muvuki-ink-2);
+  --muvuki-ink-text-3: var(--muvuki-ink-3);
+
+  /* Contorno das peças claras, que somem no fundo do tema claro. */
+  --muvuki-paper-edge: transparent;
+
   /* Arte dos jogos (README): tinta dos contornos, casas dos tabuleiros e materiais. O tamanho das casas está em `tiles.ts`. */
   --muvuki-outline: var(--shy-neutral-900);
   --muvuki-frame: var(--shy-neutral-900);
@@ -79,10 +88,37 @@
   /* Vermelho sobre peça ou casa clara. Sobre o escuro, `--muvuki-ink-0`. */
   --muvuki-danger: #d92b45;
   --muvuki-felt: #14503a;
+  /* O lugar de quem venceu, na cor da mesa. */
+  --muvuki-felt-soft: var(--muvuki-felt);
   --muvuki-felt-radius: calc(var(--shy-responsive-unit) * 6);
   --muvuki-wood: #8a5a33;
   --muvuki-wood-dark: #4a2c17;
   --muvuki-wood-light: #dcc79a;
+}
+
+/* Tema claro, escolhido em cada aparelho. Mesas, cartas e tabuleiros não mudam: são os mesmos objetos do painel. */
+:root[data-theme='light'] {
+  --muvuki-paper-edge: var(--shy-neutral-300);
+  --muvuki-accent-text: #3f5600;
+  --muvuki-ink-text-0: #b3192f;
+  --muvuki-ink-text-2: #1d6b1a;
+  --muvuki-ink-text-3: #7a5200;
+  --muvuki-felt-soft: #cdeadc;
+
+  /* As mais claras somem no fundo branco. */
+  --muvuki-player-3: #f5bd1f;
+  --muvuki-player-8: #d3c8d6;
+}
+
+/* Tudo o que se clica mostra a mão. */
+a[href],
+button:not(:disabled),
+select:not(:disabled),
+summary,
+[role='button'],
+input[type='range'],
+input[type='checkbox'] {
+  cursor: pointer;
 }
 
 /* Vídeo preto que impede o descanso da tela (`KeepAwake`), atrás do fundo animado do painel. Ocupa a tela toda porque a LG só considera vídeo em tela cheia. */
@@ -129,10 +165,11 @@
   }
 }
 
+/* `.keep-motion`: movimento que faz parte do jogo, ou suave o bastante para continuar. */
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-moving]) *,
-  :root:not([data-moving]) *::before,
-  :root:not([data-moving]) *::after {
+  :root:not([data-moving]) *:not(.keep-motion),
+  :root:not([data-moving]) *:not(.keep-motion)::before,
+  :root:not([data-moving]) *:not(.keep-motion)::after {
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;

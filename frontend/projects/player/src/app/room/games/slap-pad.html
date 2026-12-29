@@ -4,6 +4,7 @@
 @if (game().phase === 'playing') {
   <button
     type="button"
+    mvFocus
     class="slap"
     [class.miss]="slapped() && !isMatch()"
     (pointerdown)="slap($event)"

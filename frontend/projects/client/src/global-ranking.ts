@@ -127,7 +127,7 @@ const TOP = 3;
     }
 
     strong {
-      color: var(--muvuki-accent-400);
+      color: var(--muvuki-accent-text);
     }
   `,
   host: { '[class.strip]': 'compact()' },

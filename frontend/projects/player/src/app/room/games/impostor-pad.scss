@@ -31,12 +31,17 @@
   display: grid;
   align-content: center;
   row-gap: calc(var(--shy-responsive-unit) * 3);
-  min-height: calc(var(--shy-responsive-unit) * 60);
+  min-height: min(
+    calc(var(--shy-responsive-unit) * 54),
+    calc(var(--shy-dynamic-height-unit) * 22 - var(--shy-responsive-unit) * 28)
+  );
 }
 
 .option {
   padding-top: calc(var(--shy-responsive-unit) * 4);
+  padding-right: calc(var(--shy-responsive-unit) * 2);
   padding-bottom: calc(var(--shy-responsive-unit) * 4);
+  padding-left: calc(var(--shy-responsive-unit) * 2);
 }
 
 .option[aria-pressed='true'] {
@@ -44,4 +49,23 @@
   border-right-color: var(--muvuki-accent-400);
   border-bottom-color: var(--muvuki-accent-400);
   border-left-color: var(--muvuki-accent-400);
+}
+
+.choices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: calc(var(--shy-responsive-unit) * 6);
+}
+
+@media (min-aspect-ratio: 4/3) {
+  .card {
+    min-height: min(
+      calc(var(--shy-responsive-unit) * 36),
+      calc(var(--shy-dynamic-height-unit) * 20 - var(--shy-responsive-unit) * 14)
+    );
+  }
+
+  .clues {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(var(--shy-responsive-unit) * 6);
+  }
 }

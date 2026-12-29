@@ -2,6 +2,29 @@
 
 O que mudou em cada versão. O mesmo texto aparece em [muvuki.party/novidades](https://muvuki.party/novidades) e nas [releases](https://github.com/shyland-dev/muvuki/releases).
 
+## v0.57: Aparelho deitado
+
+_29/12/2026_
+
+- Com o aparelho deitado, a mesa, o desenho ou a cartela fica ao lado dos botões em mais de 20 jogos: a jogada quase sempre aparece inteira, sem rolar a página.
+- Cartas, peças de dominó, teclas e papel de desenho se ajustam à altura de telas baixas.
+- Em aparelhos pequenos, os espaços encolhem, e a jogada aparece mais cedo na tela.
+- Detetive, Quem Me Conhece?, Camiseta Campeã e Impostor cabem inteiros também em notebooks.
+
+## v0.56: Tema claro
+
+_29/12/2026_
+
+- Tema claro: escolha entre claro, escuro ou o do sistema em “Este aparelho”. O painel continua escuro.
+- Nomes compridos aparecem inteiros em todas as mesas de cartas e dados.
+- No painel, o Bingo mostra a cartela de cada um, e a Sequência, quanto cada um já repetiu.
+- Em um painel em pé, como um tablet, os jogos crescem para usar melhor a tela.
+- Em notebooks, monitores e tablets deitados, os jogos usam a largura da tela: a jogada aparece quase sempre sem rolar a página. A faixa do topo fica sempre à vista.
+- Dardos e Boliche: a mira ficou mais leve e continua andando mesmo quando o navegador segura as animações.
+- No computador, a música continua quando você vai para outra aba.
+- Mouse e teclado: tudo o que se clica mostra a mão e reage ao cursor, o campo de resposta já vem pronto para digitar, e Sudoku, Forca, Fuga e Minigolfe aceitam o teclado.
+- Quedas de conexão: desenhos, sequências e quebra-cabeças feitos sem internet chegam na volta, e quem caiu não segura mais o Minigolfe.
+
 ## v0.55: Ranking geral
 
 _29/12/2026_

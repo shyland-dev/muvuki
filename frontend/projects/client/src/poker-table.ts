@@ -25,7 +25,7 @@ import { RoomSocket } from './room-socket';
         {{ t.pokerPot }} <strong>{{ game().pot }}</strong>
       </span>
     </div>
-    <ol class="seats">
+    <ol class="seats" [class.tall]="socket.hasLongName(game().seats)">
       @for (seat of game().seats; track seat.playerId) {
         <li
           [class.turn]="seat.playerId === game().turn"
@@ -151,7 +151,7 @@ import { RoomSocket } from './room-socket';
       border-top-right-radius: calc(var(--shy-responsive-unit) * 6);
       border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
       border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
-      background-color: var(--shy-neutral-900);
+      background-color: var(--shy-color-surface);
       text-align: left;
     }
 
@@ -165,7 +165,7 @@ import { RoomSocket } from './room-socket';
     }
 
     .won {
-      background-color: var(--muvuki-felt);
+      background-color: var(--muvuki-felt-soft);
     }
 
     .out {
@@ -182,6 +182,20 @@ import { RoomSocket } from './room-socket';
       align-self: center;
       min-width: calc(var(--shy-responsive-unit) * 31);
       min-height: calc(var(--shy-responsive-unit) * 21);
+    }
+
+    .tall mv-player {
+      grid-column-start: 1;
+      grid-column-end: 3;
+    }
+
+    .tall .hand {
+      grid-row-start: 2;
+      grid-row-end: 4;
+    }
+
+    .tall .move {
+      grid-column-end: 2;
     }
 
     .chips,
@@ -244,7 +258,7 @@ import { RoomSocket } from './room-socket';
     }
 
     .move strong {
-      color: var(--muvuki-ink-3);
+      color: var(--muvuki-ink-text-3);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

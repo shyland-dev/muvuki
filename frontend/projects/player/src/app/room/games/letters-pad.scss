@@ -4,6 +4,6 @@
 }
 .last strong {
   margin-left: calc(var(--shy-responsive-unit) * 4);
-  color: white;
+  color: var(--shy-color-text);
   font-size: calc(var(--shy-responsive-unit) * 13);
 }

@@ -4,7 +4,7 @@
   <mv-countdown [remainingMs]="game().remainingMs ?? 0" (ending)="send()" /> s
 </p>
 <h1 class="headline">{{ t.wordTitle(length) }}</h1>
-<div class="grid">
+<div class="grid aside">
   @for (word of game().yourTries; track $index; let row = $index) {
     @for (letter of word.split(''); track $index) {
       <span
@@ -46,6 +46,7 @@
     >
       <input
         shyInput
+        mvFocus
         name="word"
         autocomplete="off"
         autocapitalize="characters"
@@ -57,7 +58,13 @@
     </shy-form-field>
     <button shyButton type="submit" size="lg" block [disabled]="!valid()">{{ t.tryWord }}</button>
   </form>
-  <div class="keyboard" role="group" [attr.aria-label]="t.wordKeys">
+  <!-- Com mouse, o campo continua com o foco, e o teclado de verdade segue valendo. -->
+  <div
+    class="keyboard"
+    role="group"
+    [attr.aria-label]="t.wordKeys"
+    (mousedown)="hasMouse && $event.preventDefault()"
+  >
     @for (row of rows; track row) {
       <div class="row">
         @for (letter of row; track letter) {
@@ -84,7 +91,7 @@
   </div>
 }
 @if (!socket.hasScreen() && !game().word && game().boards.length > 1) {
-  <ul class="rivals">
+  <ul class="rivals below">
     @for (item of game().boards; track item.playerId) {
       @if (item.playerId !== you()) {
         <li>

@@ -27,6 +27,9 @@
   --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 13);
 }
 .cell {
+  --muvuki-ink-text-0: var(--muvuki-ink-0);
+  --muvuki-ink-text-2: var(--muvuki-ink-2);
+
   display: grid;
   position: relative;
   align-items: center;
@@ -100,10 +103,10 @@
   margin-left: calc(var(--shy-responsive-unit) * 4.5);
 }
 .picks strong {
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
 }
 .picks .less {
-  color: var(--muvuki-ink-0);
+  color: var(--muvuki-ink-text-0);
   text-decoration-line: line-through;
 }
 .pending {
@@ -127,6 +130,9 @@
     --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 5);
   }
   .cell {
+    --muvuki-ink-text-0: var(--muvuki-ink-0);
+    --muvuki-ink-text-2: var(--muvuki-ink-2);
+
     border-top-left-radius: calc(var(--shy-responsive-unit) * 3);
     border-top-right-radius: calc(var(--shy-responsive-unit) * 3);
     border-bottom-right-radius: calc(var(--shy-responsive-unit) * 3);

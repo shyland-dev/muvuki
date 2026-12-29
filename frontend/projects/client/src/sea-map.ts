@@ -69,7 +69,7 @@ import { I18n } from './i18n/i18n';
       height: 100%;
     }
     .yours {
-      color: var(--muvuki-accent-400);
+      color: var(--muvuki-accent-text);
     }
     .last svg {
       animation-name: sea-splash;

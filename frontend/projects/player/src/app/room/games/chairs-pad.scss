@@ -9,7 +9,7 @@ mv-player {
 .stop {
   color: var(--shy-color-primary-text);
 }
-@media (min-aspect-ratio: 18/10) {
+@media (min-aspect-ratio: 4/3) {
   :host {
     --muvuki-chair-size: calc(var(--shy-responsive-unit) * 36);
     --muvuki-chair-columns: 6;

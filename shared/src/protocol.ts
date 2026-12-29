@@ -1969,6 +1969,8 @@ export interface SequenceView extends GameViewBase {
   readonly sequence: readonly number[] | null;
   readonly alive: readonly string[];
   readonly done: readonly string[];
+  /** Quantas cores cada um já repetiu, na ordem de `players`. */
+  readonly counts: readonly number[];
 }
 
 /** 2: lugar certo; 1: outro lugar; 0: não existe. */
@@ -2541,6 +2543,8 @@ export interface BingoView extends GameViewBase {
     readonly playerId: string;
     /** Quantas casas faltam na melhor linha. */
     readonly missing: number;
+    /** As casas marcadas, sem os números. */
+    readonly marks: readonly number[];
     readonly place: number | null;
   }[];
   /** As cartelas premiadas, na ordem. */

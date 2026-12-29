@@ -23,7 +23,7 @@ import { SEATS } from './seat-styles';
     </div>
     <!-- A mão de quem joga sem painel: antes das pessoas, para não sair da tela. -->
     <ng-content />
-    <ol class="seats">
+    <ol class="seats" [class.tall]="socket.hasLongName(game().seats)">
       @for (seat of game().seats; track seat.playerId) {
         <li
           [class.turn]="seat.playerId === game().turn"

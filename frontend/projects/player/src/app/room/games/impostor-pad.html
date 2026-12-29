@@ -26,98 +26,102 @@
 }
 
 @if (game().clues.length && game().phase !== 'secret') {
-  <ul class="stack">
+  <ul class="stack clues">
     @for (clue of game().clues; track $index) {
       <li class="lead"><mv-player [playerId]="clue.playerId" /> {{ clue.text ?? t.noClue }}</li>
     }
   </ul>
 }
 
-@switch (game().phase) {
-  @case ('secret') {
-    <button shyButton type="button" size="lg" block [disabled]="done()" (click)="seen()">
-      {{ done() ? t.waitingOthers : t.seen }}
-    </button>
-  }
-  @case ('clues') {
-    @if (game().turn === you()) {
-      <h1 class="headline">{{ t.yourClueTurn }}</h1>
-      <form class="stack" (ngSubmit)="sendClue()">
-        <shy-form-field [label]="t.clue" [hint]="t.clueHint">
-          <input
-            shyInput
-            name="clue"
-            autocomplete="off"
-            [maxlength]="clueLength"
-            [ngModel]="clue()"
-            (ngModelChange)="clue.set($event)"
-          />
-        </shy-form-field>
-        <button shyButton type="submit" size="lg" block [disabled]="!clue().trim()">
-          {{ t.sendClue }}
-        </button>
-      </form>
-    } @else if (game().turn; as turn) {
-      <p class="lead">{{ t.turnOf }} <mv-player [playerId]="turn" /></p>
+<div class="aside flow">
+  @switch (game().phase) {
+    @case ('secret') {
+      <button shyButton type="button" size="lg" block [disabled]="done()" (click)="seen()">
+        {{ done() ? t.waitingOthers : t.seen }}
+      </button>
     }
-  }
-  @case ('discussion') {
-    <h1 class="headline">{{ t.discuss }}</h1>
-    <button shyButton type="button" size="lg" block [disabled]="done()" (click)="seen()">
-      {{ done() ? t.waitingOthers : t.readyToVote }}
-    </button>
-  }
-  @case ('voting') {
-    <h1 class="headline">{{ t.whoIsImpostor }}</h1>
-    <div class="stack choices">
-      @for (id of others(); track id) {
-        <button
-          type="button"
-          class="option"
-          [attr.aria-pressed]="game().yourVote === id"
-          (click)="accuse(id)"
-        >
-          <mv-player [playerId]="id" />
-        </button>
+    @case ('clues') {
+      @if (game().turn === you()) {
+        <h1 class="headline">{{ t.yourClueTurn }}</h1>
+        <form class="stack" (ngSubmit)="sendClue()">
+          <shy-form-field [label]="t.clue" [hint]="t.clueHint">
+            <input
+              shyInput
+              mvFocus
+              name="clue"
+              autocomplete="off"
+              [maxlength]="clueLength"
+              [ngModel]="clue()"
+              (ngModelChange)="clue.set($event)"
+            />
+          </shy-form-field>
+          <button shyButton type="submit" size="lg" block [disabled]="!clue().trim()">
+            {{ t.sendClue }}
+          </button>
+        </form>
+      } @else if (game().turn; as turn) {
+        <p class="lead">{{ t.turnOf }} <mv-player [playerId]="turn" /></p>
       }
-    </div>
-  }
-  @case ('lastChance') {
-    @if (game().options; as options) {
-      <h1 class="headline">{{ t.lastChance }}</h1>
+    }
+    @case ('discussion') {
+      <h1 class="headline">{{ t.discuss }}</h1>
+      <button shyButton type="button" size="lg" block [disabled]="done()" (click)="seen()">
+        {{ done() ? t.waitingOthers : t.readyToVote }}
+      </button>
+    }
+    @case ('voting') {
+      <h1 class="headline">{{ t.whoIsImpostor }}</h1>
       <div class="stack choices">
-        @for (word of options; track word) {
+        @for (id of others(); track id) {
           <button
-            shyButton
             type="button"
-            variant="outline"
-            size="lg"
-            block
-            (click)="chooseWord(word)"
+            class="option"
+            [attr.aria-pressed]="game().yourVote === id"
+            (click)="accuse(id)"
           >
-            {{ word }}
+            <mv-player [playerId]="id" />
           </button>
         }
       </div>
-    } @else {
-      <h1 class="headline">{{ t.impostorFound }}</h1>
-      <p class="lead">{{ t.impostorCanGuess }}</p>
+    }
+    @case ('lastChance') {
+      @if (game().options; as options) {
+        <h1 class="headline">{{ t.lastChance }}</h1>
+        <div class="stack choices">
+          @for (word of options; track word) {
+            <button
+              shyButton
+              type="button"
+              variant="outline"
+              size="lg"
+              block
+              (click)="chooseWord(word)"
+            >
+              {{ word }}
+            </button>
+          }
+        </div>
+      } @else {
+        <h1 class="headline">{{ t.impostorFound }}</h1>
+        <p class="lead">{{ t.impostorCanGuess }}</p>
+      }
+    }
+    @case ('reveal') {
+      <h1 class="headline">{{ t.roundOver }}</h1>
+      <p class="secret">{{ t.points(points()) }}</p>
+      @if (game().result; as result) {
+        <p class="lead">
+          {{ t.impostorWas }} <mv-player [playerId]="result.impostorId" /> · {{ result.word }}
+        </p>
+        <ul class="stack">
+          @for (vote of result.votes; track vote.from) {
+            <li class="lead">
+              <mv-player [playerId]="vote.from" /> {{ t.votedFor }}
+              <mv-player [playerId]="vote.to" />
+            </li>
+          }
+        </ul>
+      }
     }
   }
-  @case ('reveal') {
-    <h1 class="headline">{{ t.roundOver }}</h1>
-    <p class="secret">{{ t.points(points()) }}</p>
-    @if (game().result; as result) {
-      <p class="lead">
-        {{ t.impostorWas }} <mv-player [playerId]="result.impostorId" /> · {{ result.word }}
-      </p>
-      <ul class="stack">
-        @for (vote of result.votes; track vote.from) {
-          <li class="lead">
-            <mv-player [playerId]="vote.from" /> {{ t.votedFor }} <mv-player [playerId]="vote.to" />
-          </li>
-        }
-      </ul>
-    }
-  }
-}
+</div>

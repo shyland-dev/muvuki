@@ -8,6 +8,13 @@ mv-goal {
   margin-left: auto;
 }
 
+.shots,
+section {
+  display: grid;
+  align-content: start;
+  row-gap: var(--muvuki-sheet-gap, calc(var(--shy-responsive-unit) * 10));
+}
+
 .hint {
   margin-top: 0;
   margin-right: 0;
@@ -16,4 +23,13 @@ mv-goal {
   color: var(--shy-color-text-muted);
   font-size: calc(var(--shy-responsive-unit) * 8);
   text-align: center;
+}
+
+@media (min-aspect-ratio: 4/3) {
+  /* O chute e a defesa, lado a lado. */
+  .shots {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    column-gap: calc(var(--shy-responsive-unit) * 10);
+  }
 }

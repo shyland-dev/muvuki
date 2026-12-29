@@ -32,7 +32,7 @@ mv-gallows {
 }
 
 .missed {
-  color: var(--muvuki-ink-0);
+  color: var(--muvuki-ink-text-0);
 }
 
 .keys {
@@ -53,13 +53,12 @@ mv-gallows {
   border-left-style: none;
   background-color: transparent;
   color: inherit;
-  cursor: pointer;
   border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
   border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
   border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
   min-height: calc(var(--shy-responsive-unit) * 26);
-  background-color: var(--shy-neutral-800);
+  background-color: var(--shy-color-track);
   color: var(--shy-color-text);
   font-family: inherit;
   font-size: calc(var(--shy-responsive-unit) * 12);
@@ -97,4 +96,17 @@ mv-gallows {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
+}
+
+@media (min-aspect-ratio: 4/3) {
+  :host {
+    --muvuki-aside: calc(var(--shy-responsive-unit) * 78);
+  }
+
+  .keys button {
+    min-height: min(
+      calc(var(--shy-responsive-unit) * 26),
+      calc(var(--shy-dynamic-height-unit) * 12)
+    );
+  }
 }

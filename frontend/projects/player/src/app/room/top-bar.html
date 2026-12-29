@@ -80,6 +80,7 @@
   </button>
 </nav>
 @if (open(); as panel) {
+  <div class="backdrop" data-testid="backdrop" (click)="open.set(null)"></div>
   <section
     #drawer
     class="drawer"

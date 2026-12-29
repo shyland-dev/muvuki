@@ -3,6 +3,9 @@
   justify-content: center;
 }
 .city {
+  --muvuki-accent-text: var(--muvuki-accent-400);
+  --muvuki-ink-text-0: var(--muvuki-ink-0);
+  --muvuki-ink-text-2: var(--muvuki-ink-2);
   --edge: calc(var(--shy-responsive-unit) * 4);
   --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 16);
   display: grid;
@@ -20,6 +23,7 @@
   border-bottom-right-radius: calc(var(--shy-responsive-unit) * 8);
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 8);
   background-color: var(--muvuki-frame);
+  color: var(--shy-neutral-50);
 }
 .crowded {
   --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 13);
@@ -47,15 +51,15 @@
 }
 .start {
   box-shadow: inset 0 0 0 calc(var(--shy-responsive-unit) * 2) var(--muvuki-accent-400);
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
 }
 .gift {
   box-shadow: inset 0 0 0 calc(var(--shy-responsive-unit) * 2) var(--muvuki-ink-2);
-  color: var(--muvuki-ink-2);
+  color: var(--muvuki-ink-text-2);
 }
 .tax {
   box-shadow: inset 0 0 0 calc(var(--shy-responsive-unit) * 2) var(--muvuki-ink-0);
-  color: var(--muvuki-ink-0);
+  color: var(--muvuki-ink-text-0);
 }
 .houses {
   display: grid;
@@ -144,6 +148,9 @@
 }
 :host(.compact) {
   .city {
+    --muvuki-accent-text: var(--muvuki-accent-400);
+    --muvuki-ink-text-0: var(--muvuki-ink-0);
+    --muvuki-ink-text-2: var(--muvuki-ink-2);
     --edge: calc(var(--shy-responsive-unit) * 2);
     --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 7);
     grid-template-columns: repeat(7, calc(var(--shy-responsive-unit) * 21));

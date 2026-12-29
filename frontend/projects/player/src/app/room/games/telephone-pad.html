@@ -36,26 +36,28 @@
   @if (task.kind === 'draw') {
     <p class="lead">{{ t.telephoneDraw }}</p>
     <h1 class="headline word">{{ task.text }}</h1>
-    <app-sketch-pad [round]="game().step" [saved]="task.strokes" />
-    <button
-      shyButton
-      type="button"
-      size="lg"
-      block
-      [disabled]="!sketch()?.strokes()?.length"
-      (click)="finish()"
-    >
-      {{ t.ready }}
-    </button>
+    <app-sketch-pad [round]="game().step" [saved]="task.strokes">
+      <button
+        shyButton
+        type="button"
+        size="lg"
+        block
+        [disabled]="!sketch()?.strokes()?.length"
+        (click)="finish()"
+      >
+        {{ t.ready }}
+      </button>
+    </app-sketch-pad>
   } @else {
     <h1 class="headline">{{ task.kind === 'write' ? t.telephoneWrite : t.telephoneDescribe }}</h1>
     @if (task.kind === 'describe') {
-      <mv-drawing class="paper" [strokes]="task.strokes" />
+      <mv-drawing class="paper aside" [strokes]="task.strokes" />
     }
     <form class="stack" (ngSubmit)="send()">
       <shy-form-field [label]="t.yourQuip" [hint]="task.kind === 'write' ? t.telephoneIdea : ''">
         <input
           shyInput
+          mvFocus
           name="line"
           autocomplete="off"
           [maxlength]="maxLength"

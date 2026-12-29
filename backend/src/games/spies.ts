@@ -70,6 +70,9 @@ export class SpiesGame extends Game {
 
   /** Abre com a maioria dos que estão na sala. Sem ela, dá para conversar e trocar o voto. */
   override settle(now: number): void {
+    // Quem só caiu pode voltar, e já viu as palavras: o posto só passa se a pessoa saiu.
+    if (this.phase === 'clue' && this.context.hasLeft(this.captains[this.turn]))
+      this.replaceCaptain(this.turn);
     if (this.phase !== 'guessing') return;
     const voters = this.guessers().filter((id) => this.context.isActive(id));
     if (!voters.length) return;
@@ -159,11 +162,14 @@ export class SpiesGame extends Game {
     this.tries = 0;
     this.phase = 'clue';
     this.deadline = now + this.answerMs;
-    // Um capitão que caiu passa o posto adiante.
-    if (!this.context.isActive(this.captains[this.turn])) {
-      const other = this.sides[this.turn].find((id) => this.context.isActive(id));
-      if (other) this.captains[this.turn] = other;
-    }
+    this.replaceCaptain(this.turn);
+  }
+
+  /** Um capitão que caiu passa o posto adiante. */
+  private replaceCaptain(team: Team): void {
+    if (this.context.isActive(this.captains[team])) return;
+    const other = this.sides[team].find((id) => this.context.isActive(id));
+    if (other) this.captains[team] = other;
   }
 
   private close(winner: Team | null, now: number): void {
@@ -186,6 +192,8 @@ export class SpiesGame extends Game {
       const side = this.sides[team as Team];
       return side[this.round % side.length]!;
     }) as [string, string];
+    this.replaceCaptain(0);
+    this.replaceCaptain(1);
     this.clue = null;
     this.tries = 0;
     this.idle = 0;

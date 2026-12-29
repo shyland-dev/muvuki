@@ -13,7 +13,7 @@
 } @else if (game().phase === 'choosing') {
   @if (isArtist()) {
     <h1 class="headline">{{ t.drawChoose }}</h1>
-    <div class="stack">
+    <div class="stack words">
       @for (word of game().choices; track word) {
         <button type="button" class="option choice" (click)="choose($index)">{{ word }}</button>
       }
@@ -42,7 +42,7 @@
   <p class="lead">{{ t.drawingNow }} <mv-player [playerId]="game().artistId" /></p>
   <h1 class="headline word" [class.blanks]="!game().word">{{ game().word ?? game().blanks }}</h1>
   @if (!socket.hasScreen()) {
-    <mv-drawing class="paper" [strokes]="game().strokes" />
+    <mv-drawing class="paper aside" [strokes]="game().strokes" />
   }
   @if (isSolved()) {
     <p class="secret">{{ t.gotItRight }}</p>
@@ -52,6 +52,7 @@
       <shy-form-field [label]="t.drawGuess" [hint]="t.drawGuessHint">
         <input
           shyInput
+          mvFocus
           name="word"
           autocomplete="off"
           [maxlength]="wordLength"

@@ -65,3 +65,18 @@ li > span {
 strong {
   color: var(--muvuki-accent-400);
 }
+
+/* Painel em pé: os jogadores embaixo do tabuleiro. */
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) {
+  .field {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    row-gap: calc(var(--shy-responsive-unit) * 14);
+  }
+  mv-puzzle-board {
+    width: calc(var(--shy-responsive-unit) * 230);
+  }
+  .side {
+    width: 100%;
+  }
+}

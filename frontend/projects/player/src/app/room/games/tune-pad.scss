@@ -4,6 +4,13 @@
   display: contents;
 }
 
+.answer {
+  display: grid;
+  align-items: center;
+  row-gap: var(--muvuki-sheet-gap, calc(var(--shy-responsive-unit) * 10));
+  column-gap: calc(var(--shy-responsive-unit) * 10);
+}
+
 .slider {
   width: 100%;
   height: calc(var(--shy-responsive-unit) * 28);
@@ -12,4 +19,16 @@
   margin-bottom: 0;
   margin-left: 0;
   accent-color: var(--muvuki-accent-400);
+}
+
+@media (min-aspect-ratio: 4/3) {
+  form {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    align-items: end;
+    column-gap: calc(var(--shy-responsive-unit) * 10);
+  }
+
+  .answer {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  }
 }

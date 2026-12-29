@@ -5,7 +5,7 @@
 </p>
 <p class="lead">
   {{ t.tugYours }}
-  <strong [style.color]="'var(--muvuki-team-' + team() + ')'">{{ t.teams[team()] }}</strong>
+  <strong [style.color]="'var(--muvuki-team-text-' + team() + ')'">{{ t.teams[team()] }}</strong>
   · {{ game().hits[team()] }} × {{ game().hits[team() ? 0 : 1] }}
 </p>
 <h1 class="headline">
@@ -25,7 +25,7 @@
   }
 } @else if (game().phase === 'playing') {
   @if (game().card; as card) {
-    <div class="card">
+    <div class="card aside">
       <strong>{{ card.word }}</strong>
       @for (word of card.forbidden; track word) {
         <span>{{ word }}</span>
@@ -54,7 +54,7 @@
   }
 }
 @if (game().phase === 'reveal' || !socket.hasScreen()) {
-  <div class="log">
+  <div class="log below">
     @for (item of game().log.slice(-15); track $index) {
       <span [class]="item.result">{{ item.word }}</span>
     }

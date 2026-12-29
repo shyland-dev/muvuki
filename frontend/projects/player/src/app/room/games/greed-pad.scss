@@ -17,3 +17,10 @@
 mv-greed-table {
   --muvuki-die-size: calc(var(--shy-responsive-unit) * 9);
 }
+
+@media (min-aspect-ratio: 4/3) {
+  .roll {
+    grid-template-columns: repeat(6, var(--muvuki-die-size));
+    min-height: var(--muvuki-die-size);
+  }
+}

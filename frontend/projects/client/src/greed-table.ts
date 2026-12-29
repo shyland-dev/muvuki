@@ -20,7 +20,7 @@ export const greedDice = ({ dice, kept, step }: GreedSeat) =>
   imports: [Die, PlayerChip],
   template: `
     @let t = i18n.text();
-    <ol class="seats">
+    <ol class="seats" [class.tall]="socket.hasLongName(game().seats)">
       @for (seat of game().seats; track seat.playerId) {
         <li
           [class.won]="isOver() && seat.total === best()"
@@ -49,6 +49,10 @@ export const greedDice = ({ dice, kept, step }: GreedSeat) =>
   `,
   styles: `
     ${SEATS}
+
+    .seats {
+      --muvuki-seat-line: 3;
+    }
 
     .roll {
       display: grid;

@@ -2,7 +2,7 @@
   display: contents;
 }
 .word {
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
 }
 .paper {
   display: block;
@@ -31,5 +31,23 @@
   border-left-color: var(--muvuki-accent-400);
 }
 b {
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
+}
+
+@media (min-aspect-ratio: 4/3) {
+  :host {
+    --muvuki-aside: auto;
+    /* A frase para desenhar ocupa uma linha a mais. */
+    --muvuki-sketch-rest: calc(var(--shy-responsive-unit) * 94);
+  }
+
+  /* O papel de quem assiste fica ao lado do campo de resposta. */
+  .paper.aside {
+    width: min(
+      calc((var(--shy-dynamic-height-unit) * 100 - var(--shy-responsive-unit) * 50) * 10 / 7),
+      calc(var(--shy-dynamic-width-unit) * 50),
+      calc(var(--shy-responsive-unit) * 330)
+    );
+    max-width: none;
+  }
 }

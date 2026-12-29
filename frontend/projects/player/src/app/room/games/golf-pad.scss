@@ -30,7 +30,7 @@
   border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
   border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
-  background-color: var(--shy-neutral-800);
+  background-color: var(--shy-color-track);
 }
 
 .power span {
@@ -91,8 +91,17 @@ li {
   align-items: center;
 }
 
-@media (min-aspect-ratio: 18/10) {
+@media (min-aspect-ratio: 4/3) {
+  :host {
+    --muvuki-aside: auto;
+  }
+
   .field {
-    max-width: calc(var(--shy-dynamic-height-unit) * 100);
+    width: min(
+      calc((var(--shy-dynamic-height-unit) * 100 - var(--shy-responsive-unit) * 60) * 1.5),
+      calc(var(--shy-dynamic-width-unit) * 55),
+      calc(var(--shy-responsive-unit) * 340)
+    );
+    max-width: none;
   }
 }

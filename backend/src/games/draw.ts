@@ -72,6 +72,8 @@ export class DrawGame extends Game {
   }
 
   override settle(now: number): void {
+    // Com todos fora, a partida espera alguém voltar.
+    if (!this.context.players.some((id) => this.context.isActive(id))) return;
     if (this.phase === 'choosing' && !this.context.isActive(this.artistId)) this.next(now);
     if (this.phase !== 'drawing') return;
     const guessers = this.guessers.filter((id) => this.context.isActive(id));

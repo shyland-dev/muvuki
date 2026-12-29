@@ -15,6 +15,7 @@
         <shy-form-field [label]="t.tuneClueField">
           <input
             shyInput
+            mvFocus
             name="clue"
             autocomplete="off"
             [attr.maxlength]="maxLength"
@@ -39,25 +40,20 @@
       <p class="lead">{{ t.answerSent }}</p>
     } @else {
       <label class="lead" for="tune-value">{{ t.tuneMark }}</label>
-      <input
-        id="tune-value"
-        class="slider"
-        type="range"
-        min="0"
-        max="100"
-        [value]="value() ?? 50"
-        (change)="mark($event)"
-      />
-      <button
-        shyButton
-        type="button"
-        size="lg"
-        block
-        [disabled]="value() === null"
-        (click)="confirm()"
-      >
-        {{ t.tuneConfirm }}
-      </button>
+      <div class="answer">
+        <input
+          id="tune-value"
+          class="slider"
+          type="range"
+          min="0"
+          max="100"
+          [value]="value() ?? 50"
+          (input)="mark($event)"
+        />
+        <button shyButton type="button" size="lg" block (click)="confirm()">
+          {{ t.tuneConfirm }}
+        </button>
+      </div>
     }
   }
   @case ('reveal') {

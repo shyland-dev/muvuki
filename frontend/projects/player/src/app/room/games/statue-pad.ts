@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  effect,
+  untracked,
+} from '@angular/core';
 import { Countdown, I18n, RoomSocket, StatueTrack } from '@muvuki/client';
 import type { StatueView } from '@muvuki/shared';
 
@@ -12,6 +20,7 @@ import type { StatueView } from '@muvuki/shared';
     '(window:pointerup)': 'stop()',
     '(window:pointercancel)': 'stop()',
     '(window:blur)': 'stop()',
+    '(window:keyup)': 'stop()',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -23,6 +32,15 @@ export class StatuePad {
     this.game().runners.find(({ playerId }) => playerId === this.socket.room()?.you),
   );
   private isHolding = false;
+
+  constructor() {
+    // Quem foi pego e continua segurando volta a correr na luz verde seguinte.
+    effect(() => {
+      const runner = this.runner();
+      if (this.game().phase !== 'green' || !this.isHolding) return;
+      if (runner?.place === null && !runner.running) untracked(() => this.send(1));
+    });
+  }
 
   protected run(event: Event): void {
     event.preventDefault();

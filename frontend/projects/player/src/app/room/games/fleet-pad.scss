@@ -15,7 +15,7 @@
   margin-bottom: calc(var(--shy-responsive-unit) * 4);
   text-align: center;
 }
-@media (min-aspect-ratio: 18/10) {
+@media (min-aspect-ratio: 4/3) {
   .seas {
     grid-template-columns: auto auto;
     justify-content: center;

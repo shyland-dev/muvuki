@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
 import { BOWLING, BOWLING_PINS, type BowlingBall } from '@muvuki/shared';
+import { onFrames } from './on-frames';
 
 /** As marcas do placar: X no strike, / no spare e - na bola que não derrubou nada. */
 export function bowlingMarks(frame: readonly number[]): string {
@@ -88,6 +89,8 @@ const HEAD = 46;
     :host {
       display: block;
       width: 100%;
+      user-select: none;
+      -webkit-user-select: none;
     }
     svg {
       display: block;
@@ -131,16 +134,15 @@ export class BowlingLane {
   constructor() {
     effect((onCleanup) => {
       if (!this.count()) return;
-      let frame = 0;
-      let began: number | null = null;
-      const roll = (time: number) => {
-        began ??= time;
-        const progress = Math.min(1, (time - began) / ROLL_MS);
+      const began = performance.now();
+      // Já neste quadro: senão os pinos caem por um instante antes de a bola sair.
+      this.progress.set(0);
+      const stop = onFrames((now) => {
+        const progress = Math.min(1, (now - began) / ROLL_MS);
         this.progress.set(progress);
-        if (progress < 1) frame = requestAnimationFrame(roll);
-      };
-      frame = requestAnimationFrame(roll);
-      onCleanup(() => cancelAnimationFrame(frame));
+        if (progress === 1) stop();
+      });
+      onCleanup(stop);
     });
   }
 }

@@ -22,7 +22,7 @@
       {{ isTeller() ? t.taleTold : game().yourChoice === null ? t.taleVote : t.answerSent }}
     </p>
   }
-  <div class="cards">
+  <div class="cards table">
     @for (card of game().table; track card; let index = $index) {
       <button
         type="button"
@@ -84,11 +84,12 @@
     }
   </div>
   @if (picks()) {
-    <form class="stack" (ngSubmit)="send()">
+    <form class="stack aside" [class.alone]="!isTeller()" (ngSubmit)="send()">
       @if (isTeller()) {
         <shy-form-field [label]="t.taleClue">
           <input
             shyInput
+            mvFocus
             name="clue"
             autocomplete="off"
             [maxlength]="maxLength"

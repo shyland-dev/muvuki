@@ -18,10 +18,12 @@
     } @else {
       <h1 class="headline">{{ t.repeatProgress(values().length, game().length) }}</h1>
       <mv-color-pads enabled (pressed)="press($event)" />
-      <button type="button" class="option" [disabled]="!values().length" (click)="undo()">
-        {{ t.undo }}
-      </button>
-      <button type="button" class="option" (click)="values.set([])">{{ t.startOver }}</button>
+      <div class="stack choices">
+        <button type="button" class="option" [disabled]="!values().length" (click)="undo()">
+          {{ t.undo }}
+        </button>
+        <button type="button" class="option" (click)="change([])">{{ t.startOver }}</button>
+      </div>
     }
   }
   @case ('reveal') {

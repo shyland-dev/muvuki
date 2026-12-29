@@ -1,10 +1,11 @@
+/* Abaixo da faixa: sair da sala e o chat continuam ao alcance. */
 .offline {
   position: fixed;
-  top: 0;
+  top: calc(var(--shy-responsive-unit) * 22 + var(--shy-safe-area-top));
   right: 0;
   left: 0;
   z-index: 2;
-  padding-top: calc(var(--shy-responsive-unit) * 3 + var(--shy-safe-area-top));
+  padding-top: calc(var(--shy-responsive-unit) * 3);
   padding-bottom: calc(var(--shy-responsive-unit) * 3);
   background-color: var(--shy-color-primary);
   color: var(--shy-color-on-primary);
@@ -42,7 +43,7 @@
 
 .double {
   margin-left: calc(var(--shy-responsive-unit) * 4);
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
 }
 
 .ballot {

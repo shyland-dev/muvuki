@@ -65,3 +65,10 @@
 .boards .right {
   color: var(--muvuki-accent-400);
 }
+
+/* Painel em pé: menos colunas. */
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) {
+  .boards {
+    grid-template-columns: repeat(2, calc(var(--shy-responsive-unit) * 160));
+  }
+}

@@ -37,6 +37,18 @@
   <ul class="seats">
     @for (seat of game().seats; track seat.playerId) {
       <li [class.near]="seat.place === null && seat.missing <= 1">
+        <svg class="mini" viewBox="0 0 50 50" aria-hidden="true">
+          @for (cell of cells; track cell) {
+            <rect
+              [attr.x]="(cell % 5) * 10 + 0.5"
+              [attr.y]="floor(cell / 5) * 10 + 0.5"
+              width="9"
+              height="9"
+              rx="2"
+              [attr.fill]="seat.marks.includes(cell) ? rows[cell % 5]!.color : 'var(--muvuki-cell)'"
+            />
+          }
+        </svg>
         <mv-player [playerId]="seat.playerId" />
         <strong>{{
           seat.place === null ? t.bingoMissing(seat.missing) : t.place(seat.place + 1)

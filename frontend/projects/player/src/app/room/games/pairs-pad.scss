@@ -42,7 +42,6 @@ mv-escopa-table {
   border-left-style: none;
   background-color: transparent;
   color: inherit;
-  cursor: pointer;
   line-height: 0;
 }
 
@@ -85,9 +84,8 @@ mv-escopa-table {
   border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
   border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
-  background-color: var(--shy-neutral-900);
+  background-color: var(--shy-color-surface);
   color: inherit;
-  cursor: pointer;
   line-height: 0;
 }
 
@@ -99,9 +97,17 @@ mv-escopa-table {
   opacity: 0.6;
 }
 
-@media (min-aspect-ratio: 18/10) {
+@media (min-aspect-ratio: 4/3) {
   mv-four-board {
     max-width: calc(var(--shy-responsive-unit) * 120);
+  }
+
+  :host {
+    --muvuki-aside: auto;
+  }
+
+  mv-mancala-board.aside {
+    width: min(calc(var(--shy-dynamic-width-unit) * 62), calc(var(--shy-responsive-unit) * 380));
   }
 
   /* O tabuleiro grande fica ao lado do texto, inteiro na altura da tela: rolar na própria vez atrapalha. */
@@ -118,7 +124,7 @@ mv-escopa-table {
     grid-row-start: 1;
     grid-row-end: 6;
     grid-column-start: 2;
-    width: calc(var(--shy-dynamic-height-unit) * 86);
+    width: var(--muvuki-side-board);
     max-width: none;
   }
 

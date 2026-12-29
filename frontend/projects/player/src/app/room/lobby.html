@@ -38,7 +38,7 @@
             [attr.aria-pressed]="you.team === team"
             (click)="joinTeam(team)"
           >
-            <strong [style.color]="'var(--muvuki-team-' + team + ')'">
+            <strong [style.color]="'var(--muvuki-team-text-' + team + ')'">
               {{ t.teams[team] }}
             </strong>
             <span>

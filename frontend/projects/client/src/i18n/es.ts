@@ -53,8 +53,9 @@ export const es: Messages = {
   showRoomNow: 'Mostrar aquí',
   fullscreen: 'Pantalla completa',
   diagnosis: 'Ver diagnóstico',
+  theme: { group: 'Tema', light: 'Claro', system: 'Del sistema', dark: 'Oscuro' },
   effects: 'Animaciones',
-  effectChoices: { auto: 'automáticas', full: 'activadas', light: 'desactivadas' },
+  effectChoices: { auto: 'automáticas', full: 'activadas', light: 'apagadas' },
   panelEffects: 'Animaciones del panel',
   lightReasons: {
     memory: 'El panel tiene poca memoria y desactivó las animaciones solo.',
@@ -63,7 +64,7 @@ export const es: Messages = {
   },
   lightHint: 'Quien tiene la corona puede activarlas en su dispositivo.',
   forceEffects: 'Activar de todos modos',
-  keepLight: 'Dejarlas desactivadas',
+  keepLight: 'Dejarlas apagadas',
   turnOnEffects: 'Activar animaciones del panel',
   turnOffEffects: 'Desactivar animaciones del panel',
   sound: 'Sonido en este dispositivo',
@@ -780,7 +781,7 @@ export const es: Messages = {
     'Escalera de color',
   ],
   pokerMoves: {
-    blind: 'apuesta inicial',
+    blind: 'ciega',
     fold: 'se retiró',
     check: 'pasó',
     call: 'igualó',
@@ -922,7 +923,7 @@ export const es: Messages = {
   rummyDrop: 'Descarta una carta',
   rummyStock: 'Mazo',
   rummyDiscard: 'Descarte',
-  rummyFrom: { stock: 'robó del mazo', discard: 'tomó el descarte' },
+  rummyFrom: { stock: 'robó', discard: 'tomó el descarte' },
   rummyHint: (count) => `En juegos: ${count} de 9`,
   rummyMelded: (count) => `${count} de 9 en juegos`,
   // Presidente

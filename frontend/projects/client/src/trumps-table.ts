@@ -15,7 +15,7 @@ import { SEATS } from './seat-styles';
     @if (winner(); as seat) {
       <mv-animal-card class="best" [animal]="seat.animal!" [stat]="game().stat" />
     }
-    <ol class="seats">
+    <ol class="seats" [class.tall]="socket.hasLongName(seats())">
       @for (seat of seats(); track seat.playerId) {
         <li
           [class.turn]="game().phase === 'calling' && seat.playerId === game().callerId"
@@ -31,6 +31,21 @@ import { SEATS } from './seat-styles';
   `,
   styles: `
     ${SEATS}
+
+    .tall .side {
+      grid-column-start: 1;
+    }
+
+    /* A carta e o número não cabem ao lado das mesas. */
+    .tall .note {
+      grid-row-start: 3;
+      grid-column-end: 3;
+    }
+
+    /* Animais de nome comprido usam duas linhas, menos no painel. */
+    .note {
+      white-space: var(--muvuki-name-wrap, normal);
+    }
 
     .best {
       width: var(--muvuki-best-width, calc(var(--shy-responsive-unit) * 90));

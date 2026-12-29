@@ -4,7 +4,7 @@
 .bid {
   margin-top: 0;
   margin-bottom: 0;
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
   font-size: calc(var(--shy-responsive-unit) * 38);
   font-weight: 700;
   line-height: 1;
@@ -22,4 +22,15 @@
   padding-left: calc(var(--shy-responsive-unit) * 2);
   font-size: calc(var(--shy-responsive-unit) * 12);
   font-weight: 700;
+}
+
+@media (min-aspect-ratio: 4/3) {
+  .bid {
+    font-size: calc(var(--shy-responsive-unit) * 26);
+  }
+
+  .option {
+    padding-top: calc(var(--shy-responsive-unit) * 5);
+    padding-bottom: calc(var(--shy-responsive-unit) * 5);
+  }
 }

@@ -26,7 +26,7 @@ import { SEATS } from './seat-styles';
         <span>{{ t.donkeyNobody }}</span>
       }
     </div>
-    <ol class="seats">
+    <ol class="seats" [class.tall]="socket.hasLongName(game().seats)">
       @for (seat of game().seats; track seat.playerId) {
         <li
           [class.won]="game().slams[0] === seat.playerId"

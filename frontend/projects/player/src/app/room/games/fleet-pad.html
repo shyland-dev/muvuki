@@ -31,7 +31,10 @@
   <div class="own">
     <p class="lead">
       {{ t.fleetOwn }} ·
-      <strong [style.color]="'var(--muvuki-team-' + team() + ')'">{{ t.teams[team()] }}</strong> ·
+      <strong [style.color]="'var(--muvuki-team-text-' + team() + ')'">{{
+        t.teams[team()]
+      }}</strong>
+      ·
       {{ t.fleetLeft(game().seas[team()].left) }}
     </p>
     <mv-sea [sea]="game().seas[team()]" [last]="game().last[team()]" />
