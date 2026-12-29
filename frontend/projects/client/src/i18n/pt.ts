@@ -29,8 +29,16 @@ export const pt = {
   locale: 'pt-BR',
   // Conexão
   offline: 'Sem conexão. Tentando voltar...',
-  updateLater: 'Há uma versão nova do Muvuki. Terminem a partida: a sala atualiza sozinha depois.',
-  updateNow: 'Atualizando o Muvuki. A sala já volta, com os jogadores e o placar.',
+  updates: {
+    later: 'Há uma versão nova do Muvuki. Terminem a partida: a sala atualiza sozinha depois.',
+    waiting:
+      'Há uma versão nova do Muvuki. A sala atualiza sozinha assim que as partidas das outras salas acabarem.',
+    counting: 'Há uma versão nova do Muvuki. A sala atualiza sozinha em',
+    now: 'Atualizando o Muvuki. A sala já volta, com os jogadores e o placar.',
+    stale: 'Há uma versão nova do Muvuki.',
+  },
+  updateButton: 'Atualizar agora',
+  updating: 'Atualizando...',
   soundHint: 'Aperte OK no controle ou clique na tela para ligar o som.',
   errors: {
     unreachable: 'Não foi possível conectar. Confira a internet e tente de novo.',

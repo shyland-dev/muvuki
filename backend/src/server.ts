@@ -133,8 +133,11 @@ export async function createServer({
   app.get('/api/health', async () => ({
     status: 'ok',
     release,
+    // As páginas paradas comparam com a delas.
+    version: pages?.version ?? null,
     updating: hub.isUpdating,
-    playing: hub.playingCount,
+    // Quem publica só troca o servidor com zero aqui.
+    playing: hub.holdingCount,
     rooms: hub.roomCount,
     connections: sockets.clients.size,
   }));

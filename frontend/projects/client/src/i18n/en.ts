@@ -5,9 +5,17 @@ const plural = (count: number, one: string, many: string) => `${count} ${count =
 export const en: Messages = {
   locale: 'en-US',
   offline: 'Connection lost. Trying to get back...',
-  updateLater:
-    'There is a new Muvuki version. Finish your game: the room updates by itself afterwards.',
-  updateNow: 'Updating Muvuki. The room will be right back, with players and scores.',
+  updates: {
+    later:
+      'There is a new Muvuki version. Finish your game: the room updates by itself afterwards.',
+    waiting:
+      'There is a new Muvuki version. The room updates by itself as soon as the games in other rooms end.',
+    counting: 'There is a new Muvuki version. The room updates by itself in',
+    now: 'Updating Muvuki. The room will be right back, with players and scores.',
+    stale: 'There is a new Muvuki version.',
+  },
+  updateButton: 'Update now',
+  updating: 'Updating...',
   soundHint: 'Press OK on the remote or click the screen to turn the sound on.',
   errors: {
     unreachable: 'Could not connect. Check your internet and try again.',

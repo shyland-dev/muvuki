@@ -135,6 +135,9 @@ test('serves the site, the panel and the player app', async () => {
     const lg = 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 Chrome/68.0.3440.106';
 
     assert.deepEqual(await get('/'), [200, 'home', undefined]);
+    // Uma página parada compara a versão dela com a do servidor.
+    const health = await server.app.inject({ url: '/api/health' });
+    assert.match(health.json<{ version: string }>().version, /^[\da-f]{12}$/);
     assert.deepEqual(await get('/', { 'user-agent': lg }), [302, '/panel/', undefined]);
     const tcl = 'Mozilla/5.0 (Linux; Android 11; Smart TV Pro) AppleWebKit/537.36 Chrome/90.0';
     assert.deepEqual(await get('/', { 'user-agent': tcl }), [302, '/panel/', undefined]);

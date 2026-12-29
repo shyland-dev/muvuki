@@ -5,7 +5,10 @@
   align-items: center;
   column-gap: calc(var(--shy-responsive-unit) * 24);
   box-sizing: border-box;
-  min-height: calc(var(--shy-dynamic-height-unit) * 100);
+  min-height: calc(
+    var(--shy-dynamic-height-unit) *
+      100 - var(--muvuki-notice-height, calc(var(--shy-responsive-unit) * 0))
+  );
   padding-top: calc(var(--shy-responsive-unit) * 14);
   padding-right: calc(var(--shy-responsive-unit) * 20);
   padding-bottom: calc(var(--shy-responsive-unit) * 14);
@@ -141,6 +144,66 @@
 
 .compact .game-votes {
   line-height: 1;
+}
+
+/* O jogo também aparece grande e apagado no fundo do cartão. */
+.backdrop {
+  --muvuki-icon-size: calc(var(--shy-responsive-unit) * 76);
+
+  position: absolute;
+  right: calc(var(--shy-responsive-unit) * -16);
+  bottom: calc(var(--shy-responsive-unit) * -16);
+  opacity: 0.2;
+  transform: rotate(-12deg);
+}
+
+.game {
+  position: relative;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  animation-name: appear;
+  animation-duration: 400ms;
+  border-top-color: var(--shy-color-border);
+  border-right-color: var(--shy-color-border);
+  border-bottom-color: var(--shy-color-border);
+  border-left-color: var(--shy-color-border);
+}
+
+/* Aleatório e Torneio não são jogos: cartão rosa, com ícone. */
+.special {
+  background-color: var(--shy-primary-950);
+  border-top-color: var(--shy-primary-600);
+  border-right-color: var(--shy-primary-600);
+  border-bottom-color: var(--shy-primary-600);
+  border-left-color: var(--shy-primary-600);
+}
+
+.selected {
+  border-top-color: var(--muvuki-accent-400);
+  border-right-color: var(--muvuki-accent-400);
+  border-bottom-color: var(--muvuki-accent-400);
+  border-left-color: var(--muvuki-accent-400);
+}
+
+.unavailable {
+  opacity: 0.7;
+}
+
+.game-name {
+  --muvuki-icon-size: calc(var(--shy-responsive-unit) * 26);
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: calc(var(--shy-responsive-unit) * 5);
+  font-size: calc(var(--shy-responsive-unit) * 9.5);
+  line-height: 1.2;
+}
+
+.game-text {
+  color: var(--shy-color-text-muted);
+  font-size: calc(var(--shy-responsive-unit) * 9);
+  line-height: 1.35;
 }
 
 .pages {

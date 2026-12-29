@@ -265,12 +265,15 @@ Só contam partidas com dois perfis diferentes e pelo menos 20 segundos. Robôs 
 Publicar uma versão não derruba a festa quando o servidor tem `STATE_FILE`, em um volume:
 
 1. Quem publica manda `SIGUSR2` ao servidor. As telas avisam que há versão nova, a partida em andamento continua e nenhuma outra começa.
-2. Com `playing` em zero no `/api/health`, o servidor pode parar (`SIGTERM`): as salas vão para o arquivo.
-3. O servidor novo recupera as salas. As páginas voltam sozinhas e recarregam se a versão delas mudou.
-
-A versão ao lado do nome (`RELEASE`) é a do topo do changelog. Fora da imagem, é `dev`.
+2. Com todas as salas paradas, corre uma contagem de 2 minutos desde o aviso, e qualquer pessoa ou painel pode apertar "Atualizar agora" (`update.now`). Enquanto alguma sala joga, ninguém adianta: as outras só veem que a troca vem depois das partidas.
+3. Com `playing` em zero no `/api/health`, o servidor pode parar (`SIGTERM`): as salas vão para o arquivo. `playing` conta as salas que seguram a troca: as que jogam e, durante a contagem, as que têm alguém conectado.
+4. O servidor novo recupera as salas. As páginas voltam sozinhas e recarregam se a versão delas mudou.
 
 Se a troca não vier em 30 minutos, as salas voltam ao normal. Sem `STATE_FILE`, reiniciar encerra as salas.
+
+Uma página parada fora das salas compara a própria versão com a `version` do `/api/health` ao voltar a aparecer e a cada 15 minutos (`page-version.ts`). Se ficou velha, mostra o mesmo botão, que só a recarrega: nada recarrega sozinho enquanto alguém digita.
+
+A versão ao lado do nome (`RELEASE`) é a do topo do changelog, com o número da candidata no staging. Fora da imagem, é `dev`.
 
 ## Changelog e releases
 

@@ -342,7 +342,8 @@ export class Room {
   private emptySince = Date.now();
   private timer: NodeJS.Timeout | undefined;
   private closed = false;
-  private updating = false;
+  /** Tempo até a troca de versão, enquanto há uma à espera. */
+  private updateMs: (() => number | null) | null = null;
 
   constructor(
     code: string,
@@ -630,10 +631,19 @@ export class Room {
     return this.phase === 'playing';
   }
 
-  /** Avisa que há versão nova e segura o começo de outra partida. */
-  setUpdating(updating: boolean): void {
-    this.updating = updating;
-    if (!updating && this.phase !== 'playing') this.startWhenReady();
+  private get updating(): boolean {
+    return this.updateMs !== null;
+  }
+
+  /** Com alguém para ler o aviso de versão nova. */
+  get isOccupied(): boolean {
+    return !this.peers().next().done;
+  }
+
+  /** Avisa que há versão nova e segura o começo de outra partida. Nulo volta ao normal. */
+  setUpdating(updateMs: (() => number | null) | null): void {
+    this.updateMs = updateMs;
+    if (!updateMs && this.phase !== 'playing') this.startWhenReady();
     this.update();
   }
 
@@ -1563,7 +1573,7 @@ export class Room {
     return this.players.find((player) => player.peer === peer);
   }
 
-  private *peers(): Iterable<Peer> {
+  private *peers(): Generator<Peer, void> {
     yield* [...this.screens.values(), ...this.viewers, ...this.people];
   }
 
@@ -1591,6 +1601,7 @@ export class Room {
       hasScreen: this.hasScreen,
       lightReason: this.lightScreens.values().next().value ?? null,
       updating: this.updating,
+      updateMs: this.updateMs?.() ?? null,
       phase: this.phase,
       guideMs:
         this.phase === 'guide' || this.phase === 'lineup'
