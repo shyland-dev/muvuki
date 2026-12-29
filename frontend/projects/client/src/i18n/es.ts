@@ -80,7 +80,7 @@ export const es: Messages = {
   pages: { join: 'Entrar', rooms: 'Salas', new: 'Crear', ranking: 'Ranking' },
   goHomeSure: 'Volver al inicio te saca de la sala.',
   stayInRoom: 'Quedarse en la sala',
-  globalRanking: 'Ranking global',
+  globalRanking: 'Ranking del mes',
   createHereHint: 'Cada uno juega en su dispositivo, juntos o a distancia.',
   invite: 'Invitar amigos',
   inviteHint: 'Manda el enlace o muestra el código QR. Cada uno juega en su aparato.',
@@ -465,6 +465,7 @@ export const es: Messages = {
   noAnswer: 'sin respuesta',
   youDidNotAnswer: 'No respondiste.',
   answeredIn: (time) => `Respondiste en ${time}.`,
+  sentMark: 'Enviado',
   answerSent: 'Respuesta enviada. Esperando a los demás.',
   gone: 'Se fue',
   bot: (number) => `Robot ${number}`,
@@ -714,12 +715,12 @@ export const es: Messages = {
   invitePassword: 'Quien entre también necesita la contraseña.',
   // Ranking e perfil
   ranking: 'Ranking',
-  rankingPeriods: { month: 'Este mes', last: 'Mes pasado' },
+  rankingPeriods: { month: 'Este mes', last: 'Mes pasado', all: 'General' },
   rankingEmpty: 'Nadie ha puntuado todavía. ¡Jueguen una partida con al menos dos personas!',
   rankingMatches: (matches, wins) =>
     `${matches} ${matches === 1 ? 'partida' : 'partidas'}, ${wins} ${wins === 1 ? 'victoria' : 'victorias'}`,
   rankingHow: (beaten, won, perDay) =>
-    `Cada partida entre personas da ${beaten} puntos por cada una que quede detrás de ti y ${won} más por ganar, hasta ${perDay} al día. Los robots no cuentan. El ranking empieza de nuevo cada día 1.`,
+    `Cada partida entre personas da ${beaten} puntos por cada una que quede detrás de ti y ${won} más por ganar, hasta ${perDay} al día. Los robots no cuentan. El ranking del mes empieza de nuevo cada día 1; el general suma todo.`,
   rankingPlace: (position, points) => `${position}.º lugar, con ${points} puntos`,
   rankingNone: 'Todavía sin puntos en este período',
   profileTitle: 'Tu perfil',

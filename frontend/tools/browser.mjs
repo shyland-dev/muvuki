@@ -127,7 +127,10 @@ export async function openBrowser({ name, binary, env = {}, args = [], headless 
         const deadline = Date.now() + timeout;
         while (Date.now() < deadline) {
           if (errors.length) throw new Error(errors.join('\n'));
-          const value = await evaluate(expression);
+          // No meio de uma troca de página não há resposta: a página nova responde na próxima volta.
+          const value = await evaluate(expression).catch((error) => {
+            if (!/navigated or closed|context was destroyed/i.test(error.message)) throw error;
+          });
           if (value) return value;
           await sleep(50);
         }

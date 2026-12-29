@@ -30,18 +30,19 @@ const CACHE_MS = 15_000;
 /** O dia no horário de Brasília, como `2026-12-27`. */
 const dayOf = (now: number) => new Date(now - 3 * HOUR_MS).toISOString().slice(0, 10);
 
-/** O mês do período, como `2026-12-`. */
-function monthOf(period: RankingPeriod, now: number): string {
+/** Os dias do período, como `2026-12-*`. */
+function daysOf(period: RankingPeriod, now: number): string {
+  if (period === 'all') return '*';
   const month = new Date(`${dayOf(now).slice(0, 8)}01`);
   if (period === 'last') month.setUTCMonth(month.getUTCMonth() - 1);
-  return month.toISOString().slice(0, 8);
+  return `${month.toISOString().slice(0, 8)}*`;
 }
 
-/** Empatados dividem a posição. O parâmetro é o mês, que é o começo do texto de cada dia dele. */
+/** Empatados dividem a posição. O parâmetro diz quais dias contam. */
 const TOTALS = `
   SELECT profile_id, SUM(points) AS points, SUM(wins) AS wins, SUM(matches) AS matches,
     RANK() OVER (ORDER BY SUM(points) DESC) AS position
-  FROM ranking WHERE substr(day, 1, 8) = ? GROUP BY profile_id HAVING SUM(points) > 0
+  FROM ranking WHERE day GLOB ? GROUP BY profile_id HAVING SUM(points) > 0
 `;
 
 const hashKey = (key: string) => createHash('sha256').update(key).digest('base64url');
@@ -71,6 +72,9 @@ export class Profiles {
     this.db.exec(`
       PRAGMA journal_mode = WAL;
       PRAGMA synchronous = NORMAL;
+    `);
+    this.startRanking();
+    this.db.exec(`
       CREATE TABLE IF NOT EXISTS profiles (
         id INTEGER PRIMARY KEY,
         key_hash TEXT NOT NULL UNIQUE,
@@ -97,6 +101,18 @@ export class Profiles {
     `);
     this.prune();
     this.pruning = setInterval(() => this.prune(), 24 * HOUR_MS).unref();
+  }
+
+  /** O ranking de todos os tempos começou do zero. O de antes fica guardado, fora das contas. */
+  private startRanking(): void {
+    if (this.db.prepare('PRAGMA user_version').get()!['user_version'] !== 0) return;
+    const hasOld = this.db.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'ranking'").get();
+    this.db.exec(`
+      BEGIN;
+      ${hasOld ? 'ALTER TABLE ranking RENAME TO ranking_before_all_time;' : ''}
+      PRAGMA user_version = 1;
+      COMMIT;
+    `);
   }
 
   /** Apaga os perfis parados há tempo demais. Todo dia, porque o servidor pode passar meses sem reiniciar. */
@@ -170,7 +186,7 @@ export class Profiles {
          FROM (${TOTALS}) JOIN profiles ON id = profile_id
          ORDER BY position, seen_at DESC LIMIT ${TOP}`,
       )
-      .all(monthOf(period, now)) as unknown as RankingEntry[];
+      .all(daysOf(period, now)) as unknown as RankingEntry[];
     const entries = rows.map((row) => ({ ...row, name: maskText(row.name) }));
     this.cache.set(period, { until: now + CACHE_MS, entries });
     return entries;
@@ -193,7 +209,7 @@ export class Profiles {
     const entryOf = (period: RankingPeriod): RankingEntry | null => {
       const row = this.db
         .prepare(`SELECT position, points, wins, matches FROM (${TOTALS}) WHERE profile_id = ?`)
-        .get(monthOf(period, now), id) as
+        .get(daysOf(period, now), id) as
         Pick<RankingEntry, 'position' | 'points' | 'wins' | 'matches'> | undefined;
       return row ? { ...row, name, tag, avatar } : null;
     };

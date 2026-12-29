@@ -150,7 +150,7 @@ function home(key) {
         applicationCategory: 'GameApplication',
         operatingSystem: 'Any',
         browserRequirements: 'HTML5',
-        gamePlatform: ['TV', 'Smartphone', 'Tablet', 'PC'],
+        gamePlatform: ['TV', 'Mobile', 'Tablet', 'PC'],
         playMode: ['MultiPlayer', 'CoOp', 'SinglePlayer'],
         numberOfPlayers: {
           '@type': 'QuantitativeValue',
@@ -274,7 +274,7 @@ function gamePage(key, game) {
         description: summary,
         image: `${ORIGIN}/images/${key}-share.jpg`,
         genre: site.kinds[kind][0],
-        gamePlatform: ['TV', 'Smartphone', 'Tablet', 'PC'],
+        gamePlatform: ['TV', 'Mobile', 'Tablet', 'PC'],
         applicationCategory: 'GameApplication',
         operatingSystem: 'Any',
         playMode: kind === 'coop' ? ['CoOp', 'MultiPlayer'] : ['MultiPlayer'],
@@ -417,7 +417,7 @@ const llms = () => {
 - Price: free, no sign-up, no ads, no purchases
 - Players: 1 to ${LIMITS.playersPerRoom} per room, plus ${LIMITS.audiencePerRoom} in the audience
 - Panel (shared screen): the browser of a TV (2020 or newer), monitor, projector or computer
-- Players: the browser of a phone, tablet or computer
+- Players: the browser of any device
 - Languages: Portuguese, English and Spanish
 - Made by SHYLAND DEV
 

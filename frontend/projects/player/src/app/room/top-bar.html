@@ -66,20 +66,18 @@
       <circle cx="9" cy="17" r="3" />
     </svg>
   </button>
-  <!-- No salão, o botão de sair fica no fim da página. -->
-  @if (room().phase !== 'lobby') {
-    <button
-      type="button"
-      data-testid="leave-menu"
-      [attr.aria-label]="t.leave"
-      [attr.aria-expanded]="open() === 'leave'"
-      (click)="toggle('leave')"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M13 4H5v16h8M10 12h11M17 8l4 4-4 4" />
-      </svg>
-    </button>
-  }
+  <button
+    type="button"
+    class="leave"
+    data-testid="leave-menu"
+    [attr.aria-label]="t.leave"
+    [attr.aria-expanded]="open() === 'leave'"
+    (click)="toggle('leave')"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M13 4H5v16h8M10 12h11M17 8l4 4-4 4" />
+    </svg>
+  </button>
 </nav>
 @if (open(); as panel) {
   <section

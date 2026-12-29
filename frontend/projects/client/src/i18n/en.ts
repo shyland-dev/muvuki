@@ -80,7 +80,7 @@ export const en: Messages = {
   pages: { join: 'Join', rooms: 'Rooms', new: 'Create', ranking: 'Ranking' },
   goHomeSure: 'Going home takes you out of the room.',
   stayInRoom: 'Stay in the room',
-  globalRanking: 'Global ranking',
+  globalRanking: 'Leaderboard of the month',
   createHereHint: 'Everyone plays on their own device, together or far apart.',
   invite: 'Invite friends',
   inviteHint: 'Send the link or show the QR code. Everyone plays on their own device.',
@@ -437,6 +437,7 @@ export const en: Messages = {
   noAnswer: 'no answer',
   youDidNotAnswer: 'You did not answer.',
   answeredIn: (time) => `You answered in ${time}.`,
+  sentMark: 'Sent',
   answerSent: 'Answer sent. Waiting for the others.',
   gone: 'Left',
   bot: (number) => `Robot ${number}`,
@@ -687,12 +688,12 @@ export const en: Messages = {
   invitePassword: 'People who join also need the password.',
   // Ranking e perfil
   ranking: 'Leaderboard',
-  rankingPeriods: { month: 'This month', last: 'Last month' },
+  rankingPeriods: { month: 'This month', last: 'Last month', all: 'All time' },
   rankingEmpty: 'Nobody has scored yet. Play a match with at least two people!',
   rankingMatches: (matches, wins) =>
     `${matches} ${matches === 1 ? 'match' : 'matches'}, ${wins} ${wins === 1 ? 'win' : 'wins'}`,
   rankingHow: (beaten, won, perDay) =>
-    `Each match between people gives ${beaten} points for everyone you beat, plus ${won} for winning, up to ${perDay} a day. Robots do not count. The leaderboard restarts on the 1st of every month.`,
+    `Each match between people gives ${beaten} points for everyone you beat, plus ${won} for winning, up to ${perDay} a day. Robots do not count. The monthly leaderboard restarts on the 1st; the all-time one adds up everything.`,
   rankingPlace: (position, points) => `#${position}, with ${points} points`,
   rankingNone: 'No points in this period yet',
   profileTitle: 'Your profile',

@@ -7,8 +7,8 @@
         class="home"
         data-testid="home"
         [attr.aria-label]="t.goHome"
-        [attr.aria-expanded]="isLeaving()"
-        (click)="isLeaving.set(!isLeaving())"
+        aria-haspopup="dialog"
+        (click)="guard.ask()"
       >
         <mv-logo />
       </button>
@@ -20,15 +20,6 @@
         <span class="tag">#{{ tag }}</span>
       }
     </header>
-    @if (isLeaving()) {
-      <div class="going" role="alertdialog" [attr.aria-label]="t.goHomeSure">
-        <p>{{ t.goHomeSure }}</p>
-        <button shyButton type="button" block (click)="goHome()">{{ t.leaveRoom }}</button>
-        <button shyButton type="button" variant="outline" block (click)="isLeaving.set(false)">
-          {{ t.stayInRoom }}
-        </button>
-      </div>
-    }
     @if (!room().hasScreen) {
       <app-invite-panel [code]="room().code" [access]="room().access" />
     }

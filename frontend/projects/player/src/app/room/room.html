@@ -20,9 +20,7 @@
   } @else if (room.results && (!room.hasScreen || hasWon())) {
     <mv-confetti />
   }
-  @if (hasBar()) {
-    <app-top-bar [class.playing]="room.phase === 'playing'" [room]="room" />
-  }
+  <app-top-bar [class.playing]="room.phase === 'playing'" [class.away]="!hasBar()" [room]="room" />
   @if (socket.watcher(); as watcher) {
     <app-audience [room]="room" [you]="watcher" />
   } @else if (room.game && socket.you()?.sitsOut) {
@@ -313,7 +311,7 @@
                 (click)="endGame()"
               >
                 {{
-                  confirmingEnd() ? t.endGameConfirm : room.tournament ? t.endTournament : t.endGame
+                  confirm.armed() ? t.endGameConfirm : room.tournament ? t.endTournament : t.endGame
                 }}
               </button>
             </div>

@@ -40,6 +40,11 @@ export class SettingsPanel {
     const id = this.socket.you()?.vote ?? this.room().leadingVote;
     return GAMES.find((game) => game.id === id) ?? null;
   });
+  /** O que já foi pedido e ainda não voltou do servidor: tocar rápido soma cada toque. */
+  private readonly wanted = resetOn<Partial<Record<RuleKey, number>>>(
+    () => this.room(),
+    () => ({}),
+  );
   protected readonly rules = computed(() => {
     const game = this.game();
     if (!game) return [];
@@ -47,7 +52,7 @@ export class SettingsPanel {
       const range = game.rules[key];
       if (!range) return [];
       const [standard, min, max, step] = range;
-      const value = this.room().settings.rules[game.id]?.[key] ?? standard;
+      const value = this.wanted()[key] ?? this.room().settings.rules[game.id]?.[key] ?? standard;
       return [
         {
           key,
@@ -105,6 +110,7 @@ export class SettingsPanel {
   }
 
   protected change(key: RuleKey, value: number): void {
+    this.wanted.update((wanted) => ({ ...wanted, [key]: value }));
     this.socket.send({ type: 'host.rule', gameId: this.game()!.id, key, value });
   }
 
