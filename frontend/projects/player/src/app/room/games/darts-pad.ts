@@ -44,7 +44,7 @@ export class DartsPad {
   protected readonly locked = resetOn<number | null>(this.dart, () => null);
   /** Uma queda de conexão pode perder a jogada: na volta, a mira abre de novo. */
   private readonly isSent = resetOn(
-    () => `${this.dart()}-${this.socket.status()}`,
+    () => `${this.dart()}-${this.socket.connection()}`,
     () => false,
   );
   private readonly sway = signal(0);

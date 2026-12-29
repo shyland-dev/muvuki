@@ -485,3 +485,19 @@ test('defuse: the same wrong button costs only once in each step', () => {
   for (const option of [98, 98, 99]) game.act(operatorId, choose(step, option), 0);
   assert.equal(viewOf(game, 'defuse').mistakes, 2);
 });
+
+test('truth: changing only the bet counts and keeps the place in the queue', () => {
+  const game = start('truth', 2, { rounds: 1, seconds: 20 });
+  const answer = (id: string, bet: number, now: number) =>
+    game.act(id, { type: 'choose', round: 1, option: 0, bet }, now);
+  const entryOf = (id: string) => {
+    const view = game.view(null, 0);
+    assert.ok(view.id === 'choice');
+    return view.result!.entries.find(({ playerId }) => playerId === id)!;
+  };
+  answer('p1', 0, 1_000);
+  answer('p1', 2, 5_000);
+  answer('p2', 0, 6_000);
+  assert.equal(entryOf('p1').timeMs, 1_000);
+  assert.notEqual(entryOf('p1').points, entryOf('p2').points);
+});

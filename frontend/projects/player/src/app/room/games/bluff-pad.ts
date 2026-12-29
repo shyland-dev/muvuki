@@ -68,7 +68,9 @@ export class BluffPad {
     if (this.game().phase !== 'writing') return;
     const text = this.lie().trim();
     if (!text) return;
-    if (text === this.game().yourLie) this.editing.set(false);
+    // O servidor guarda as mentiras em maiúsculas.
+    const isSame = text.toUpperCase() === this.game().yourLie?.toUpperCase();
+    if (isSame) this.editing.set(false);
     else this.socket.act({ type: 'lie', text });
   }
 

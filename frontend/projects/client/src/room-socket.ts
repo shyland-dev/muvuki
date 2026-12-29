@@ -37,8 +37,9 @@ const CHAT_MS = { screen: 9_000, player: 4_000 };
 const RETRY_MS = [500, 1_000, 2_000, 4_000, 8_000];
 /** Tentativas da primeira conexão antes de avisar que ela não abre. */
 const FIRST_RETRIES = 3;
-/** Sem resposta nesse tempo, a conexão ficou presa e começa de novo. */
+/** Dois toques iguais antes disto são um só. */
 export const DOUBLE_TAP_MS = 350;
+/** Sem resposta nesse tempo, a conexão ficou presa e começa de novo. */
 const CONNECT_TIMEOUT_MS = 8_000;
 /** Durante a troca de versão o servidor volta em segundos. */
 const UPDATE_RETRY_MS = 1_500;
@@ -103,6 +104,8 @@ export class RoomSocket {
     () => this.room()?.audience.find((person) => person.id === this.room()?.you) ?? null,
   );
 
+  /** Conta as conexões abertas: o que foi enviado na anterior pode ter se perdido. */
+  readonly connection = signal(0);
   private lastOnce = { key: '', at: 0 };
 
   constructor() {
@@ -219,6 +222,7 @@ export class RoomSocket {
   private open(): void {
     clearTimeout(this.retryTimer);
     this.detach();
+    this.connection.update((count) => count + 1);
     const session = this.session();
     const message =
       this.opening ??

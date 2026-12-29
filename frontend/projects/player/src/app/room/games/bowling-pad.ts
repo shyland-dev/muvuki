@@ -47,7 +47,7 @@ export class BowlingPad {
   protected readonly locked = resetOn<number | null>(this.ball, () => null);
   /** Uma queda de conexão pode perder a jogada: na volta, a mira abre de novo. */
   private readonly isSent = resetOn(
-    () => `${this.ball()}-${this.socket.status()}`,
+    () => `${this.ball()}-${this.socket.connection()}`,
     () => false,
   );
   protected readonly isRolling = signal(false);
