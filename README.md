@@ -274,9 +274,11 @@ Se a troca não vier em 30 minutos, as salas voltam ao normal. Sem `STATE_FILE`,
 
 ## Changelog e releases
 
-Tudo sai de `frontend/projects/site/changelog.mjs`, nos três idiomas: a página [Novidades](https://muvuki.party/novidades), o [`CHANGELOG.md`](CHANGELOG.md), o número da versão e a release no GitHub, criada quando a versão chega à produção.
+Tudo sai de `frontend/projects/site/changelog.mjs`, nos três idiomas: a página [Novidades](https://muvuki.party/novidades), o [`CHANGELOG.md`](CHANGELOG.md), o número da versão e as releases no GitHub.
 
-Toda versão nova ganha uma entrada no topo, no mesmo PR, com o que muda para quem joga. Depois, `npm run build:changelog -w frontend` refaz o `CHANGELOG.md`.
+Cada ida ao staging cria uma release candidate, marcada como pre-release: `v0.54-rc.1`, `v0.54-rc.2` e assim por diante, com o mesmo número ao lado do nome no staging. Aprovada, a versão vai para produção como `v0.54`, com a release oficial. As notas reúnem tudo o que mudou desde a última release oficial.
+
+Toda versão nova ganha uma entrada no topo, no mesmo PR, com o que muda para quem joga. Ajustes pedidos no staging entram na mesma versão, até ela ir para produção. Depois, `npm run build:changelog -w frontend` refaz o `CHANGELOG.md`.
 
 ## Idiomas
 

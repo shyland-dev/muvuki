@@ -99,7 +99,7 @@ const { Bot, Guest, secrets, secretWord, impostorId, words } = createBots({
 });
 const stateFolder = await mkdtemp(join(tmpdir(), 'muvuki-state-'));
 fillRanking(join(stateFolder, 'muvuki.db'));
-const RELEASE = 'v0.123';
+const RELEASE = 'v0.123-rc.10';
 const startServer = async () => {
   const child = spawn(process.execPath, ['../backend/src/main.ts'], {
     env: {
