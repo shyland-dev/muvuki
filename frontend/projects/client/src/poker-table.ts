@@ -80,11 +80,11 @@ import { RoomSocket } from './room-socket';
       padding-right: calc(var(--shy-responsive-unit) * 10);
       padding-bottom: calc(var(--shy-responsive-unit) * 7);
       padding-left: calc(var(--shy-responsive-unit) * 10);
-      border-top-left-radius: calc(var(--shy-responsive-unit) * 12);
-      border-top-right-radius: calc(var(--shy-responsive-unit) * 12);
-      border-bottom-right-radius: calc(var(--shy-responsive-unit) * 12);
-      border-bottom-left-radius: calc(var(--shy-responsive-unit) * 12);
-      background-color: #14503a;
+      border-top-left-radius: var(--muvuki-felt-radius);
+      border-top-right-radius: var(--muvuki-felt-radius);
+      border-bottom-right-radius: var(--muvuki-felt-radius);
+      border-bottom-left-radius: var(--muvuki-felt-radius);
+      background-color: var(--muvuki-felt);
       color: #ffffff;
     }
 
@@ -111,7 +111,7 @@ import { RoomSocket } from './room-socket';
     }
 
     .pot strong {
-      color: #ffd23f;
+      color: var(--muvuki-ink-3);
       font-size: calc(var(--shy-responsive-unit) * 15);
     }
 
@@ -165,7 +165,7 @@ import { RoomSocket } from './room-socket';
     }
 
     .won {
-      background-color: #14503a;
+      background-color: var(--muvuki-felt);
     }
 
     .out {
@@ -215,7 +215,7 @@ import { RoomSocket } from './room-socket';
       border-top-right-radius: 50%;
       border-bottom-right-radius: 50%;
       border-bottom-left-radius: 50%;
-      background-color: #ffd23f;
+      background-color: var(--muvuki-ink-3);
     }
 
     .chips b {
@@ -227,7 +227,7 @@ import { RoomSocket } from './room-socket';
       border-bottom-right-radius: calc(var(--shy-responsive-unit) * 3);
       border-bottom-left-radius: calc(var(--shy-responsive-unit) * 3);
       background-color: #ffffff;
-      color: #1c1220;
+      color: var(--muvuki-outline);
       font-size: calc(var(--shy-responsive-unit) * 8);
     }
 
@@ -244,7 +244,7 @@ import { RoomSocket } from './room-socket';
     }
 
     .move strong {
-      color: #ffd23f;
+      color: var(--muvuki-ink-3);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -340,6 +340,20 @@ O `check:site` abre o site público do celular à TV e confere todos os endereç
 
 O `check:party` joga uma festa inteira com 8 jogadores, ou 12 com `CHECK_PLAYERS=12`, no idioma de `CHECK_LANGUAGE` (`pt`, `en` ou `es`), com o painel no Chromium 68 e um aparelho em um Chromium atual. `CHECK_PART=1`, `2`, `3`, `4`, `5`, `6`, `7` ou `8` joga só uma das oito partes, que podem rodar ao mesmo tempo.
 
+## Arte dos jogos
+
+Todos os jogos seguem o mesmo desenho: peças planas, de cantos arredondados, com o mesmo vão entre todas, dentro de uma moldura escura. As cores ficam em `frontend/projects/brand/theme.css`, e as medidas, em `tiles.ts` e `board-styles.ts` (`frontend/projects/client/src/boards`).
+
+- **Casas:** quadrados iguais, desenhados por `mv-tiles` (ou `tilePath`). Em uma casa de 10, a peça tem 9,3, o canto tem 1,5 e o vão, 0,7. Uma divisa nunca muda o tamanho de casa: ela é uma linha no meio do vão (`block`) ou, entre regiões, o próprio vão escuro (`regions`).
+- **Moldura:** `--muvuki-frame`, com margem de 1,2% da largura e canto de 4%.
+- **Cores das casas:** `--muvuki-cell`, `--muvuki-cell-strong` (já preenchida, fechada ou clara do xadrez) e `--muvuki-cell-wrong` (erro).
+- **Tinta e contorno:** tudo o que é escuro sobre uma peça usa `--muvuki-outline`. As peças redondas têm contorno de 0,6 e um anel por dentro.
+- **Destaques:** verde-limão (`--muvuki-accent-400`) para o escolhido e o jogável, e branco para o último lance ou quando o verde-limão já é a cor de um time. O anel fica dentro da casa.
+- **Vermelho e amarelo:** `--muvuki-ink-0` no fundo escuro, `--muvuki-danger` sobre peça clara e `--muvuki-ink-3` para todo amarelo.
+- **Mesa de cartas:** feltro `--muvuki-felt`, com canto `--muvuki-felt-radius`.
+- **Objetos de verdade** (madeira, alvo, gramado) mantêm a cor própria, no mesmo desenho plano. Toda madeira usa `--muvuki-wood`, `--muvuki-wood-dark` ou `--muvuki-wood-light`.
+- **Sombras e brilhos:** nenhum nas peças. Cor nunca é o único sinal: há sempre uma forma, um número ou uma divisa junto.
+
 ## Estrutura
 
 - `shared`: contrato entre servidor e clientes.

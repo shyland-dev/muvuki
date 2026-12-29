@@ -48,6 +48,11 @@ export const CHANGELOG = [
         'Más fácil de leer y de tocar: los botones pequeños crecieron, y los nombres y palabras apagados se ven mejor en varios juegos.',
       ],
       [
+        'Uma arte só em todos os jogos: casas, molduras, peças e cores seguem o mesmo padrão, com bordas retas e regulares nos tabuleiros.',
+        'One art style in every game: tiles, frames, pieces and colors follow the same standard, with straight, even borders on the boards.',
+        'Un solo estilo en todos los juegos: casillas, marcos, piezas y colores siguen el mismo patrón, con bordes rectos y regulares en los tableros.',
+      ],
+      [
         'Toque duplo sem querer não custa mais nada: não compra duas cartas, não gasta duas tentativas nem pula o guia do jogo.',
         'An accidental double tap no longer costs you: it does not draw two cards, use up two tries or skip the game guide.',
         'Un doble toque sin querer ya no cuesta nada: no pide dos cartas, no gasta dos intentos ni salta la guía del juego.',

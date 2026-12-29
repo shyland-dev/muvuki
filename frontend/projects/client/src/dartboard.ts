@@ -12,7 +12,8 @@ function wedge(index: number, inner: number, outer: number): string {
 
 const { center, triple, double } = DART_RINGS;
 const WEDGES = DART_SECTORS.flatMap((_, index) => {
-  const [plain, special] = index % 2 ? ['#f3e3c0', '#1f8a4c'] : ['#1c1220', '#d92b45'];
+  const [plain, special] =
+    index % 2 ? ['#f3e3c0', '#1f8a4c'] : ['var(--muvuki-outline)', 'var(--muvuki-danger)'];
   return [
     { path: wedge(index, center, double[0]), fill: plain! },
     { path: wedge(index, triple[0], triple[1]), fill: special! },
@@ -35,12 +36,12 @@ export interface BoardDart {
   selector: 'mv-dartboard',
   template: `
     <svg viewBox="-122 -122 244 244" aria-hidden="true">
-      <circle r="120" fill="#120a18" />
+      <circle r="120" fill="var(--muvuki-frame)" />
       @for (wedge of wedges; track $index) {
         <path [attr.d]="wedge.path" [attr.fill]="wedge.fill" stroke="#8d8494" stroke-width="0.7" />
       }
       <circle [attr.r]="rings.center" fill="#1f8a4c" stroke="#8d8494" stroke-width="0.7" />
-      <circle [attr.r]="rings.bull" fill="#d92b45" />
+      <circle [attr.r]="rings.bull" fill="var(--muvuki-danger)" />
       @for (item of numbers; track item.number) {
         <text
           [attr.x]="item.x"
@@ -60,23 +61,32 @@ export interface BoardDart {
             <path
               d="M7 -7L14 -21L17 -17L21 -14Z"
               [attr.fill]="dart.color"
-              stroke="#1c1220"
+              stroke="var(--muvuki-outline)"
               stroke-width="1.5"
               stroke-linejoin="round"
             />
-            <circle r="2.6" [attr.fill]="dart.color" stroke="#1c1220" stroke-width="1" />
+            <circle
+              r="2.6"
+              [attr.fill]="dart.color"
+              stroke="var(--muvuki-outline)"
+              stroke-width="1.5"
+            />
           </g>
         </g>
       }
       @if (aim(); as aim) {
         <path
           [attr.d]="'M' + aim.x + ' -120V120'"
-          stroke="#c6f536"
+          stroke="var(--muvuki-accent-400)"
           stroke-width="3"
           [attr.stroke-opacity]="aim.y === null ? 1 : 0.5"
         />
         @if (aim.y !== null) {
-          <path [attr.d]="'M-120 ' + aim.y + 'H120'" stroke="#c6f536" stroke-width="3" />
+          <path
+            [attr.d]="'M-120 ' + aim.y + 'H120'"
+            stroke="var(--muvuki-accent-400)"
+            stroke-width="3"
+          />
           <circle
             [attr.cx]="aim.x"
             [attr.cy]="aim.y"

@@ -22,17 +22,17 @@ const REACH = 20;
   selector: 'mv-dots-board',
   template: `
     <svg [attr.viewBox]="viewBox">
+      <rect x="-8" y="-8" width="100%" height="100%" rx="8" fill="var(--muvuki-frame)" />
       @for (owner of game().boxes; track $index) {
-        @if (owner !== null) {
-          <rect
-            class="box"
-            width="40"
-            height="40"
-            [attr.x]="($index % side) * 40"
-            [attr.y]="row($index) * 40"
-            [style.fill]="colors()[owner]"
-          />
-        }
+        <rect
+          width="30"
+          height="30"
+          rx="5"
+          [class.box]="owner !== null"
+          [attr.x]="($index % side) * 40 + 5"
+          [attr.y]="row($index) * 40 + 5"
+          [attr.fill]="owner === null ? 'var(--muvuki-cell)' : colors()[owner]"
+        />
       }
       @for (line of lines; track $index) {
         <path
@@ -90,7 +90,6 @@ const REACH = 20;
     }
 
     .box {
-      opacity: 0.55;
       animation-name: appear;
       animation-duration: 350ms;
     }

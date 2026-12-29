@@ -69,6 +69,20 @@
   --muvuki-ink-1: #5aa9ff;
   --muvuki-ink-2: #6fdc6a;
   --muvuki-ink-3: #ffd23f;
+
+  /* Arte dos jogos (README): tinta dos contornos, casas dos tabuleiros e materiais. O tamanho das casas está em `tiles.ts`. */
+  --muvuki-outline: var(--shy-neutral-900);
+  --muvuki-frame: var(--shy-neutral-900);
+  --muvuki-cell: #3a2c44;
+  --muvuki-cell-strong: #5b4869;
+  --muvuki-cell-wrong: #8a2440;
+  /* Vermelho sobre peça ou casa clara. Sobre o escuro, `--muvuki-ink-0`. */
+  --muvuki-danger: #d92b45;
+  --muvuki-felt: #14503a;
+  --muvuki-felt-radius: calc(var(--shy-responsive-unit) * 6);
+  --muvuki-wood: #8a5a33;
+  --muvuki-wood-dark: #4a2c17;
+  --muvuki-wood-light: #dcc79a;
 }
 
 /* Vídeo preto que impede o descanso da tela (`KeepAwake`), atrás do fundo animado do painel. Ocupa a tela toda porque a LG só considera vídeo em tela cheia. */

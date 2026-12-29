@@ -11,10 +11,10 @@ import { BOWLING_PINS } from '@muvuki/shared';
           [attr.cx]="pin[0]"
           [attr.cy]="-pin[1]"
           r="4.4"
-          [attr.fill]="fallen().includes($index) ? '#3a2b41' : '#ffffff'"
+          [attr.fill]="fallen().includes($index) ? 'var(--muvuki-cell)' : '#ffffff'"
         />
         @if (!fallen().includes($index)) {
-          <circle [attr.cx]="pin[0]" [attr.cy]="-pin[1]" r="2" fill="#d92b45" />
+          <circle [attr.cx]="pin[0]" [attr.cy]="-pin[1]" r="2" fill="var(--muvuki-danger)" />
         } @else {
           <circle class="fallen" [attr.cx]="pin[0]" [attr.cy]="-pin[1]" r="4.4" fill="#ffffff" />
         }

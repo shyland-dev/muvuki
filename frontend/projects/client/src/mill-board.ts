@@ -28,15 +28,16 @@ const SPOTS = Array.from({ length: 24 }, (_, cell) => {
   selector: 'mv-mill-board',
   template: `
     <svg viewBox="0 0 72 72" aria-hidden="true">
-      <rect width="72" height="72" rx="3" fill="#dcc79a" />
+      <rect width="72" height="72" rx="3" fill="var(--muvuki-wood-light)" />
       <path
         d="M6 6H66V66H6ZM16 16H56V56H16ZM26 26H46V46H26ZM36 6V26M36 46V66M6 36H26M46 36H66"
         fill="none"
-        stroke="#7a5c2e"
+        stroke="var(--muvuki-wood)"
         stroke-width="1.2"
+        stroke-linejoin="round"
       />
       @for (spot of spots; track spot.cell) {
-        <circle [attr.cx]="spot.x" [attr.cy]="spot.y" r="1.6" fill="#7a5c2e" />
+        <circle [attr.cx]="spot.x" [attr.cy]="spot.y" r="1.6" fill="var(--muvuki-wood)" />
       }
       @for (piece of pieces(); track piece.cell) {
         @if (piece.isMarked) {
@@ -45,19 +46,20 @@ const SPOTS = Array.from({ length: 24 }, (_, cell) => {
         <circle
           [attr.cx]="piece.x"
           [attr.cy]="piece.y"
+          class="piece"
           r="4"
           [attr.fill]="piece.color"
-          stroke="#1c1220"
-          stroke-width="0.8"
+          stroke="var(--muvuki-outline)"
+          stroke-width="0.6"
         />
         <circle
           [attr.cx]="piece.x"
           [attr.cy]="piece.y"
-          r="2.2"
+          r="2.1"
           fill="none"
-          stroke="#1c1220"
+          stroke="var(--muvuki-outline)"
           stroke-opacity="0.45"
-          stroke-width="0.6"
+          stroke-width="0.5"
         />
       }
       @for (target of targets(); track target.cell) {
@@ -93,12 +95,12 @@ const SPOTS = Array.from({ length: 24 }, (_, cell) => {
     }
     .target {
       fill: var(--muvuki-accent-400);
-      stroke: #1c1220;
+      stroke: var(--muvuki-outline);
       stroke-width: 0.6;
     }
     .removing {
       fill: none;
-      stroke: #ff2850;
+      stroke: var(--muvuki-danger);
       stroke-width: 1.6;
     }
     button {

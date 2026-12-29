@@ -14,6 +14,7 @@ _28/12/2026_
 - Uma página aberta há muito tempo avisa que ficou antiga e oferece o botão para atualizar.
 - Os cartões do painel voltam a ter o ícone do jogo ao fundo e o destaque no mais votado, e mostram quantas pessoas o jogo pede mesmo quando já há votos.
 - Mais fácil de ler e de tocar: botões pequenos cresceram, e nomes e palavras apagados ficaram mais visíveis em vários jogos.
+- Uma arte só em todos os jogos: casas, molduras, peças e cores seguem o mesmo padrão, com bordas retas e regulares nos tabuleiros.
 - Toque duplo sem querer não custa mais nada: não compra duas cartas, não gasta duas tentativas nem pula o guia do jogo.
 - Em Verdade ou Mentira, mudar a certeza depois de responder agora vale. E um texto recusado continua no campo, para você só ajustar.
 

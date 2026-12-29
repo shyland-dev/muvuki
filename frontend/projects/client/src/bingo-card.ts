@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { BINGO } from '@muvuki/shared';
 
-export const BINGO_COLORS = ['#ff5a5f', '#ff9f1c', '#2fae5f', '#3b82f6', '#a855f7'];
+export const BINGO_COLORS = ['var(--muvuki-ink-0)', '#ff9f1c', '#2fae5f', '#3b82f6', '#a855f7'];
 
 /** Uma cartela de bingo, na largura de quem a usa. */
 @Component({
@@ -35,7 +35,7 @@ export const BINGO_COLORS = ['#ff5a5f', '#ff9f1c', '#2fae5f', '#3b82f6', '#a855f
           width="18"
           height="18"
           rx="3"
-          [attr.fill]="cell.isLine ? '#ffd23f' : '#ffffff'"
+          [attr.fill]="cell.isLine ? 'var(--muvuki-ink-3)' : '#ffffff'"
           stroke="#d8c39a"
           stroke-width="0.6"
         />
@@ -55,7 +55,7 @@ export const BINGO_COLORS = ['#ff5a5f', '#ff9f1c', '#2fae5f', '#3b82f6', '#a855f
             text-anchor="middle"
             font-size="10"
             font-weight="700"
-            fill="#1c1220"
+            fill="var(--muvuki-outline)"
           >
             {{ cell.number }}
           </text>
@@ -63,7 +63,7 @@ export const BINGO_COLORS = ['#ff5a5f', '#ff9f1c', '#2fae5f', '#3b82f6', '#a855f
           <path
             [attr.transform]="'translate(' + (cell.x + 9) + ' ' + (cell.y + 9) + ')'"
             d="M0 -5.500L1.600 -1.800L5.500 -1.700L2.500 0.900L3.500 4.800L0 2.600L-3.500 4.800L-2.500 0.900L-5.500 -1.700L-1.600 -1.800Z"
-            fill="#1c1220"
+            fill="var(--muvuki-outline)"
           />
         }
       }

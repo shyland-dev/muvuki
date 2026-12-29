@@ -21,19 +21,19 @@ const HEAD = 46;
   selector: 'mv-bowling-lane',
   template: `
     <svg viewBox="-30 0 60 124" aria-hidden="true">
-      <rect x="-30" width="60" height="124" rx="3" fill="#120a18" />
-      <rect x="-27" y="2" width="54" height="120" fill="#3a2b41" />
-      <rect [attr.x]="-edge" y="2" [attr.width]="edge * 2" height="120" fill="#e2b679" />
-      <path d="M-14 2V122M-7 2V122M0 2V122M7 2V122M14 2V122" stroke="#c9995a" stroke-width="0.5" />
+      <rect x="-30" width="60" height="124" rx="4" fill="var(--muvuki-frame)" />
+      <rect x="-28" y="2" width="56" height="120" rx="2.5" fill="var(--muvuki-cell)" />
+      <rect [attr.x]="-edge" y="2" [attr.width]="edge * 2" height="120" rx="1.5" fill="#e2b679" />
+      <path d="M-14 4V120M-7 4V120M0 4V120M7 4V120M14 4V120" stroke="#c9995a" stroke-width="0.5" />
       <path
         d="M-14 82L-12.500 78L-11 82ZM-1.500 76L0 72L1.500 76ZM11 82L12.500 78L14 82Z"
-        fill="#8a5a33"
+        fill="var(--muvuki-wood)"
       />
-      <path [attr.d]="'M' + -edge + ' 104H' + edge" stroke="#8a5a33" stroke-width="1" />
+      <path [attr.d]="'M' + -edge + ' 104H' + edge" stroke="var(--muvuki-wood)" stroke-width="1" />
       @if (aim(); as aim) {
         <path
           [attr.d]="'M' + aim.from + ' ' + start + 'L' + (aim.to ?? aim.from) + ' ' + head"
-          stroke="#1c1220"
+          stroke="var(--muvuki-outline)"
           stroke-width="1.6"
           stroke-dasharray="4 3"
           [attr.stroke-opacity]="aim.to === null ? 0.25 : 1"
@@ -43,7 +43,8 @@ const HEAD = 46;
           [attr.cy]="start"
           r="5"
           [attr.fill]="color()"
-          stroke="#1c1220"
+          stroke="var(--muvuki-outline)"
+          stroke-width="0.8"
         />
       }
       @for (pin of pins(); track pin.index) {
@@ -52,11 +53,11 @@ const HEAD = 46;
           [attr.cy]="pin.y"
           r="2.8"
           [attr.fill]="pin.isUp ? '#ffffff' : 'none'"
-          [attr.stroke]="pin.isUp ? '#1c1220' : '#b98a4e'"
+          [attr.stroke]="pin.isUp ? 'var(--muvuki-outline)' : '#b98a4e'"
           stroke-width="0.8"
         />
         @if (pin.isUp) {
-          <circle [attr.cx]="pin.x" [attr.cy]="pin.y" r="1.2" fill="#d92b45" />
+          <circle [attr.cx]="pin.x" [attr.cy]="pin.y" r="1.2" fill="var(--muvuki-danger)" />
         }
       }
       @if (place(); as place) {
@@ -65,10 +66,21 @@ const HEAD = 46;
           [attr.cy]="place.y"
           r="5"
           [attr.fill]="color()"
-          stroke="#1c1220"
+          stroke="var(--muvuki-outline)"
+          stroke-width="0.8"
         />
-        <circle [attr.cx]="place.x - 1.5" [attr.cy]="place.y - 1.5" r="0.8" fill="#1c1220" />
-        <circle [attr.cx]="place.x + 1" [attr.cy]="place.y - 2" r="0.8" fill="#1c1220" />
+        <circle
+          [attr.cx]="place.x - 1.5"
+          [attr.cy]="place.y - 1.5"
+          r="0.8"
+          fill="var(--muvuki-outline)"
+        />
+        <circle
+          [attr.cx]="place.x + 1"
+          [attr.cy]="place.y - 2"
+          r="0.8"
+          fill="var(--muvuki-outline)"
+        />
       }
     </svg>
   `,
@@ -86,7 +98,7 @@ const HEAD = 46;
 })
 export class BowlingLane {
   readonly balls = input.required<readonly BowlingBall[]>();
-  readonly color = input('#ff5fa8');
+  readonly color = input('var(--shy-primary-400)');
   /** Onde a bola sai e, com o lado travado, para onde vai. */
   readonly aim = input<{ readonly from: number; readonly to: number | null } | null>(null);
   protected readonly edge = BOWLING.edge;

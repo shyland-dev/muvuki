@@ -90,7 +90,7 @@ import { RoomSocket } from './room-socket';
       width: calc(var(--shy-responsive-unit) * 10);
       height: calc(var(--shy-responsive-unit) * 7.5);
       transform: rotate(-14deg);
-      fill: #ffd23f;
+      fill: var(--muvuki-ink-3);
       stroke: #7a4a00;
       stroke-width: 1.5;
       stroke-linejoin: round;

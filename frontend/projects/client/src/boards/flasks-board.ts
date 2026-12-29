@@ -99,10 +99,10 @@ import { GLYPH_SHAPES } from '../glyph';
       transform: translateY(-5%) rotate(8deg);
     }
     .inside {
-      fill: #1c1220;
+      fill: var(--muvuki-outline);
     }
     .mark {
-      fill: #1c1220;
+      fill: var(--muvuki-outline);
       opacity: 0.55;
     }
     .glass {
