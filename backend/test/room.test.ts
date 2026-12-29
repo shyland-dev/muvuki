@@ -1973,6 +1973,7 @@ test('ultimate: a robot takes the winning cell and beats random moves', () => {
   const context = {
     players: ['a', 'b'],
     rules: { seconds: 20, rounds: 1 },
+    hasLeft: () => false,
     random,
   } as unknown as GameContext;
   let wins = 0;
@@ -3409,6 +3410,7 @@ const contextOf = (count: number, rounds: number): GameContext => ({
   players: Array.from({ length: count }, (_, index) => `p${index}`),
   language: 'pt',
   isActive: () => true,
+  hasLeft: () => false,
   rules: { seconds: 20, discussion: 0, rounds },
   speedBonus: true,
   draw: (bank, amount) => bank.slice(0, amount),

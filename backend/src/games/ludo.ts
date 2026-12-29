@@ -116,6 +116,14 @@ export class LudoGame extends Game {
     else this.close(now);
   }
 
+  override hurry(now: number): void {
+    if (this.phase !== 'playing') return;
+    for (const table of this.tables)
+      if (table.phase !== 'over')
+        table.deadline = this.awayDeadline(table.seats[table.turn]!.id, table.deadline, now);
+    this.settle(now);
+  }
+
   override advance(now: number): void {
     if (this.phase === 'reveal') {
       this.finished = true;

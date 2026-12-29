@@ -419,7 +419,9 @@
     <main class="stage" [attr.data-stage]="isOver ? 'champion' : 'results'">
       <header class="stage-header">
         <span><mv-game-icon [game]="results.gameId" /> {{ t.games[results.gameId].name }}</span>
-        @if (room.audienceResult; as result) {
+        @if (results.endedEarly) {
+          <span>{{ t.endedEarly }}</span>
+        } @else if (room.audienceResult; as result) {
           <span>{{ t.audience }}: {{ t.audienceRight(result.right, result.total) }}</span>
         } @else {
           <span>{{ t.room(room.code) }}</span>

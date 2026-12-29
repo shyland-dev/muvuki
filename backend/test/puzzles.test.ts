@@ -13,6 +13,7 @@ const contextOf = (count: number): GameContext => ({
   players: Array.from({ length: count }, (_, index) => `p${index + 1}`),
   language: 'pt',
   isActive: () => true,
+  hasLeft: () => false,
   rules: { rounds: 1, seconds: 60 } as GameContext['rules'],
   speedBonus: true,
   draw: () => [],

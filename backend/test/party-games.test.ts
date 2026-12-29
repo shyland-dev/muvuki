@@ -25,6 +25,7 @@ const start = (id: GameId, count: number, rules: object, random = Math.random) =
       players: Array.from({ length: count }, (_, index) => `p${index + 1}`),
       language: 'pt',
       isActive: () => true,
+      hasLeft: () => false,
       rules: rules as GameContext['rules'],
       speedBonus: true,
       draw: (bank, count) => bank.slice(0, count),
