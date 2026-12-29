@@ -3,6 +3,11 @@
    Com 9.2 o campo passa de 16 px até no menor iPhone (320 de largura). */
 :root {
   --shy-input-font-size: calc(var(--shy-responsive-unit) * 9.2);
+  /* Em um aparelho pequeno, os espaços encolhem, e a jogada sobe. */
+  --muvuki-sheet-gap: min(
+    calc(var(--shy-responsive-unit) * 10),
+    calc(var(--shy-dynamic-height-unit) * 2.4 - var(--shy-responsive-unit) * 1)
+  );
 }
 
 /* Deitado, a unidade segue a altura visível, que é bem menor. */

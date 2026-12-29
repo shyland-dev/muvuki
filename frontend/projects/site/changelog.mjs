@@ -18,6 +18,11 @@ export const CHANGELOG = [
         'Cartas, fichas de dominó, teclas y papel de dibujo se ajustan a la altura de pantallas bajas.',
       ],
       [
+        'Em aparelhos pequenos, os espaços encolhem, e a jogada aparece mais cedo na tela.',
+        'On small devices the spacing shrinks, so your move shows up sooner on the screen.',
+        'En dispositivos pequeños, los espacios se achican y tu jugada aparece antes en la pantalla.',
+      ],
+      [
         'Detetive, Quem Me Conhece?, Camiseta Campeã e Impostor cabem inteiros também em notebooks.',
         'Detective, Who Knows Me?, Shirt Showdown and Impostor fit whole on laptops too.',
         'Detective, ¿Quién Me Conoce?, Camiseta Campeona e Impostor también caben enteros en portátiles.',
