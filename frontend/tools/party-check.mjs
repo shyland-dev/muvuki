@@ -2434,14 +2434,18 @@ try {
     for (const symbol of [0, 1, 2, 3])
       await device.evaluate(`document.querySelectorAll('.palette button')[${symbol}].click()`);
     await tap(t.codeTry);
-    await device.waitFor(`document.querySelectorAll('.tries li').length === 1`);
+    // A senha é sorteada: de vez em quando um destes palpites acerta, e a rodada acaba antes da lista cheia.
+    const isSolved = `!document.querySelector('.palette')`;
+    await device.waitFor(`document.querySelectorAll('.tries li').length === 1 || ${isSolved}`);
     for (let index = 0; index < 6; index++) await sendCells([index, index, 5, 4]);
-    await device.waitFor(`document.querySelectorAll('.tries li').length === 7`);
-    await tap(t.codeRepeat);
-    await device.waitFor(`!document.querySelector('.slots .empty')`);
-    await stage('code-playing', undefined, 'code-tries');
-    await sendCells([5, 4, 5, 4]);
-    await device.waitFor(`!document.querySelector('.palette')`);
+    await device.waitFor(`document.querySelectorAll('.tries li').length === 7 || ${isSolved}`);
+    if (!(await device.evaluate(isSolved))) {
+      await tap(t.codeRepeat);
+      await device.waitFor(`!document.querySelector('.slots .empty')`);
+      await stage('code-playing', undefined, 'code-tries');
+      await sendCells([5, 4, 5, 4]);
+      await device.waitFor(isSolved);
+    }
     for (const bot of bots) {
       bot.waits = false;
       bot.play(bot.room.game);
