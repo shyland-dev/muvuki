@@ -28,3 +28,9 @@
 .cards .picked {
   box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 3) var(--muvuki-accent-400);
 }
+
+@media (min-aspect-ratio: 4/3) {
+  .cards {
+    grid-template-columns: repeat(auto-fit, minmax(calc(var(--shy-responsive-unit) * 66), 1fr));
+  }
+}

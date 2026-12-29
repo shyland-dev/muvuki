@@ -46,3 +46,13 @@
 .lead strong {
   color: var(--muvuki-accent-text);
 }
+
+@media (min-aspect-ratio: 4/3) {
+  :host {
+    --muvuki-aside: auto;
+  }
+
+  .facts {
+    grid-template-columns: 1fr;
+  }
+}

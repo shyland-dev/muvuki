@@ -12,7 +12,7 @@
     <p class="lead">{{ t.answerSent }}</p>
   } @else {
     <form class="stack" (ngSubmit)="send(true)">
-      <div class="stack choices">
+      <div class="stack choices topics">
         @for (topic of game().topics; track topic; let index = $index) {
           <shy-form-field [label]="topic">
             <input

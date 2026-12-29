@@ -31,7 +31,7 @@
   display: grid;
   align-content: center;
   row-gap: calc(var(--shy-responsive-unit) * 3);
-  min-height: calc(var(--shy-responsive-unit) * 60);
+  min-height: calc(var(--shy-responsive-unit) * 54);
 }
 
 .option {
@@ -48,7 +48,10 @@
 
 @media (min-aspect-ratio: 4/3) {
   .card {
-    min-height: calc(var(--shy-responsive-unit) * 36);
+    min-height: min(
+      calc(var(--shy-responsive-unit) * 36),
+      calc(var(--shy-dynamic-height-unit) * 20 - var(--shy-responsive-unit) * 14)
+    );
   }
 
   .clues {
@@ -57,7 +60,7 @@
   }
 
   .choices {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: calc(var(--shy-responsive-unit) * 6);
   }
 }

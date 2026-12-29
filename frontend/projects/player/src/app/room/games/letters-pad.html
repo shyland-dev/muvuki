@@ -27,7 +27,7 @@
   } @else if (game().turn; as turn) {
     <p class="lead">{{ t.turnOf }} <mv-player [playerId]="turn" /></p>
   }
-  <mv-letter-ring [letters]="game().letters" />
+  <mv-letter-ring class="aside" [letters]="game().letters" />
 }
 @if (game().last; as last) {
   <p class="lead last">

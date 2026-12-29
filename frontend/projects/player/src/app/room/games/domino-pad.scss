@@ -45,3 +45,15 @@
 .ends strong {
   margin-left: calc(var(--shy-responsive-unit) * 4);
 }
+
+@media (min-aspect-ratio: 4/3) {
+  /* Em uma tela baixa, a peça encolhe para a mão inteira aparecer. */
+  .hand {
+    --muvuki-domino-size: min(
+      calc(var(--shy-responsive-unit) * 28),
+      calc(var(--shy-dynamic-height-unit) * 13)
+    );
+
+    grid-template-columns: repeat(auto-fit, var(--muvuki-domino-size));
+  }
+}

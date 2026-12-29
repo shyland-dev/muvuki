@@ -141,3 +141,29 @@
 .rivals .right {
   background-color: var(--muvuki-accent-400);
 }
+
+@media (min-aspect-ratio: 4/3) {
+  :host {
+    --muvuki-aside: auto;
+  }
+
+  /* O botão fica ao lado do campo, e o teclado inteiro aparece sem rolar. */
+  form {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: calc(var(--shy-responsive-unit) * 6);
+  }
+
+  .grid {
+    grid-template-columns: repeat(5, calc(var(--shy-responsive-unit) * 20));
+  }
+
+  .tile {
+    height: calc(var(--shy-responsive-unit) * 20);
+    font-size: calc(var(--shy-responsive-unit) * 12);
+  }
+
+  .key {
+    height: min(calc(var(--shy-responsive-unit) * 26), calc(var(--shy-dynamic-height-unit) * 11));
+  }
+}

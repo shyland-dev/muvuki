@@ -86,24 +86,21 @@
 }
 
 @media (min-aspect-ratio: 4/3) {
-  /* Quem conta a história também escreve, e as cartas dividem a altura com a pista. As da mesa cabem em uma linha. */
+  /* A pista e o botão ficam ao lado da mão, e as cartas da mesa cabem em uma linha. */
+  :host {
+    --muvuki-aside: calc(var(--shy-responsive-unit) * 110);
+  }
+
   .table {
     grid-template-columns: repeat(6, minmax(0, calc(var(--shy-responsive-unit) * 78)));
   }
 
-  .telling {
-    grid-template-columns: repeat(
-      5,
-      minmax(
-        0,
-        min(
-          max(
-            calc((var(--shy-dynamic-height-unit) * 100 - var(--shy-responsive-unit) * 212) * 0.71),
-            calc(var(--shy-responsive-unit) * 50)
-          ),
-          calc(var(--shy-responsive-unit) * 78)
-        )
-      )
-    );
+  .ideas {
+    grid-template-columns: 1fr;
+  }
+
+  /* Sem pista para escrever, sobra o botão, que fica na altura das cartas. */
+  form.aside.alone {
+    align-self: end;
   }
 }

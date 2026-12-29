@@ -6,7 +6,7 @@
 @if (!socket.hasScreen()) {
   @for (life of [game().life]; track life) {
     <mv-boss
-      class="boss"
+      class="boss aside"
       [round]="game().round"
       [attack]="game().attackColor"
       [beaten]="game().won === true"

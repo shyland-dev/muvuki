@@ -73,7 +73,8 @@
   :host {
     display: grid;
     grid-template-columns: auto minmax(calc(var(--shy-responsive-unit) * 60), auto);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
     row-gap: calc(var(--shy-responsive-unit) * 5);
     column-gap: calc(var(--shy-responsive-unit) * 8);
     justify-content: center;
@@ -81,21 +82,28 @@
 
   .paper {
     grid-row-start: 1;
-    grid-row-end: 3;
-    width: max(
-      calc((var(--shy-dynamic-height-unit) * 100 - var(--shy-responsive-unit) * 170) * 10 / 7),
-      calc(var(--shy-responsive-unit) * 140)
+    grid-row-end: 4;
+    width: min(
+      calc(
+        (
+            var(--shy-dynamic-height-unit) *
+              100 - var(--muvuki-sketch-rest, calc(var(--shy-responsive-unit) * 78))
+          ) *
+          10 / 7
+      ),
+      calc(var(--shy-dynamic-width-unit) * 100 - var(--shy-responsive-unit) * 190),
+      calc(var(--shy-responsive-unit) * 380)
     );
     max-width: none;
   }
 
   .colors {
-    grid-template-columns: repeat(4, auto);
+    grid-template-columns: repeat(7, auto);
     justify-content: center;
   }
 
   .tools {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
     align-content: start;
     row-gap: calc(var(--shy-responsive-unit) * 4);
   }

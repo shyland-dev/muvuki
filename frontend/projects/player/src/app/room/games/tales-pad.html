@@ -67,7 +67,7 @@
   } @else if (game().yourCard !== null) {
     <p class="lead">{{ isTeller() ? t.taleTold : t.waitingOthers }}</p>
   }
-  <div class="cards" [class.telling]="picks() && isTeller()">
+  <div class="cards">
     @for (
       option of picks() || game().yourCard === null ? game().hand : [game().yourCard!];
       track option
@@ -84,7 +84,7 @@
     }
   </div>
   @if (picks()) {
-    <form class="stack" (ngSubmit)="send()">
+    <form class="stack aside" [class.alone]="!isTeller()" (ngSubmit)="send()">
       @if (isTeller()) {
         <shy-form-field [label]="t.taleClue">
           <input
