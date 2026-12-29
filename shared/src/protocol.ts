@@ -1453,7 +1453,7 @@ export interface SevenHalfView extends GameViewBase {
 }
 
 /**
- * Os bichos do Super Trunfo: peso em kg, velocidade em km/h, vida em anos e tamanho em cm.
+ * Os bichos das cartas de comparar: peso em kg, velocidade em km/h, vida em anos e tamanho em cm.
  * Valores aproximados de um adulto grande. Os nomes ficam no cliente, na mesma ordem.
  */
 // prettier-ignore
@@ -1468,7 +1468,7 @@ export const ANIMALS: readonly (readonly [number, number, number, number])[] = [
   [30, 9, 20, 115], [7, 80, 30, 100], [1, 320, 15, 45], [3, 60, 40, 130], [1.2, 56, 50, 85],
 ];
 
-/** Super Trunfo: `choose` com o atributo, de quem chama, e depois com a carta da mão, de todos. */
+/** Cartas de comparar: `choose` com o atributo, de quem chama, e depois com a carta da mão, de todos. */
 export interface TrumpsView extends GameViewBase {
   readonly id: 'trumps';
   readonly phase: 'calling' | 'choosing' | 'showing' | 'reveal';
