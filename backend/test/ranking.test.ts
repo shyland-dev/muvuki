@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { mock, test } from 'node:test';
 import { RANKING, type ClientMessage, type RoomView, type ServerMessage } from '@muvuki/shared';
 import { QUESTIONS } from '../src/games/guess-questions.ts';
@@ -75,7 +79,7 @@ test('the ranking has a daily limit and starts again every month', () => {
   add(bia!, 150, now - 80 * DAY);
   add(bia!, 20, now);
   add(caio!, 20, now);
-  const list = (period: 'month' | 'last') =>
+  const list = (period: 'month' | 'last' | 'all') =>
     profiles.ranking(period, now).map(({ position, name, points }) => [position, name, points]);
   assert.deepEqual(list('month').slice(0, 1), [[1, 'Ana', RANKING.perDay]]);
   assert.deepEqual(
@@ -85,7 +89,13 @@ test('the ranking has a daily limit and starts again every month', () => {
     [2, 2],
   );
   assert.deepEqual(list('last'), [[1, 'Bia', 300]]);
+  assert.deepEqual(list('all'), [
+    [1, 'Bia', 470],
+    [2, 'Ana', RANKING.perDay],
+    [3, 'Caio', 20],
+  ]);
   const own = profiles.own(keyOf('c'), now)!;
+  assert.equal(own.ranking.all?.position, 3);
   assert.equal(own.ranking.month?.position, 2);
   assert.equal(own.ranking.last, null);
   assert.equal(profiles.own(keyOf('z')), null);
@@ -103,6 +113,55 @@ test('the ranking has a daily limit and starts again every month', () => {
   profiles.prune(now + 2 * year);
   assert.equal(profiles.own(keyOf('b'), now), null);
   profiles.close();
+});
+
+test('the all-time ranking starts from zero once, and the old points stay out of it', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'muvuki-ranking-'));
+  const file = join(folder, 'muvuki.db');
+  const change = (sql: string) => {
+    const db = new DatabaseSync(file);
+    db.exec(sql);
+    db.close();
+  };
+  try {
+    const add = () => {
+      const profiles = new Profiles(file);
+      const { id } = profiles.identify(keyOf('a'), 'Ana', 'fox', '1')!;
+      profiles.setFavorite(id, 'word', true);
+      profiles.addMatch([{ profileId: id, points: 10, won: true }]);
+      const [entry] = profiles.ranking('all');
+      profiles.close();
+      return entry?.points;
+    };
+    assert.equal(add(), 10);
+    // Um banco de antes da troca.
+    change('PRAGMA user_version = 0');
+    const profiles = new Profiles(file);
+    for (const period of ['month', 'last', 'all'] as const)
+      assert.deepEqual(profiles.ranking(period), []);
+    const own = profiles.own(keyOf('a'))!;
+    assert.deepEqual([own.name, own.favorites, own.ranking.all], ['Ana', ['word'], null]);
+    profiles.close();
+    // Reiniciar o servidor não zera de novo.
+    assert.equal(add(), 10);
+    assert.equal(add(), 20);
+    const db = new DatabaseSync(file);
+    const old = db.prepare('SELECT points FROM ranking_before_all_time').all();
+    assert.deepEqual(
+      old.map(({ points }) => points),
+      [10],
+    );
+    db.close();
+    // Apagar o perfil apaga também os pontos guardados.
+    const last = new Profiles(file);
+    assert.ok(last.remove(keyOf('a')));
+    last.close();
+    const after = new DatabaseSync(file);
+    assert.deepEqual(after.prepare('SELECT * FROM ranking_before_all_time').all(), []);
+    after.close();
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
 });
 
 test('a new name keeps the points, and two profiles of one person become one', () => {

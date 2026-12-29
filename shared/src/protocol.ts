@@ -8,7 +8,7 @@ export const LIMITS = {
   audiencePerRoom: 20,
   screensPerRoom: 4,
   rooms: 50,
-  /** Na rede do celular, muita gente sai pelo mesmo endereço. */
+  /** Na rede da operadora, muita gente sai pelo mesmo endereço. */
   roomsPerIp: 6,
   connections: 300,
   connectionsPerIp: 60,
@@ -52,7 +52,7 @@ export interface RoomListing {
 
 /** Ranking do mês ou de todos os tempos. */
 /** O ranking recomeça todo dia 1º. O do mês anterior continua à vista. */
-export const RANKING_PERIODS = ['month', 'last'] as const;
+export const RANKING_PERIODS = ['month', 'last', 'all'] as const;
 export type RankingPeriod = (typeof RANKING_PERIODS)[number];
 
 /** Os pontos do ranking não são os do jogo: valem quantas pessoas ficaram para trás. */
