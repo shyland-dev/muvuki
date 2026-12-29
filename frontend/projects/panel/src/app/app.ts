@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Backdrop } from './backdrop';
+import { FitScreen } from './fit-screen';
 
 @Component({
   selector: 'app-root',
@@ -8,4 +9,8 @@ import { Backdrop } from './backdrop';
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class App {}
+export class App {
+  constructor() {
+    inject(FitScreen);
+  }
+}

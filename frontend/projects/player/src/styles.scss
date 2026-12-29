@@ -32,6 +32,16 @@
   }
 }
 
+/* Tocar rápido não dá zoom em lugar nenhum da página. A pinça continua valendo, para quem precisa ampliar. */
+* {
+  touch-action: manipulation;
+}
+
+button {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 body {
   overscroll-behavior-y: none;
 }

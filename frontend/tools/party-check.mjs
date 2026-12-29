@@ -2,7 +2,8 @@
 // Falha com erro de JS, tela do painel cortada, aparelho com rolagem lateral ou segredo aparecendo no painel.
 // CHECK_LANGUAGE=pt|en|es escolhe o idioma da partida (padrão: pt).
 // CHECK_PART=1|2|3|4|5|6|7|8 joga só uma das oito partes, que somadas são a festa inteira.
-// SCREENSHOTS=<pasta> grava as telas e abre o painel com janela: o headless do Chromium 68 sobrepõe letras.
+// SCREENSHOTS=<pasta> grava as telas.
+// O painel abre com janela, se houver onde (`DISPLAY`): o headless do Chromium 68 sobrepõe letras e mede errado.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
@@ -84,6 +85,9 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
+/** Quanto cada tela precisou encolher para caber. */
+const shrunk = new Map();
+const SMALLEST_FIT = 0.8;
 const problems = [];
 let bots = [];
 const { Bot, Guest, secrets, secretWord, impostorId, words } = createBots({
@@ -123,7 +127,8 @@ try {
       '--autoplay-policy=document-user-activation-required',
       '--disable-features=AutoplayIgnoreWebAudio',
     ],
-    headless: !shots,
+    // Sem janela, o Chromium 68 sobrepõe as letras, e os textos ocupam menos do que na TV.
+    headless: !process.env.DISPLAY,
   });
   pages.push(panel);
   await panel.send('Emulation.setDeviceMetricsOverride', PANEL);
@@ -187,6 +192,15 @@ try {
         problems.push(
           `panel ${screenWidth}x${screenHeight} overflows on ${label}: ${height}px, ${width}px`,
         );
+      // O `FitScreen` é a rede de segurança: encolher muito quer dizer que a tela precisa de outro desenho.
+      const fit = Number(
+        await panel.evaluate(
+          `document.documentElement.style.getPropertyValue('--muvuki-fit') || '1'`,
+        ),
+      );
+      if (fit < 1) shrunk.set(name, Math.min(fit, shrunk.get(name) || 1));
+      if (fit < SMALLEST_FIT)
+        problems.push(`panel ${screenWidth}x${screenHeight} shrinks to ${fit} on ${label}`);
     }
     // Os outros aparelhos, uma vez por etapa.
     const resize = async (page, base, [width, height]) => {
@@ -274,6 +288,7 @@ try {
           super(...args);
           window.lastSocket = this;
           this.addEventListener('message', (event) => {
+            if (JSON.parse(event.data).type === 'state') window.lastState = event.data;
             if (!window.isHeld || JSON.parse(event.data).type !== 'state') return;
             window.heldState = event;
             event.stopImmediatePropagation();
@@ -2093,6 +2108,17 @@ try {
     await stage('yacht-playing');
     await press('.die');
     await device.waitFor(`document.querySelector('.die').getAttribute('aria-pressed') === 'true'`);
+    // A jogada de outra pessoa manda o estado de novo, e o dado continua guardado.
+    await device.evaluate(
+      `window.lastSocket.dispatchEvent(new MessageEvent('message', { data: window.lastState }))`,
+    );
+    await sleep(200);
+    assert(
+      await device.evaluate(
+        `document.querySelector('.die').getAttribute('aria-pressed') === 'true'`,
+      ),
+      'the move of another player drops the held die',
+    );
     await tap(t.yachtRoll(2));
     await device.waitFor(`[...document.querySelectorAll('button')].some((item) => item.innerText.includes(${JSON.stringify(t.yachtRoll(1))}))`); // prettier-ignore
     await press('.line.good');
@@ -3263,6 +3289,7 @@ try {
   );
 } finally {
   // Aparecem mesmo que a festa pare no meio.
+  if (shrunk.size) console.log('shrunk to fit:', JSON.stringify(Object.fromEntries(shrunk)));
   if (problems.length) console.error(problems.join('\n'));
   for (const bot of bots) bot.socket.terminate();
   await Promise.all(pages.map((page) => page.close()));

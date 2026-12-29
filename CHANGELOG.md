@@ -2,6 +2,17 @@
 
 O que mudou em cada versão. O mesmo texto aparece em [muvuki.party/novidades](https://muvuki.party/novidades) e nas [releases](https://github.com/shyland-dev/muvuki/releases).
 
+## v0.52: Jogadas firmes
+
+_28/12/2026_
+
+- No General, os dados guardados não se soltam mais quando outra pessoa joga. O lance do Mentiroso e o acesso da sala tinham o mesmo problema.
+- O painel nunca mais passa da tela: com muita gente ou muitos votos, tudo se ajusta para caber.
+- A música não para mais entre uma tela e outra, e acompanha o clima de cada jogo.
+- Tocar rápido na tela não dá mais zoom no celular.
+- O ranking recomeça todo mês e mostra também o mês passado. Perfis repetidos da mesma pessoa podem virar um só, com os pontos somados.
+- Na Cor Trocada, a palavra volta ao branco na hora da resposta.
+
 ## v0.51: Jogos favoritos
 
 _28/12/2026_

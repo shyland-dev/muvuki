@@ -15,7 +15,7 @@ import { deviceKey } from './device-key';
 
 const TOP = 3;
 
-/** Os melhores de todos os tempos, de todas as salas, para o fim da partida. */
+/** Os melhores do mês, de todas as salas, para o fim da partida. */
 @Component({
   selector: 'mv-global-ranking',
   template: `
@@ -157,12 +157,12 @@ export class GlobalRanking implements OnInit {
   private async load(): Promise<void> {
     try {
       const [{ entries }, { profile }] = await Promise.all([
-        askApi<{ entries: RankingEntry[] }>('ranking?period=all'),
+        askApi<{ entries: RankingEntry[] }>('ranking?period=month'),
         this.compact()
           ? { profile: null }
           : askApi<{ profile: OwnProfile | null }>('profile/own', deviceKey()),
       ]);
-      this.own.set(profile?.ranking.all ?? null);
+      this.own.set(profile?.ranking.month ?? null);
       this.top.set(entries.slice(0, TOP));
     } catch {
       // Sem resposta, o placar da partida continua na tela sem o ranking.

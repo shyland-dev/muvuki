@@ -72,9 +72,13 @@
         </shy-card>
       }
     </div>
+    <!-- Uma barra, e não um ponto por página: com quase todos os lugares fixos são umas cem páginas. -->
     <div class="pages" aria-hidden="true">
-      @for (page of pages(); track page) {
-        <span [class.current]="page === current()"></span>
+      @if (pages(); as pages) {
+        <span
+          [style.width.%]="100 / pages"
+          [style.margin-left.%]="(100 / pages) * current()"
+        ></span>
       }
     </div>
     <p class="hint" role="status">{{ hint() }}</p>
