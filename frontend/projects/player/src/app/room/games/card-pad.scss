@@ -118,6 +118,7 @@ mv-card-table {
 
   .hand {
     grid-template-columns: repeat(auto-fit, var(--muvuki-hand-card));
+    column-gap: calc(var(--shy-responsive-unit) * 3);
   }
 
   .piles {

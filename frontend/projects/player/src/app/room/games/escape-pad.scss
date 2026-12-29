@@ -74,6 +74,15 @@
 }
 
 @media (min-aspect-ratio: 4/3) {
+  /* A pergunta usa a largura toda e fica em uma linha. */
+  :host > .headline {
+    grid-column-end: 3;
+  }
+
+  :host > .flow.aside {
+    grid-row-start: 3;
+  }
+
   .keys {
     .option {
       min-height: min(

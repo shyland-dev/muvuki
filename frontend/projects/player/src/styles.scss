@@ -227,6 +227,19 @@ mv-turn-frame {
   .choices:has(> .option:nth-child(7)) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+
+  .choices:has(> .option:nth-child(6)) > .option {
+    padding-top: min(
+      calc(var(--shy-responsive-unit) * 6),
+      calc(var(--shy-dynamic-height-unit) * 1.6)
+    );
+    padding-right: calc(var(--shy-responsive-unit) * 4);
+    padding-bottom: min(
+      calc(var(--shy-responsive-unit) * 6),
+      calc(var(--shy-dynamic-height-unit) * 1.6)
+    );
+    padding-left: calc(var(--shy-responsive-unit) * 4);
+  }
 }
 
 .choices > button[shybutton] {
