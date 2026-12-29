@@ -1438,6 +1438,8 @@ export class Room {
     const { peer } = player;
     player.peer = null;
     player.ready = player.sitsOut = false;
+    // Quem volta ao salão escolhe de novo.
+    player.vote = null;
     this.players = this.players.filter((item) => item !== player);
     if (reason === 'left' && player.robot === null && this.phase !== 'lobby')
       this.gone = [...this.gone, player].slice(-LIMITS.playersPerRoom);
