@@ -4,19 +4,19 @@ export const KINDS = ['party', 'coop', 'teams', 'board', 'quiz', 'speed'];
 
 export const GAME_PAGES = {
   stop: [
-    'O Stop de papel e caneta, também chamado de adedonha ou adedanha, sem papel nem caneta. O celular guarda as respostas, junta as repetidas e soma os pontos; a discussão sobre o que vale continua por conta de vocês.',
-    'The classic categories game, also known as Stop or City Country River, without pen and paper. Phones collect the answers, match the repeated ones and add up the points; arguing about what counts is still up to you.',
-    'El Basta de toda la vida, también llamado Tutti Frutti o Stop, sin papel ni lápiz. El celular guarda las respuestas, junta las repetidas y suma los puntos; discutir qué vale sigue siendo cosa de ustedes.',
+    'O Stop de papel e caneta, também chamado de adedonha ou adedanha, sem papel nem caneta. O aparelho guarda as respostas, junta as repetidas e soma os pontos; a discussão sobre o que vale continua por conta de vocês.',
+    'The classic categories game, also known as Stop or City Country River, without pen and paper. Everyone’s devices collect the answers, match the repeated ones and add up the points; arguing about what counts is still up to you.',
+    'El Basta de toda la vida, también llamado Tutti Frutti o Stop, sin papel ni lápiz. El dispositivo guarda las respuestas, junta las repetidas y suma los puntos; discutir qué vale sigue siendo cosa de ustedes.',
   ],
   shirts: [
-    'Desenhos ruins e frases sem sentido viram camisetas, no estilo de Tee K.O. Ninguém combina as próprias criações, então o resultado surpreende até quem desenhou. O dedo na tela do celular basta para desenhar.',
-    'Bad drawings and nonsense lines become shirts, in the style of Tee K.O. Nobody combines their own creations, so the result surprises even the artist. A finger on the phone screen is all you need to draw.',
-    'Dibujos malos y frases sin sentido se vuelven camisetas, al estilo de Tee K.O. Nadie combina sus propias creaciones, así que el resultado sorprende hasta a quien dibujó. Para dibujar basta un dedo en la pantalla del celular.',
+    'Desenhos ruins e frases sem sentido viram camisetas, no estilo de Tee K.O. Ninguém combina as próprias criações, então o resultado surpreende até quem desenhou. O dedo na tela do aparelho basta para desenhar.',
+    'Bad drawings and nonsense lines become shirts, in the style of Tee K.O. Nobody combines their own creations, so the result surprises even the artist. A finger on the screen is all you need to draw.',
+    'Dibujos malos y frases sin sentido se vuelven camisetas, al estilo de Tee K.O. Nadie combina sus propias creaciones, así que el resultado sorprende hasta a quien dibujó. Para dibujar basta un dedo en la pantalla del dispositivo.',
   ],
   tales: [
-    'Um jogo de cartas ilustradas, no estilo de Dixit, com 72 desenhos feitos para o Muvuki. A graça está na pista: óbvia demais ou estranha demais, ela não vale nada. Cada pessoa guarda a própria mão no celular.',
-    'A game of illustrated cards in the style of Dixit, with 72 drawings made for Muvuki. The fun is in the clue: too obvious or too strange and it is worth nothing. Everyone keeps their hand on their own phone.',
-    'Un juego de cartas ilustradas, al estilo de Dixit, con 72 dibujos hechos para Muvuki. La gracia está en la pista: demasiado obvia o demasiado rara, no vale nada. Cada persona guarda su mano en el celular.',
+    'Um jogo de cartas ilustradas, no estilo de Dixit, com 72 desenhos feitos para o Muvuki. A graça está na pista: óbvia demais ou estranha demais, ela não vale nada. Cada pessoa guarda a própria mão no aparelho.',
+    'A game of illustrated cards in the style of Dixit, with 72 drawings made for Muvuki. The fun is in the clue: too obvious or too strange and it is worth nothing. Everyone keeps their hand on their own device.',
+    'Un juego de cartas ilustradas, al estilo de Dixit, con 72 dibujos hechos para Muvuki. La gracia está en la pista: demasiado obvia o demasiado rara, no vale nada. Cada persona guarda su mano en el dispositivo.',
   ],
   quips: [
     'Um jogo de respostas engraçadas em que a piada é de quem joga. As frases são anônimas até a votação, então a pessoa mais quieta da sala costuma ser a que mais faz rir.',
@@ -34,14 +34,14 @@ export const GAME_PAGES = {
     'Lógica pura, sin adivinar: cada tablero nace al momento, tiene una sola solución y crece en cada ronda. Sirve para jugar a solas y en silencio o en una carrera con toda la sala.',
   ],
   mimic: [
-    'A mímica de sempre, com cartas novas no celular e um cronômetro que ninguém precisa segurar. O time rival também vê a carta e entrega quem abrir a boca.',
-    'Classic charades with fresh cards on your phone and a timer nobody has to hold. The other team also sees the card and calls out anyone who opens their mouth.',
-    'La mímica de siempre, con cartas nuevas en el celular y un cronómetro que nadie tiene que sostener. El equipo rival también ve la carta y delata a quien abra la boca.',
+    'A mímica de sempre, com cartas novas no aparelho e um cronômetro que ninguém precisa segurar. O time rival também vê a carta e entrega quem abrir a boca.',
+    'Classic charades with fresh cards on your device and a timer nobody has to hold. The other team also sees the card and calls out anyone who opens their mouth.',
+    'La mímica de siempre, con cartas nuevas en el dispositivo y un cronómetro que nadie tiene que sostener. El equipo rival también ve la carta y delata a quien abra la boca.',
   ],
   whoami: [
-    'O jogo do papel na testa, sem papel e sem testa: o nome aparece no celular de todos, menos no seu. Também funciona à distância, por chamada de voz.',
-    'The sticky note on the forehead game, without the note or the forehead: the name shows on every phone but yours. It works remotely too, over a voice call.',
-    'El juego del papel en la frente, sin papel ni frente: el nombre aparece en todos los celulares menos en el tuyo. También funciona a distancia, por llamada de voz.',
+    'O jogo do papel na testa, sem papel e sem testa: o nome aparece no aparelho de todos, menos no seu. Também funciona à distância, por chamada de voz.',
+    'The sticky note on the forehead game, without the note or the forehead: the name shows on every device but yours. It works remotely too, over a voice call.',
+    'El juego del papel en la frente, sin papel ni frente: el nombre aparece en todos los dispositivos menos en el tuyo. También funciona a distancia, por llamada de voz.',
   ],
   suns: [
     'Um quebra-cabeça binário com sóis e luas. As regras cabem em uma frase, cada céu tem uma única solução, e todo mundo resolve o mesmo ao mesmo tempo.',
@@ -99,9 +99,9 @@ export const GAME_PAGES = {
     'Preguntas cuya respuesta siempre es un número: distancias, fechas, cantidades. No hace falta saber, solo acercarse más que los demás, así que funciona con cualquier grupo.',
   ],
   quiz: [
-    'O quiz clássico de conhecimentos gerais, com quatro alternativas e bônus para quem responde antes. A tela grande mostra a pergunta, e cada celular vira o botão de resposta.',
-    'The classic general knowledge quiz, with four options and a bonus for answering first. The big screen shows the question and every phone becomes a buzzer.',
-    'El clásico quiz de cultura general, con cuatro opciones y un bono para quien responde antes. La pantalla grande muestra la pregunta y cada celular se vuelve un pulsador.',
+    'O quiz clássico de conhecimentos gerais, com quatro alternativas e bônus para quem responde antes. A tela grande mostra a pergunta, e cada aparelho vira o botão de resposta.',
+    'The classic general knowledge quiz, with four options and a bonus for answering first. The big screen shows the question and every device becomes a buzzer.',
+    'El clásico quiz de cultura general, con cuatro opciones y un bono para quien responde antes. La pantalla grande muestra la pregunta y cada dispositivo se vuelve un pulsador.',
   ],
   truth: [
     'Verdadeiro ou falso com aposta: você decide também o tamanho da sua certeza. Quem arrisca demais perde pontos, então fatos absurdos que são verdade rendem as melhores discussões.',
@@ -114,19 +114,19 @@ export const GAME_PAGES = {
     'Un duelo corto y ruidoso para ver quién toca más veces la pantalla. No hay reglas que explicar, sirve para cualquier edad y decide quién lava los platos.',
   ],
   memory: [
-    'O jogo da memória com cartas na tela grande e o celular como mão. Dá para jogar sozinho, contra robôs ou com a família inteira olhando o mesmo tabuleiro.',
-    'The classic matching pairs game, with the cards on the big screen and the phone as your hand. Play alone, against robots or with the whole family watching one board.',
-    'El clásico juego de memoria, con las cartas en la pantalla grande y el celular como mano. Juega solo, contra robots o con toda la familia frente al mismo tablero.',
+    'O jogo da memória com cartas na tela grande e o aparelho como mão. Dá para jogar sozinho, contra robôs ou com a família inteira olhando o mesmo tabuleiro.',
+    'The classic matching pairs game, with the cards on the big screen and the device as your hand. Play alone, against robots or with the whole family watching one board.',
+    'El clásico juego de memoria, con las cartas en la pantalla grande y el dispositivo como mano. Juega solo, contra robots o con toda la familia frente al mismo tablero.',
   ],
   lastcard: [
-    'Um jogo de cartas de cores e números para descartar tudo antes dos outros. A mão fica escondida no celular, e a mesa, à vista de todos, sem baralho para embaralhar.',
-    'A shedding card game of colors and numbers: get rid of everything before the others do. Your hand stays hidden on your phone, the table is in plain sight, and nobody shuffles.',
-    'Un juego de cartas de colores y números para quedarte sin nada antes que los demás. Tu mano queda oculta en el celular, la mesa a la vista de todos, y nadie baraja.',
+    'Um jogo de cartas de cores e números para descartar tudo antes dos outros. A mão fica escondida no aparelho, e a mesa, à vista de todos, sem baralho para embaralhar.',
+    'A shedding card game of colors and numbers: get rid of everything before the others do. Your hand stays hidden on your device, the table is in plain sight, and nobody shuffles.',
+    'Un juego de cartas de colores y números para quedarte sin nada antes que los demás. Tu mano queda oculta en el dispositivo, la mesa a la vista de todos, y nadie baraja.',
   ],
   blackjack: [
-    'O vinte e um contra a banca, valendo só pontos da festa: sem dinheiro e sem apostas reais. Cada pessoa decide no celular se pede mais uma carta ou para.',
-    'Twenty-one against the dealer, played only for party points: no money and no real betting. Each person decides on their phone whether to hit or stand.',
-    'El veintiuno contra la banca, solo por puntos de la fiesta: sin dinero ni apuestas reales. Cada persona decide en su celular si pide otra carta o se planta.',
+    'O vinte e um contra a banca, valendo só pontos da festa: sem dinheiro e sem apostas reais. Cada pessoa decide no aparelho se pede mais uma carta ou para.',
+    'Twenty-one against the dealer, played only for party points: no money and no real betting. Each person decides on their device whether to hit or stand.',
+    'El veintiuno contra la banca, solo por puntos de la fiesta: sin dinero ni apuestas reales. Cada persona decide en su dispositivo si pide otra carta o se planta.',
   ],
   word: [
     'Descubra a palavra de cinco letras com pistas de cor, mas ao mesmo tempo que os amigos: todos procuram a mesma palavra e veem o progresso dos rivais, sem ver as letras.',
@@ -169,9 +169,9 @@ export const GAME_PAGES = {
     'Tu propio quiz: quien creó la sala escribe las preguntas y se vuelve presentador. Perfecto para cumpleaños, despedidas, clases o reuniones familiares.',
   ],
   escape: [
-    'Uma sala de fuga em miniatura, sem sair do sofá. Cada celular guarda uma parte das pistas, então ninguém consegue abrir os cadeados sozinho.',
-    'A miniature escape room without leaving the couch. Each phone holds part of the clues, so nobody can open the locks alone.',
-    'Una sala de escape en miniatura sin levantarse del sofá. Cada celular guarda parte de las pistas, así que nadie puede abrir los candados solo.',
+    'Uma sala de fuga em miniatura, sem sair do sofá. Cada aparelho guarda uma parte das pistas, então ninguém consegue abrir os cadeados sozinho.',
+    'A miniature escape room without leaving the couch. Each device holds part of the clues, so nobody can open the locks alone.',
+    'Una sala de escape en miniatura sin levantarse del sofá. Cada dispositivo guarda parte de las pistas, así que nadie puede abrir los candados solo.',
   ],
   maze: [
     'Um só personagem, várias mãos: cada pessoa controla uma ou duas direções. Chegar à saída exige falar na hora certa, e é aí que o grupo descobre quem manda demais.',
@@ -184,9 +184,9 @@ export const GAME_PAGES = {
     'Un juego cooperativo en el que hablar está prohibido: el grupo debe soltar sus números en orden solo con la sensación del tiempo. Raro al principio, adictivo cuando encaja.',
   ],
   ship: [
-    'Caos cooperativo em voz alta: a ordem aparece no seu celular, mas o botão está no de outra pessoa. Todos falam juntos, e a nave só aguenta se alguém escutar.',
-    'Loud co-op chaos: the order shows up on your phone, but the button is on somebody else’s. Everybody talks at once, and the ship only holds if someone listens.',
-    'Caos cooperativo en voz alta: la orden aparece en tu celular, pero el botón está en el de otra persona. Todos hablan a la vez, y la nave solo aguanta si alguien escucha.',
+    'Caos cooperativo em voz alta: a ordem aparece no seu aparelho, mas o botão está no de outra pessoa. Todos falam juntos, e a nave só aguenta se alguém escutar.',
+    'Loud co-op chaos: the order shows up on your device, but the button is on somebody else’s. Everybody talks at once, and the ship only holds if someone listens.',
+    'Caos cooperativo en voz alta: la orden aparece en tu dispositivo, pero el botón está en el de otra persona. Todos hablan a la vez, y la nave solo aguanta si alguien escucha.',
   ],
   tycoon: [
     'Compra e aluguel de terrenos em uma cidade pequena, com todos andando ao mesmo tempo. É a sensação dos jogos de tabuleiro de negócios em minutos, e não em uma tarde inteira.',
@@ -199,14 +199,14 @@ export const GAME_PAGES = {
     'Una subasta a ciegas en la que cada persona sabe una parte de la verdad sobre el cofre. Mentir en voz alta está permitido, y pagar de más es casi inevitable.',
   ],
   detective: [
-    'Um mistério de dedução com suspeitos, objetos e salas, e o bloco de anotações já pronto no celular. O crime é leve: alguém levou o bolo da festa.',
-    'A deduction mystery with suspects, objects and rooms, and the notepad already on your phone. The crime is a light one: somebody took the party cake.',
-    'Un misterio de deducción con sospechosos, objetos y salas, y la libreta ya lista en el celular. El crimen es leve: alguien se llevó el pastel de la fiesta.',
+    'Um mistério de dedução com suspeitos, objetos e salas, e o bloco de anotações já pronto no aparelho. O crime é leve: alguém levou o bolo da festa.',
+    'A deduction mystery with suspects, objects and rooms, and the notepad already on your device. The crime is a light one: somebody took the party cake.',
+    'Un misterio de deducción con sospechosos, objetos y salas, y la libreta ya lista en el dispositivo. El crimen es leve: alguien se llevó el pastel de la fiesta.',
   ],
   treasure: [
-    'Uma ilha, um tesouro e pistas divididas entre os celulares. Cada uma elimina lugares do mapa, e o grupo só acha o ponto certo quando junta todas em voz alta.',
-    'One island, one treasure and clues split between the phones. Each one rules out places on the map, and the group only finds the spot by putting them all together out loud.',
-    'Una isla, un tesoro y pistas repartidas entre los celulares. Cada una descarta lugares del mapa, y el grupo solo halla el punto exacto al juntarlas en voz alta.',
+    'Uma ilha, um tesouro e pistas divididas entre os aparelhos. Cada uma elimina lugares do mapa, e o grupo só acha o ponto certo quando junta todas em voz alta.',
+    'One island, one treasure and clues split between the devices. Each one rules out places on the map, and the group only finds the spot by putting them all together out loud.',
+    'Una isla, un tesoro y pistas repartidas entre los dispositivos. Cada una descarta lugares del mapa, y el grupo solo halla el punto exacto al juntarlas en voz alta.',
   ],
   race: [
     'Uma corrida de tabuleiro sem dado: todos escolhem um número em segredo, e quem repete anda menos. Ganha quem adivinha o que os outros vão evitar.',
@@ -219,9 +219,9 @@ export const GAME_PAGES = {
     'Tres pasos programados en secreto y revelados al mismo tiempo, en una plataforma que se encoge. Mitad estrategia, mitad desastre, con risas aseguradas en la pantalla grande.',
   ],
   domino: [
-    'O dominó de sempre, com a mesa em uma tela e as suas peças escondidas no celular. O jogo mostra o que encaixa, compra por você e conta os pontos no fim.',
-    'Dominoes as you know them, with the table on one screen and your tiles hidden on your phone. The game shows what fits, draws for you and counts the points at the end.',
-    'El dominó de siempre, con la mesa en una pantalla y tus fichas ocultas en el celular. El juego muestra lo que encaja, roba por ti y cuenta los puntos al final.',
+    'O dominó de sempre, com a mesa em uma tela e as suas peças escondidas no aparelho. O jogo mostra o que encaixa, compra por você e conta os pontos no fim.',
+    'Dominoes as you know them, with the table on one screen and your tiles hidden on your device. The game shows what fits, draws for you and counts the points at the end.',
+    'El dominó de siempre, con la mesa en una pantalla y tus fichas ocultas en el dispositivo. El juego muestra lo que encaja, roba por ti y cuenta los puntos al final.',
   ],
   fleet: [
     'Batalha naval em equipe: cada time combina onde atirar, e todos os tiros caem de uma vez. Planejar baixinho para o outro time não ouvir faz parte.',
@@ -259,9 +259,9 @@ export const GAME_PAGES = {
     'El juego de cartas que dejaba la mano roja ahora solo hiere el orgullo. La cuenta te lleva, la mano pica, y media sala golpea la carta equivocada.',
   ],
   snakes: [
-    'A cobrinha do celular antigo, só que com a sala inteira na mesma arena. Não há comida para pegar: o prato principal é o espaço dos outros.',
-    "The snake from old phones, except the whole room shares one arena. There is no food to grab: the main course is everyone else's space.",
-    'La serpiente de los móviles antiguos, pero con toda la sala en la misma arena. No hay comida: el plato principal es el espacio de los demás.',
+    'A cobrinha de antigamente, só que com a sala inteira na mesma arena. Não há comida para pegar: o prato principal é o espaço dos outros.',
+    "The snake game you grew up with, except the whole room shares one arena. There is no food to grab: the main course is everyone else's space.",
+    'La serpiente de toda la vida, pero con toda la sala en la misma arena. No hay comida: el plato principal es el espacio de los demás.',
   ],
   greed: [
     'Dados e coragem. Parar com 300 pontos é sensato, e ver o vizinho parar com 1200 é insuportável. É desse sentimento que o jogo vive.',
@@ -469,9 +469,9 @@ export const GAME_PAGES = {
     'Un juego de asociación de palabras por equipos: una persona da una pista que sirve para varias palabras, y el equipo intenta leerle la mente. Da largos debates y grandes historias.',
   ],
   draw: [
-    'Desenhar e adivinhar, com o dedo no celular e o resultado ao vivo para todos. Não precisa saber desenhar: os piores desenhos são sempre os mais lembrados.',
-    'Draw and guess, with your finger on the phone and the result live for everyone. You do not need to know how to draw: the worst drawings are the ones people remember.',
-    'Dibujar y adivinar, con el dedo en el celular y el resultado en vivo para todos. No hace falta saber dibujar: los peores dibujos son los que más se recuerdan.',
+    'Desenhar e adivinhar, com o dedo no aparelho e o resultado ao vivo para todos. Não precisa saber desenhar: os piores desenhos são sempre os mais lembrados.',
+    'Draw and guess, with your finger on the device and the result live for everyone. You do not need to know how to draw: the worst drawings are the ones people remember.',
+    'Dibujar y adivinar, con el dedo en el dispositivo y el resultado en vivo para todos. No hace falta saber dibujar: los peores dibujos son los que más se recuerdan.',
   ],
   defuse: [
     'Uma pessoa mexe na bomba e as outras têm o manual, mas ninguém pode mostrar a tela. Descrever bem, perguntar bem e não entrar em pânico: é só isso, com o relógio correndo.',

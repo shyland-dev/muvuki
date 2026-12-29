@@ -205,14 +205,19 @@ test('no game waits for the turn of who left, and every game goes on to the end'
     first.say({ type: 'match.sit', isOut: true });
     // Quem sai no meio também não pode travar.
     const waited = new Map<string, number>();
+    let step: number | null = null;
     for (let tick = 0; tick < 4_800 && screen.room.phase === 'playing'; tick++) {
       if (tick === 20) second.say({ type: 'match.sit', isOut: true });
       mock.timers.tick(500);
-      const turns = turnsOf(screen.room.game);
+      const { game } = screen.room;
+      const turns = turnsOf(game);
+      // Cada jogada recomeça a conta: quando os outros passam, a vez volta para a mesma pessoa.
+      const next = game && 'step' in game ? game.step : null;
+      if (next !== step) waited.clear();
+      step = next;
       for (const { room } of tick < 20 ? [first] : [first, second]) {
         const count = turns.includes(room.you!) ? (waited.get(room.you!) ?? 0) + 1 : 0;
         waited.set(room.you!, count);
-        // Duas jogadas seguidas da mesma pessoa, a um segundo cada.
         if (count > 5) slow.add(id);
       }
     }

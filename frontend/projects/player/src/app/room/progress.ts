@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { PlayerChip } from '@muvuki/client';
+import { PlayerChip, doneOf } from '@muvuki/client';
 import type { GameView } from '@muvuki/shared';
 
 /** Nas salas sem painel, quem já respondeu nesta etapa. */
@@ -35,18 +35,7 @@ import type { GameView } from '@muvuki/shared';
 })
 export class Progress {
   readonly game = input.required<GameView>();
-  protected readonly done = computed<readonly string[] | null>(() => {
-    const game = this.game();
-    if (game.phase === 'reveal') return null;
-    if (game.id === 'tune') return game.phase === 'guessing' ? game.done : null;
-    if (game.id === 'impostor') return game.phase === 'clues' ? null : game.done;
-    if ('answered' in game) return game.answered;
-    if ('done' in game) return game.done;
-    if ('ready' in game) return game.ready;
-    if (game.phase === 'choosing' && 'chosen' in game) return game.chosen;
-    if (game.id === 'sumo') return game.phase === 'planning' ? game.planned : null;
-    return null;
-  });
+  protected readonly done = computed(() => doneOf(this.game()));
   protected readonly players = computed(() => {
     const game = this.game();
     if (!this.done()) return [];
