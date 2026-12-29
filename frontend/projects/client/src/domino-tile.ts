@@ -29,7 +29,7 @@ const PIPS = ['', '4', '08', '048', '0268', '02468', '023568', '0234568', '01235
       />
       <path [attr.d]="vertical() ? 'M8 50H42' : 'M50 8V42'" stroke="#b7a686" stroke-width="2.5" />
       @for (dot of dots(); track $index) {
-        <circle [attr.cx]="dot.x" [attr.cy]="dot.y" r="4.8" fill="#2a1740" />
+        <circle [attr.cx]="dot.x" [attr.cy]="dot.y" r="4.8" fill="var(--muvuki-outline)" />
       }
     </svg>
   `,

@@ -118,11 +118,11 @@ import { RoomSocket } from './room-socket';
       padding-right: calc(var(--shy-responsive-unit) * 7);
       padding-bottom: calc(var(--shy-responsive-unit) * 6);
       padding-left: calc(var(--shy-responsive-unit) * 7);
-      border-top-left-radius: calc(var(--shy-responsive-unit) * 8);
-      border-top-right-radius: calc(var(--shy-responsive-unit) * 8);
-      border-bottom-right-radius: calc(var(--shy-responsive-unit) * 8);
-      border-bottom-left-radius: calc(var(--shy-responsive-unit) * 8);
-      background-color: #14503a;
+      border-top-left-radius: var(--muvuki-felt-radius);
+      border-top-right-radius: var(--muvuki-felt-radius);
+      border-bottom-right-radius: var(--muvuki-felt-radius);
+      border-bottom-left-radius: var(--muvuki-felt-radius);
+      background-color: var(--muvuki-felt);
     }
 
     .vira,

@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { BOARD } from './board-styles';
+import { Tiles } from './tiles';
 
 /** Lado de cada casa no desenho. */
 const CELL = 20;
@@ -6,25 +8,17 @@ const CELL = 20;
 /** Tabuleiro do Um Traço Só, na largura de quem o usa. */
 @Component({
   selector: 'mv-path-board',
+  imports: [Tiles],
   template: `
+    <mv-tiles [columns]="size()" [fills]="fills()" />
     <svg [attr.viewBox]="viewBox()" aria-hidden="true">
-      @for (cell of cells(); track $index) {
-        <rect
-          [attr.x]="cell.x"
-          [attr.y]="cell.y"
-          width="18.6"
-          height="18.6"
-          rx="3"
-          [attr.fill]="cell.isDone ? '#5c1f45' : '#3a2c44'"
-        />
-      }
-      <polyline [attr.points]="line()" stroke="#ff5fa8" stroke-width="9" />
+      <polyline [attr.points]="line()" stroke="var(--shy-primary-400)" stroke-width="9" />
       @for (number of dots(); track $index) {
         <circle
           [attr.cx]="number.x"
           [attr.cy]="number.y"
           r="6.6"
-          [attr.fill]="number.isDone ? '#c6f731' : '#fff'"
+          [attr.fill]="number.isDone ? 'var(--muvuki-accent-400)' : '#fff'"
         />
         <text [attr.x]="number.x" [attr.y]="number.y + 3" font-size="8.4" text-anchor="middle">
           {{ $index + 1 }}
@@ -33,12 +27,10 @@ const CELL = 20;
     </svg>
   `,
   styles: `
-    :host {
-      display: block;
-      width: 100%;
-    }
+    ${BOARD}
     svg {
       display: block;
+      position: relative;
       width: 100%;
     }
     polyline {
@@ -47,7 +39,7 @@ const CELL = 20;
       stroke-linejoin: round;
     }
     text {
-      fill: #1c1220;
+      fill: var(--muvuki-outline);
       font-weight: 700;
     }
   `,
@@ -60,12 +52,10 @@ export class PathBoard {
   /** As casas do traço, em ordem. */
   readonly path = input<readonly number[]>([]);
   protected readonly viewBox = computed(() => `0 0 ${this.size() * CELL} ${this.size() * CELL}`);
-  protected readonly cells = computed(() =>
-    Array.from({ length: this.size() ** 2 }, (_, cell) => ({
-      x: (cell % this.size()) * CELL + 0.7,
-      y: Math.floor(cell / this.size()) * CELL + 0.7,
-      isDone: this.path().includes(cell),
-    })),
+  protected readonly fills = computed(() =>
+    Array.from({ length: this.size() ** 2 }, (_, cell) =>
+      this.path().includes(cell) ? 'var(--shy-primary-900)' : 'var(--muvuki-cell)',
+    ),
   );
   protected readonly line = computed(() => {
     const points = this.path().map((cell) => this.centerOf(cell));

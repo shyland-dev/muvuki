@@ -52,11 +52,11 @@ export const isBriscola = (board: PairBoard): board is BriscolaBoard => 'trump' 
       padding-right: calc(var(--shy-responsive-unit) * 4);
       padding-bottom: calc(var(--shy-responsive-unit) * 6);
       padding-left: calc(var(--shy-responsive-unit) * 4);
-      border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
-      border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
-      border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
-      border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
-      background-color: #14503a;
+      border-top-left-radius: var(--muvuki-felt-radius);
+      border-top-right-radius: var(--muvuki-felt-radius);
+      border-bottom-right-radius: var(--muvuki-felt-radius);
+      border-bottom-left-radius: var(--muvuki-felt-radius);
+      background-color: var(--muvuki-felt);
       color: #ffffff;
     }
     .side {

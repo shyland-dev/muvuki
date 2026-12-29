@@ -99,7 +99,7 @@ const CARD = `
   styles: `
     ${CARD}
     .red {
-      color: #d6123f;
+      color: var(--muvuki-danger);
     }
 
     .monkey {

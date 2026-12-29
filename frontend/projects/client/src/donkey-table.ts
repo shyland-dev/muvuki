@@ -58,7 +58,7 @@ import { SEATS } from './seat-styles';
       animation-duration: 350ms;
     }
     .felt strong {
-      color: #ffd23f;
+      color: var(--muvuki-ink-3);
       font-size: calc(var(--shy-responsive-unit) * 22);
     }
   `,

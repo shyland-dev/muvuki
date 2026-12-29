@@ -4,7 +4,15 @@
   [style.grid-template-columns]="'repeat(' + game().columns + ', auto)'"
 >
   @for (cell of cells(); track $index) {
-    <span class="cell" [class.shaking]="cell.shaking" [class.gone]="cell.gone"></span>
+    <svg
+      class="cell"
+      viewBox="0 0 10 10"
+      [class.shaking]="cell.shaking"
+      [class.gone]="cell.gone"
+      aria-hidden="true"
+    >
+      <path [attr.d]="tile" />
+    </svg>
   }
   @for (token of tokens(); track token.playerId) {
     <span class="token" [class.out]="token.isOut" [style.transform]="token.transform">

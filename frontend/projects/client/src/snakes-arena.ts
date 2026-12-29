@@ -28,8 +28,8 @@ const CELL = 10;
     }
 
     .floor {
-      fill: rgba(10, 4, 20, 0.7);
-      stroke: rgba(255, 255, 255, 0.3);
+      fill: var(--muvuki-frame);
+      stroke: var(--shy-neutral-600);
       stroke-width: 1;
     }
 
@@ -41,7 +41,7 @@ const CELL = 10;
     }
 
     .eye {
-      fill: #1c0f24;
+      fill: var(--muvuki-outline);
     }
 
     .you {

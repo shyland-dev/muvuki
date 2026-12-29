@@ -971,8 +971,16 @@ const ROOM = 108;
         <mv-mines-board [cells]="fieldOf(art.field)" [side]="3" [colors]="inks" />
       } @else if ('dots' in art) {
         <svg class="dots" viewBox="-6 -6 92 52">
-          @if (art.owner !== undefined) {
-            <rect width="40" height="40" [style.fill]="inks[art.owner]" />
+          <rect x="-6" y="-6" width="92" height="52" rx="6" fill="var(--muvuki-frame)" />
+          @for (box of [0, 1]; track box) {
+            <rect
+              y="5"
+              width="30"
+              height="30"
+              rx="5"
+              [attr.x]="box * 40 + 5"
+              [style.fill]="box || art.owner === undefined ? 'var(--muvuki-cell)' : inks[art.owner]"
+            />
           }
           @for (line of dotLines; track $index) {
             <path

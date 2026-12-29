@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import {
   Countdown,
+  FRAME_EDGE,
   I18n,
   PlayerChip,
   PuzzleBoard,
@@ -201,7 +202,10 @@ export class PuzzlePad {
     const box = (event.currentTarget as Element).getBoundingClientRect();
     const { size } = this.game();
     const scale = (value: number, length: number) =>
-      Math.min(size - 0.01, Math.max(0, (value / length) * size));
+      Math.min(
+        size - 0.01,
+        Math.max(0, ((value / length - FRAME_EDGE) / (1 - FRAME_EDGE * 2)) * size),
+      );
     return [scale(event.clientX - box.left, box.width), scale(event.clientY - box.top, box.height)];
   }
 

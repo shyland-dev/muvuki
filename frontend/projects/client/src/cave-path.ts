@@ -22,7 +22,7 @@ import type { CaveCard } from '@muvuki/shared';
                 />
                 <circle cx="46" cy="16" r="7" fill="#7ddc4a" />
                 <circle cx="48" cy="14" r="2" fill="#14210a" />
-                <path d="M53 18l7 3" class="line" stroke="#ff4d6d" stroke-width="2.5" />
+                <path d="M53 18l7 3" class="line" stroke="var(--muvuki-ink-0)" stroke-width="2.5" />
               }
               @case (1) {
                 <path
@@ -41,7 +41,10 @@ import type { CaveCard } from '@muvuki/shared';
                   d="M32 4c4 12 18 18 18 34a18 18 0 0 1-36 0c0-10 8-12 10-20 6 4 9-6 8-14z"
                   fill="#ff7a2f"
                 />
-                <path d="M32 30c3 7 9 9 9 17a9 9 0 0 1-18 0c0-7 6-9 9-17z" fill="#ffd23f" />
+                <path
+                  d="M32 30c3 7 9 9 9 17a9 9 0 0 1-18 0c0-7 6-9 9-17z"
+                  fill="var(--muvuki-ink-3)"
+                />
               }
               @case (3) {
                 <path d="M6 50l10-18 14-4 8 22z" fill="#a89bb0" />

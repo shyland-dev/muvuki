@@ -66,6 +66,7 @@ export * from './boards/queens-board';
 export * from './boards/slide-board';
 export * from './boards/sudoku-board';
 export * from './boards/suns-board';
+export * from './boards/tiles';
 export * from './boards/race-track';
 export * from './boards/sumo-ring';
 export * from './boards/tycoon-city';

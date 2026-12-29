@@ -14,7 +14,7 @@ const moveBall = (left: number, top: number) =>
   selector: 'mv-goal',
   template: `
     <svg viewBox="0 0 60 38" aria-hidden="true">
-      <rect y="28" width="60" height="10" fill="#2f8f4e" />
+      <rect y="28" width="60" height="10" rx="2" fill="#2f8f4e" />
       <path d="M7 29V6H53V29" fill="#12301f" />
       <path
         d="M7 11H53M7 16H53M7 21H53M7 26H53M13 6V29M19 6V29M25 6V29M31 6V29M37 6V29M43 6V29M49 6V29"
@@ -39,11 +39,11 @@ const moveBall = (left: number, top: number) =>
         />
         <circle cx="2" cy="3" r="1.900" fill="#ffffff" />
         <circle cx="18" cy="3" r="1.900" fill="#ffffff" />
-        <circle cx="10" cy="5" r="3.500" fill="#ffcc4d" />
+        <circle cx="10" cy="5" r="3.500" fill="var(--muvuki-ink-3)" />
         <rect x="5" y="8.500" width="10" height="9" rx="3" fill="currentColor" />
         <path
           d="M7.500 17V22M12.500 17V22"
-          stroke="#1c1220"
+          stroke="var(--muvuki-outline)"
           stroke-width="3"
           stroke-linecap="round"
         />
@@ -56,8 +56,15 @@ const moveBall = (left: number, top: number) =>
       [style.transform]="ball()"
       aria-hidden="true"
     >
-      <circle cx="5" cy="5" r="4.700" fill="#ffffff" stroke="#1c1220" stroke-width="0.600" />
-      <path d="M5 3L7 4.500L6.200 6.900H3.800L3 4.500Z" fill="#1c1220" />
+      <circle
+        cx="5"
+        cy="5"
+        r="4.700"
+        fill="#ffffff"
+        stroke="var(--muvuki-outline)"
+        stroke-width="0.600"
+      />
+      <path d="M5 3L7 4.500L6.200 6.900H3.800L3 4.500Z" fill="var(--muvuki-outline)" />
     </svg>
     @if (mode(); as mode) {
       <div class="zones" [class.columns]="mode === 'dive'">

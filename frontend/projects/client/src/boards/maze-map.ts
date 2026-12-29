@@ -14,7 +14,7 @@ export class MazeMap {
   protected readonly i18n = inject(I18n);
   protected readonly height = computed(() => this.game().cells.length / this.game().width);
   protected readonly viewBox = computed(
-    () => `-1 -1 ${this.game().width * 10 + 2} ${this.height() * 10 + 2}`,
+    () => `-2 -2 ${this.game().width * 10 + 4} ${this.height() * 10 + 4}`,
   );
   /** Só as paredes de cima e da esquerda de cada casa: as outras duas são das vizinhas. */
   protected readonly walls = computed(() => {

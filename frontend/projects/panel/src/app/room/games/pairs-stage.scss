@@ -64,10 +64,10 @@
 }
 /* A moldura da vez. A sombra não ocupa espaço nem muda o tamanho do tabuleiro. */
 .table {
-  border-top-left-radius: calc(var(--shy-responsive-unit) * 5);
-  border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
-  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
-  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
+  border-top-left-radius: calc(var(--shy-responsive-unit) * 6);
+  border-top-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-right-radius: calc(var(--shy-responsive-unit) * 6);
+  border-bottom-left-radius: calc(var(--shy-responsive-unit) * 6);
   box-shadow: 0 0 0 calc(var(--shy-responsive-unit) * 3) currentColor;
 }
 .pair {

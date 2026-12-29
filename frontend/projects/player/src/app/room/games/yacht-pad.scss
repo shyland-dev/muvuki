@@ -66,11 +66,11 @@
 }
 
 .good {
-  background-color: #14503a;
+  background-color: var(--muvuki-felt);
 }
 
 .good strong {
-  color: #ffd23f;
+  color: var(--muvuki-ink-3);
 }
 
 .done {

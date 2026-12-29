@@ -196,7 +196,7 @@
   }
 
   /* Trilha, Resta Um e Reversi. */
-  mv-mill-board circle[stroke-width='0.8'],
+  mv-mill-board .piece,
   mv-pegs-board .peg {
     animation-name: muvuki-pop;
     animation-duration: 350ms;
@@ -231,7 +231,7 @@
   }
 
   /* Quebra-cabeças. */
-  mv-queens-board svg,
+  mv-queens-board button svg,
   mv-suns-board .piece,
   mv-code-row .peg:not(.empty),
   mv-code-row .mark,
