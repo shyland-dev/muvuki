@@ -80,3 +80,9 @@
 .guess:disabled {
   opacity: 0.25;
 }
+
+@media (min-aspect-ratio: 4/3) {
+  .hands {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

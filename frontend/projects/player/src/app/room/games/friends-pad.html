@@ -8,7 +8,7 @@
   <p class="lead">{{ t.waitingOthers }}</p>
 } @else {
   <h1 class="headline">{{ t.friendsWrite }}</h1>
-  <form class="stack" (ngSubmit)="send()">
+  <form class="stack choices" (ngSubmit)="send()">
     <shy-form-field [label]="t.friendsQuestion">
       <input
         shyInput

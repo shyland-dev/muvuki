@@ -16,6 +16,7 @@
 }
 @if (seat(); as seat) {
   <mv-bingo-card
+    class="aside"
     [card]="game().yourCard"
     [marks]="game().yourMarks"
     [line]="line()"
@@ -38,7 +39,7 @@
   }
 }
 @if (!socket.hasScreen() || !seat()) {
-  <ul class="rivals">
+  <ul class="rivals below">
     @for (item of game().seats; track item.playerId) {
       @if (item.playerId !== you()) {
         <li>

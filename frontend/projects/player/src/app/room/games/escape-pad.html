@@ -11,67 +11,69 @@
 } @else {
   @let lock = game().lock;
   <h1 class="headline">{{ t.escapeLocks[lock.kind] }}</h1>
-  @if (!socket.hasScreen()) {
-    @if (lock.kind === 'doors') {
-      <div class="view-doors">
-        @for (door of lock.doors; track $index) {
-          <span class="view-door" [style.background-color]="'var(--muvuki-ink-' + door.ink + ')'">
-            <mv-glyph [symbol]="door.symbol" /> {{ $index + 1 }}
-          </span>
-        }
-      </div>
-    } @else if (lock.kind === 'sum') {
-      <p class="sum">
-        @for (symbol of lock.symbols; track symbol) {
-          @if (!$first) {
-            <span>+</span>
+  <div class="aside flow">
+    @if (!socket.hasScreen()) {
+      @if (lock.kind === 'doors') {
+        <div class="view-doors">
+          @for (door of lock.doors; track $index) {
+            <span class="view-door" [style.background-color]="'var(--muvuki-ink-' + door.ink + ')'">
+              <mv-glyph [symbol]="door.symbol" /> {{ $index + 1 }}
+            </span>
           }
-          <mv-glyph [symbol]="symbol" />
-        }
-      </p>
+        </div>
+      } @else if (lock.kind === 'sum') {
+        <p class="sum">
+          @for (symbol of lock.symbols; track symbol) {
+            @if (!$first) {
+              <span>+</span>
+            }
+            <mv-glyph [symbol]="symbol" />
+          }
+        </p>
+      }
+      @if (game().lastTry; as last) {
+        <p class="lead">
+          <mv-player [playerId]="last.playerId" /> {{ t.escapeTried }}
+          @for (value of last.values; track $index) {
+            <strong><mv-combo-value [lock]="lock" [value]="value" /></strong>
+          }
+        </p>
+      }
     }
-    @if (game().lastTry; as last) {
-      <p class="lead">
-        <mv-player [playerId]="last.playerId" /> {{ t.escapeTried }}
-        @for (value of last.values; track $index) {
-          <strong><mv-combo-value [lock]="lock" [value]="value" /></strong>
-        }
-      </p>
-    }
-  }
-  <section>
-    <h2 class="lead">{{ t.escapeClues }}</h2>
-    @for (clue of game().clues; track $index) {
-      <p class="clue">
-        @switch (clue.kind) {
-          @case ('digit') {
-            {{ t.escapeDigit(clue.position + 1, clue.value) }}
+    <section>
+      <h2 class="lead">{{ t.escapeClues }}</h2>
+      @for (clue of game().clues; track $index) {
+        <p class="clue">
+          @switch (clue.kind) {
+            @case ('digit') {
+              {{ t.escapeDigit(clue.position + 1, clue.value) }}
+            }
+            @case ('step') {
+              {{ t.escapeStep(clue.position + 1, clue.delta) }}
+            }
+            @case ('first') {
+              <mv-glyph [symbol]="clue.symbol" /> {{ t.escapeFirst }}
+            }
+            @case ('after') {
+              <mv-glyph [symbol]="clue.symbol" /> {{ t.escapeAfter }}
+              <mv-glyph [symbol]="clue.previous" />
+            }
+            @case ('notInk') {
+              <mv-ink [ink]="clue.ink" /> {{ t.escapeNotInk(i18n.inks()[clue.ink]!) }}
+            }
+            @case ('notSymbol') {
+              {{ t.escapeNotSymbol }} <mv-glyph [symbol]="clue.symbol" />
+            }
+            @case ('worth') {
+              <mv-glyph [symbol]="clue.symbol" /> {{ t.escapeWorth }} {{ clue.value }}
+            }
           }
-          @case ('step') {
-            {{ t.escapeStep(clue.position + 1, clue.delta) }}
-          }
-          @case ('first') {
-            <mv-glyph [symbol]="clue.symbol" /> {{ t.escapeFirst }}
-          }
-          @case ('after') {
-            <mv-glyph [symbol]="clue.symbol" /> {{ t.escapeAfter }}
-            <mv-glyph [symbol]="clue.previous" />
-          }
-          @case ('notInk') {
-            <mv-ink [ink]="clue.ink" /> {{ t.escapeNotInk(i18n.inks()[clue.ink]!) }}
-          }
-          @case ('notSymbol') {
-            {{ t.escapeNotSymbol }} <mv-glyph [symbol]="clue.symbol" />
-          }
-          @case ('worth') {
-            <mv-glyph [symbol]="clue.symbol" /> {{ t.escapeWorth }} {{ clue.value }}
-          }
-        }
-      </p>
-    } @empty {
-      <p>{{ t.escapeNoClue }}</p>
-    }
-  </section>
+        </p>
+      } @empty {
+        <p>{{ t.escapeNoClue }}</p>
+      }
+    </section>
+  </div>
   <p class="slots">
     @for (value of slots(); track $index) {
       <span class="slot"><mv-combo-value [lock]="lock" [value]="value" /></span>

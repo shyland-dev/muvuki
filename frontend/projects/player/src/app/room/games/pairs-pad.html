@@ -37,7 +37,12 @@
     <p class="lead" role="status">
       {{ news(board) || (isYourTurn() ? t.mancalaPick : t.mancalaScore) }}
     </p>
-    <mv-mancala-board [board]="board" [playable]="isYourTurn()" (pick)="play($event)" />
+    <mv-mancala-board
+      class="aside"
+      [board]="board"
+      [playable]="isYourTurn()"
+      (pick)="play($event)"
+    />
   } @else if (isMill(board)) {
     <p class="lead" role="status">
       @if (isYourTurn()) {

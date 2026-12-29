@@ -102,14 +102,12 @@ mv-escopa-table {
     max-width: calc(var(--shy-responsive-unit) * 120);
   }
 
-  /* As casas de quem joga ficam embaixo: o tabuleiro aparece inteiro, sem rolar a página. */
-  mv-mancala-board {
-    max-width: max(
-      calc((var(--shy-dynamic-height-unit) * 100 - var(--shy-responsive-unit) * 160) * 2.28),
-      calc(var(--shy-responsive-unit) * 300)
-    );
-    margin-right: auto;
-    margin-left: auto;
+  :host {
+    --muvuki-aside: auto;
+  }
+
+  mv-mancala-board.aside {
+    width: min(calc(var(--shy-dynamic-width-unit) * 62), calc(var(--shy-responsive-unit) * 380));
   }
 
   /* O tabuleiro grande fica ao lado do texto, inteiro na altura da tela: rolar na própria vez atrapalha. */

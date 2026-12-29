@@ -2,6 +2,14 @@
 
 O que mudou em cada versão. O mesmo texto aparece em [muvuki.party/novidades](https://muvuki.party/novidades) e nas [releases](https://github.com/shyland-dev/muvuki/releases).
 
+## v0.57: Aparelho deitado
+
+_29/12/2026_
+
+- Com o aparelho deitado, a mesa, o desenho ou a cartela fica ao lado dos botões em mais de 20 jogos: a jogada quase sempre aparece inteira, sem rolar a página.
+- Cartas, peças de dominó, teclas e papel de desenho se ajustam à altura de telas baixas.
+- Detetive, Quem Me Conhece?, Camiseta Campeã e Impostor cabem inteiros também em notebooks.
+
 ## v0.56: Tema claro
 
 _29/12/2026_

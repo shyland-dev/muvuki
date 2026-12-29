@@ -92,11 +92,16 @@ li {
 }
 
 @media (min-aspect-ratio: 4/3) {
-  /* Em um monitor, a barra de força e os botões aparecem junto com o campo. */
+  :host {
+    --muvuki-aside: auto;
+  }
+
   .field {
-    max-width: max(
-      calc((var(--shy-dynamic-height-unit) * 100 - var(--shy-responsive-unit) * 185) * 1.75),
-      calc(var(--shy-responsive-unit) * 184)
+    width: min(
+      calc((var(--shy-dynamic-height-unit) * 100 - var(--shy-responsive-unit) * 60) * 1.5),
+      calc(var(--shy-dynamic-width-unit) * 55),
+      calc(var(--shy-responsive-unit) * 340)
     );
+    max-width: none;
   }
 }

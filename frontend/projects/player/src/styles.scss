@@ -21,7 +21,19 @@
 @media (min-aspect-ratio: 4/3) {
   :root {
     --muvuki-sheet-width: calc(var(--shy-responsive-unit) * 400);
-    --muvuki-sheet-gap: calc(var(--shy-responsive-unit) * 6);
+    /* Quanto mais baixa a tela, menores os espaços: no celular deitado, cada linha conta. */
+    --muvuki-sheet-gap: min(
+      calc(var(--shy-responsive-unit) * 6),
+      calc(var(--shy-dynamic-height-unit) * 3 - var(--shy-responsive-unit) * 2)
+    );
+    --muvuki-sheet-edge: min(
+      calc(var(--shy-responsive-unit) * 10),
+      calc(var(--shy-dynamic-height-unit) * 6 - var(--shy-responsive-unit) * 7)
+    );
+    --muvuki-sheet-turn: min(
+      calc(var(--shy-responsive-unit) * 22),
+      calc(var(--shy-dynamic-height-unit) * 9 - var(--shy-responsive-unit) * 3.5)
+    );
     --muvuki-option-columns: 1fr 1fr;
     --muvuki-pad-columns: auto auto auto auto;
     /* O lado do tabuleiro que fica à direita do texto. Em um monitor, sobra lugar embaixo para as reações, os
@@ -86,12 +98,12 @@ body {
 /* A faixa do topo já afasta a página do entalhe da tela. */
 app-top-bar:not(.away) ~ * {
   --muvuki-bar-height: calc(var(--shy-responsive-unit) * 22 + var(--shy-safe-area-top));
-  --muvuki-sheet-top: calc(var(--shy-responsive-unit) * 10);
+  --muvuki-sheet-top: var(--muvuki-sheet-edge, calc(var(--shy-responsive-unit) * 10));
 }
 
 /* Com alguém na vez, a página começa abaixo da etiqueta. A de enviado cabe na margem: nada se mexe sob o dedo. */
 mv-turn-frame:not(:empty):not(.done) ~ * {
-  --muvuki-sheet-top: calc(var(--shy-responsive-unit) * 22);
+  --muvuki-sheet-top: var(--muvuki-sheet-turn, calc(var(--shy-responsive-unit) * 22));
 }
 
 /* A etiqueta de quem está na vez fica logo abaixo da faixa. */
@@ -132,6 +144,46 @@ mv-turn-frame {
   }
 }
 
+/* Telas deitadas: o que está em `.aside` fica ao lado do texto e dos botões, e a jogada aparece sem rolar. */
+@media (min-aspect-ratio: 4/3) {
+  .sheet:has(> app-golf-pad > .aside, > app-draw-pad > .aside, > app-telephone-pad > .aside),
+  .sheet:has(> app-tales-pad > .aside, > * > app-sketch-pad) {
+    max-width: calc(var(--shy-responsive-unit) * 560);
+  }
+
+  .sheet > :has(> .aside) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--muvuki-aside, minmax(0, 1fr));
+    grid-template-rows: repeat(7, auto) 1fr;
+    align-content: start;
+    row-gap: var(--muvuki-sheet-gap);
+    column-gap: calc(var(--shy-responsive-unit) * 10);
+  }
+
+  .sheet > :has(> .aside) > * {
+    grid-column-start: 1;
+  }
+
+  .sheet > :has(> .aside) > .aside {
+    grid-row-start: 1;
+    grid-row-end: 9;
+    grid-column-start: 2;
+    align-self: start;
+  }
+
+  /* A mesa dos outros jogadores ocupa a largura toda, abaixo da jogada. */
+  .sheet > :has(> .aside) > .below {
+    grid-row-start: 9;
+    grid-column-end: 3;
+  }
+}
+
+.flow {
+  display: grid;
+  align-content: start;
+  row-gap: var(--muvuki-sheet-gap, calc(var(--shy-responsive-unit) * 10));
+}
+
 .headline {
   --muvuki-icon-size: calc(var(--shy-responsive-unit) * 26);
 
@@ -164,6 +216,21 @@ mv-turn-frame {
 .choices {
   grid-template-columns: var(--muvuki-option-columns, 1fr);
   column-gap: calc(var(--shy-responsive-unit) * 5);
+}
+
+/* Com muitas respostas, três ou quatro colunas deixam quase todas na tela. */
+@media (min-aspect-ratio: 4/3) {
+  .choices:has(> .option:nth-child(6)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .choices:has(> .option:nth-child(7)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.choices > button[shybutton] {
+  align-self: end;
 }
 
 /* Tabuleiro e controles: um sobre o outro em pé, lado a lado com o celular deitado. */

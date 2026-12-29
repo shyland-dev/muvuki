@@ -70,3 +70,9 @@
 .hull {
   --muvuki-meter-color: var(--muvuki-ink-0);
 }
+
+@media (min-aspect-ratio: 4/3) {
+  :host {
+    --muvuki-aside: minmax(0, 2fr);
+  }
+}

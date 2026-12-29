@@ -19,11 +19,11 @@
   </p>
 } @else if (game().targets.length) {
   <h1 class="headline">{{ t.conquestPick }}</h1>
-  <mv-territory [game]="game()" (pick)="take($event)" />
+  <mv-territory class="aside" [game]="game()" (pick)="take($event)" />
 } @else {
   <app-quick-challenge [game]="game()" />
   @if (!socket.hasScreen()) {
     <p class="lead">{{ game().totals[0] }} × {{ game().totals[1] }}</p>
-    <mv-territory [game]="game()" />
+    <mv-territory class="aside" [game]="game()" />
   }
 }

@@ -5,7 +5,7 @@
 </p>
 <h1 class="headline">{{ game().category }}</h1>
 @if (board(); as board) {
-  <mv-gallows [misses]="board.misses" [color]="socket.colorOf(you())" />
+  <mv-gallows class="aside" [misses]="board.misses" [color]="socket.colorOf(you())" />
   <p class="word" [style.grid-template-columns]="'repeat(' + game().length + ', minmax(0, 1fr))'">
     @for (letter of game().yourWord; track $index) {
       <span [class.missed]="!letter && !!game().word">{{
@@ -38,7 +38,7 @@
   <p class="secret">{{ word }}</p>
 }
 @if (!socket.hasScreen() || !board()) {
-  <ul class="rivals">
+  <ul class="rivals below">
     @for (item of game().boards; track item.playerId) {
       @if (item.playerId !== you()) {
         <li>

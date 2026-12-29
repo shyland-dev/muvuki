@@ -47,3 +47,9 @@
   column-gap: calc(var(--shy-responsive-unit) * 4);
   justify-content: center;
 }
+
+@media (min-aspect-ratio: 4/3) {
+  .moves {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

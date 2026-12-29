@@ -15,7 +15,7 @@
       }}</strong>
     </p>
   }
-  <div class="panel">
+  <div class="panel aside">
     @for (control of game().controls; track control.name; let index = $index) {
       @if (control.value === null) {
         <button type="button" class="control press" (click)="use(index)">{{ control.name }}</button>

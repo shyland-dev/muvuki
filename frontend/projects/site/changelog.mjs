@@ -3,6 +3,28 @@
 // Versão nova: some uma entrada no topo e rode `npm run build:changelog -w frontend`.
 export const CHANGELOG = [
   {
+    version: 'v0.57',
+    date: '2026-12-29',
+    title: ['Aparelho deitado', 'Sideways screens', 'Pantalla horizontal'],
+    changes: [
+      [
+        'Com o aparelho deitado, a mesa, o desenho ou a cartela fica ao lado dos botões em mais de 20 jogos: a jogada quase sempre aparece inteira, sem rolar a página.',
+        'With your device held sideways, the board, drawing or card sits beside the buttons in over 20 games: your whole move is almost always in view without scrolling.',
+        'Con el dispositivo en horizontal, la mesa, el dibujo o el cartón queda al lado de los botones en más de 20 juegos: tu jugada se ve casi siempre entera, sin desplazar la página.',
+      ],
+      [
+        'Cartas, peças de dominó, teclas e papel de desenho se ajustam à altura de telas baixas.',
+        'Cards, domino tiles, keys and drawing paper adapt to the height of short screens.',
+        'Cartas, fichas de dominó, teclas y papel de dibujo se ajustan a la altura de pantallas bajas.',
+      ],
+      [
+        'Detetive, Quem Me Conhece?, Camiseta Campeã e Impostor cabem inteiros também em notebooks.',
+        'Detective, Who Knows Me?, Shirt Showdown and Impostor fit whole on laptops too.',
+        'Detective, ¿Quién Me Conoce?, Camiseta Campeona e Impostor también caben enteros en portátiles.',
+      ],
+    ],
+  },
+  {
     version: 'v0.56',
     date: '2026-12-29',
     title: ['Tema claro', 'Light theme', 'Tema claro'],

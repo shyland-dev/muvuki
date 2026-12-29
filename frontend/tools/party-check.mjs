@@ -1092,6 +1092,8 @@ try {
       { card: 1, takes: [] },
     ];
     await showGame({ ...escopa, boards: full, yourHand: [heart(7), heart(2)], yourPlays: plays });
+    // A mão montada tem duas cartas: antes dela, o toque cairia em uma carta da partida de verdade.
+    await device.waitFor(`document.querySelectorAll('.hand button').length === 2`);
     await press('.hand .takes');
     await device.waitFor(`document.querySelectorAll('.picks button').length === 3`);
     await stage('escopa-playing', undefined, 'escopa-full');

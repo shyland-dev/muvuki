@@ -4,7 +4,7 @@
   <mv-countdown [remainingMs]="game().remainingMs ?? 0" (ending)="send()" /> s
 </p>
 <h1 class="headline">{{ t.wordTitle(length) }}</h1>
-<div class="grid">
+<div class="grid aside">
   @for (word of game().yourTries; track $index; let row = $index) {
     @for (letter of word.split(''); track $index) {
       <span
@@ -91,7 +91,7 @@
   </div>
 }
 @if (!socket.hasScreen() && !game().word && game().boards.length > 1) {
-  <ul class="rivals">
+  <ul class="rivals below">
     @for (item of game().boards; track item.playerId) {
       @if (item.playerId !== you()) {
         <li>
