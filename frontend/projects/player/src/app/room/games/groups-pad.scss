@@ -34,6 +34,17 @@
   color: var(--shy-color-on-primary);
 }
 @media (min-aspect-ratio: 4/3) {
+  .option {
+    padding-top: min(
+      calc(var(--shy-responsive-unit) * 5),
+      calc(var(--shy-dynamic-height-unit) * 1.8)
+    );
+    padding-bottom: min(
+      calc(var(--shy-responsive-unit) * 5),
+      calc(var(--shy-dynamic-height-unit) * 1.8)
+    );
+  }
+
   .words {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

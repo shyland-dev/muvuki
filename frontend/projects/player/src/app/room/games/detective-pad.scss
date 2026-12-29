@@ -23,12 +23,12 @@
 .find {
   display: grid;
   justify-items: center;
-  row-gap: calc(var(--shy-responsive-unit) * 3);
+  row-gap: calc(var(--shy-responsive-unit) * 1);
   margin-top: 0;
   margin-bottom: 0;
-  padding-top: calc(var(--shy-responsive-unit) * 6);
+  padding-top: calc(var(--shy-responsive-unit) * 3);
   padding-right: calc(var(--shy-responsive-unit) * 6);
-  padding-bottom: calc(var(--shy-responsive-unit) * 6);
+  padding-bottom: calc(var(--shy-responsive-unit) * 3);
   padding-left: calc(var(--shy-responsive-unit) * 6);
   border-top-left-radius: calc(var(--shy-responsive-unit) * 8);
   border-top-right-radius: calc(var(--shy-responsive-unit) * 8);
@@ -38,7 +38,7 @@
   color: var(--muvuki-on-player);
   text-align: center;
   strong {
-    font-size: calc(var(--shy-responsive-unit) * 17);
+    font-size: calc(var(--shy-responsive-unit) * 14);
   }
 }
 .notes {
@@ -57,9 +57,9 @@
   }
 }
 .column button {
-  padding-top: calc(var(--shy-responsive-unit) * 5);
+  padding-top: calc(var(--shy-responsive-unit) * 4);
   padding-right: calc(var(--shy-responsive-unit) * 1);
-  padding-bottom: calc(var(--shy-responsive-unit) * 5);
+  padding-bottom: calc(var(--shy-responsive-unit) * 4);
   padding-left: calc(var(--shy-responsive-unit) * 1);
   border-top-style: none;
   border-right-style: none;
@@ -90,7 +90,7 @@
 }
 @media (min-aspect-ratio: 4/3) {
   .rooms {
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     .option {
       padding-top: calc(var(--shy-responsive-unit) * 4);
       padding-bottom: calc(var(--shy-responsive-unit) * 4);

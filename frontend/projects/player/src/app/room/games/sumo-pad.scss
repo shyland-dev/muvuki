@@ -133,3 +133,17 @@
     grid-column-start: 2;
   }
 }
+
+@media (min-aspect-ratio: 4/3) {
+  .plan.compact {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: calc(var(--shy-responsive-unit) * 6);
+  }
+
+  .plan.compact .cross {
+    grid-row-start: 2;
+    grid-column-start: 1;
+    grid-column-end: 3;
+  }
+}

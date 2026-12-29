@@ -23,3 +23,14 @@
   font-size: calc(var(--shy-responsive-unit) * 12);
   font-weight: 700;
 }
+
+@media (min-aspect-ratio: 4/3) {
+  .bid {
+    font-size: calc(var(--shy-responsive-unit) * 26);
+  }
+
+  .option {
+    padding-top: calc(var(--shy-responsive-unit) * 5);
+    padding-bottom: calc(var(--shy-responsive-unit) * 5);
+  }
+}

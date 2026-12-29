@@ -104,3 +104,52 @@ mv-card-table {
   row-gap: calc(var(--shy-responsive-unit) * 3);
   column-gap: calc(var(--shy-responsive-unit) * 3);
 }
+
+@media (min-aspect-ratio: 4/3) {
+  .own {
+    --muvuki-hand-card: min(
+      calc(var(--shy-responsive-unit) * 27),
+      calc(var(--shy-dynamic-height-unit) * 13)
+    );
+    --muvuki-card-width: var(--muvuki-hand-card);
+
+    row-gap: var(--muvuki-sheet-gap);
+  }
+
+  .hand {
+    grid-template-columns: repeat(auto-fit, var(--muvuki-hand-card));
+  }
+
+  .piles {
+    --muvuki-card-width: calc(var(--shy-responsive-unit) * 30);
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* As cartas para pegar ficam ao lado da mão. */
+  .own:has(> .piles, > .backs) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(2, auto) 1fr;
+    column-gap: calc(var(--shy-responsive-unit) * 10);
+  }
+
+  .own:has(> .piles) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  }
+
+  .own:has(> .piles, > .backs) > * {
+    grid-column-start: 2;
+  }
+
+  .own > .piles,
+  .own > .backs {
+    grid-row-start: 1;
+    grid-row-end: 4;
+    align-self: start;
+  }
+
+  .own:has(> .piles, > .backs) > .piles,
+  .own:has(> .piles, > .backs) > .backs {
+    grid-column-start: 1;
+  }
+}

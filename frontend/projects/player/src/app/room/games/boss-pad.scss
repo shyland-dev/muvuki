@@ -39,11 +39,15 @@ mv-color-pads {
 }
 
 @media (min-aspect-ratio: 4/3) {
+  :host {
+    --muvuki-aside: auto;
+  }
+
   mv-color-pads {
-    --muvuki-pad-size: calc(var(--shy-responsive-unit) * 58);
+    --muvuki-pad-size: calc(var(--shy-responsive-unit) * 52);
   }
 
   .boss {
-    --muvuki-boss-size: calc(var(--shy-responsive-unit) * 46);
+    --muvuki-boss-size: calc(var(--shy-responsive-unit) * 76);
   }
 }

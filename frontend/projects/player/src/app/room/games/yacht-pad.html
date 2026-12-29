@@ -33,7 +33,7 @@
     </button>
   }
   @if (game().yours; as yours) {
-    <div class="lines">
+    <div class="lines aside">
       @for (line of yours.lines; track $index) {
         <button
           type="button"
@@ -54,5 +54,5 @@
   }
 }
 @if (!socket.hasScreen()) {
-  <mv-yacht-table [game]="game()" />
+  <mv-yacht-table class="below" [game]="game()" />
 }

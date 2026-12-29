@@ -75,15 +75,23 @@
 
 @media (min-aspect-ratio: 4/3) {
   .keys {
-    grid-template-columns: repeat(10, 1fr);
+    .option {
+      min-height: min(
+        calc(var(--shy-responsive-unit) * 28),
+        calc(var(--shy-dynamic-height-unit) * 13)
+      );
+    }
   }
 
-  .few {
-    grid-template-columns: repeat(4, 1fr);
+  .slot {
+    height: min(calc(var(--shy-responsive-unit) * 32), calc(var(--shy-dynamic-height-unit) * 13));
   }
 
-  .doors {
-    grid-template-columns: repeat(8, 1fr);
+  .actions .option {
+    min-height: min(
+      calc(var(--shy-responsive-unit) * 30),
+      calc(var(--shy-dynamic-height-unit) * 12.5)
+    );
   }
 }
 

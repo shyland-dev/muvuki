@@ -5,14 +5,16 @@
   <mv-countdown [remainingMs]="view.remainingMs ?? 0" /> s
 </p>
 @if (view.id === 'blackjack') {
-  <h2 class="lead">{{ t.dealer }} {{ view.dealerTotal }}</h2>
-  <div class="cards small">
-    @for (card of view.dealer; track $index) {
-      <mv-suit-card [card]="card" />
-    }
-    @if (view.phase === 'playing') {
-      <mv-suit-card [card]="null" />
-    }
+  <div class="aside flow">
+    <h2 class="lead">{{ t.dealer }} {{ view.dealerTotal }}</h2>
+    <div class="cards small">
+      @for (card of view.dealer; track $index) {
+        <mv-suit-card [card]="card" />
+      }
+      @if (view.phase === 'playing') {
+        <mv-suit-card [card]="null" />
+      }
+    </div>
   </div>
 }
 <h1 class="headline">{{ t.you }} {{ halfText(hand().total) }}</h1>
@@ -37,7 +39,7 @@
   </p>
 }
 @if (!socket.hasScreen() && view.hands.length > 1) {
-  <ol class="stack">
+  <ol class="stack below">
     @for (item of view.hands; track item.playerId) {
       @if (item.playerId !== you()) {
         <li class="play">
