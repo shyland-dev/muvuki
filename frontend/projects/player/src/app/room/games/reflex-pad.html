@@ -20,6 +20,7 @@
 } @else {
   <button
     type="button"
+    mvFocus
     class="pad"
     [class.go]="phase() === 'go' && !tapped()"
     (pointerdown)="tap($event)"

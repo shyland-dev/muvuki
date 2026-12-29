@@ -79,17 +79,17 @@ function layout({ key, title, description, pathOf, data, body, isMissing = false
   </head>
   <body>
     <header class="top">
-      <a class="logo" href="${homePath(key)}"><img src="/logo.svg" alt="" width="48" height="48" /> Muvuki <small>${CHANGELOG[0].version}</small></a>
+      <a class="logo keep-motion" href="${homePath(key)}"><img src="/logo.svg" alt="" width="48" height="48" /> Muvuki <small>${CHANGELOG[0].version}</small></a>
       <nav class="sections">
-        ${['how', 'games', 'questions'].map((id, index) => `<a href="${homePath(key)}#${id}">${escape(site.nav[index])}</a>`).join('\n        ')}
-        <a href="${changelogPath(key)}">${escape(site.changelog.title)}</a>
+        ${['how', 'games', 'questions'].map((id, index) => `<a class="keep-motion" href="${homePath(key)}#${id}">${escape(site.nav[index])}</a>`).join('\n        ')}
+        <a class="keep-motion" href="${changelogPath(key)}">${escape(site.changelog.title)}</a>
       </nav>
       <nav class="languages" aria-label="${escape(site.languages)}">
-        ${LANGUAGES.map((item) => `<a href="${pathOf(item)}" hreflang="${SITE[item].language}" lang="${SITE[item].language}"${item === key ? ' aria-current="true"' : ''} aria-label="${SITE[item].label}" title="${SITE[item].label}"><img src="/flags/${item}.svg" alt="" width="32" height="32" /></a>`).join('\n        ')}
+        ${LANGUAGES.map((item) => `<a class="keep-motion" href="${pathOf(item)}" hreflang="${SITE[item].language}" lang="${SITE[item].language}"${item === key ? ' aria-current="true"' : ''} aria-label="${SITE[item].label}" title="${SITE[item].label}"><img src="/flags/${item}.svg" alt="" width="32" height="32" /></a>`).join('\n        ')}
       </nav>
     </header>
     <nav class="menu" aria-label="${escape(site.app.menu)}">
-      ${SITE_PAGES.map(({ id, link, icon }) => `<a href="/play${link}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}" /></svg>${escape(site.app.pages[id])}</a>`).join('\n      ')}
+      ${SITE_PAGES.map(({ id, link, icon }) => `<a class="keep-motion" href="/play${link}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}" /></svg>${escape(site.app.pages[id])}</a>`).join('\n      ')}
     </nav>
     <main>
 ${body}
@@ -103,13 +103,13 @@ ${body}
 }
 
 const buttons = (site) => `<p class="actions">
-          <a class="button devices" href="/play/new">${escape(site.withoutPanel)}</a>
-          <a class="button screen" href="/panel/">${escape(site.onPanel)}</a>
+          <a class="button devices keep-motion" href="/play/new">${escape(site.withoutPanel)}</a>
+          <a class="button screen keep-motion" href="/panel/">${escape(site.onPanel)}</a>
         </p>`;
 
 const card = (key, id) => {
   const { name, description } = SITE[key].app.games[id];
-  return `<li><a href="${gamePath(key, id)}">
+  return `<li><a class="keep-motion" href="${gamePath(key, id)}">
             <img src="/game-icons/${id}.svg" alt="" width="48" height="48" loading="lazy" />
             <strong>${escape(name)}</strong>
             <span>${escape(description)}</span>

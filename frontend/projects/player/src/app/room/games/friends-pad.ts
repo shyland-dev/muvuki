@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Countdown, I18n, RoomSocket } from '@muvuki/client';
+import { AutoFocus, Countdown, I18n, RoomSocket } from '@muvuki/client';
 import { LIMITS, type FriendsView } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 
 /** A escrita da pergunta. As respostas usam o controle dos jogos de escolha. */
 @Component({
   selector: 'app-friends-pad',
-  imports: [ButtonComponent, Countdown, FormFieldComponent, FormsModule, InputComponent],
+  imports: [AutoFocus, ButtonComponent, Countdown, FormFieldComponent, FormsModule, InputComponent],
   templateUrl: './friends-pad.html',
   styles: `
     :host {

@@ -18,7 +18,7 @@ const ENDING_MS = 800;
   template: `<span role="timer" [class.urgent]="seconds() <= 5">{{ seconds() }}</span>`,
   styles: `
     span {
-      color: var(--muvuki-countdown-color, var(--muvuki-accent-400));
+      color: var(--muvuki-countdown-color, var(--muvuki-accent-text));
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }

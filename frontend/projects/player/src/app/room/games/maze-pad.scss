@@ -27,7 +27,7 @@
   border-top-right-radius: calc(var(--shy-responsive-unit) * 8);
   border-bottom-right-radius: calc(var(--shy-responsive-unit) * 8);
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 8);
-  background-color: var(--shy-neutral-900);
+  background-color: var(--shy-color-surface);
 }
 .to0 {
   grid-row-start: 1;
@@ -45,7 +45,7 @@
   grid-row-start: 2;
   grid-column-start: 1;
 }
-@media (min-aspect-ratio: 18/10) {
+@media (min-aspect-ratio: 4/3) {
   .cross {
     grid-template-columns: repeat(3, calc(var(--shy-responsive-unit) * 38));
     grid-template-rows: repeat(3, calc(var(--shy-responsive-unit) * 30));

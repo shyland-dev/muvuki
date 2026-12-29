@@ -10,12 +10,6 @@ mv-dartboard {
   touch-action: manipulation;
 }
 
-@media (min-aspect-ratio: 18/10) {
-  mv-dartboard {
-    max-width: calc(var(--shy-dynamic-height-unit) * 70);
-  }
-}
-
 .scores {
   display: grid;
   grid-template-columns: repeat(3, calc(var(--shy-responsive-unit) * 34));
@@ -35,7 +29,7 @@ mv-dartboard {
   border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
   border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
-  background-color: var(--shy-neutral-900);
+  background-color: var(--shy-color-surface);
 }
 
 .rivals {

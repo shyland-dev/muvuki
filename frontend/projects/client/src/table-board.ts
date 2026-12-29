@@ -157,7 +157,6 @@ export const isTable = (board: PairBoard): board is TableBoard => 'legal' in boa
       border-bottom-style: none;
       border-left-style: none;
       background-color: transparent;
-      cursor: pointer;
       touch-action: manipulation;
     }
 

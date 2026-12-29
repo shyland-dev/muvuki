@@ -7,9 +7,8 @@ import {
   input,
 } from '@angular/core';
 import { I18n } from './i18n/i18n';
+import { hasLongWord } from './long-word';
 import { RoomSocket } from './room-socket';
-
-const LONG_WORD = 9;
 
 /** Avatar e nome sobre a cor do jogador. */
 @Component({
@@ -82,7 +81,7 @@ const LONG_WORD = 9;
     }
 
     .long {
-      font-size: 82%;
+      font-size: var(--muvuki-long-name, 82%);
     }
 
     .avatar {
@@ -144,9 +143,7 @@ export class PlayerChip {
   protected readonly i18n = inject(I18n);
   private readonly socket = inject(RoomSocket);
   /** Uma palavra comprida fica menor, para não quebrar no meio dela. */
-  protected readonly isLong = computed(() =>
-    (this.player()?.name ?? '').split(' ').some((word) => word.length > LONG_WORD),
-  );
+  protected readonly isLong = computed(() => hasLongWord(this.player()?.name));
   protected readonly player = computed(() => {
     const id = this.playerId();
     // Adversários do jogo solo.

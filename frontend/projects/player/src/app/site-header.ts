@@ -10,11 +10,14 @@ import { I18n, Logo, SITE_PAGES, type SitePage } from '@muvuki/client';
     @let t = i18n.text();
     <h1>
       <!-- O início é outra página, fora deste app. -->
-      <a class="home" href="/" data-testid="home" [attr.aria-label]="t.goHome"><mv-logo /></a>
+      <a class="home keep-motion" href="/" data-testid="home" [attr.aria-label]="t.goHome"
+        ><mv-logo
+      /></a>
     </h1>
     <nav [attr.aria-label]="t.menu">
       @for (page of pages(); track page.id) {
         <a
+          class="keep-motion"
           [routerLink]="page.link"
           [attr.data-testid]="'nav-' + page.id"
           [attr.aria-current]="page.id === active() ? 'page' : null"
@@ -75,6 +78,27 @@ import { I18n, Logo, SITE_PAGES, type SitePage } from '@muvuki/client';
       font-size: calc(var(--shy-responsive-unit) * 8);
       font-weight: 600;
       text-decoration-line: none;
+    }
+
+    nav a {
+      transition-property: color, background-color;
+      transition-duration: 450ms;
+    }
+
+    .home {
+      transition-property: opacity;
+      transition-duration: 450ms;
+    }
+
+    @media (hover: hover) {
+      nav a:not([aria-current]):hover {
+        background-color: var(--shy-color-primary-soft);
+        color: var(--shy-color-text);
+      }
+
+      .home:hover {
+        opacity: 0.8;
+      }
     }
 
     nav a[aria-current] {

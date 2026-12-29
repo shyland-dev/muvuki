@@ -29,8 +29,7 @@
   border-top-right-radius: calc(var(--shy-responsive-unit) * 8);
   border-bottom-right-radius: calc(var(--shy-responsive-unit) * 8);
   border-bottom-left-radius: calc(var(--shy-responsive-unit) * 8);
-  background-color: var(--shy-neutral-900);
-  cursor: pointer;
+  background-color: var(--shy-color-surface);
 }
 
 .hand {
@@ -62,7 +61,7 @@
 
 .own strong {
   margin-left: calc(var(--shy-responsive-unit) * 4);
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
 }
 
 .guesses {

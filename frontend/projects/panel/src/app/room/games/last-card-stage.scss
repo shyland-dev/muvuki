@@ -44,3 +44,12 @@ mv-color-card {
 .last {
   color: var(--muvuki-accent-400);
 }
+
+/* Painel em pé: colunas mais estreitas. */
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) {
+  .table {
+    grid-template-columns: calc(var(--shy-responsive-unit) * 130) calc(
+        var(--shy-responsive-unit) * 210
+      );
+  }
+}

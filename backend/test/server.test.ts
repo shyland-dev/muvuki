@@ -50,9 +50,21 @@ test('answers invalid messages and cuts floods', async () => {
   socket.send('{"type":"nope"}');
   const [data] = await once(socket, 'message');
   assert.deepEqual(JSON.parse(String(data)), { type: 'error', code: 'invalid_message' });
-  for (let index = 0; index < 60; index++) socket.send('x');
+  for (let index = 0; index < 400; index++) socket.send('x');
   const [code] = await once(socket, 'close');
   assert.equal(code, 1008);
+});
+
+test('ignores a short burst without leaving the room', async () => {
+  const socket = connect('3.3.3.4');
+  await once(socket, 'open');
+  for (let index = 0; index < 80; index++) socket.send('x');
+  const answer = await Promise.race([
+    once(socket, 'close').then(() => 'closed'),
+    new Promise((resolve) => setTimeout(() => resolve('open'), 400)),
+  ]);
+  assert.equal(answer, 'open');
+  socket.terminate();
 });
 
 test('drops oversized messages', async () => {

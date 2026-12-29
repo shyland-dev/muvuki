@@ -73,6 +73,22 @@ mv-shirt {
 
 .side strong {
   display: block;
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
   font-size: calc(var(--shy-responsive-unit) * 18);
+}
+
+@media (min-aspect-ratio: 4/3) {
+  /* A camiseta, os desenhos, as frases e o botão aparecem juntos. */
+  .choosing {
+    --muvuki-shirt: calc(var(--shy-responsive-unit) * 76);
+  }
+
+  .drawings {
+    grid-template-columns: repeat(3, minmax(0, calc(var(--shy-responsive-unit) * 68)));
+  }
+
+  .phrases {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: calc(var(--shy-responsive-unit) * 5);
+  }
 }

@@ -4,3 +4,10 @@
 
   display: contents;
 }
+
+/* Painel em pé: mais larga cada pessoa, para caber o nome. */
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) {
+  :host {
+    --muvuki-poker-columns: 3;
+  }
+}

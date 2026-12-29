@@ -33,12 +33,7 @@
   background-color: var(--shy-color-primary);
   color: var(--shy-color-on-primary);
 }
-@media (min-aspect-ratio: 18/10) {
-  .words {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 18/10) {
+@media (min-aspect-ratio: 4/3) {
   .words {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

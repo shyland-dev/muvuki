@@ -20,6 +20,8 @@ const PIPS = ['', '4', '08', '048', '0268', '02468', '023568'];
         height="46"
         rx="8"
         [attr.fill]="value() ? '#fff6e3' : '#5b4675'"
+        stroke="var(--muvuki-paper-edge)"
+        stroke-width="2"
       />
       @if (tone() === 'lit') {
         <rect

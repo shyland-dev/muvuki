@@ -35,7 +35,7 @@
   font-size: calc(var(--shy-responsive-unit) * 60);
   line-height: 1;
 }
-@media (min-aspect-ratio: 18/10) {
+@media (min-aspect-ratio: 4/3) {
   :host {
     --muvuki-card-width: calc(var(--shy-responsive-unit) * 48);
   }

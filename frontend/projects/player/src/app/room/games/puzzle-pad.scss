@@ -6,12 +6,13 @@ mv-puzzle-board {
   margin-right: auto;
   margin-left: auto;
 }
-@media (min-aspect-ratio: 18/10) {
+@media (min-aspect-ratio: 4/3) {
   mv-puzzle-board {
     max-width: calc(var(--shy-responsive-unit) * 150);
   }
 }
 .drag {
+  cursor: pointer;
   touch-action: none;
   user-select: none;
 }

@@ -8,6 +8,7 @@ import {
   PlayerChip,
   RoomSocket,
   resetOn,
+  isTyping,
 } from '@muvuki/client';
 import { ESCAPE_SIZES, type EscapeView } from '@muvuki/shared';
 
@@ -16,6 +17,7 @@ import { ESCAPE_SIZES, type EscapeView } from '@muvuki/shared';
   imports: [ComboValue, Countdown, Glyph, Ink, PlayerChip],
   templateUrl: './escape-pad.html',
   styleUrl: './escape-pad.scss',
+  host: { '(window:keydown)': 'type($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EscapePad {
@@ -38,6 +40,23 @@ export class EscapePad {
     if (lock.kind === 'doors') return lock.doors.map((_, index) => index);
     return [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
   });
+
+  /** Nas portas e na ordem dos símbolos, o número é a posição do botão. */
+  protected type(event: KeyboardEvent): void {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || isTyping(event)) return;
+    if (this.game().won !== null) return;
+    const { key } = event;
+    if (key === 'Backspace') this.values.update((values) => values.slice(0, -1));
+    else if (key === 'Enter' && this.isFull()) {
+      // Sem isto, o botão em foco também seria apertado.
+      event.preventDefault();
+      this.open();
+    } else if (/^\d$/.test(key)) {
+      const isPosition = ['order', 'doors'].includes(this.game().lock.kind);
+      const value = Number(key) - (isPosition ? 1 : 0);
+      if (this.keys().includes(value)) this.press(value);
+    }
+  }
 
   protected press(value: number): void {
     // Na porta, o último toque vale. Um símbolo não entra duas vezes.

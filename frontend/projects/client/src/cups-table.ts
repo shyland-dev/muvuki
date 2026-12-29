@@ -73,7 +73,7 @@ export class Cup {
     @for (cup of places(); track $index) {
       <button
         type="button"
-        class="cup"
+        class="cup keep-motion"
         [disabled]="!pickable()"
         [class.chosen]="game().yourChoice === cup.place && !isMixing()"
         [class.over]="cup.lane === 1"

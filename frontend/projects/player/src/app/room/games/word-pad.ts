@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Countdown, I18n, PlayerChip, RoomSocket, resetOn } from '@muvuki/client';
+import { Countdown, I18n, PlayerChip, RoomSocket, resetOn, AutoFocus } from '@muvuki/client';
 import { WORD_LENGTH, WORD_TRIES, type WordMark, type WordView } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 
 @Component({
   selector: 'app-word-pad',
   imports: [
+    AutoFocus,
     ButtonComponent,
     Countdown,
     FormFieldComponent,
@@ -46,6 +47,8 @@ export class WordPad {
     );
     return marks;
   });
+
+  protected readonly hasMouse = matchMedia('(pointer: fine)').matches;
 
   protected press(letter: string): void {
     this.text.update((text) => (text.trim() + letter).slice(0, WORD_LENGTH));

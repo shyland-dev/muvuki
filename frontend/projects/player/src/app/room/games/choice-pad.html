@@ -13,7 +13,7 @@
 @if (game().optionsArePlayers) {
   <p class="lead">{{ t.likelyLead }}</p>
 }
-<h1 [class]="game().ink === null ? 'headline' : 'secret'" [style.color]="inkOf(game())">
+<h1 [class]="game().ink === null ? 'headline' : 'secret inked'" [style.color]="inkOf(game())">
   {{ game().prompt }}
 </h1>
 @if (game().gameId === 'truth' && !game().result) {

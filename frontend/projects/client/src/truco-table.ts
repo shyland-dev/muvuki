@@ -90,7 +90,7 @@ import { RoomSocket } from './room-socket';
       border-top-right-radius: calc(var(--shy-responsive-unit) * 5);
       border-bottom-right-radius: calc(var(--shy-responsive-unit) * 5);
       border-bottom-left-radius: calc(var(--shy-responsive-unit) * 5);
-      background-color: var(--shy-neutral-900);
+      background-color: var(--shy-color-surface);
       font-size: calc(var(--shy-responsive-unit) * 8);
     }
 

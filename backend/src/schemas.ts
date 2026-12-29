@@ -105,7 +105,8 @@ const action = z.discriminatedUnion('type', [
   z.object({ type: z.literal('stand') }),
   z.object({
     type: z.literal('sequence'),
-    values: z.array(z.number().int().min(0).max(3)).max(20),
+    // Três cores na primeira rodada e mais uma em cada uma das outras.
+    values: z.array(z.number().int().min(0).max(3)).max(22),
   }),
   z.object({ type: z.literal('lie'), text: text(LIMITS.quipLength) }),
   z.object({

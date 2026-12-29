@@ -103,7 +103,7 @@ const PAGE_MS = 9_000;
 
     h2 {
       margin-bottom: calc(var(--shy-responsive-unit) * 4);
-      color: var(--muvuki-accent-400);
+      color: var(--muvuki-accent-text);
       font-size: calc(var(--shy-responsive-unit) * 12);
       text-align: center;
     }
@@ -197,7 +197,7 @@ const PAGE_MS = 9_000;
     }
 
     strong {
-      color: var(--muvuki-accent-400);
+      color: var(--muvuki-accent-text);
     }
 
     .dots {

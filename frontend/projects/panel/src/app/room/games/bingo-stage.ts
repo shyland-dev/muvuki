@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { BINGO_COLORS, BingoBalls, BingoCard, Countdown, I18n, PlayerChip } from '@muvuki/client';
-import { type BingoView } from '@muvuki/shared';
+import { BINGO, type BingoView } from '@muvuki/shared';
 
 @Component({
   selector: 'app-bingo-stage',
@@ -12,6 +12,9 @@ import { type BingoView } from '@muvuki/shared';
 export class BingoStage {
   readonly game = input.required<BingoView>();
   protected readonly i18n = inject(I18n);
+  protected readonly floor = Math.floor;
+  /** As casas da miniatura de cada um. */
+  protected readonly cells = Array.from({ length: BINGO.side ** 2 }, (_, cell) => cell);
   /** Uma linha por letra, com os quinze números dela. */
   protected readonly rows = [0, 1, 2, 3, 4].map((row) => ({
     letter: 'BINGO'[row],

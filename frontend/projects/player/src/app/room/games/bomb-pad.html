@@ -10,7 +10,7 @@
     <p class="secret">{{ locked() ? t.bombWait : t.bombYours }}</p>
     <h1 class="headline">{{ game().prompt }}</h1>
     <div class="stack choices">
-      @for (option of game().options; track game().step + option; let index = $index) {
+      @for (option of game().options; track $index; let index = $index) {
         <button type="button" class="option" [disabled]="locked()" (click)="choose(index)">
           {{ option }}
         </button>

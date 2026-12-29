@@ -3,7 +3,7 @@
 }
 
 .word {
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
   text-transform: uppercase;
 }
 
@@ -29,7 +29,7 @@
 }
 
 .close {
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
   font-weight: 700;
 }
 
@@ -68,6 +68,16 @@
   }
 
   strong {
-    color: var(--muvuki-accent-400);
+    color: var(--muvuki-accent-text);
+  }
+}
+
+@media (min-aspect-ratio: 4/3) {
+  /* O papel de quem assiste divide a altura com o campo de resposta. */
+  .paper {
+    max-width: max(
+      calc((var(--shy-dynamic-height-unit) * 100 - var(--shy-responsive-unit) * 220) * 10 / 7),
+      calc(var(--shy-responsive-unit) * 130)
+    );
   }
 }

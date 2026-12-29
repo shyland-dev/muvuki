@@ -27,8 +27,8 @@
   background-color: var(--shy-color-bg);
 }
 
-/* Deitado falta altura: a busca rola junto com a página. */
-@media (min-aspect-ratio: 18/10) {
+/* Em um celular deitado falta altura: a busca rola junto com a página. */
+@media (min-aspect-ratio: 4/3) and (pointer: coarse) {
   .tools {
     position: static;
   }
@@ -127,6 +127,13 @@
 
   button {
     flex-shrink: 0;
+  }
+}
+
+/* Com mouse não há como arrastar para o lado: os filtros quebram a linha. */
+@media (pointer: fine) {
+  .chips.quick {
+    flex-wrap: wrap;
   }
 }
 
@@ -307,7 +314,7 @@
 
 /* Sempre no pé do cartão. */
 .needs {
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
   font-size: calc(var(--shy-responsive-unit) * 7);
 }
 
@@ -326,7 +333,7 @@
   border-right-color: var(--shy-primary-600);
   border-bottom-color: var(--shy-primary-600);
   border-left-color: var(--shy-primary-600);
-  background-color: var(--shy-primary-950);
+  background-color: var(--shy-color-primary-soft);
 }
 
 .game[aria-pressed='true'] {
@@ -341,7 +348,7 @@
 }
 
 .votes {
-  color: var(--muvuki-accent-400);
+  color: var(--muvuki-accent-text);
   font-weight: 700;
 }
 

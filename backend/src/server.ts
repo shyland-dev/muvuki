@@ -19,6 +19,8 @@ const KEY_SECONDS = 400 * 86_400;
 const MAX_BUFFERED_BYTES = 1_000_000;
 /** Rajada permitida além da média por segundo. */
 const BURST = 20;
+/** Mensagens ignoradas em sequência até a conexão cair. */
+const MAX_DROPPED = 200;
 /** O nome muda com o conteúdo. No painel não vale: o pós-build altera os arquivos sem mudar o nome. */
 const HASHED_FILE = /^[\w-]+-[A-Z\d]{8}\.(js|css)$/;
 /** Só este endereço entra nas buscas: o de teste mostra o mesmo site. */
@@ -304,11 +306,14 @@ export async function createServer({
 
     let tokens = BURST;
     let refilledAt = Date.now();
+    let dropped = 0;
     client.on('message', (data, isBinary) => {
       const now = Date.now();
       tokens = Math.min(BURST, tokens + ((now - refilledAt) / 1000) * LIMITS.messagesPerSecond);
       refilledAt = now;
-      if (tokens < 1) return client.close(1008);
+      // O excesso é ignorado: uma tecla presa não pode tirar a pessoa da sala. Só cai quem insiste.
+      if (tokens === BURST) dropped = 0;
+      if (tokens < 1) return ++dropped > MAX_DROPPED ? client.close(1008) : undefined;
       tokens--;
       const message = isBinary ? null : parseMessage(data.toString());
       const error = message ? hub.handle(peer, ip, message) : 'invalid_message';

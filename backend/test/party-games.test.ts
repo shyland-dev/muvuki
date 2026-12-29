@@ -20,13 +20,19 @@ import { halfTotal } from '../src/games/seven-half.ts';
 import { GAME_FACTORIES } from '../src/games/index.ts';
 import { SECRET_WORDS } from '../src/games/secret-words.ts';
 
-const start = (id: GameId, count: number, rules: object, random = Math.random) =>
+const start = (
+  id: GameId,
+  count: number,
+  rules: object,
+  random = Math.random,
+  away: ReadonlySet<string> = new Set(),
+) =>
   GAME_FACTORIES[id](
     {
       players: Array.from({ length: count }, (_, index) => `p${index + 1}`),
       language: 'pt',
-      isActive: () => true,
-      hasLeft: () => false,
+      isActive: (id) => !away.has(id),
+      hasLeft: (id) => away.has(id),
       rules: rules as GameContext['rules'],
       speedBonus: true,
       draw: (bank, count) => bank.slice(0, count),
@@ -43,6 +49,39 @@ const viewOf = <Id extends GameId>(game: Game, _id: Id, now = 0) =>
 const pointsOf = (game: Game, id: string) =>
   game.scores().find(({ playerId }) => playerId === id)!.points;
 const choose = (round: number, option: number): GameAction => ({ type: 'choose', round, option });
+
+test('golf: whoever dropped does not hold the hole', () => {
+  const away = new Set<string>();
+  const game = start('golf', 2, { rounds: 1, seconds: 30 }, Math.random, away);
+  const view = () => viewOf(game, 'golf');
+  const putt = (id: string) =>
+    game.act(id, { type: 'putt', round: view().step, angle: 0, power: 0 }, 0);
+  away.add('p2');
+  for (let stroke = 0; stroke < 6; stroke++) {
+    putt('p1');
+    assert.equal(view().phase, 'rolling', 'only the ones in the room count');
+    game.advance(game.deadline);
+  }
+  assert.equal(view().phase, 'reveal');
+});
+
+test('spies: a captain who left gives the post to a teammate', () => {
+  const away = new Set<string>();
+  const game = start('spies', 6, { rounds: 1, seconds: 60 }, Math.random, away);
+  const [captain] = viewOf(game, 'spies').captains;
+  away.add(captain);
+  game.settle(0);
+  const { captains, sides } = viewOf(game, 'spies');
+  assert.notEqual(captains[0], captain);
+  assert.ok(sides[0].includes(captains[0]));
+});
+
+test('draw: with everyone away, the turn waits', () => {
+  const away = new Set(['p1', 'p2', 'p3']);
+  const game = start('draw', 3, { rounds: 1, seconds: 60 }, Math.random, away);
+  game.settle(0);
+  assert.equal(viewOf(game, 'draw').round, 1);
+});
 
 test('chairs: spots stay secret, early taps start late, and the last one seated wins', () => {
   const game = start('chairs', 4, { rounds: 1, seconds: 6 });

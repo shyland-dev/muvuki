@@ -61,3 +61,11 @@ li span {
 li strong {
   color: var(--muvuki-accent-400);
 }
+
+/* Painel em pé: os pontos embaixo do alvo. */
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) {
+  .room {
+    grid-template-columns: calc(var(--shy-responsive-unit) * 290);
+    row-gap: calc(var(--shy-responsive-unit) * 16);
+  }
+}

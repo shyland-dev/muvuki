@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Countdown, I18n, PlayerChip, RoomSocket, resetOn } from '@muvuki/client';
+import { Countdown, I18n, PlayerChip, RoomSocket, resetOn, AutoFocus } from '@muvuki/client';
 import { LIMITS, SPIES, type SpiesView, type Team } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 
 @Component({
   selector: 'app-spies-pad',
   imports: [
+    AutoFocus,
     ButtonComponent,
     Countdown,
     FormFieldComponent,

@@ -7,6 +7,7 @@ import {
   PlayerChip,
   RoomSocket,
   resetOn,
+  isTyping,
 } from '@muvuki/client';
 import { GOLF, type GolfView } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
@@ -20,6 +21,12 @@ const degrees = (x: number, y: number) => ((Math.atan2(y, x) * 180) / Math.PI + 
   imports: [Countdown, GolfCourseView, PlayerChip, ButtonComponent],
   templateUrl: './golf-pad.html',
   styleUrl: './golf-pad.scss',
+  host: {
+    '(window:keydown.arrowleft)': 'nudge($event, -2, 0)',
+    '(window:keydown.arrowright)': 'nudge($event, 2, 0)',
+    '(window:keydown.arrowup)': 'nudge($event, 0, 0.05)',
+    '(window:keydown.arrowdown)': 'nudge($event, 0, -0.05)',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GolfPad {
@@ -70,6 +77,14 @@ export class GolfPad {
 
   protected stop(): void {
     this.from = null;
+  }
+
+  /** As setas do teclado: os lados viram a mira, e as outras mudam a força. */
+  protected nudge(event: Event, angle: number, power: number): void {
+    if (!this.isAiming() || isTyping(event)) return;
+    event.preventDefault();
+    this.turn(angle);
+    this.push(power);
   }
 
   protected turn(by: number): void {

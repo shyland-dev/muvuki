@@ -1,6 +1,7 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 import { type FormerPlayer, LIMITS, type GameId } from '@muvuki/shared';
 import { addStroke } from './drawing';
+import { hasLongWord } from './long-word';
 import { PageVersion } from './page-version';
 import type {
   ChatMessage,
@@ -65,6 +66,7 @@ export class RoomSocket {
   private retries = 0;
   private retryTimer: ReturnType<typeof setTimeout> | undefined;
   private connectTimer: ReturnType<typeof setTimeout> | undefined;
+  private answerTimer: ReturnType<typeof setTimeout> | undefined;
   /** Cópia da sessão para navegadores que bloqueiam o armazenamento. */
   private memory: Session | null = null;
 
@@ -117,6 +119,14 @@ export class RoomSocket {
     };
     document.addEventListener('visibilitychange', wake);
     addEventListener('online', wake);
+  }
+
+  /** Alguém com nome comprido: no aparelho, os nomes da mesa ganham uma linha só deles. */
+  hasLongName(seats: readonly { playerId: string }[]): boolean {
+    if (this.role === 'screen') return false;
+    return seats.some(({ playerId }) =>
+      hasLongWord(this.room()?.players.find(({ id }) => id === playerId)?.name),
+    );
   }
 
   /** Cinza para os robôs do jogo solo e para quem foi expulso. */
@@ -216,8 +226,19 @@ export class RoomSocket {
     this.send({ type: 'favorite', gameId, isFavorite });
   }
 
-  act(action: GameAction): void {
-    this.send({ type: 'game.action', action });
+  /** Se a jogada saiu. Sem nenhuma resposta, a conexão pode ter caído em silêncio. */
+  act(action: GameAction): boolean {
+    const isSent = this.send({ type: 'game.action', action });
+    if (isSent && !action.type.startsWith('stroke')) this.expectAnswer();
+    return isSent;
+  }
+
+  private expectAnswer(): void {
+    const before = this.receivedAt();
+    clearTimeout(this.answerTimer);
+    this.answerTimer = setTimeout(() => {
+      if (this.receivedAt() === before && this.status() === 'online') this.verify();
+    }, RESUME_CHECK_MS);
   }
 
   /** Para o que custa caro repetir, como comprar uma carta. */
@@ -228,7 +249,6 @@ export class RoomSocket {
   private open(): void {
     clearTimeout(this.retryTimer);
     this.detach();
-    this.connection.update((count) => count + 1);
     const session = this.session();
     const message =
       this.opening ??
@@ -291,6 +311,7 @@ export class RoomSocket {
       case 'welcome':
         this.opening = null;
         this.retries = 0;
+        this.connection.update((count) => count + 1);
         if (!this.watched) this.store({ code: message.code, token: message.token });
         this.chat.set([]);
         this.favorites.set(null);
@@ -403,6 +424,7 @@ export class RoomSocket {
 
   private end(keepSession = false): void {
     clearTimeout(this.retryTimer);
+    clearTimeout(this.answerTimer);
     this.detach();
     this.opening = null;
     if (!keepSession && !this.watched) this.store(null);

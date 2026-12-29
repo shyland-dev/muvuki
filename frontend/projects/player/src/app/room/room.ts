@@ -144,6 +144,25 @@ const NEW_PAGE: ReadonlySet<string> = new Set([
   'hiding',
 ]);
 
+/** Uma tecla presa não aperta o mesmo botão sem parar, e só o botão principal do mouse joga. */
+function ignoreAccidents(): () => void {
+  const onKey = (event: KeyboardEvent) => {
+    const isPress = event.key === 'Enter' || event.key === ' ';
+    if (!event.repeat || !isPress || !(event.target as Element).closest('button')) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  const onPointer = (event: PointerEvent) => {
+    if (event.pointerType === 'mouse' && event.button) event.stopPropagation();
+  };
+  document.addEventListener('keydown', onKey, true);
+  document.addEventListener('pointerdown', onPointer, true);
+  return () => {
+    document.removeEventListener('keydown', onKey, true);
+    document.removeEventListener('pointerdown', onPointer, true);
+  };
+}
+
 @Component({
   selector: 'app-room',
   imports: [
@@ -311,6 +330,7 @@ export class RoomPage {
     };
     document.addEventListener('click', onClick);
     inject(DestroyRef).onDestroy(() => document.removeEventListener('click', onClick));
+    inject(DestroyRef).onDestroy(ignoreAccidents());
     inject(DestroyRef).onDestroy(inject(LeaveGuard).watch(this.code));
     this.followScreens();
     const router = inject(Router);

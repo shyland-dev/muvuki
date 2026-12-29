@@ -6,12 +6,12 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { I18n, PlayerChip, RoomSocket, SuitCardFace, rankName } from '@muvuki/client';
+import { I18n, PlayerChip, RoomSocket, SuitCardFace, rankName, AutoFocus } from '@muvuki/client';
 import type { SlapView } from '@muvuki/shared';
 
 @Component({
   selector: 'app-slap-pad',
-  imports: [PlayerChip, SuitCardFace],
+  imports: [AutoFocus, PlayerChip, SuitCardFace],
   templateUrl: './slap-pad.html',
   styleUrl: './slap-pad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

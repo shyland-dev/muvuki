@@ -89,7 +89,6 @@ const SHOWN = 14;
       border-bottom-style: none;
       border-left-style: none;
       background-color: transparent;
-      cursor: pointer;
     }
     button:not(:disabled) {
       background-color: rgba(255, 255, 255, 0.1);

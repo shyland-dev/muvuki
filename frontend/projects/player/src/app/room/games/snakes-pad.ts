@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Countdown, I18n, RoomSocket, SnakesArena } from '@muvuki/client';
+import { Countdown, I18n, RoomSocket, SnakesArena, isTyping } from '@muvuki/client';
 import type { SnakesView } from '@muvuki/shared';
 
 @Component({
@@ -34,8 +34,10 @@ export class SnakesPad {
   protected readonly headings = [0, 1, 2, 3] as const;
 
   protected turn(option: number, event: Event): void {
-    if (this.snake()?.place !== null || this.game().phase === 'reveal') return;
+    if (this.snake()?.place !== null || this.game().phase === 'reveal' || isTyping(event)) return;
     event.preventDefault();
+    // Uma seta presa repete sem parar e passaria do limite de mensagens.
+    if ((event as KeyboardEvent).repeat) return;
     this.socket.act({ type: 'choose', round: this.game().round, option });
   }
 }

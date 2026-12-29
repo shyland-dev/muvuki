@@ -26,7 +26,7 @@
 }
 
 @if (game().clues.length && game().phase !== 'secret') {
-  <ul class="stack">
+  <ul class="stack clues">
     @for (clue of game().clues; track $index) {
       <li class="lead"><mv-player [playerId]="clue.playerId" /> {{ clue.text ?? t.noClue }}</li>
     }
@@ -46,6 +46,7 @@
         <shy-form-field [label]="t.clue" [hint]="t.clueHint">
           <input
             shyInput
+            mvFocus
             name="clue"
             autocomplete="off"
             [maxlength]="clueLength"

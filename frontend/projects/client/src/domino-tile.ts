@@ -26,6 +26,8 @@ const PIPS = ['', '4', '08', '048', '0268', '02468', '023568', '0234568', '01235
         [attr.height]="vertical() ? 98 : 48"
         rx="8"
         fill="#fff6e3"
+        stroke="var(--muvuki-paper-edge)"
+        stroke-width="2"
       />
       <path [attr.d]="vertical() ? 'M8 50H42' : 'M50 8V42'" stroke="#b7a686" stroke-width="2.5" />
       @for (dot of dots(); track $index) {
