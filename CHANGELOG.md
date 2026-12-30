@@ -2,6 +2,12 @@
 
 O que mudou em cada versão. O mesmo texto aparece em [muvuki.party/novidades](https://muvuki.party/novidades) e nas [releases](https://github.com/shyland-dev/muvuki/releases).
 
+## v0.58: Tamanho no computador
+
+_29/12/2026_
+
+- No notebook e no desktop, textos, botões e espaços ficaram menores, e cabe bem mais em cada tela. No celular, no tablet e no painel, nada muda.
+
 ## v0.57: Aparelho deitado
 
 _29/12/2026_
