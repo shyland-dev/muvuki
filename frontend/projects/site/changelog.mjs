@@ -8,9 +8,9 @@ export const CHANGELOG = [
     title: ['Tamanho no computador', 'Size on computers', 'Tamaño en la computadora'],
     changes: [
       [
-        'No notebook e no desktop, textos, botões e espaços ficaram menores, e cabe bem mais em cada tela. No celular, no tablet e no painel, nada muda.',
-        'On laptops and desktops, text, buttons and spacing are smaller, so much more fits on each screen. Phones, tablets and the big screen stay the same.',
-        'En portátiles y computadoras, los textos, botones y espacios son más pequeños, y cabe mucho más en cada pantalla. En el móvil, la tableta y el panel no cambia nada.',
+        'No notebook e no desktop, textos, botões e espaços ficaram menores, e cabe bem mais em cada tela. Nos outros aparelhos e no painel, nada muda.',
+        'On laptops and desktops, text, buttons and spacing are smaller, so much more fits on each screen. Other devices and the big screen stay the same.',
+        'En portátiles y computadoras, los textos, botones y espacios son más pequeños, y cabe mucho más en cada pantalla. En los demás dispositivos y en el panel no cambia nada.',
       ],
     ],
   },
