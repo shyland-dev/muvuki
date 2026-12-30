@@ -162,8 +162,7 @@ async function playRoom(index) {
   let bots = [];
   try {
     const { Bot } = createBots({ port: PORT, language, problems, bots: () => bots });
-    await page.send('Emulation.setDeviceMetricsOverride', DEVICE);
-    await page.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    await page.setScreen(DEVICE);
     await page.send('Page.enable');
     await page.send('Page.addScriptToEvaluateOnNewDocument', {
       // Só a primeira sala toca música: gerar a das seis ao mesmo tempo atrasa a conferência no CI.
@@ -195,7 +194,7 @@ async function playRoom(index) {
       if (shots) await page.screenshot(join(shots, `${name}.png`));
       if (report) await auditScreen(page, theme, name);
       for (const [width, height] of SIZES) {
-        await page.send('Emulation.setDeviceMetricsOverride', { ...DEVICE, width, height });
+        await page.setScreen({ ...DEVICE, width, height });
         await page.waitFor(`screen.width === ${width}`);
         await sleep(60);
         const extra = await page.evaluate(`document.documentElement.scrollWidth - ${width}`);

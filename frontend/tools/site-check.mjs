@@ -61,12 +61,7 @@ try {
     );
     problems.push(...broken.map((src) => `image not loaded on ${path}: ${src}`));
     for (const [width, height] of SIZES) {
-      await page.send('Emulation.setDeviceMetricsOverride', {
-        width,
-        height,
-        deviceScaleFactor: 1,
-        mobile: true,
-      });
+      await page.setScreen({ width, height });
       await page.waitFor(`screen.width === ${width}`);
       const extra = await page.evaluate(`document.documentElement.scrollWidth - ${width}`);
       if (extra > 1) problems.push(`${width}x${height} overflows on ${path}: ${extra}px`);

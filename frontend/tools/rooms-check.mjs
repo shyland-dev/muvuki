@@ -78,8 +78,7 @@ async function openDevice(name, isScreen = false) {
     if (isScreen) return;
     if (report) await auditScreen(page, theme, label);
     for (const [wide, tall] of SIZES) {
-      const size = { ...DEVICE, width: wide, height: tall };
-      await page.send('Emulation.setDeviceMetricsOverride', size);
+      await page.setScreen({ ...DEVICE, width: wide, height: tall });
       await page.waitFor(`screen.width === ${wide}`);
       await sleep(60);
       const extra = await page.evaluate(`document.documentElement.scrollWidth - ${wide}`);

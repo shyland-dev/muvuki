@@ -9,6 +9,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { WebSocket } from 'ws';
 
 const TIMEOUT_MS = 20_000;
+const DESKTOP_WIDTH = 1366;
 
 /** Espera um texto na saída do processo e devolve o resultado da regex. */
 export function waitForOutput(child, stream, pattern) {
@@ -122,6 +123,20 @@ export async function openBrowser({ name, binary, env = {}, args = [], headless 
       send,
       evaluate,
       goto: (url) => send('Page.navigate', { url }),
+      /** Muda a tela. A partir da largura de um notebook, com mouse; abaixo dela, com toque. */
+      async setScreen(metrics) {
+        const mobile = metrics.width < DESKTOP_WIDTH;
+        await send('Emulation.setDeviceMetricsOverride', {
+          deviceScaleFactor: 1,
+          screenWidth: metrics.width,
+          screenHeight: metrics.height,
+          ...metrics,
+          mobile,
+        });
+        // A barra de rolagem do desktop esconderia o que passa da largura.
+        await send('Emulation.setScrollbarsHidden', { hidden: true });
+        await send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
+      },
       /** Espera a expressão ficar verdadeira na página. */
       async waitFor(expression, timeout = TIMEOUT_MS) {
         const deadline = Date.now() + timeout;
