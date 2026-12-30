@@ -10,6 +10,17 @@
   );
 }
 
+/* Com mouse, a tela é grande e fica perto dos olhos: a unidade, que soma `rem` e tamanho da tela, encolhe.
+   Celular e tablet (toque) ficam como estão. O texto sem tamanho próprio herdaria o do `html`. */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    font-size: 65%;
+  }
+  body {
+    font-size: var(--shy-text-md);
+  }
+}
+
 /* Deitado, a unidade segue a altura visível, que é bem menor. */
 @media (min-aspect-ratio: 4/3) {
   :root {

@@ -8,6 +8,15 @@
 html {
   scroll-behavior: smooth;
 }
+/* Com mouse, a tela fica perto dos olhos: a unidade, que soma `rem` e tamanho da tela, encolhe.
+   O controle da TV também aponta como um mouse, mas o navegador dela é antigo e não conhece o `:has`. */
+@supports selector(:has(a)) {
+  @media (hover: hover) and (pointer: fine) {
+    html {
+      font-size: 65%;
+    }
+  }
+}
 body {
   background-image:
     radial-gradient(circle at 12% 0, rgba(247, 43, 137, 0.22), transparent 38%),
