@@ -372,6 +372,15 @@ async function playRoom(index) {
         const task = game.task?.kind ? `-${game.task.kind}` : '';
         const isOpening = game.album && !game.album.isComplete;
         if (!isOpening) await check(`${id}-${game.phase}${role}${task}`);
+        if (id === 'stop' && game.phase === 'reviewing' && !seen.has('stop-reviewing-last')) {
+          await page.waitFor(`(() => {
+            const next = [...document.querySelectorAll('.steps button')].at(-1);
+            const isLast = next.innerText.trim() === ${JSON.stringify(t.stopDone)};
+            if (!isLast) next.click();
+            return isLast;
+          })()`);
+          await check('stop-reviewing-last');
+        }
         isOver = game.phase === 'reveal';
         host.play(game);
         // O traço não gera um estado novo: é o "pronto" que faz os outros continuarem.

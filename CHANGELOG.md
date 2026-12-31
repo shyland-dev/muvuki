@@ -2,6 +2,12 @@
 
 O que mudou em cada versão. O mesmo texto aparece em [muvuki.party/novidades](https://muvuki.party/novidades) e nas [releases](https://github.com/shyland-dev/muvuki/releases).
 
+## v0.59: Stop por temas
+
+_31/12/2026_
+
+- No Stop, a conferência mostra um tema por vez, com botões para avançar e voltar. Com até seis pessoas, todas as respostas do tema costumam caber na tela, sem rolar a página.
+
 ## v0.58: Tamanho no computador
 
 _29/12/2026_
