@@ -1,0 +1,29 @@
+:host {
+  display: contents;
+}
+
+/* Celular baixo: a jogada inteira aparece sem rolar. */
+@media (min-aspect-ratio: 11/20) and (max-aspect-ratio: 3/5) {
+  /* A pergunta mais longa ocupa quatro linhas. */
+  .headline {
+    font-size: calc(var(--shy-responsive-unit) * 11);
+  }
+
+  .choices {
+    row-gap: calc(var(--shy-responsive-unit) * 3);
+  }
+
+  .choices:has(> .option:nth-child(6)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(var(--shy-responsive-unit) * 3);
+  }
+
+  .choices:has(> .option:nth-child(6)) > .option {
+    min-height: calc(var(--shy-responsive-unit) * 25.5);
+    font-size: calc(var(--shy-responsive-unit) * 8.5);
+    padding-top: calc(var(--shy-responsive-unit) * 2.5);
+    padding-right: calc(var(--shy-responsive-unit) * 4);
+    padding-bottom: calc(var(--shy-responsive-unit) * 2.5);
+    padding-left: calc(var(--shy-responsive-unit) * 4);
+  }
+}

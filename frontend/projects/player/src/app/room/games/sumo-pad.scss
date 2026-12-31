@@ -137,6 +137,12 @@
 @media (min-aspect-ratio: 4/3) {
   .plan.compact {
     grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+/* Os passos e o desfazer na mesma linha, com o celular deitado ou baixo. */
+@media (min-aspect-ratio: 4/3), (min-aspect-ratio: 11/20) and (max-aspect-ratio: 3/5) {
+  .plan.compact {
     align-items: center;
     column-gap: calc(var(--shy-responsive-unit) * 6);
   }
@@ -145,5 +151,26 @@
     grid-row-start: 2;
     grid-column-start: 1;
     grid-column-end: 3;
+  }
+}
+
+@media (min-aspect-ratio: 11/20) and (max-aspect-ratio: 3/5) {
+  /* Só enquanto há o que desfazer: depois do envio, os passos voltam ao centro. */
+  .plan.compact:has(> .option) {
+    grid-template-columns: auto minmax(0, 1fr);
+
+    .slots {
+      column-gap: calc(var(--shy-responsive-unit) * 2);
+    }
+
+    .slot {
+      width: calc(var(--shy-responsive-unit) * 22);
+    }
+
+    > .option {
+      padding-right: calc(var(--shy-responsive-unit) * 2);
+      padding-left: calc(var(--shy-responsive-unit) * 2);
+      font-size: calc(var(--shy-responsive-unit) * 8);
+    }
   }
 }

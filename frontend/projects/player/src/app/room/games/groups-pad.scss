@@ -49,3 +49,20 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* Celular baixo: a jogada inteira aparece sem rolar. */
+@media (min-aspect-ratio: 11/20) and (max-aspect-ratio: 3/5) {
+  .words {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .words .option {
+    padding-top: calc(var(--shy-responsive-unit) * 5.7);
+    padding-right: calc(var(--shy-responsive-unit) * 1);
+    padding-bottom: calc(var(--shy-responsive-unit) * 5.7);
+    padding-left: calc(var(--shy-responsive-unit) * 1);
+    font-size: calc(var(--shy-responsive-unit) * 8);
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+}

@@ -16,7 +16,8 @@
     "module": "preserve",
     "paths": {
       "@muvuki/client": ["./projects/client/src/index.ts"],
-      "@muvuki/client/guide": ["./projects/client/src/guide-steps.ts"]
+      "@muvuki/client/guide": ["./projects/client/src/guide-steps.ts"],
+      "@muvuki/client/qr": ["./projects/client/src/qr.ts"]
     }
   },
   "angularCompilerOptions": {
