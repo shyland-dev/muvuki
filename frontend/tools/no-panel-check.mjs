@@ -12,6 +12,7 @@ import { es } from '../projects/client/src/i18n/es.ts';
 import { pt } from '../projects/client/src/i18n/pt.ts';
 import { createBots } from './bots.mjs';
 import { currentChromium, openBrowser, waitForOutput } from './browser.mjs';
+import { killOnExit } from './cleanup.mjs';
 import { auditReport, auditScreen } from './screen-audit.mjs';
 
 const language = process.env.CHECK_LANGUAGE ?? 'pt';
@@ -408,6 +409,7 @@ const started = Date.now();
 const server = spawn(process.execPath, ['../backend/src/main.ts'], {
   env: { ...process.env, PORT: String(PORT), CLIENT_DIR: '../dist', RELEASE: 'v0.0' },
 });
+killOnExit(server);
 server.stderr.pipe(process.stderr);
 try {
   await waitForOutput(server, server.stdout, /listening/);

@@ -6,9 +6,9 @@
 // O painel abre com janela, se houver onde (`DISPLAY`): o headless do Chromium 68 sobrepõe letras e mede errado.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { existsSync, globSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { AVATARS, AWARD_KINDS, CHOICES, LANGUAGES, LIMITS, REACTIONS } from '@muvuki/shared';
@@ -19,6 +19,7 @@ import { pt } from '../projects/client/src/i18n/pt.ts';
 import { BOT_NAMES, GUEST, createBots, solutionOf } from './bots.mjs';
 import { auditReport, auditScreen } from './screen-audit.mjs';
 import { openBrowser, waitForOutput } from './browser.mjs';
+import { killOnExit, temporaryFolder } from './cleanup.mjs';
 import { fillRanking } from './fill-ranking.mjs';
 
 const MESSAGES = { pt, en, es };
@@ -97,7 +98,7 @@ const { Bot, Guest, secrets, secretWord, impostorId, words } = createBots({
   problems,
   bots: () => bots,
 });
-const stateFolder = await mkdtemp(join(tmpdir(), 'muvuki-state-'));
+const stateFolder = temporaryFolder('muvuki-state-');
 fillRanking(join(stateFolder, 'muvuki.db'));
 const RELEASE = 'v0.123-rc.10';
 /** O aparelho ignora um segundo toque antes disto: o do guia não pode vir colado no do salão. */
@@ -112,6 +113,7 @@ const startServer = async () => {
       RELEASE,
     },
   });
+  killOnExit(child);
   child.stderr.pipe(process.stderr);
   await waitForOutput(child, child.stdout, /listening/);
   return child;
