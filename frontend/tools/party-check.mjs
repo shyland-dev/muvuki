@@ -2248,6 +2248,56 @@ try {
     );
     await press('.option:not(:disabled)');
     await panel.waitFor(`!!document.querySelector('.entry b')`);
+    // Quem recarrega depois de terminar volta ao último tema, e um tema sem respostas não aparece.
+    const { room: review } = bots[0];
+    const seat = { ...review, you: 'p1' };
+    // Só outra rodada reinicia o tema: a rodada 2 faz o papel da tela recarregada.
+    const reopen = (game) => showOnDevice({ ...seat, game: { ...review.game, ...game } });
+    await device.waitFor(`!!document.querySelector('.option b')`);
+    await reopen({
+      round: 2,
+      done: ['p1'],
+      entries: review.game.entries.filter(({ topic }) => topic !== 1),
+    });
+    await device.waitFor(
+      `document.querySelector('.step')?.innerText === '${topics.length - 1}/${topics.length - 1}'`,
+    );
+    assert(await device.evaluate(`!${button(t.stopDone)}`), 'finished: there is nothing to send');
+    await reopen({});
+    // Um tema por vez: um toque duplo anda um só, nos dois sentidos.
+    const step = (n) => `document.querySelector('.step')?.innerText === '${n}/${topics.length}'`;
+    const doubleTap = async (text) => {
+      await sleep(DOUBLE_TAP_MS);
+      await device.evaluate(
+        `(() => { const item = ${button(text)}; item.click(); item.click(); })()`,
+      );
+      await sleep(DOUBLE_TAP_MS);
+    };
+    await device.waitFor(step(1));
+    await doubleTap(t.stopNext);
+    assert(await device.evaluate(step(2)), 'a double tap must not skip a topic');
+    // A jogada de outra pessoa não muda o tema de ninguém.
+    const option = review.game.entries.findIndex(
+      ({ fits, authors }) => fits && !authors.includes(bots[1].room.you),
+    );
+    const marked = `document.querySelectorAll('.entry b').length`;
+    const before = await panel.evaluate(`document.querySelector('.table').innerText`);
+    bots[1].send({ type: 'game.action', action: { type: 'choose', round: 1, option } });
+    await panel.waitFor(
+      `${marked} && document.querySelector('.table').innerText !== ${JSON.stringify(before)}`,
+    );
+    await sleep(DOUBLE_TAP_MS);
+    assert(await device.evaluate(step(2)), 'the move of another player must not change the topic');
+    await tap(t.stopNext);
+    await device.waitFor(step(3));
+    await doubleTap(t.back);
+    assert(await device.evaluate(step(2)), 'a double tap must not go back two topics');
+    for (let topic = 3; topic <= topics.length; topic++) {
+      await sleep(DOUBLE_TAP_MS);
+      await tap(t.stopNext);
+      await device.waitFor(step(topic));
+    }
+    await sleep(DOUBLE_TAP_MS);
     await tap(t.stopDone);
     for (const bot of bots) bot.send({ type: 'game.action', action: { type: 'seen' } });
     await stage('stop-reveal');

@@ -1,6 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Countdown, I18n, PlayerChip, RoomSocket, resetOn, AutoFocus } from '@muvuki/client';
+import {
+  AutoFocus,
+  Countdown,
+  DOUBLE_TAP_MS,
+  I18n,
+  PlayerChip,
+  RoomSocket,
+  resetOn,
+} from '@muvuki/client';
 import { LIMITS, type StopView } from '@muvuki/shared';
 import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-dev/ui';
 
@@ -13,6 +22,7 @@ import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-de
     FormFieldComponent,
     FormsModule,
     InputComponent,
+    NgTemplateOutlet,
     PlayerChip,
   ],
   templateUrl: './stop-pad.html',
@@ -31,23 +41,32 @@ export class StopPad {
   );
   protected readonly isDone = computed(() => this.game().done.includes(this.you()));
   protected readonly canStop = computed(() => this.answers().every((text) => this.fits(text)));
+  /** Só os temas com alguma resposta. */
   protected readonly topics = computed(() =>
-    this.game().topics.map((topic, index) => ({
-      topic,
-      entries: this.game().entries.flatMap((entry, option) =>
-        entry.topic === index
-          ? [
-              {
-                ...entry,
-                option,
-                isYours: entry.authors.includes(this.you()),
-                isRejected: entry.rejections.includes(this.you()),
-              },
-            ]
-          : [],
-      ),
-    })),
+    this.game()
+      .topics.map((topic, index) => ({
+        topic,
+        entries: this.game().entries.flatMap((entry, option) =>
+          entry.topic === index
+            ? [
+                {
+                  ...entry,
+                  option,
+                  isYours: entry.authors.includes(this.you()),
+                  isRejected: entry.rejections.includes(this.you()),
+                },
+              ]
+            : [],
+        ),
+      }))
+      .filter(({ entries }) => entries.length),
   );
+  /** O tema em conferência, no ritmo de cada pessoa. Quem recarrega depois de terminar volta ao último. */
+  protected readonly step = resetOn(
+    () => this.stage(),
+    () => (this.isDone() ? Math.max(0, this.topics().length - 1) : 0),
+  );
+  protected readonly isLast = computed(() => this.step() >= this.topics().length - 1);
   protected readonly points = computed(
     () => this.game().scores?.find((entry) => entry.playerId === this.you())?.points ?? null,
   );
@@ -75,7 +94,31 @@ export class StopPad {
     this.socket.act({ type: 'choose', round: this.game().round, option });
   }
 
-  protected finish(): void {
-    this.socket.act({ type: 'seen' });
+  private readonly stage = computed(() => `${this.game().round}-${this.game().phase}`);
+  private movedAt = 0;
+
+  constructor() {
+    // O toque que fecha uma etapa também não pode valer na seguinte.
+    effect(() => {
+      this.stage();
+      this.movedAt = performance.now();
+    });
+  }
+
+  /** Avançar e terminar ficam no mesmo lugar: um toque duplo não pula um tema nem termina sem querer. */
+  private isDoubleTap(): boolean {
+    return performance.now() - this.movedAt < DOUBLE_TAP_MS;
+  }
+
+  protected move(by: number): void {
+    if (this.isDoubleTap()) return;
+    this.movedAt = performance.now();
+    this.step.update((step) => step + by);
+    scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  protected next(): void {
+    if (!this.isLast()) this.move(1);
+    else if (!this.isDoubleTap()) this.socket.act({ type: 'seen' });
   }
 }
