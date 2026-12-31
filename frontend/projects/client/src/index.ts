@@ -24,7 +24,6 @@ export * from './match-scores';
 export * from './memory-board';
 export * from './meter';
 export * from './player-chip';
-export * from './qr';
 export * from './rank';
 export * from './room-socket';
 export * from './rope';

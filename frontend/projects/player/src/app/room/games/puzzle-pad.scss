@@ -54,3 +54,37 @@ mv-puzzle-board {
 .option:disabled {
   opacity: 0.4;
 }
+
+/* Celular baixo: a jogada inteira aparece sem rolar. */
+@media (min-aspect-ratio: 11/20) and (max-aspect-ratio: 3/5) {
+  .board-field {
+    row-gap: calc(var(--shy-responsive-unit) * 4);
+  }
+
+  .stack {
+    row-gap: calc(var(--shy-responsive-unit) * 3);
+  }
+
+  .headline {
+    font-size: calc(var(--shy-responsive-unit) * 11);
+  }
+
+  .board-field .lead {
+    font-size: calc(var(--shy-responsive-unit) * 8);
+  }
+
+  /* O número e quantos faltam, na mesma linha. */
+  .digits .option {
+    padding-top: calc(var(--shy-responsive-unit) * 4);
+    padding-bottom: calc(var(--shy-responsive-unit) * 4);
+    white-space: nowrap;
+  }
+
+  .digits small {
+    display: inline;
+  }
+
+  mv-puzzle-board {
+    max-width: calc(var(--shy-responsive-unit) * 156);
+  }
+}

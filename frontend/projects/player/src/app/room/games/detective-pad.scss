@@ -96,6 +96,21 @@
       padding-bottom: calc(var(--shy-responsive-unit) * 4);
     }
   }
+  .column button {
+    padding-top: calc(var(--shy-responsive-unit) * 3);
+    padding-bottom: calc(var(--shy-responsive-unit) * 3);
+  }
+}
+.visitors {
+  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 9);
+  display: block;
+  min-height: calc(var(--shy-responsive-unit) * 12);
+}
+.rooms .option:disabled {
+  color: inherit;
+}
+
+@media (min-aspect-ratio: 4/3), (min-aspect-ratio: 11/20) and (max-aspect-ratio: 3/5) {
   /* A descoberta cabe em uma linha, e as anotações aparecem sem rolar. */
   .find {
     grid-template-columns: auto auto;
@@ -109,16 +124,28 @@
       font-size: calc(var(--shy-responsive-unit) * 12);
     }
   }
-  .column button {
-    padding-top: calc(var(--shy-responsive-unit) * 3);
-    padding-bottom: calc(var(--shy-responsive-unit) * 3);
+}
+
+/* Celular baixo: a jogada inteira aparece sem rolar. */
+@media (min-aspect-ratio: 11/20) and (max-aspect-ratio: 3/5) {
+  .rooms .option {
+    padding-top: calc(var(--shy-responsive-unit) * 2.5);
+    padding-bottom: calc(var(--shy-responsive-unit) * 2);
   }
-}
-.visitors {
-  --muvuki-avatar-size: calc(var(--shy-responsive-unit) * 9);
-  display: block;
-  min-height: calc(var(--shy-responsive-unit) * 12);
-}
-.rooms .option:disabled {
-  color: inherit;
+
+  .visitors {
+    min-height: calc(var(--shy-responsive-unit) * 11);
+  }
+
+  .find {
+    font-size: calc(var(--shy-responsive-unit) * 8);
+  }
+
+  .column {
+    row-gap: calc(var(--shy-responsive-unit) * 2);
+  }
+
+  .column button {
+    font-size: calc(var(--shy-responsive-unit) * 7.5);
+  }
 }

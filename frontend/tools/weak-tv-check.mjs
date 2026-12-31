@@ -8,6 +8,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { currentChromium, openBrowser, waitForOutput } from './browser.mjs';
+import { killOnExit } from './cleanup.mjs';
 
 const PORT = 4496;
 const ORIGIN = `http://localhost:${PORT}`;
@@ -62,6 +63,7 @@ const socketStub = (body) => `{
 const server = spawn(process.execPath, ['../backend/src/main.ts'], {
   env: { ...process.env, PORT: String(PORT), CLIENT_DIR: '../dist' },
 });
+killOnExit(server);
 server.stderr.pipe(process.stderr);
 await waitForOutput(server, server.stdout, /listening/);
 

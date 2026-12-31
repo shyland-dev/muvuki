@@ -10,6 +10,15 @@
   );
 }
 
+/* Celular baixo (9:16, como o de 320x568): os espaços encolhem mais, e a jogada cabe sem rolar. */
+@media (min-aspect-ratio: 11/20) and (max-aspect-ratio: 3/5) {
+  :root {
+    --muvuki-sheet-gap: calc(var(--shy-responsive-unit) * 4);
+    --muvuki-sheet-edge: calc(var(--shy-responsive-unit) * 5);
+    --muvuki-sheet-turn: calc(var(--shy-responsive-unit) * 14);
+  }
+}
+
 /* Com mouse, a tela é grande e fica perto dos olhos: a unidade, que soma `rem` e tamanho da tela, encolhe.
    Celular e tablet (toque) ficam como estão. O texto sem tamanho próprio herdaria o do `html`. */
 @media (hover: hover) and (pointer: fine) {

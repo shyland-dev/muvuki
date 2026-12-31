@@ -3,6 +3,23 @@
 // Versão nova: some uma entrada no topo e rode `npm run build:changelog -w frontend`.
 export const CHANGELOG = [
   {
+    version: 'v0.59',
+    date: '2026-12-31',
+    title: ['Stop por temas', 'Stop, one topic at a time', 'Basta por temas'],
+    changes: [
+      [
+        'No Stop, a conferência mostra um tema por vez, com botões para avançar e voltar. Com até seis pessoas, todas as respostas do tema costumam caber na tela, sem rolar a página.',
+        'In Stop, you check the answers one topic at a time, with buttons to move forward and back. With up to six people, every answer for the topic usually fits on the screen without scrolling.',
+        'En Basta, la revisión muestra un tema a la vez, con botones para avanzar y volver. Con hasta seis personas, todas las respuestas del tema suelen caber en la pantalla, sin desplazar la página.',
+      ],
+      [
+        'Em aparelhos de tela baixa, a jogada quase sempre aparece inteira, sem rolar a página, em mais de 20 jogos, como Sudoku, Detetive, Pane na Nave, Sumô e Blefe.',
+        'On devices with a short screen, your whole move almost always fits without scrolling in over 20 games, such as Sudoku, Detective, Ship in Trouble, Sumo and Bluff.',
+        'En dispositivos de pantalla baja, tu jugada se ve casi siempre entera, sin desplazar la página, en más de 20 juegos, como Sudoku, Detective, Nave en Apuros, Sumo y Farol.',
+      ],
+    ],
+  },
+  {
     version: 'v0.58',
     date: '2026-12-29',
     title: ['Tamanho no computador', 'Size on computers', 'Tamaño en la computadora'],

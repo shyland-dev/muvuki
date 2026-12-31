@@ -2,11 +2,12 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { existsSync, globSync } from 'node:fs';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { homedir, tmpdir } from 'node:os';
+import { rm, writeFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { WebSocket } from 'ws';
+import { killOnExit, temporaryFolder } from './cleanup.mjs';
 
 const TIMEOUT_MS = 20_000;
 const DESKTOP_WIDTH = 1366;
@@ -49,7 +50,7 @@ export function currentChromium() {
 
 /** Abre o navegador e devolve a página, com os erros de JS acumulados em `errors`. */
 export async function openBrowser({ name, binary, env = {}, args = [], headless = true }) {
-  const profile = await mkdtemp(join(tmpdir(), 'muvuki-check-'));
+  const profile = temporaryFolder('muvuki-check-');
   const browser = spawn(
     binary,
     [
@@ -62,8 +63,9 @@ export async function openBrowser({ name, binary, env = {}, args = [], headless 
       ...args,
       'about:blank',
     ],
-    { env: { ...process.env, ...env } },
+    { env: { ...process.env, ...env }, detached: true },
   );
+  killOnExit(browser, { detached: true });
   const close = async () => {
     if (browser.exitCode === null && browser.signalCode === null) {
       browser.kill();

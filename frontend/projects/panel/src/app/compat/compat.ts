@@ -6,7 +6,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { EffectsMode, buildQr, measureFps } from '@muvuki/client';
+import { EffectsMode, measureFps } from '@muvuki/client';
+import { buildQr } from '@muvuki/client/qr';
 import { BadgeComponent, ButtonComponent, CardComponent, ProgressComponent } from '@shyland-dev/ui';
 
 type SocketState = 'connecting' | 'ok' | 'failed';

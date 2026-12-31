@@ -1183,6 +1183,7 @@ export const pt = {
   stopFill: (letter: string) => `Preencha tudo com a letra ${letter} para gritar Stop!`,
   stopReview: 'Toque no que não deveria valer.',
   stopReviewPanel: 'Confiram no aparelho: a resposta cai se mais da metade dos outros rejeitar.',
+  stopNext: 'Próximo tema',
   stopDone: 'Terminei de conferir',
   stopWaiting: 'Esperando os outros',
   groupsTitle: 'Ache quatro grupos de quatro palavras',

@@ -34,3 +34,16 @@
     grid-template-columns: repeat(auto-fit, minmax(calc(var(--shy-responsive-unit) * 66), 1fr));
   }
 }
+
+/* Celular baixo: a jogada inteira aparece sem rolar. */
+@media (min-aspect-ratio: 11/20) and (max-aspect-ratio: 3/5) {
+  :host {
+    --muvuki-animal-line: calc(var(--shy-responsive-unit) * 0.5);
+    --muvuki-animal-top: calc(var(--shy-responsive-unit) * 1.5);
+  }
+
+  .stats,
+  .cards {
+    row-gap: calc(var(--shy-responsive-unit) * 3);
+  }
+}

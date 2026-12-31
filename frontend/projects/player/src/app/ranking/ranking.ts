@@ -6,7 +6,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { GameIcon, I18n, adoptKey, askApi, buildQr, deviceKey, isKey } from '@muvuki/client';
+import { GameIcon, I18n, adoptKey, askApi, deviceKey, isKey } from '@muvuki/client';
+import { buildQr } from '@muvuki/client/qr';
 import {
   RANKING,
   RANKING_PERIODS,

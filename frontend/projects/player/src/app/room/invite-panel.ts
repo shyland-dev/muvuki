@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { I18n, buildQr } from '@muvuki/client';
+import { I18n } from '@muvuki/client';
+import type { buildQr } from '@muvuki/client/qr';
 import type { RoomAccess } from '@muvuki/shared';
 import { ButtonComponent } from '@shyland-dev/ui';
 
@@ -9,8 +10,14 @@ import { ButtonComponent } from '@shyland-dev/ui';
   imports: [ButtonComponent],
   template: `
     @let t = i18n.text();
-    <svg class="qr" [attr.viewBox]="qr().viewBox" role="img" [attr.aria-label]="t.qrCode">
-      <path [attr.d]="qr().path" />
+    <svg
+      class="qr"
+      role="img"
+      [attr.viewBox]="qr()?.viewBox"
+      [attr.aria-label]="t.qrCode"
+      [style.visibility]="qr() ? null : 'hidden'"
+    >
+      <path [attr.d]="qr()?.path" />
     </svg>
     <div class="side">
       <strong class="code" data-testid="code">{{ code() }}</strong>
@@ -85,8 +92,17 @@ export class InvitePanel {
   readonly access = input.required<RoomAccess>();
   protected readonly i18n = inject(I18n);
   private readonly link = computed(() => `${location.origin}/play/${this.code()}`);
-  protected readonly qr = computed(() => buildQr(this.link()));
+  /** O gerador do QR Code pesa: vem depois da tela. Se ele faltar, o código e o botão continuam valendo. */
+  private readonly draw = signal<{ build: typeof buildQr } | null>(null);
+  protected readonly qr = computed(() => this.draw()?.build(this.link()));
   protected readonly copied = signal(false);
+
+  constructor() {
+    void import('@muvuki/client/qr').then(
+      ({ buildQr }) => this.draw.set({ build: buildQr }),
+      () => undefined,
+    );
+  }
 
   /** O menu de compartilhar do aparelho ou, sem ele, a área de transferência. */
   protected async share(): Promise<void> {
