@@ -6,6 +6,7 @@ import { once } from 'node:events';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { currentChromium, openBrowser, waitForOutput } from './browser.mjs';
+import { killOnExit } from './cleanup.mjs';
 
 const PORT = 4480;
 const ORIGIN = `http://localhost:${PORT}`;
@@ -27,6 +28,7 @@ const problems = [];
 const server = spawn(process.execPath, ['../backend/src/main.ts'], {
   env: { ...process.env, PORT: String(PORT), CLIENT_DIR: '../dist' },
 });
+killOnExit(server);
 server.stderr.pipe(process.stderr);
 let page;
 try {
