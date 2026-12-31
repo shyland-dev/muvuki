@@ -75,3 +75,35 @@
     --muvuki-aside: calc(var(--shy-responsive-unit) * 128);
   }
 }
+
+/* Celular baixo: a jogada inteira aparece sem rolar. */
+@media (min-aspect-ratio: 11/20) and (max-aspect-ratio: 3/5) {
+  .table {
+    --muvuki-card-width: calc(var(--shy-responsive-unit) * 32);
+
+    column-gap: calc(var(--shy-responsive-unit) * 4);
+  }
+
+  .seats:not(.crowded) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(var(--shy-responsive-unit) * 3);
+  }
+
+  /* O número de cartas fica ao lado do nome, mesmo quando ele é comprido. */
+  .seats:not(.crowded) .seat {
+    display: grid;
+    grid-template-columns: minmax(0, auto) auto;
+    align-items: center;
+    justify-content: start;
+    column-gap: calc(var(--shy-responsive-unit) * 2);
+  }
+
+  /* Mão cheia: cinco cartas por linha. */
+  .hand:has(> li:nth-child(9)) {
+    --muvuki-card-width: calc(var(--shy-responsive-unit) * 27);
+
+    grid-template-columns: repeat(5, calc(var(--shy-responsive-unit) * 27));
+    row-gap: calc(var(--shy-responsive-unit) * 3);
+    column-gap: calc(var(--shy-responsive-unit) * 2.5);
+  }
+}

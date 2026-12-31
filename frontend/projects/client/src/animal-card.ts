@@ -126,9 +126,9 @@ export function animalValue(
       grid-template-columns: auto minmax(0, 1fr);
       column-gap: calc(var(--shy-responsive-unit) * 3);
       align-items: center;
-      padding-top: calc(var(--shy-responsive-unit) * 3);
+      padding-top: var(--muvuki-animal-top, calc(var(--shy-responsive-unit) * 3));
       padding-right: calc(var(--shy-responsive-unit) * 4);
-      padding-bottom: calc(var(--shy-responsive-unit) * 3);
+      padding-bottom: var(--muvuki-animal-top, calc(var(--shy-responsive-unit) * 3));
       padding-left: calc(var(--shy-responsive-unit) * 4);
       color: #ffffff;
       font-size: 112%;
@@ -143,9 +143,9 @@ export function animalValue(
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       column-gap: calc(var(--shy-responsive-unit) * 2);
-      padding-top: calc(var(--shy-responsive-unit) * 1.5);
+      padding-top: var(--muvuki-animal-line, calc(var(--shy-responsive-unit) * 1.5));
       padding-right: calc(var(--shy-responsive-unit) * 4);
-      padding-bottom: calc(var(--shy-responsive-unit) * 1.5);
+      padding-bottom: var(--muvuki-animal-line, calc(var(--shy-responsive-unit) * 1.5));
       padding-left: calc(var(--shy-responsive-unit) * 4);
     }
     .lit {

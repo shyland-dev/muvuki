@@ -1159,6 +1159,7 @@ export const es: Messages = {
   stopReview: 'Toca lo que no debería valer.',
   stopReviewPanel:
     'Revisen en el dispositivo: la respuesta cae si más de la mitad de los demás la rechaza.',
+  stopNext: 'Siguiente tema',
   stopDone: 'Terminé de revisar',
   stopWaiting: 'Esperando a los demás',
   groupsTitle: 'Encuentra cuatro grupos de cuatro palabras',

@@ -7,7 +7,8 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { GameIcon, Logo, Elapsed, I18n, PlayerChip, buildQr } from '@muvuki/client';
+import { GameIcon, Logo, Elapsed, I18n, PlayerChip } from '@muvuki/client';
+import { buildQr } from '@muvuki/client/qr';
 import { CHOICES, GAMES, HOUSE, LIMITS, countPlayers, type RoomView } from '@muvuki/shared';
 import { CardComponent } from '@shyland-dev/ui';
 

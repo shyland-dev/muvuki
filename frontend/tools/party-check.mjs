@@ -6,9 +6,9 @@
 // O painel abre com janela, se houver onde (`DISPLAY`): o headless do Chromium 68 sobrepõe letras e mede errado.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { existsSync, globSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { AVATARS, AWARD_KINDS, CHOICES, LANGUAGES, LIMITS, REACTIONS } from '@muvuki/shared';
@@ -19,6 +19,7 @@ import { pt } from '../projects/client/src/i18n/pt.ts';
 import { BOT_NAMES, GUEST, createBots, solutionOf } from './bots.mjs';
 import { auditReport, auditScreen } from './screen-audit.mjs';
 import { openBrowser, waitForOutput } from './browser.mjs';
+import { killOnExit, temporaryFolder } from './cleanup.mjs';
 import { fillRanking } from './fill-ranking.mjs';
 
 const MESSAGES = { pt, en, es };
@@ -97,7 +98,7 @@ const { Bot, Guest, secrets, secretWord, impostorId, words } = createBots({
   problems,
   bots: () => bots,
 });
-const stateFolder = await mkdtemp(join(tmpdir(), 'muvuki-state-'));
+const stateFolder = temporaryFolder('muvuki-state-');
 fillRanking(join(stateFolder, 'muvuki.db'));
 const RELEASE = 'v0.123-rc.10';
 /** O aparelho ignora um segundo toque antes disto: o do guia não pode vir colado no do salão. */
@@ -112,6 +113,7 @@ const startServer = async () => {
       RELEASE,
     },
   });
+  killOnExit(child);
   child.stderr.pipe(process.stderr);
   await waitForOutput(child, child.stdout, /listening/);
   return child;
@@ -2248,6 +2250,56 @@ try {
     );
     await press('.option:not(:disabled)');
     await panel.waitFor(`!!document.querySelector('.entry b')`);
+    // Quem recarrega depois de terminar volta ao último tema, e um tema sem respostas não aparece.
+    const { room: review } = bots[0];
+    const seat = { ...review, you: 'p1' };
+    // Só outra rodada reinicia o tema: a rodada 2 faz o papel da tela recarregada.
+    const reopen = (game) => showOnDevice({ ...seat, game: { ...review.game, ...game } });
+    await device.waitFor(`!!document.querySelector('.option b')`);
+    await reopen({
+      round: 2,
+      done: ['p1'],
+      entries: review.game.entries.filter(({ topic }) => topic !== 1),
+    });
+    await device.waitFor(
+      `document.querySelector('.step')?.innerText === '${topics.length - 1}/${topics.length - 1}'`,
+    );
+    assert(await device.evaluate(`!${button(t.stopDone)}`), 'finished: there is nothing to send');
+    await reopen({});
+    // Um tema por vez: um toque duplo anda um só, nos dois sentidos.
+    const step = (n) => `document.querySelector('.step')?.innerText === '${n}/${topics.length}'`;
+    const doubleTap = async (text) => {
+      await sleep(DOUBLE_TAP_MS);
+      await device.evaluate(
+        `(() => { const item = ${button(text)}; item.click(); item.click(); })()`,
+      );
+      await sleep(DOUBLE_TAP_MS);
+    };
+    await device.waitFor(step(1));
+    await doubleTap(t.stopNext);
+    assert(await device.evaluate(step(2)), 'a double tap must not skip a topic');
+    // A jogada de outra pessoa não muda o tema de ninguém.
+    const option = review.game.entries.findIndex(
+      ({ fits, authors }) => fits && !authors.includes(bots[1].room.you),
+    );
+    const marked = `document.querySelectorAll('.entry b').length`;
+    const before = await panel.evaluate(`document.querySelector('.table').innerText`);
+    bots[1].send({ type: 'game.action', action: { type: 'choose', round: 1, option } });
+    await panel.waitFor(
+      `${marked} && document.querySelector('.table').innerText !== ${JSON.stringify(before)}`,
+    );
+    await sleep(DOUBLE_TAP_MS);
+    assert(await device.evaluate(step(2)), 'the move of another player must not change the topic');
+    await tap(t.stopNext);
+    await device.waitFor(step(3));
+    await doubleTap(t.back);
+    assert(await device.evaluate(step(2)), 'a double tap must not go back two topics');
+    for (let topic = 3; topic <= topics.length; topic++) {
+      await sleep(DOUBLE_TAP_MS);
+      await tap(t.stopNext);
+      await device.waitFor(step(topic));
+    }
+    await sleep(DOUBLE_TAP_MS);
     await tap(t.stopDone);
     for (const bot of bots) bot.send({ type: 'game.action', action: { type: 'seen' } });
     await stage('stop-reveal');

@@ -10,6 +10,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { AVATARS, GAMES, LIMITS, REACTIONS } from '@muvuki/shared';
 import { WebSocket } from 'ws';
 import { openBrowser, waitForOutput } from './browser.mjs';
+import { killOnExit } from './cleanup.mjs';
 
 const PORT = 4370 + Number(process.env.CHECK_PLAYERS ?? 0);
 const ORIGIN = `http://localhost:${PORT}`;
@@ -35,6 +36,7 @@ if (shots) await mkdir(shots, { recursive: true });
 const server = spawn(process.execPath, ['../backend/src/main.ts'], {
   env: { ...process.env, PORT: String(PORT), CLIENT_DIR: '../dist' },
 });
+killOnExit(server);
 server.stderr.pipe(process.stderr);
 let panel;
 const people = [];

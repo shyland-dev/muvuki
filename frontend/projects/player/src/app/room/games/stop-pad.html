@@ -32,50 +32,74 @@
       <p class="lead">{{ t.stopFill(game().letter) }}</p>
     </form>
   }
+} @else if (game().phase === 'reviewing') {
+  @if (topics()[step()]; as item) {
+    <h1 class="headline" role="status">
+      {{ item.topic }} <span class="step">{{ step() + 1 }}/{{ topics().length }}</span>
+    </h1>
+    <p class="lead">{{ t.stopReview }}</p>
+    <ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{ entries: item.entries }" />
+  }
+  <div class="sticky steps">
+    <button
+      shyButton
+      type="button"
+      variant="outline"
+      size="lg"
+      block
+      [disabled]="!step()"
+      (click)="move(-1)"
+    >
+      {{ t.back }}
+    </button>
+    <!-- Um botão só: o foco do teclado fica nele até o último tema. -->
+    <button
+      shyButton
+      type="button"
+      size="lg"
+      block
+      [disabled]="isLast() && isDone()"
+      (click)="next()"
+    >
+      {{ !isLast() ? t.stopNext : isDone() ? t.stopWaiting : t.stopDone }}
+    </button>
+  </div>
 } @else {
   @if (points() !== null) {
     <p class="secret">{{ t.points(points()!) }}</p>
-  } @else {
-    <h1 class="headline">{{ t.stopReview }}</h1>
   }
   @for (item of topics(); track item.topic) {
-    @if (item.entries.length) {
-      <h2 class="topic">{{ item.topic }}</h2>
-      <div class="stack choices">
-        @for (entry of item.entries; track entry.option) {
-          <button
-            type="button"
-            class="option"
-            [class.out]="!entry.valid"
-            [disabled]="entry.isYours || !entry.fits || isDone() || game().phase === 'reveal'"
-            [attr.aria-pressed]="entry.isRejected"
-            (click)="reject(entry.option)"
-          >
-            @for (id of entry.authors; track id) {
-              <mv-player mini [playerId]="id" />
-            }
-            <span class="text">{{ entry.text }}</span>
-            @if (entry.fits && entry.rejections.length) {
-              <b>−{{ entry.rejections.length }}</b>
-            }
-          </button>
-        }
-      </div>
+    <h2 class="topic">{{ item.topic }}</h2>
+    <ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{ entries: item.entries }" />
+  }
+  <ol class="stack">
+    @for (entry of game().scores; track entry.playerId) {
+      <li class="play">
+        <mv-player [playerId]="entry.playerId" /><span></span><strong>+{{ entry.points }}</strong>
+      </li>
     }
-  }
-  @if (game().phase === 'reviewing') {
-    <div class="sticky">
-      <button shyButton type="button" size="lg" block [disabled]="isDone()" (click)="finish()">
-        {{ isDone() ? t.stopWaiting : t.stopDone }}
-      </button>
-    </div>
-  } @else {
-    <ol class="stack">
-      @for (entry of game().scores; track entry.playerId) {
-        <li class="play">
-          <mv-player [playerId]="entry.playerId" /><span></span><strong>+{{ entry.points }}</strong>
-        </li>
-      }
-    </ol>
-  }
+  </ol>
 }
+
+<ng-template #list let-entries="entries">
+  <div class="stack choices">
+    @for (entry of entries; track entry.option) {
+      <button
+        type="button"
+        class="option"
+        [class.out]="!entry.valid"
+        [disabled]="entry.isYours || !entry.fits || isDone() || game().phase === 'reveal'"
+        [attr.aria-pressed]="entry.isRejected"
+        (click)="reject(entry.option)"
+      >
+        @for (id of entry.authors; track id) {
+          <mv-player mini [playerId]="id" />
+        }
+        <span class="text">{{ entry.text }}</span>
+        @if (entry.fits && entry.rejections.length) {
+          <b>−{{ entry.rejections.length }}</b>
+        }
+      </button>
+    }
+  </div>
+</ng-template>

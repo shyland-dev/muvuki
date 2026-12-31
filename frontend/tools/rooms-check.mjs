@@ -2,14 +2,14 @@
 // CHECK_LANGUAGE=pt|en|es escolhe o idioma. SCREENSHOTS=<pasta> grava as telas. LANDSCAPE=1 deita o aparelho.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { en } from '../projects/client/src/i18n/en.ts';
 import { es } from '../projects/client/src/i18n/es.ts';
 import { pt } from '../projects/client/src/i18n/pt.ts';
 import { currentChromium, openBrowser, waitForOutput } from './browser.mjs';
+import { killOnExit, temporaryFolder } from './cleanup.mjs';
 import { fillRanking } from './fill-ranking.mjs';
 import { auditReport, auditScreen } from './screen-audit.mjs';
 
@@ -360,7 +360,7 @@ async function checkRanking(guest, other) {
 }
 
 const started = Date.now();
-const folder = await mkdtemp(join(tmpdir(), 'muvuki-rooms-'));
+const folder = temporaryFolder('muvuki-rooms-');
 const dataFile = join(folder, 'muvuki.db');
 fillRanking(dataFile);
 const server = spawn(process.execPath, ['../backend/src/main.ts'], {
@@ -372,6 +372,7 @@ const server = spawn(process.execPath, ['../backend/src/main.ts'], {
     DATA_FILE: dataFile,
   },
 });
+killOnExit(server);
 server.stderr.pipe(process.stderr);
 try {
   await waitForOutput(server, server.stdout, /listening/);

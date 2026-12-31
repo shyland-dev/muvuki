@@ -1121,6 +1121,7 @@ export const en: Messages = {
   stopReview: 'Tap the answers that should not count.',
   stopReviewPanel:
     'Check on your devices: an answer is out if more than half of the others reject it.',
+  stopNext: 'Next topic',
   stopDone: 'Done checking',
   stopWaiting: 'Waiting for the others',
   groupsTitle: 'Find four groups of four words',
