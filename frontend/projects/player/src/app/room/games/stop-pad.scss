@@ -77,8 +77,8 @@ b {
   }
 }
 
-@media (min-aspect-ratio: 4/3) {
-  /* A letra divide a linha com o tempo. */
+/* A letra divide a linha com o tempo, com o celular deitado ou baixo. */
+@media (min-aspect-ratio: 4/3), (min-aspect-ratio: 11/20) and (max-aspect-ratio: 3/5) {
   .letter {
     justify-self: end;
     width: calc(var(--shy-responsive-unit) * 24);
@@ -87,8 +87,16 @@ b {
     font-size: calc(var(--shy-responsive-unit) * 16);
     line-height: calc(var(--shy-responsive-unit) * 24);
   }
+}
 
+@media (min-aspect-ratio: 4/3) {
   .topics {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-aspect-ratio: 11/20) and (max-aspect-ratio: 3/5) {
+  .topics {
+    row-gap: calc(var(--shy-responsive-unit) * 3);
   }
 }

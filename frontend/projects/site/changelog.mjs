@@ -12,6 +12,11 @@ export const CHANGELOG = [
         'In Stop, you check the answers one topic at a time, with buttons to move forward and back. With up to six people, every answer for the topic usually fits on the screen without scrolling.',
         'En Basta, la revisión muestra un tema a la vez, con botones para avanzar y volver. Con hasta seis personas, todas las respuestas del tema suelen caber en la pantalla, sin desplazar la página.',
       ],
+      [
+        'Em aparelhos de tela baixa, a jogada quase sempre aparece inteira, sem rolar a página, em mais de 20 jogos, como Sudoku, Detetive, Pane na Nave, Sumô e Blefe.',
+        'On devices with a short screen, your whole move almost always fits without scrolling in over 20 games, such as Sudoku, Detective, Ship in Trouble, Sumo and Bluff.',
+        'En dispositivos de pantalla baja, tu jugada se ve casi siempre entera, sin desplazar la página, en más de 20 juegos, como Sudoku, Detective, Nave en Apuros, Sumo y Farol.',
+      ],
     ],
   },
   {

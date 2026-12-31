@@ -16,11 +16,7 @@ import { ButtonComponent, FormFieldComponent, InputComponent } from '@shyland-de
     PlayerChip,
   ],
   templateUrl: './bluff-pad.html',
-  styles: `
-    :host {
-      display: contents;
-    }
-  `,
+  styleUrl: './bluff-pad.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BluffPad {

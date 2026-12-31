@@ -14,3 +14,10 @@
     --muvuki-aside: auto;
   }
 }
+
+/* Celular baixo: a jogada inteira aparece sem rolar. */
+@media (min-aspect-ratio: 11/20) and (max-aspect-ratio: 3/5) {
+  :host {
+    --muvuki-bomb-size: calc(var(--shy-responsive-unit) * 42);
+  }
+}

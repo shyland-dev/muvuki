@@ -62,3 +62,51 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* Celular baixo: a jogada inteira aparece sem rolar. */
+@media (min-aspect-ratio: 11/20) and (max-aspect-ratio: 3/5) {
+  .words {
+    row-gap: calc(var(--shy-responsive-unit) * 3);
+  }
+
+  .word {
+    padding-top: calc(var(--shy-responsive-unit) * 5.5);
+    padding-right: calc(var(--shy-responsive-unit) * 2);
+    padding-bottom: calc(var(--shy-responsive-unit) * 5.5);
+    padding-left: calc(var(--shy-responsive-unit) * 2);
+    font-size: calc(var(--shy-responsive-unit) * 8);
+  }
+
+  /* O capitão escreve a dica com as palavras todas à vista. Elas não são botões para ele. */
+  form.stack {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    row-gap: calc(var(--shy-responsive-unit) * 3);
+    column-gap: calc(var(--shy-responsive-unit) * 4);
+  }
+
+  form > button {
+    grid-row-start: 1;
+    grid-column-start: 2;
+  }
+
+  .counts {
+    grid-column-start: 1;
+    grid-column-end: 3;
+  }
+
+  form ~ .words {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: calc(var(--shy-responsive-unit) * 3);
+  }
+
+  form ~ .words .word {
+    padding-top: calc(var(--shy-responsive-unit) * 3);
+    padding-right: 0;
+    padding-bottom: calc(var(--shy-responsive-unit) * 3);
+    padding-left: 0;
+    font-size: calc(var(--shy-responsive-unit) * 7.5);
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+}
